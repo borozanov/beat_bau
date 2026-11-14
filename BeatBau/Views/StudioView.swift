@@ -1,24 +1,92 @@
-//
-//  ContentView.swift
-//  BeatBau
-//
-//  Created by Vasil Borozanov on 14.11.26.
-//
-
 import SwiftUI
 
-struct ContentView: View {
+/// The main screen: stage on top, then controls, the beat train and the card tray.
+struct StudioView: View {
+    let store: StudioStore
+
+    @State private var dragState = CardDragState()
+    @State private var isNowYouPresented = false
+
+    private static let padding: CGFloat = 12
+    private static let wideStageFraction = 0.4
+    private static let singleRowMinimumWidth: CGFloat = 600
+    private static let floatingCardSize: CGFloat = 92
+    private static let minimumStageHeight: CGFloat = 170
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        GeometryReader { proxy in
+            let isWide = proxy.size.width > proxy.size.height
+            let boardWidth = isWide ? proxy.size.width * (1 - Self.wideStageFraction) : proxy.size.width
+            let columns = boardWidth >= Self.singleRowMinimumWidth ? Routine.slotCount : Routine.slotCount / 2
+
+            Group {
+                if isWide {
+                    HStack(spacing: Self.padding) {
+                        VStack(spacing: Self.padding) {
+                            stage
+                            ControlsBar(store: store)
+                        }
+                        .frame(width: proxy.size.width * Self.wideStageFraction)
+                        board(columns: columns)
+                    }
+                } else {
+                    VStack(spacing: Self.padding) {
+                        stage
+                            .frame(minHeight: Self.minimumStageHeight)
+                        ControlsBar(store: store)
+                        board(columns: columns)
+                    }
+                }
+            }
+            .padding(Self.padding)
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .coordinateSpace(name: CardDragState.coordinateSpace)
+            .overlay(alignment: .topLeading) { floatingCard }
         }
-        .padding()
+        .background(Theme.background.ignoresSafeArea())
+        .fullScreenCover(isPresented: $isNowYouPresented) {
+            NowYouView(store: store)
+        }
+        .task {
+            store.prepareAudio()
+        }
+    }
+
+    private var stage: some View {
+        StageView(store: store) {
+            isNowYouPresented = true
+        }
+    }
+
+    private func board(columns: Int) -> some View {
+        VStack(spacing: Self.padding) {
+            BeatTrainView(store: store, dragState: dragState, columns: columns)
+            MoveTrayView(store: store, dragState: dragState, columns: columns)
+                .padding(.horizontal, Theme.spacing)
+        }
+    }
+
+    /// The card under the finger while dragging.
+    @ViewBuilder
+    private var floatingCard: some View {
+        if let session = dragState.session {
+            MoveCardView(move: MoveLibrary.move(for: session.move), showsLabel: false, emojiSize: 44)
+                .frame(width: Self.floatingCardSize, height: Self.floatingCardSize)
+                .shadow(color: .black.opacity(0.25), radius: 10, y: 6)
+                .rotationEffect(.degrees(-4))
+                .position(session.location)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 }
 
 #Preview {
-    ContentView()
+    StudioView(
+        store: StudioStore(
+            transport: AudioTransport(),
+            repository: JSONRoutineRepository(fileURL: JSONRoutineRepository.defaultFileURL),
+            ticker: DisplayLinkTicker()
+        )
+    )
 }

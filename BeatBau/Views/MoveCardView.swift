@@ -1,0 +1,62 @@
+import SwiftUI
+
+/// A big picture card for one move.
+struct MoveCardView: View {
+    let move: Move
+    var showsLabel = true
+    var isSelected = false
+    var emojiSize: CGFloat = Theme.emojiSize
+    var labelSize: CGFloat = Theme.labelSize
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(verbatim: move.emoji)
+                .font(.system(size: emojiSize))
+            if showsLabel {
+                Text(move.id.label)
+                    .font(Theme.label(labelSize))
+                    .foregroundStyle(Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+        }
+        .padding(4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(move.id.tint, in: shape)
+        .overlay {
+            shape.strokeBorder(isSelected ? Theme.accent : .white.opacity(0.7), lineWidth: isSelected ? 5 : 2)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(move.id.label)
+    }
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
+    }
+}
+
+extension View {
+    /// Sizes a card or slot so it always stays a comfortable touch target.
+    func cardCell() -> some View {
+        frame(maxWidth: .infinity, minHeight: Theme.minTouch, maxHeight: Theme.maxCardHeight)
+    }
+}
+
+/// Lays items out in rows of `columns`, every cell the same width.
+struct CardGrid<Item: Identifiable, Cell: View>: View {
+    let items: [Item]
+    let columns: Int
+    @ViewBuilder let cell: (Item) -> Cell
+
+    var body: some View {
+        VStack(spacing: Theme.spacing) {
+            ForEach(Array(stride(from: 0, to: items.count, by: columns)), id: \.self) { rowStart in
+                HStack(spacing: Theme.spacing) {
+                    ForEach(items[rowStart..<min(rowStart + columns, items.count)]) { item in
+                        cell(item)
+                    }
+                }
+            }
+        }
+    }
+}
