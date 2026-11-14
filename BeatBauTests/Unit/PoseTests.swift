@@ -1,0 +1,67 @@
+import Testing
+@testable import BeatBau
+
+struct PoseTests {
+    private let lopsided = Pose(
+        leftArm: Limb(upper: 150, lower: 20),
+        rightArm: Limb(upper: 10, lower: 5),
+        leftLeg: Limb(upper: 40, lower: -60),
+        rightLeg: Limb(upper: 8, lower: 0),
+        tilt: 6,
+        sway: 0.05,
+        lift: 0.1,
+        spin: 90
+    )
+
+    @Test func test_mirrored_whenArmsDiffer_swapsArms() {
+        // Arrange / Act
+        let mirrored = lopsided.mirrored()
+
+        // Assert
+        #expect(mirrored.rightArm == lopsided.leftArm)
+    }
+
+    @Test func test_mirrored_whenLegsDiffer_swapsLegs() {
+        // Arrange / Act
+        let mirrored = lopsided.mirrored()
+
+        // Assert
+        #expect(mirrored.rightLeg == lopsided.leftLeg)
+    }
+
+    @Test func test_mirrored_whenLeaning_flipsTilt() {
+        // Arrange / Act
+        let mirrored = lopsided.mirrored()
+
+        // Assert
+        #expect(mirrored.tilt == -6)
+    }
+
+    @Test func test_mirrored_whenLifted_keepsLift() {
+        // Arrange / Act
+        let mirrored = lopsided.mirrored()
+
+        // Assert
+        #expect(mirrored.lift == 0.1)
+    }
+
+    @Test func test_mirrored_whenAppliedTwice_returnsOriginalPose() {
+        // Arrange / Act
+        let twice = lopsided.mirrored().mirrored()
+
+        // Assert
+        #expect(twice == lopsided)
+    }
+
+    @Test func test_scaled_whenHalfwayBetweenTwoPoses_interpolatesLinearly() {
+        // Arrange
+        let start = Pose(lift: 0)
+        let end = Pose(lift: 0.2)
+
+        // Act
+        let midpoint = start + (end - start).scaled(by: 0.5)
+
+        // Assert
+        #expect(abs(midpoint.lift - 0.1) < 1e-9)
+    }
+}
