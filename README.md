@@ -1,0 +1,159 @@
+# Beatbau (proof of concept)
+
+A kids' dance studio where the child is the choreographer. Put picture cards on an
+8-count "beat train", watch the character dance them to music, then dance along in
+"Jetzt du!" mode. No scores, no levels, no failure state. German first, English second.
+Everything runs on the device: no network, no accounts, no analytics, no third-party code.
+
+## Run it
+
+Requirements: Xcode 27 (built and tested with 27.1). Deployment target is iOS 17.
+
+1. Open `BeatBau.xcodeproj`.
+2. Pick the `BeatBau` scheme and an iPhone simulator or device, then Run.
+
+From the command line:
+
+```bash
+xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+```
+
+Unit and integration tests:
+
+```bash
+xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:BeatBauTests
+```
+
+Fast loop without the disk-touching integration suite:
+
+```bash
+xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:BeatBauTests -skip-testing:BeatBauTests/JSONRoutineRepositoryTests
+```
+
+To see the English version on a German device (or the reverse), add the launch argument
+`-AppleLanguages "(en)"` in the scheme, or change the simulator language.
+
+## How to use it
+
+- **Build:** drag a card from the tray onto a count. Or tap a card (it gets a purple
+  frame) and then tap as many counts as you like.
+- **Rearrange:** drag a card from one count to another; two cards swap places.
+- **Remove:** tap a filled count, or drag its card off the train.
+- **Controls, left to right:** repeat (x1, x2, x4), mirror, play/stop, count-in.
+- **Colour:** the three circles on the stage.
+- **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
+
+## Architecture
+
+```
+BeatBau/
+  Models/        Pose, Limb, Move, MoveLibrary, Routine, Choreography   (pure Swift)
+  Timing/        BeatClock, PlayheadPosition, Transport + FrameTicker protocols (pure Swift)
+  Audio/         SoundSynth (pure), AudioTransport (AVAudioEngine), DisplayLinkTicker
+  Persistence/   RoutineRepository protocol, JSONRoutineRepository
+  Store/         StudioStore (@Observable, all collaborators injected)
+  Views/         StudioView, StageView, CharacterFigure, BeatTrainView, MoveTrayView,
+                 ControlsBar, NowYouView, CardDragState
+  BeatBauApp     composition root: the only place real audio/disk/display-link are created
+BeatBauTests/
+  Unit/          Routine, Pose, Choreography, BeatClock, SoundSynth, StudioStore
+  Integration/   JSONRoutineRepository against a temporary directory
+  Support/       test doubles for Transport, FrameTicker, RoutineRepository
+```
+
+### How sound and picture stay together
+
+- `SoundSynth` renders one 8-count bar and one 4-beat count-in into sample arrays.
+- `AudioTransport` queues them back to back on an `AVAudioPlayerNode` (count-in, then the
+  bar once per repeat). Buffers follow each other on exact sample boundaries.
+- At 100 BPM and 44.1 kHz one beat is exactly 26,460 frames, so there is no rounding.
+- Every display frame, `DisplayLinkTicker` asks the store to `tick()`. The store reads the
+  player node's sample position (advanced by the host time since the last render and
+  moved back by the output latency) and hands it to `BeatClock`.
+- `BeatClock` is pure math: frame in, musical position out (count-in or routine, count,
+  repeat, on-beat or off-beat). The lit slot, the character pose and the Jetzt du! card
+  are all derived from that one position. There is no `Timer` and no second clock, so
+  nothing can drift.
+
+### Character
+
+`Pose` holds joint angles for two arms and two legs plus tilt, sway, lift and spin. Each
+move has two poses. The character hits pose B on the beat and relaxes to pose A on the
+off-beat. `CharacterFigure` is an `Animatable` view whose animatable data is the whole
+pose, so one SwiftUI spring per change interpolates every joint. The lower foot is always
+placed on the ground, which makes crouches, stomps and jumps look right without extra data.
+
+## Assumptions and decisions
+
+- **Existing project reused.** The folder already held an Xcode template project, so the
+  app is built inside it; XcodeGen was not needed. Bundle ID is left as it was
+  (`com.getbetter.guide.BeatBau`).
+- **Default actor isolation removed.** The template set `SWIFT_DEFAULT_ACTOR_ISOLATION =
+  MainActor`. It was removed so the model and timing types stay plain, non-isolated Swift;
+  UI and audio types are marked `@MainActor` explicitly.
+- **Mirror.** For a left/right symmetric character, flipping the picture and swapping the
+  limb poses cancel each other out. Mirror is therefore implemented once, as a pose
+  transform: limbs swap sides and tilt, sway and spin change sign. What was done with the
+  left arm is now done with the right.
+- **Count-in** is four clicks shown as 5-6-7-8; the character stands still during it.
+- **Changes while playing.** Card, mirror and colour changes show immediately; repeat and
+  count-in changes take effect on the next play.
+- **Moving a card onto an occupied count swaps** the two cards, so nothing is lost.
+- **Audio session is `.playback`**, so music plays even with the silent switch on and
+  pauses other audio.
+- **Jetzt du! starts automatically** and offers a big play button when the routine ends.
+- **Layout.** iPhone shows the train and tray as two rows of four so every target stays
+  above 60 pt; wide screens (iPad) show one row of eight.
+- **Text** is limited to the eight move labels and "Jetzt du!". Everything else is an icon
+  with a localized VoiceOver label.
+- **Tests use Swift Testing**, named `test_<method>_<condition>_<expected>`.
+
+## Known limitations
+
+- **Bluetooth latency.** The playhead is shifted by the latency iOS reports. Some
+  Bluetooth headphones and speakers report it inaccurately, which would show as a
+  constant offset (never as drift).
+- **Spring settle time.** The pose change starts on the beat and the spring needs roughly
+  0.1 to 0.2 s to arrive, so the "hit" lands slightly after the click. Tunable in
+  `StageView.beatSpring`; a small visual lead could be added if it feels late on device.
+- **No endless loop.** The longest performance is count-in plus four repeats (about 22 s).
+  "No drift over two minutes" is covered by a unit test that checks an hour of beats
+  frame by frame, not by a two-minute listening test.
+- **Audio interruptions** (phone call, headphones unplugged) stop playback; the child
+  presses play again. Playback does not resume by itself.
+- **A cancelled drag** (for example a system gesture taking over mid-drag) can leave the
+  floating card on screen until the next drag.
+- **Spin** turns one full circle on the beat and back on the off-beat.
+- **Character art** is placeholder shapes; card pictures are emoji.
+- **Not verified on physical devices.** Everything below still needs a real device.
+
+## What to test on real devices (iPhone 12 Pro, 13, 17 Pro)
+
+Audio-visual sync
+1. Fill all eight counts, set x4, play through the built-in speaker. The lit slot and the
+   character's hit should land with the kick drum on every count, first to last.
+2. Press play five times in a row. The first count-in click and the "5" should appear
+   together each time (checks start-up latency, especially the very first play after launch).
+3. Repeat step 1 with wired headphones, AirPods and a Bluetooth speaker. Note any constant
+   offset per output.
+4. Film the screen at 240 fps with the speaker audible and compare the frame where a slot
+   lights with the kick. Do this on the iPhone 12 Pro (60 Hz) and the 17 Pro (120 Hz).
+5. During playback: lock the phone, take a call, pull the headphones out, switch apps.
+   Playback should stop cleanly and play should work again afterwards.
+6. Flip the silent switch: music should still play.
+
+Drag and drop feel
+7. Drag from the tray to a count with a small, fast finger movement. The card should
+   lift after a few points of movement without a long-press.
+8. Drop between two counts and on the panel edge: nothing should happen for a tray card.
+9. Drag a card between counts (swap) and off the train (remove).
+10. Let a child try it: do they drag or tap? Are the 60 pt targets big enough on the
+    iPhone 12 Pro/13 (narrower than the 17 Pro)?
+11. Start a drag near the bottom edge (home indicator) and the screen edges to see whether
+    system gestures steal it.
+
+General
+12. Rotate between portrait and landscape in the studio and in Jetzt du! mode, also while playing.
+13. Kill the app and relaunch: cards, repeat, mirror, count-in and colour are restored.
+14. Switch the device language between German and English.
+15. Jetzt du! from across the room in landscape: are the card and the counter readable from 2 to 3 m?
