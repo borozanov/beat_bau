@@ -25,19 +25,17 @@ added there, and fixing one marks it `done` with its commit.
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
-Packages/AvatarKit/  the dancer (moves, rig, motion, skins, AvatarView); app talks to it via StageCue
-BeatBau/
-  Models/        Routine, Choreography (playhead → StageCue)              pure Swift, value types
-  Timing/        BeatClock, PlayheadPosition, Transport + FrameTicker    pure Swift + protocols
-  Audio/         SoundSynth (pure), AudioTransport, DisplayLinkTicker    I/O boundary
-  Persistence/   RoutineRepository protocol, JSONRoutineRepository       I/O boundary
-  Store/         StudioStore (@MainActor @Observable, all collaborators injected)
-  Views/         SwiftUI views, no business logic
-  BeatBauApp     composition root: the only place real audio/disk/display-link are created
-BeatBauTests/
-  Unit/          fast, no disk/audio/display
-  Integration/   real JSON repository against a temp directory
-  Support/       test doubles (stubs/mocks for Transport, FrameTicker, RoutineRepository)
+Packages/AvatarKit/    the dancer (moves, rig, motion, skins, AvatarView); app talks to it via StageCue
+Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
+  Models/ Timing/ Audio/ (SoundSynth, audio response rules) Persistence/ Store/ Studio/
+  Tests/Unit/          all unit tests, test doubles in Support/
+BeatBau/               iOS app target
+  Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications
+  Views/               SwiftUI views and the card drag gesture, no business logic
+  BeatBauApp           composition root: the only place real audio/disk/display-link are created
+BeatBauTests/          iPhone simulator only
+  Integration/         JSON repositories + launch migration on the real iOS file system
+  Platform/            iOS-only API tests (AVAudioSession notifications)
 ```
 
 ## Iron rules
@@ -64,24 +62,31 @@ BeatBauTests/
 Run from the repository root (`BeatBau/`).
 
 ```bash
-# Build
+# Unit tests: fast loop, on the Mac, no simulator (~1 s)
+cd Packages/BeatBauCore && swift test
+cd Packages/AvatarKit && swift test
+
+# Build the app
 xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 
-# Fast unit tests (no disk)
-xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests -skip-testing:BeatBauTests/JSONRoutineRepositoryTests -skip-testing:BeatBauTests/JSONDancerRepositoryTests -skip-testing:BeatBauTests/StorageBootstrapTests
-
-# Unit + integration
+# Integration + iOS-only tests on the simulator
 xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests
-
-# AvatarKit package (Mac, fast)
-cd Packages/AvatarKit && swift test
 ```
 
+**Where code goes:** anything that doesn't need iOS (models, timing, persistence, stores, pure
+rules) goes into `Packages/BeatBauCore` with its unit tests in `Tests/Unit`. Only iOS-only code
+(audio engine, display link, AVAudioSession, views) stays in the app target, and only tests
+that need the simulator go into `BeatBauTests` (`Integration/`, `Platform/`).
+
 ## CI
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: AvatarKit
-`swift test` and the app's unit + integration tests, on the `xcode-27` runner with Xcode 27.2
-and the iPhone 18 Pro (iOS 27.2) simulator. When the local Xcode changes, update `XCODE_APP`
-there in the same commit. Actions are pinned to commit SHAs; keep it that way.
+`.github/workflows/ci.yml`, on every pull request and push to `main`, in two stages:
+1. `unit`: `swift test` for both packages on `macos-26`, with no simulator.
+2. `integration`: `BeatBauTests` on the `xcode-27` runner (Xcode 27.2, iPhone 18 Pro iOS 27.2),
+   only after `unit` passed.
+
+When the local Xcode changes, update `XCODE_APP` there in the same commit. Actions are pinned
+to commit SHAs; keep it that way. If a package needs a newer Swift than `macos-26` has, move the
+`unit` job to `xcode-27` (still without a simulator).
 
 ## Roadmap (PoC → MVP)
 - **Phase 0 — Foundation:** project context ✅, bundle ID ✅, device validation of
