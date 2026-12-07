@@ -15,7 +15,7 @@ final class TransportDouble: Transport {
     private(set) var stopCount = 0
     private(set) var prepareCount = 0
 
-    func prepare() {
+    func prepare() async {
         prepareCount += 1
     }
 

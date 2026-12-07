@@ -112,8 +112,8 @@ final class StudioStore {
 
     // MARK: - Playback
 
-    func prepareAudio() {
-        transport.prepare()
+    func prepareAudio() async {
+        await transport.prepare()
     }
 
     func togglePlayback() {

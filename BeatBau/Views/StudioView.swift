@@ -50,7 +50,7 @@ struct StudioView: View {
             NowYouView(store: store)
         }
         .task {
-            store.prepareAudio()
+            await store.prepareAudio()
         }
     }
 

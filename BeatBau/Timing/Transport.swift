@@ -11,8 +11,9 @@ protocol Transport: AnyObject {
     /// May be negative while the first frames are still travelling to the speaker.
     var currentFrame: Int64? { get }
 
-    /// Warms up the audio hardware so the first play starts without delay.
-    func prepare()
+    /// Warms up the audio hardware so the first play starts without delay. Activating the
+    /// audio session can block, so implementations must not do it on the main thread.
+    func prepare() async
     func start(clock: BeatClock) throws
     func stop()
 }
