@@ -6,7 +6,7 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-07
+> Last updated: 2026-12-07 (AV-1: AvatarKit extracted)
 
 ---
 
@@ -24,7 +24,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 | **One clock** | The audio sample clock is the only source of musical time. Every visual is derived from it. No `Timer`s, no second clock. |
 | **Pure core, thin I/O edges** | Models, timing math, synthesis and choreography are pure value types. Audio, disk and display-link live behind protocols at the edge. |
 | **Composition root** | `BeatBauApp` is the only place concrete I/O types are created. Everything else receives them as protocols. |
-| **The app speaks music; the avatar speaks motion** | The app says *what* is happening musically ("move X on beat 3, off-beat, mirrored"). The avatar module decides *how* it looks. 🟡 |
+| **The app speaks music; the avatar speaks motion** | The app says *what* is happening musically ("move X on beat 3, off-beat, mirrored"). The avatar module decides *how* it looks. 🟢 |
 | **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. 🟡 |
 | **Unidirectional flow** | Views send intents to a store. The store changes value-type state. Views re-render from that state. |
 
@@ -40,79 +40,58 @@ Everything runs on the device: no network, accounts, analytics or third-party co
                                 │ injects protocols
 ┌───────────────────────────────▼──────────────────────────────────┐
 │ Store/StudioStore  (@MainActor @Observable — single source of     │
-│                     truth for routine + playback)                 │
-└──────┬──────────────────┬─────────────────────┬──────────────────┘
-       │                  │                     │
-┌──────▼───────┐  ┌───────▼────────┐   ┌────────▼─────────┐
-│ Models/      │  │ Timing/        │   │ Persistence/     │
-│ Routine      │  │ BeatClock      │   │ RoutineRepository│
-│ Move, Pose ⚠ │  │ Transport ◇    │   │ ◇ + JSON impl    │
-│ Choreography⚠│  │ FrameTicker ◇  │   └──────────────────┘
-└──────────────┘  └───────▲────────┘
-                          │ implements
-                  ┌───────┴────────┐
-                  │ Audio/         │
-                  │ AudioTransport │
-                  │ SoundSynth     │
-                  │ DisplayLink…   │
-                  └────────────────┘
-Views/  StudioView, StageView, CharacterFigure ⚠, CharacterSkeleton ⚠,
-        BeatTrainView, MoveTrayView, ControlsBar, NowYouView, Theme ⚠
-
-◇ protocol   ⚠ avatar concern currently tangled into the app (see 3.3)
-```
-
-### 3.2 🟡 Proposed — with the AvatarKit module
-
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ BeatBauApp  (composition root)                                    │
-└───────────────────────────────┬──────────────────────────────────┘
-┌───────────────────────────────▼──────────────────────────────────┐
-│ Studio feature: StudioStore + Views                               │
-│   store publishes  StageCue  (musical state, no poses)            │
-│   StageView shows  AvatarView(avatar:, skin:, cue:)               │
+│   truth for routine + playback; publishes StageCue, tray, skins)  │
+│ Views/  StudioView, StageView → AvatarView(avatar:skin:cue:),     │
+│         BeatTrainView, MoveTrayView, ControlsBar, NowYouView      │
 └──────┬─────────────┬───────────────┬──────────────────┬──────────┘
        │             │               │                  │
-┌──────▼─────┐ ┌─────▼──────┐ ┌──────▼───────┐ ┌────────▼───────────────────┐
-│ Routine    │ │ Timing     │ │ Persistence  │ │ AvatarKit (local Swift pkg) │
-│ (slots of  │ │ BeatClock  │ │ versioned    │ │  Vocabulary: MoveID,        │
-│  MoveID)   │ │ protocols  │ │ codec + repo │ │   MoveCatalog, StageCue     │
-└─────┬──────┘ └─────▲──────┘ └──────────────┘ │  Rig:  Pose, Limb, Skeleton │
-      │              │                         │  Motion: move animations,   │
-      └──── uses ────┼──── MoveID ────────────►│   behaviors (idle, count-in,│
-                     │                         │   dance, finished)          │
-              ┌──────┴──────┐                  │  Appearance: skins          │
-              │ Audio (I/O) │                  │  Avatars: catalog           │
-              └─────────────┘                  │  Rendering: AvatarView      │
-                                               └─────────────────────────────┘
+┌──────▼─────────┐ ┌─▼────────────┐ ┌▼───────────────┐ ┌▼────────────────────────────┐
+│ Models/        │ │ Timing/      │ │ Persistence/   │ │ AvatarKit (local Swift pkg)  │
+│ Routine (slots │ │ BeatClock    │ │ Routine-       │ │  Vocabulary: MoveID,         │
+│  of MoveID)    │ │ Transport ◇  │ │ Repository ◇   │ │   MoveCatalog, StageCue      │
+│ Choreography:  │ │ FrameTicker ◇│ │ + JSON impl    │ │  Rig: Pose, Limb, skeleton   │
+│  playhead →    │ └──────▲───────┘ └────────────────┘ │  Motion: MoveAnimation,      │
+│  StageCue      │        │ implements                │   MotionSet, Performer       │
+└───────┬────────┘ ┌──────┴───────┐                    │  Appearance: skins           │
+        │          │ Audio/       │                    │  Avatars: Bau, AvatarCatalog │
+        └── uses MoveID, StageCue ─────────────────────►  Rendering: AvatarView       │
+                   │ AudioTransport, SoundSynth,       └──────────────────────────────┘
+                   │ DisplayLinkTicker │
+                   └───────────────────┘
+◇ protocol
 ```
 
-### 3.3 Why the avatar must move out (the coupling today)
+Still to come in Phase 1: the dancer selection moves out of the routine (AV-2), and
+persistence gets a versioned format (A). See §5 and §9.
 
-| Where | Coupling | Effect |
+### 3.2 Why the avatar moved out (AV-1, 2026-12-07)
+
+Before AV-1 the avatar was tangled into the app:
+
+| Where it was | Coupling | Effect |
 |---|---|---|
-| `Models/Move.swift` | One `Move` type holds card identity (`emoji`) **and** animation (`poseA`/`poseB`). `MoveLibrary` is a hard-coded `switch`. | A new avatar can't animate a move differently. A new move means editing the app's model. |
-| `Models/Choreography.swift` | `Routine.pose(at:)` turns the routine into joint angles. | The choreography model depends on one specific body. |
-| `Store/StudioStore.swift` | Publishes `currentPose: Pose`. | The store knows about joints. |
-| `Models/Routine.swift` | `characterColor` is saved in every routine. | Appearance is mixed with choreography and frozen into the save format. |
-| `Views/StageView.swift` | `beatSpring` decides how the body moves between poses. | Animation feel is a view constant, not owned by the avatar. |
-| `Views/CharacterFigure`, `CharacterSkeleton`, `Theme` | One hard-coded humanoid with colours in `Theme`. | There's no way to add a second avatar or skin. |
+| `Models/Move.swift` | One `Move` type held card identity (`emoji`) **and** animation (`poseA`/`poseB`). `MoveLibrary` was a hard-coded `switch` over an enum. | A new avatar couldn't animate a move differently; an unknown move ID made the whole save unreadable. |
+| `Models/Choreography.swift` | `Routine.pose(at:)` turned the routine into joint angles. | The choreography model depended on one specific body. |
+| `Store/StudioStore.swift` | Published `currentPose: Pose`. | The store knew about joints. |
+| `Models/Routine.swift` | `characterColor` saved in every routine. | Appearance mixed into choreography. **Still true; AV-2 fixes it.** |
+| `Views/StageView.swift` | `beatSpring` decided how the body moves. | Animation feel was a view constant. |
+| `Views/CharacterFigure`, `CharacterSkeleton`, `Theme` | One hard-coded humanoid, colours in `Theme`. | No way to add a second avatar or skin. |
 
-## 4. 🟡 AvatarKit — the avatar module
+## 4. 🟢 AvatarKit — the avatar module
 
 ### 4.1 Responsibility
 
 AvatarKit owns **everything about how the dancer looks and moves**:
 
-- **Move vocabulary:** which moves exist, plus the card metadata the app shows (icon, label key, tint).
+- **Move vocabulary:** which moves exist, plus the card metadata the app shows (emoji, label, tint).
   Moves are either **core** (every avatar dances them) or **special** (owned by one avatar,
   each with a core **fallback**). See §4.7.
 - **Rigs:** the body's joint model (`Pose`, `Limb`) and its geometry (skeleton proportions). Mirroring is a rig operation.
-- **Motion:** how each avatar performs each move (keyframe tracks), and behaviors outside
-  the dance: idle, count-in anticipation, finished/celebrate.
+- **Motion:** how each avatar performs each move (two keyframes today; longer keyframe
+  tracks 🟡 Phase 2), and behaviors outside the dance 🟡 Phase 2: idle, count-in anticipation,
+  finished/celebrate.
 - **Appearance:** skins (palettes now; part artwork and accessories later).
-- **Avatars:** the catalog of available avatars, each one a rig, a motion set, its allowed skins and a renderer.
+- **Avatars:** the catalog of available avatars, each one a motion set and its skins (one humanoid rig and renderer shared by all for now).
 - **Rendering:** a single public SwiftUI `AvatarView`.
 
 It does **not** know about routines, slots, repeats, audio, persistence or the store.
@@ -149,46 +128,49 @@ public enum StageCue: Equatable, Sendable {
 // Choosing an avatar and a skin
 public struct AvatarID: Hashable, Codable, Sendable
 public struct SkinID:   Hashable, Codable, Sendable
-public struct AvatarInfo { id, nameKey, skins: [SkinInfo], defaultSkin }
-public enum AvatarCatalog { static var all: [AvatarInfo]; static var default: AvatarID }
+public struct AvatarInfo: Identifiable { id, skins: [SkinInfo] /* picker order */, defaultSkin: SkinID }
+public struct SkinInfo: Identifiable { id: SkinID, label: LocalizedStringResource, swatch: Color }
+public enum AvatarCatalog { static func info(for: AvatarID) -> AvatarInfo? }   // nil = unknown avatar
+// AvatarID.bau (the starter avatar); SkinID.sunny / .berry / .ocean (Bau's skins)
+// 🟡 AV-2 adds AvatarCatalog.all and an avatar name label for the dancer picker.
 
 // Rendering
 public struct AvatarView: View { init(avatar: AvatarID, skin: SkinID, cue: StageCue) }
+// An unknown avatar dances as Bau; an unknown skin shows the avatar's default skin.
 ```
 
-Everything else (`Pose`, `Limb`, skeletons, keyframes, renderers) is `internal`. The app
-cannot reach a joint angle, and that is the point.
+Everything else (`Pose`, `Limb`, skeletons, keyframes, `Performer`, renderers) is `internal`.
+The app cannot reach a joint angle, and that is the point. The compiler enforces it.
 
 ### 4.3 Internal structure
 
 ```
 Packages/AvatarKit/
-  Package.swift                 iOS 17 (+ macOS 14 so `swift test` runs fast on the Mac)
+  Package.swift   iOS 17 (+ macOS 14 so `swift test` runs fast on the Mac), no dependencies
   Sources/AvatarKit/
-    Vocabulary/   MoveID, MoveInfo, MoveCatalog, StageCue              pure
-    Rig/          Limb, Pose (+ VectorArithmetic), HumanoidSkeleton     pure
-    Motion/       MoveAnimation (keyframe track), MotionSet,            pure
-                  Performer: (StageCue, MotionSet) → PoseTarget
-    Appearance/   Skin (palette), SkinCatalog                           pure data
-    Avatars/      AvatarDefinition (rig + motion set + skins), catalog  pure data
-    Rendering/    AvatarView, HumanoidRenderer (Canvas)                 SwiftUI
+    Vocabulary/   MoveID, MoveCatalog + MoveInfo, StageCue + DanceBeat          pure
+    Rig/          Limb, Pose (+ VectorArithmetic), HumanoidSkeleton              pure
+    Motion/       MoveAnimation (2 keyframes), MotionSet, Performer              pure
+    Appearance/   Skin (palette), SkinInfo, AvatarInfo, skin IDs                 pure data
+    Avatars/      AvatarID/SkinID, AvatarDefinition + AvatarCatalog, Bau         pure data
+    Rendering/    AvatarView (public), CharacterFigure (Canvas renderer)        SwiftUI
     Resources/    Localizable.xcstrings (move + skin labels, de/en)
-  Tests/AvatarKitTests/
+  Tests/AvatarKitTests/   catalog rules, Performer, avatar rules, pose maths, IDs, labels
 ```
 
 ### 4.4 How a beat becomes motion
 
 ```
 audio frame ─► BeatClock ─► PlayheadPosition ─► Routine.cue(at: playhead, beatDuration:)   [app, pure]
+                                                       │  StageCue
+                                                       ▼
+                                   Performer.pose(for: cue, by: dancer)                   [AvatarKit, pure]
+                                                       │  Pose (own animation → special's fallback → neutral)
+                                                       ▼
+                                   AvatarView animates to it with the beat spring          [AvatarKit, SwiftUI]
                                                        │
                                                        ▼
-                                   Performer.target(for: cue, motion: avatar.motionSet)   [AvatarKit, pure]
-                                                       │  → PoseTarget(pose, transition)
-                                                       ▼
-                                   AvatarView animates the rig to the target              [AvatarKit, SwiftUI]
-                                                       │
-                                                       ▼
-                                   Renderer draws skeleton + skin                         [AvatarKit, SwiftUI]
+                                   CharacterFigure draws HumanoidSkeleton + Skin           [AvatarKit, SwiftUI]
 ```
 
 **Timing rule for avatars:** an avatar may animate *within* a beat, using the
@@ -200,7 +182,7 @@ one beat of animation, which is corrected by the next cue.
 
 | You want… | You add… | The app changes? |
 |---|---|---|
-| A new skin for an existing avatar | One `Skin` value (palette) in `SkinCatalog` | No |
+| A new skin for an existing avatar | One `Skin` value (palette + label) in the avatar's definition | No (the picker reads `AvatarInfo.skins`) |
 | A new humanoid avatar (other proportions, other dance style) | An `AvatarDefinition`: skeleton proportions, a `MotionSet` (its own keyframes per move), skins | No |
 | A new core move | A `MoveInfo` in the catalog, plus a `MoveAnimation` in **every** motion set (a test enforces this) | No (the tray reads the catalog) |
 | A new special move | A `MoveInfo` with `owner` and a core `fallback`, plus a `MoveAnimation` in the owner's motion set only | No |
@@ -217,6 +199,8 @@ one beat of animation, which is corrected by the next cue.
   never crashes. It is **kept** in the routine on save and shown as a "?" card.
 - Persisted identifiers (`MoveID`, `AvatarID`, `SkinID`) are stable strings. Never rename
   one. Retire it with a migration instead.
+- An unknown `AvatarID` dances as the starter avatar; an unknown `SkinID` shows the
+  avatar's default skin, which always exists by construction.
 
 ### 4.7 Core moves, special moves and who dances what
 
@@ -229,7 +213,7 @@ move is danced (pure, unit-tested):
 | Move on the card | Dancer is the move's owner | Dancer is another avatar |
 |---|---|---|
 | Core move | its animation | its animation |
-| Special move | **the special animation** | the **fallback** core move's animation; the card shows a small badge of the owning avatar |
+| Special move | **the special animation** | the **fallback** core move's animation; the card shows a small badge of the owning avatar (🟡 badge arrives with the first special move) |
 | Unknown move (newer app) | idle | idle; the card shows "?" and is kept on save |
 
 **Tray rule:** the tray shows `MoveCatalog.trayMoves(for: dancer)`: all core moves plus
@@ -322,7 +306,7 @@ View intent ─► StudioStore.edit { Routine mutation (pure, throws on invalid)
 |---|---|---|
 | Routine file | `Application Support/routine.json`, bare `Routine` JSON, no version | `{ "schemaVersion": 1, "routine": {…} }` via a pure `RoutineFileCodec`; v0 (current format) is migrated |
 | Unreadable file | Replaced by a fresh routine on the next edit (**data-loss risk**) | Renamed to `routine.unreadable-<ISO8601>.json` before starting fresh |
-| Unknown move IDs | Decoding fails, so the whole routine is replaced (**data-loss risk**) | Kept as-is and round-tripped (§4.6) |
+| Unknown move IDs | 🟢 Kept as-is and round-tripped (§4.6) since AV-1 | — |
 | Appearance | `characterColor` inside each routine | `dancer.json`: `{ "schemaVersion": 1, "avatarID", "skinID" }`, one per app. The v0 migration takes the colour from the existing routine and turns it into the starter avatar's matching skin |
 | Ownership | — | Earned progress in its own local file; purchases from StoreKit (§5) |
 
@@ -331,12 +315,12 @@ View intent ─► StudioStore.edit { Routine mutation (pure, throws on invalid)
 | Module | May depend on | Must not depend on |
 |---|---|---|
 | AvatarKit | SwiftUI, Foundation | anything in the app |
-| Models (Routine) | AvatarKit vocabulary (`MoveID`) | SwiftUI, AVFoundation, Store, Views |
+| Models (Routine) | AvatarKit vocabulary (`MoveID`, `StageCue`, `SkinID`) | SwiftUI, AVFoundation, Store, Views |
 | Timing | Foundation | SwiftUI, AVFoundation |
 | Audio | Timing protocols, AVFoundation | Store, Views |
 | Persistence | Models | Store, Views |
 | Ownership 🟡 | AvatarKit IDs, StoreKit (purchase source only), Persistence | Store, Views |
-| Store | Models, Timing protocols, Persistence protocol, `AvatarOwnership` protocol, AvatarKit vocabulary | concrete Audio/Persistence/Ownership types, SwiftUI |
+| Store | Models, Timing protocols, Persistence protocol, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol 🟡 | concrete Audio/Persistence/Ownership types, SwiftUI |
 | Views | Store, AvatarKit public API | concrete I/O types |
 | BeatBauApp | everything (composition root) | — |
 
@@ -344,9 +328,9 @@ View intent ─► StudioStore.edit { Routine mutation (pure, throws on invalid)
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| App unit | `BeatBauTests/Unit` | every change (fast loop) | Routine, BeatClock, SoundSynth, StudioStore with test doubles, StageCue mapping 🟡 |
+| App unit | `BeatBauTests/Unit` | every change (fast loop) | Routine, BeatClock, SoundSynth, StudioStore with test doubles, StageCue mapping |
 | App integration | `BeatBauTests/Integration` (tag `integration`) | on demand / CI | JSON repository against a temporary directory |
-| AvatarKit unit 🟡 | `Packages/AvatarKit/Tests` | `swift test` on the Mac | Pose maths, mirroring, Performer cue→pose, motion-set completeness, catalog lookups |
+| AvatarKit unit | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, under a second) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules, labels from the package catalog |
 | UI smoke 🟡 | `BeatBauUITests` | before release | build → play → Jetzt du! → relaunch restores |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
 
@@ -361,7 +345,9 @@ stubs for input and mocks for side effects, never mock value types.
 | 2026-11 | `SWIFT_DEFAULT_ACTOR_ISOLATION` removed; `@MainActor` explicit | 🟢 Accepted |
 | 2026-11 | Mirror implemented once, as a pose transform | 🟢 Accepted (moves into AvatarKit) |
 | 2026-12-07 | Bundle ID `com.getbetter.guide.BeatBau` is final | 🟢 Accepted |
-| 2026-12-07 | Avatar decoupled into AvatarKit; app ↔ avatar contract is `StageCue` | 🟡 Proposed |
+| 2026-12-07 | Avatar decoupled into AvatarKit; app ↔ avatar contract is `StageCue` | 🟢 Built (AV-1) |
+| 2026-12-07 | `MoveID` is a string struct, not an enum, so unknown moves survive a load and save | 🟢 Built (AV-1) |
+| 2026-12-07 | Starter avatar ID `bau`; its skins keep the old colour IDs `sunny`/`berry`/`ocean` so AV-2's migration is 1:1 | 🟢 Built (AV-1) |
 | 2026-12-07 | AvatarKit packaging: local Swift package (compiler-enforced boundary, fast `swift test`) | 🟢 Accepted |
 | 2026-12-07 | One shared humanoid rig now; other rigs later behind the same cue contract | 🟢 Accepted |
 | 2026-12-07 | The dancer (avatar + skin) belongs to the whole app, not to a routine | 🟢 Accepted |

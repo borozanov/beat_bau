@@ -15,19 +15,25 @@ Requirements: Xcode 27 (built and tested with 27.1). Deployment target is iOS 17
 From the command line:
 
 ```bash
-xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 ```
 
 Unit and integration tests:
 
 ```bash
-xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:BeatBauTests
+xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests
+```
+
+AvatarKit (the dancer module) on its own, natively on the Mac in under a second:
+
+```bash
+cd Packages/AvatarKit && swift test
 ```
 
 Fast loop without the disk-touching integration suite:
 
 ```bash
-xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:BeatBauTests -skip-testing:BeatBauTests/JSONRoutineRepositoryTests
+xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests -skip-testing:BeatBauTests/JSONRoutineRepositoryTests
 ```
 
 To see the English version on a German device (or the reverse), add the launch argument
@@ -45,18 +51,21 @@ To see the English version on a German device (or the reverse), add the launch a
 
 ## Architecture
 
+The full, maintained description is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Quick map:
+
 ```
+Packages/AvatarKit/   the dancer: moves, rig, motion, skins, AvatarView (local Swift package)
 BeatBau/
-  Models/        Pose, Limb, Move, MoveLibrary, Routine, Choreography   (pure Swift)
+  Models/        Routine, Choreography (playhead → StageCue)              (pure Swift)
   Timing/        BeatClock, PlayheadPosition, Transport + FrameTicker protocols (pure Swift)
   Audio/         SoundSynth (pure), AudioTransport (AVAudioEngine), DisplayLinkTicker
   Persistence/   RoutineRepository protocol, JSONRoutineRepository
   Store/         StudioStore (@Observable, all collaborators injected)
-  Views/         StudioView, StageView, CharacterFigure, BeatTrainView, MoveTrayView,
+  Views/         StudioView, StageView, BeatTrainView, MoveTrayView,
                  ControlsBar, NowYouView, CardDragState
   BeatBauApp     composition root: the only place real audio/disk/display-link are created
 BeatBauTests/
-  Unit/          Routine, Pose, Choreography, BeatClock, SoundSynth, StudioStore
+  Unit/          Routine, Choreography, BeatClock, SoundSynth, StudioStore
   Integration/   JSONRoutineRepository against a temporary directory
   Support/       test doubles for Transport, FrameTicker, RoutineRepository
 ```
@@ -77,11 +86,13 @@ BeatBauTests/
 
 ### Character
 
-`Pose` holds joint angles for two arms and two legs plus tilt, sway, lift and spin. Each
-move has two poses. The character hits pose B on the beat and relaxes to pose A on the
-off-beat. `CharacterFigure` is an `Animatable` view whose animatable data is the whole
-pose, so one SwiftUI spring per change interpolates every joint. The lower foot is always
-placed on the ground, which makes crouches, stomps and jumps look right without extra data.
+The dancer lives in AvatarKit. The app only sends a `StageCue` (which move, which beat,
+on- or off-beat, mirrored); AvatarKit's `Performer` picks the pose and `AvatarView` draws
+it. `Pose` holds joint angles for two arms and two legs plus tilt, sway, lift and spin. Each
+move has two keyframes: the character hits the on-beat pose on the beat and relaxes to the
+off-beat pose. The pose is the view's animatable data, so one SwiftUI spring per change
+interpolates every joint. The lower foot is always placed on the ground, which makes
+crouches, stomps and jumps look right without extra data.
 
 ## Assumptions and decisions
 

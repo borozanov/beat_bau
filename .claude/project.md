@@ -22,8 +22,9 @@ Quick map below.
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
+Packages/AvatarKit/  the dancer (moves, rig, motion, skins, AvatarView); app talks to it via StageCue
 BeatBau/
-  Models/        Pose, Limb, Move, MoveLibrary, Routine, Choreography   pure Swift, value types
+  Models/        Routine, Choreography (playhead → StageCue)              pure Swift, value types
   Timing/        BeatClock, PlayheadPosition, Transport + FrameTicker    pure Swift + protocols
   Audio/         SoundSynth (pure), AudioTransport, DisplayLinkTicker    I/O boundary
   Persistence/   RoutineRepository protocol, JSONRoutineRepository       I/O boundary
@@ -67,13 +68,16 @@ xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfor
 
 # Unit + integration
 xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests
+
+# AvatarKit package (Mac, fast)
+cd Packages/AvatarKit && swift test
 ```
 
 ## Roadmap (PoC → MVP)
 - **Phase 0 — Foundation:** project context ✅, bundle ID ✅, device validation of
   audio-visual sync (`docs/device-check.md`, pending). Gates the Phase 1 sync tuning.
 - **Phase 1 — Hardening + avatar decoupling**, in this order:
-  AV-1 extract AvatarKit package (no behaviour change) → AV-2 skins as data + avatar
+  AV-1 extract AvatarKit package (no behaviour change) ✅ → AV-2 skins as data + avatar
   selection out of the routine → A versioned save format + preserve unreadable files →
   B cancelled-drag cleanup → C audio interruption/route handling → D endless loop.
   Visual lead for the beat hit waits for device results.
