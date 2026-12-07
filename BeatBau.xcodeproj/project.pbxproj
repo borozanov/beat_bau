@@ -6,6 +6,10 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		40F761111DE24AEFB20B1742 /* AvatarKit in Frameworks */ = {isa = PBXBuildFile; productRef = 923C6F935B5941F38D13BD2E /* AvatarKit */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		E9DEDEC830A8F69B0096C389 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -51,6 +55,7 @@
 		E9DEDEB730A8F69A0096C389 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				40F761111DE24AEFB20B1742 /* AvatarKit in Frameworks */,
 			);
 		};
 		E9DEDEC430A8F69B0096C389 /* Frameworks */ = {
@@ -103,6 +108,9 @@
 				E9DEDEBC30A8F69A0096C389 /* BeatBau */,
 			);
 			name = BeatBau;
+			packageProductDependencies = (
+				923C6F935B5941F38D13BD2E /* AvatarKit */,
+			);
 			productName = BeatBau;
 			productReference = E9DEDEBA30A8F69A0096C389 /* BeatBau.app */;
 			productType = "com.apple.product-type.application";
@@ -182,6 +190,9 @@
 			);
 			mainGroup = E9DEDEB130A8F69A0096C389;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				9DDB280346944143824A5119 /* XCLocalSwiftPackageReference "Packages/AvatarKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E9DEDEBB30A8F69A0096C389 /* Products */;
 			projectDirPath = "";
@@ -547,6 +558,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		9DDB280346944143824A5119 /* XCLocalSwiftPackageReference "Packages/AvatarKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/AvatarKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		923C6F935B5941F38D13BD2E /* AvatarKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AvatarKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E9DEDEB230A8F69A0096C389 /* Project object */;
 	validationLevel = 1;
