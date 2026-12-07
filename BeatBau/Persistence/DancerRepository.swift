@@ -42,9 +42,18 @@ struct JSONDancerRepository: DancerRepository {
     static let defaultFileURL = URL.applicationSupportDirectory.appending(path: "dancer.json")
 
     let fileURL: URL
+    var now: @Sendable () -> Date = { Date() }
 
+    /// - Throws: `UnreadableFileKept` after setting an unreadable file aside, so the next
+    ///   save starts a new file instead of overwriting it.
     func load() throws -> DancerSelection? {
-        try FileStorage.read(fileURL).map(DancerFileCodec.decode)
+        guard let data = try FileStorage.read(fileURL) else { return nil }
+        do {
+            return try DancerFileCodec.decode(data)
+        } catch {
+            let keptAs = try FileStorage.setAside(fileURL, at: now())
+            throw UnreadableFileKept(keptAs: keptAs, reason: SetAsideReason(error))
+        }
     }
 
     func save(_ dancer: DancerSelection) throws {

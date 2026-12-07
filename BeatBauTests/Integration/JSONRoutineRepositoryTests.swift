@@ -12,12 +12,18 @@ extension Tag {
 /// Real repository against a real, throwaway directory.
 @Suite(.tags(.integration))
 struct JSONRoutineRepositoryTests {
+    private static let fixedNow = Date(timeIntervalSince1970: 1_796_675_400) // 2026-12-07 20:30:00 UTC
+    private static let damaged = Data("not json".utf8)
+
     private let directory: URL
     private let repository: JSONRoutineRepository
 
     init() {
         directory = FileManager.default.temporaryDirectory.appending(path: "BeatBauTests-\(UUID().uuidString)")
-        repository = JSONRoutineRepository(fileURL: directory.appending(path: "nested/routine.json"))
+        repository = JSONRoutineRepository(
+            fileURL: directory.appending(path: "nested/routine.json"),
+            now: { Self.fixedNow }
+        )
     }
 
     private func cleanUp() throws {
@@ -51,18 +57,47 @@ struct JSONRoutineRepositoryTests {
         #expect(loaded == routine)
     }
 
-    @Test func test_load_whenFileIsCorrupt_throws() throws {
+    private func writeDamagedFile() throws {
+        try FileStorage.write(Self.damaged, to: repository.fileURL)
+    }
+
+    @Test func test_load_whenFileIsDamaged_throwsWhereItWasKept() throws {
         // Arrange
         defer { try? cleanUp() }
-        try FileManager.default.createDirectory(
-            at: repository.fileURL.deletingLastPathComponent(),
-            withIntermediateDirectories: true
+        try writeDamagedFile()
+        let expected = UnreadableFileKept(
+            keptAs: repository.fileURL.deletingLastPathComponent().appending(path: "routine.unreadable-20261207T203000Z.json"),
+            reason: .damaged
         )
-        try Data("not json".utf8).write(to: repository.fileURL)
 
         // Act / Assert
-        #expect(throws: DecodingError.self) {
+        #expect(throws: expected) {
             try repository.load()
         }
+    }
+
+    @Test func test_load_whenFileIsDamaged_keepsOriginalBytes() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        try writeDamagedFile()
+
+        // Act
+        let error = #expect(throws: UnreadableFileKept.self) { try repository.load() }
+
+        // Assert
+        #expect(try error.map { try Data(contentsOf: $0.keptAs) } == Self.damaged)
+    }
+
+    @Test func test_save_afterDamagedFileWasKept_leavesKeptFileUntouched() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        try writeDamagedFile()
+        let error = #expect(throws: UnreadableFileKept.self) { try repository.load() }
+
+        // Act
+        try repository.save(Routine())
+
+        // Assert
+        #expect(try error.map { try Data(contentsOf: $0.keptAs) } == Self.damaged)
     }
 }

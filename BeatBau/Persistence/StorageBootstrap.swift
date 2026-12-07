@@ -82,33 +82,13 @@ struct StorageBootstrap {
         for action in actions {
             switch action {
             case let .setAside(file, reason):
-                let source = url(for: file)
-                let destination = Self.asideURL(for: source, at: now()) { FileManager.default.fileExists(atPath: $0.path) }
-                try FileManager.default.moveItem(at: source, to: destination)
+                let destination = try FileStorage.setAside(url(for: file), at: now())
                 Logger(subsystem: "BeatBau", category: "StorageBootstrap")
                     .error("Kept an unreadable file (\(String(describing: reason))) as \(destination.lastPathComponent); starting fresh.")
             case let .write(file, data):
                 try FileStorage.write(data, to: url(for: file))
             }
         }
-    }
-
-    /// Where an unreadable file is kept: `routine.unreadable-20261207T203000Z.json`,
-    /// with `-2`, `-3`, … appended if that name is taken.
-    static func asideURL(for url: URL, at date: Date, exists: (URL) -> Bool) -> URL {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(identifier: "UTC")
-        formatter.dateFormat = "yyyyMMdd'T'HHmmss'Z'"
-        let stem = "\(url.deletingPathExtension().lastPathComponent).unreadable-\(formatter.string(from: date))"
-        let directory = url.deletingLastPathComponent()
-        var candidate = directory.appending(path: "\(stem).\(url.pathExtension)")
-        var counter = 2
-        while exists(candidate) {
-            candidate = directory.appending(path: "\(stem)-\(counter).\(url.pathExtension)")
-            counter += 1
-        }
-        return candidate
     }
 
     private func url(for file: StoredFile) -> URL {

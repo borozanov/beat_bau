@@ -333,9 +333,10 @@ launch; planning again after applying yields nothing (both are tested).
 
 **Unknown move IDs** are kept as-is and round-tripped (§4.6).
 
-**Known limits.** The bootstrap guards launch only. If a file became unreadable while the
-app is running, or the bootstrap itself fails (an I/O error, which is logged), a store that
-can't load starts fresh and its next autosave replaces that file.
+**After launch.** The repositories apply the same rule: a file that can't be read when a store
+loads it is set aside first (`UnreadableFileKept` is thrown, the store logs it and starts fresh),
+so a later autosave never overwrites it. The only remaining risk is the rename itself failing
+(an I/O error), which is logged.
 
 🟡 **Ownership** (Phase 2): earned progress in its own local file; purchases from StoreKit (§5).
 

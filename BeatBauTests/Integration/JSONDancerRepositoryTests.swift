@@ -43,4 +43,18 @@ struct JSONDancerRepositoryTests {
         // Assert
         #expect(loaded == dancer)
     }
+
+    @Test func test_load_whenFileIsDamaged_keepsOriginalBytesAside() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        let damaged = Data("{ half a dancer".utf8)
+        try FileStorage.write(damaged, to: repository.fileURL)
+
+        // Act
+        let error = #expect(throws: UnreadableFileKept.self) { try repository.load() }
+
+        // Assert
+        #expect(try error.map { try Data(contentsOf: $0.keptAs) } == damaged)
+    }
 }
+

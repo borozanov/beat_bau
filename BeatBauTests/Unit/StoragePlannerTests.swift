@@ -180,7 +180,7 @@ struct AsideURLTests {
 
     @Test func test_asideURL_whenNameIsFree_usesUTCTimestamp() {
         // Arrange / Act
-        let aside = StorageBootstrap.asideURL(for: Self.url, at: Self.date) { _ in false }
+        let aside = FileStorage.asideURL(for: Self.url, at: Self.date) { _ in false }
 
         // Assert
         #expect(aside.path == "/data/routine.unreadable-20261207T203000Z.json")
@@ -191,7 +191,7 @@ struct AsideURLTests {
         let taken = "/data/routine.unreadable-20261207T203000Z.json"
 
         // Act
-        let aside = StorageBootstrap.asideURL(for: Self.url, at: Self.date) { $0.path == taken }
+        let aside = FileStorage.asideURL(for: Self.url, at: Self.date) { $0.path == taken }
 
         // Assert
         #expect(aside.path == "/data/routine.unreadable-20261207T203000Z-2.json")
