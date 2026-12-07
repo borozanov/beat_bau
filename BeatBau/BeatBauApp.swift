@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 
 /// Composition root: the only place where the real audio, disk and display-link
@@ -5,14 +6,27 @@ import SwiftUI
 @main
 struct BeatBauApp: App {
     @Environment(\.scenePhase) private var scenePhase
-    @State private var store = StudioStore(
-        transport: AudioTransport(),
-        repository: JSONRoutineRepository(fileURL: JSONRoutineRepository.defaultFileURL),
-        ticker: DisplayLinkTicker()
-    )
-    @State private var dancerStore = DancerStore(
-        repository: JSONDancerRepository(fileURL: JSONDancerRepository.defaultFileURL)
-    )
+    @State private var store: StudioStore
+    @State private var dancerStore: DancerStore
+
+    init() {
+        let routineURL = JSONRoutineRepository.defaultFileURL
+        let dancerURL = JSONDancerRepository.defaultFileURL
+        do {
+            try StorageBootstrap(routineURL: routineURL, dancerURL: dancerURL).run()
+        } catch {
+            Logger(subsystem: "BeatBau", category: "BeatBauApp")
+                .error("Could not migrate saved files; they are left as they were: \(error)")
+        }
+        _store = State(initialValue: StudioStore(
+            transport: AudioTransport(),
+            repository: JSONRoutineRepository(fileURL: routineURL),
+            ticker: DisplayLinkTicker()
+        ))
+        _dancerStore = State(initialValue: DancerStore(
+            repository: JSONDancerRepository(fileURL: dancerURL)
+        ))
+    }
 
     var body: some Scene {
         WindowGroup {

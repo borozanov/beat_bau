@@ -18,7 +18,7 @@ struct StudioStoreTests {
 
     @Test func test_init_whenRoutineWasSaved_restoresIt() throws {
         // Arrange
-        var saved = Routine(repeatCount: .twice, isMirrored: true, hasCountIn: false, characterColor: .berry)
+        var saved = Routine(repeatCount: .twice, isMirrored: true, hasCountIn: false)
         try saved.place(.stomp, at: 4)
         repository.stored = saved
 

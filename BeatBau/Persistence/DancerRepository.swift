@@ -21,8 +21,14 @@ enum DancerFileCodec {
     }
 
     static func encode(_ dancer: DancerSelection) throws -> Data {
-        try JSONEncoder().encode(FileV1(schemaVersion: currentVersion, avatar: dancer.avatar, skin: dancer.skin))
+        try encoder.encode(FileV1(schemaVersion: currentVersion, avatar: dancer.avatar, skin: dancer.skin))
     }
+
+    private static let encoder: JSONEncoder = {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return encoder
+    }()
 
     static func decode(_ data: Data) throws -> DancerSelection {
         let version = try SchemaVersionProbe.version(of: data)

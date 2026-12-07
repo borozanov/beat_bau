@@ -14,10 +14,10 @@ struct JSONRoutineRepository: RoutineRepository {
     let fileURL: URL
 
     func load() throws -> Routine? {
-        try FileStorage.read(fileURL).map { try JSONDecoder().decode(Routine.self, from: $0) }
+        try FileStorage.read(fileURL).map { try RoutineFileCodec.decode($0).routine }
     }
 
     func save(_ routine: Routine) throws {
-        try FileStorage.write(try JSONEncoder().encode(routine), to: fileURL)
+        try FileStorage.write(try RoutineFileCodec.encode(routine), to: fileURL)
     }
 }

@@ -1,0 +1,95 @@
+import AvatarKit
+import Foundation
+import Testing
+@testable import BeatBau
+
+struct RoutineFileCodecTests {
+    private static let legacyFile = Data("""
+    {"slots":["jump",null,null,null,null,null,null,"clap"],"repeatCount":2,"isMirrored":true,"hasCountIn":false,"characterColor":"ocean"}
+    """.utf8)
+
+    private static func routine() throws -> Routine {
+        var routine = Routine(repeatCount: .twice, isMirrored: true, hasCountIn: false)
+        try routine.place(.jump, at: 0)
+        try routine.place(.clap, at: 7)
+        return routine
+    }
+
+    @Test func test_decode_whenEncodedRoutine_returnsSameRoutine() throws {
+        // Arrange
+        let routine = try Self.routine()
+
+        // Act
+        let contents = try RoutineFileCodec.decode(try RoutineFileCodec.encode(routine))
+
+        // Assert
+        #expect(contents == RoutineFileContents(routine: routine, version: 1, legacySkin: nil))
+    }
+
+    @Test func test_encode_whenRoutine_writesVersionOneWithoutColour() throws {
+        // Arrange
+        let routine = Routine()
+
+        // Act
+        let json = try JSONSerialization.jsonObject(with: try RoutineFileCodec.encode(routine)) as? [String: Any]
+
+        // Assert
+        let inner = json?["routine"] as? [String: Any]
+        #expect(json?["schemaVersion"] as? Int == 1 && inner?.keys.sorted() == ["hasCountIn", "isMirrored", "repeatCount", "slots"])
+    }
+
+    @Test func test_decode_whenLegacyFile_returnsRoutine() throws {
+        // Arrange / Act
+        let contents = try RoutineFileCodec.decode(Self.legacyFile)
+
+        // Assert
+        #expect(contents.routine == (try Self.routine()))
+    }
+
+    @Test func test_decode_whenLegacyFileHasColour_returnsItAsSkin() throws {
+        // Arrange / Act
+        let contents = try RoutineFileCodec.decode(Self.legacyFile)
+
+        // Assert
+        #expect(contents.legacySkin == .ocean)
+    }
+
+    @Test func test_decode_whenLegacyFile_needsMigration() throws {
+        // Arrange / Act
+        let contents = try RoutineFileCodec.decode(Self.legacyFile)
+
+        // Assert
+        #expect(contents.needsMigration)
+    }
+
+    @Test func test_decode_whenLegacyFileHasNoColour_returnsNoSkin() throws {
+        // Arrange
+        let data = Data(#"{"slots":[null,null,null,null,null,null,null,null],"repeatCount":1,"isMirrored":false,"hasCountIn":true}"#.utf8)
+
+        // Act
+        let contents = try RoutineFileCodec.decode(data)
+
+        // Assert
+        #expect(contents.legacySkin == nil)
+    }
+
+    @Test func test_decode_whenFileIsFromNewerVersion_throwsUnsupportedVersion() {
+        // Arrange
+        let data = Data(#"{"schemaVersion":2,"routine":{}}"#.utf8)
+
+        // Act / Assert
+        #expect(throws: FileFormatError.unsupportedVersion(found: 2, newestSupported: 1)) {
+            try RoutineFileCodec.decode(data)
+        }
+    }
+
+    @Test func test_decode_whenFileIsNotJSON_throws() {
+        // Arrange
+        let data = Data("not json".utf8)
+
+        // Act / Assert
+        #expect(throws: DecodingError.self) {
+            try RoutineFileCodec.decode(data)
+        }
+    }
+}

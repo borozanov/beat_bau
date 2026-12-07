@@ -106,7 +106,7 @@ struct RoutineTests {
 
     @Test func test_codable_whenRoundTripped_returnsEqualRoutine() throws {
         // Arrange
-        var routine = Routine(repeatCount: .fourTimes, isMirrored: true, hasCountIn: false, characterColor: .ocean)
+        var routine = Routine(repeatCount: .fourTimes, isMirrored: true, hasCountIn: false)
         try routine.place(.shake, at: 7)
 
         // Act
@@ -120,7 +120,7 @@ struct RoutineTests {
     @Test func test_codable_whenSlotHasUnknownMove_keepsItThroughRoundTrip() throws {
         // Arrange
         let json = Data("""
-        {"slots":["moonwalk",null,null,null,null,null,null,"clap"],"repeatCount":1,"isMirrored":false,"hasCountIn":true,"characterColor":"sunny"}
+        {"slots":["moonwalk",null,null,null,null,null,null,"clap"],"repeatCount":1,"isMirrored":false,"hasCountIn":true}
         """.utf8)
 
         // Act
@@ -134,7 +134,7 @@ struct RoutineTests {
     @Test func test_decode_whenSlotCountIsWrong_throws() {
         // Arrange
         let json = Data("""
-        {"slots":[null,"clap"],"repeatCount":1,"isMirrored":false,"hasCountIn":true,"characterColor":"sunny"}
+        {"slots":[null,"clap"],"repeatCount":1,"isMirrored":false,"hasCountIn":true}
         """.utf8)
 
         // Act / Assert
