@@ -11,7 +11,7 @@
 > - **Severity:** `medium` (can lose a child's work or break a planned step) · `low` · `test` (test quality).
 > - Architecture decisions live in `docs/ARCHITECTURE.md` §12, not here.
 >
-> Last updated: 2026-12-07 (I-012 resolved: cancelled drags)
+> Last updated: 2026-12-07 (I-013 resolved: audio interruptions and route changes)
 
 ## Overview
 
@@ -29,6 +29,7 @@
 | I-010 | test | done | Tests | A damaged dancer file is only tested at the planner level, not on disk | Review AV-2 (T2) |
 | I-011 | low | done | Repo | `xcuserdata/…/xcschememanagement.plist` is tracked and changes on every Xcode run | Noticed during AV-1 |
 | I-012 | low | done | Studio | A drag the system cancels leaves the floating card on screen | README known limitations (Phase 1 B) |
+| I-013 | medium | done | Audio | Unplugging headphones moves the music to the loudspeaker; an audio reset leaves the app silent | Phase 1 C |
 
 ---
 
@@ -113,4 +114,10 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Where:** `BeatBau/Views/CardDragState.swift`.
 - **Scenario:** a system gesture, an alert or going to the background mid-drag. `onEnded` never runs, so the floating card, the faded slot and the hover highlight stayed until the next drag.
 - **Not verifiable in the simulator:** it can't cancel a touch. README device check 11 covers it on a real device.
+
+### I-013 · medium · done — Unplugging headphones moves the music to the loudspeaker; an audio reset leaves the app silent
+- **Resolution (done, `b3b7c9a`):** `AudioTransport` handles the system's audio notifications through a pure `AudioSessionEvent` and its response policy: stop on interruption, output lost or configuration change; rebuild the engine and player on a media services reset; never resume by itself. 17 unit tests.
+- **Where:** `BeatBau/Audio/AudioTransport.swift`, `BeatBau/Audio/AudioSessionEvent.swift`.
+- **Scenario:** headphones were unplugged mid-routine and the engine kept playing out of the speaker. After a media services reset, the engine and player objects were invalid and playback failed until the app relaunched.
+- **Not verifiable in the simulator:** it can't produce these events. README device check 5 covers them.
 
