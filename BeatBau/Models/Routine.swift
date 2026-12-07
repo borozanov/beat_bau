@@ -11,6 +11,16 @@ enum RepeatCount: Int, Codable, CaseIterable, Sendable {
     case twice = 2
     case fourTimes = 4
 
+    /// What a value this app version doesn't know (from a newer version) is read as.
+    static let unknownValueDefault = RepeatCount.once
+
+    /// Lenient on purpose: an unknown repeat count must not make the whole routine unreadable
+    /// (docs/ARCHITECTURE.md §9, "Evolving a saved format").
+    init(from decoder: any Decoder) throws {
+        let rawValue = try decoder.singleValueContainer().decode(Int.self)
+        self = RepeatCount(rawValue: rawValue) ?? Self.unknownValueDefault
+    }
+
     var next: RepeatCount {
         switch self {
         case .once: .twice

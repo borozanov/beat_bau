@@ -52,7 +52,8 @@ BeatBauTests/
    Kids Category rules apply.
 5. **Never lose a child's work.** Routine edits autosave; a card is never deleted as a side
    effect (moving onto an occupied slot swaps). Persisted formats need a migration path
-   before they change.
+   before they change; follow "Evolving a saved format" in `docs/ARCHITECTURE.md` §9
+   (for example, new enum cases decode leniently).
 6. **Text is minimal.** Only move labels and "Jetzt du!" are visible text; everything else is
    an icon with a localized VoiceOver label in `Localizable.xcstrings` (de + en).
 7. **Touch targets ≥ 60 pt.**

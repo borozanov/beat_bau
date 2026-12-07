@@ -131,6 +131,44 @@ struct RoutineTests {
         #expect(roundTripped.move(at: 0) == MoveID(rawValue: "moonwalk"))
     }
 
+    @Test func test_decode_whenRepeatCountIsUnknown_readsItAsOnce() throws {
+        // Arrange
+        let json = Data("""
+        {"slots":[null,null,null,null,null,null,null,null],"repeatCount":0,"isMirrored":false,"hasCountIn":true}
+        """.utf8)
+
+        // Act
+        let routine = try JSONDecoder().decode(Routine.self, from: json)
+
+        // Assert
+        #expect(routine.repeatCount == .once)
+    }
+
+    @Test func test_decode_whenRepeatCountIsUnknown_keepsCards() throws {
+        // Arrange
+        let json = Data("""
+        {"slots":["clap",null,null,null,null,null,null,"jump"],"repeatCount":99,"isMirrored":false,"hasCountIn":true}
+        """.utf8)
+
+        // Act
+        let routine = try JSONDecoder().decode(Routine.self, from: json)
+
+        // Assert
+        #expect(routine.slots == [.clap, nil, nil, nil, nil, nil, nil, .jump])
+    }
+
+    @Test func test_decode_whenRepeatCountIsNotANumber_throws() {
+        // Arrange
+        let json = Data("""
+        {"slots":[null,null,null,null,null,null,null,null],"repeatCount":"lots","isMirrored":false,"hasCountIn":true}
+        """.utf8)
+
+        // Act / Assert
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(Routine.self, from: json)
+        }
+    }
+
     @Test func test_decode_whenSlotCountIsWrong_throws() {
         // Arrange
         let json = Data("""

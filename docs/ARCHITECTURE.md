@@ -334,6 +334,18 @@ launch; planning again after applying yields nothing (both are tested).
 
 **Unknown move IDs** are kept as-is and round-tripped (§4.6).
 
+**Evolving a saved format.** A file written by a newer build must never cost an older build
+the child's cards (testers switch between TestFlight builds). So:
+
+| Change | Rule |
+|---|---|
+| New optional field | Decode with `decodeIfPresent` and a default. No version bump. |
+| New case in a saved enum | The enum decodes leniently: an unknown value becomes a documented default (`RepeatCount` → ×1). Identifiers (`MoveID`, `AvatarID`, `SkinID`) are string structs and already survive unknown values. |
+| Renamed, removed or re-meant field | Bump `schemaVersion`, and teach the codec to read the old version and the planner to migrate it (with tests, like v0 → v1). |
+
+An older build that reads a lenient default and then saves loses only that one value
+(for example ∞ becomes ×1), never the routine.
+
 **After launch.** The repositories apply the same rule: a file that can't be read when a store
 loads it is set aside first (`UnreadableFileKept` is thrown, the store logs it and starts fresh),
 so a later autosave never overwrites it. The only remaining risk is the rename itself failing
