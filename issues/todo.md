@@ -11,7 +11,7 @@
 > - **Severity:** `medium` (can lose a child's work or break a planned step) · `low` · `test` (test quality).
 > - Architecture decisions live in `docs/ARCHITECTURE.md` §12, not here.
 >
-> Last updated: 2026-12-07 (I-001 to I-011 resolved)
+> Last updated: 2026-12-07 (I-012 resolved: cancelled drags)
 
 ## Overview
 
@@ -28,6 +28,7 @@
 | I-009 | test | done | Tests | Two `#expect`s combine several checks with `&&` | Review AV-2 (T1) |
 | I-010 | test | done | Tests | A damaged dancer file is only tested at the planner level, not on disk | Review AV-2 (T2) |
 | I-011 | low | done | Repo | `xcuserdata/…/xcschememanagement.plist` is tracked and changes on every Xcode run | Noticed during AV-1 |
+| I-012 | low | done | Studio | A drag the system cancels leaves the floating card on screen | README known limitations (Phase 1 B) |
 
 ---
 
@@ -102,3 +103,14 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Where:** `BeatBau.xcodeproj/xcuserdata/vasil.xcuserdatad/xcschemes/xcschememanagement.plist`, committed in the initial commit even though `.gitignore` lists `xcuserdata/`.
 - **Effect:** it shows as modified after every Xcode run and is noise in a public repo.
 - **Fix:** `git rm --cached` the file (it stays on disk) in a housekeeping commit.
+
+---
+
+## Phase 1 hardening
+
+### I-012 · low · done — A drag the system cancels leaves the floating card on screen
+- **Resolution (done, `8dec389`):** a `@GestureState` flag (SwiftUI resets it on cancel) calls `CardDragState.cancel(move:origin:)`, which ends only that card's drag. Covered by 6 unit tests in `CardDragStateTests`.
+- **Where:** `BeatBau/Views/CardDragState.swift`.
+- **Scenario:** a system gesture, an alert or going to the background mid-drag. `onEnded` never runs, so the floating card, the faded slot and the hover highlight stayed until the next drag.
+- **Not verifiable in the simulator:** it can't cancel a touch. README device check 11 covers it on a real device.
+
