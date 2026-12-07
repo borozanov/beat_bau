@@ -379,6 +379,7 @@ so a later autosave never overwrites it. The only remaining risk is the rename i
 | AvatarKit unit | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, under a second) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules, labels from the package catalog |
 | UI smoke 🟡 | `BeatBauUITests` | before release | build → play → Jetzt du! → relaunch restores |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
+| CI | `.github/workflows/ci.yml` (`xcode-27` runner, Xcode 27.2) | every pull request and push to `main` | AvatarKit `swift test`, plus app unit + integration tests on iPhone 18 Pro / iOS 27.2 |
 
 Rules: Swift Testing, AAA, one behavior per test, `test_<method>_<condition>_<outcome>`,
 stubs for input and mocks for side effects, never mock value types.

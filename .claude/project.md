@@ -77,6 +77,12 @@ xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfor
 cd Packages/AvatarKit && swift test
 ```
 
+## CI
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: AvatarKit
+`swift test` and the app's unit + integration tests, on the `xcode-27` runner with Xcode 27.2
+and the iPhone 18 Pro (iOS 27.2) simulator. When the local Xcode changes, update `XCODE_APP`
+there in the same commit. Actions are pinned to commit SHAs; keep it that way.
+
 ## Roadmap (PoC → MVP)
 - **Phase 0 — Foundation:** project context ✅, bundle ID ✅, device validation of
   audio-visual sync (`docs/device-check.md`, pending). Gates the Phase 1 sync tuning.
