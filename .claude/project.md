@@ -15,6 +15,10 @@ Current stage: moving from proof of concept to MVP (see "Roadmap" below).
   (tests: `.BeatBauTests`, `.BeatBauUITests`). Do not change it.
 
 ## Architecture
+**Canonical description: `docs/ARCHITECTURE.md`.** It's a kept document: any change to module
+boundaries, dependency rules, persisted formats or timing updates it in the same commit.
+Quick map below.
+
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
@@ -56,20 +60,25 @@ Run from the repository root (`BeatBau/`).
 
 ```bash
 # Build
-xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 
 # Fast unit tests (no disk)
-xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:BeatBauTests -skip-testing:BeatBauTests/JSONRoutineRepositoryTests
+xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests -skip-testing:BeatBauTests/JSONRoutineRepositoryTests
 
 # Unit + integration
-xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:BeatBauTests
+xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests
 ```
 
 ## Roadmap (PoC → MVP)
 - **Phase 0 — Foundation:** project context ✅, bundle ID ✅, device validation of
   audio-visual sync (`docs/device-check.md`, pending). Gates the Phase 1 sync tuning.
-- **Phase 1 — Hardening:** audio interruption/route handling, persisted schema versioning
-  + migration, cancelled-drag cleanup, endless loop mode, visual lead for the beat hit.
+- **Phase 1 — Hardening + avatar decoupling**, in this order:
+  AV-1 extract AvatarKit package (no behaviour change) → AV-2 skins as data + avatar
+  selection out of the routine → A versioned save format + preserve unreadable files →
+  B cancelled-drag cleanup → C audio interruption/route handling → D endless loop.
+  Visual lead for the beat hit waits for device results.
+- **Phase 2 also gets:** avatar behaviours (idle, count-in, celebrate), keyframe tracks
+  beyond A/B, a second avatar/skins as content.
 - **Phase 2 — MVP features:** scope pending (multiple routines, tracks, more moves, art).
 - **Phase 3 — Release:** privacy manifest, parental gate, accessibility, localization,
   icon, UI smoke tests, TestFlight.
