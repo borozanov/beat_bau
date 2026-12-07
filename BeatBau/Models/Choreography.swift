@@ -2,7 +2,7 @@ import AvatarKit
 import Foundation
 
 /// Maps a playhead position onto what is happening musically. How the dancer looks
-/// is AvatarKit's job; this only says which move, which beat and whether to mirror.
+/// is AvatarKit's job; this only says which move and which beat.
 extension Routine {
     /// The move that belongs to a playhead position. Count-in and empty slots have none.
     func move(at position: PlayheadPosition?) -> MoveID? {
@@ -21,7 +21,6 @@ extension Routine {
                 move: move(at: position.count),
                 beat: position.absoluteBeat,
                 isOffBeat: position.isOffBeat,
-                isMirrored: false,
                 beatDuration: beatDuration
             ))
         }

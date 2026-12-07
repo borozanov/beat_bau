@@ -24,7 +24,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 | **One clock** | The audio sample clock is the only source of musical time. Every visual is derived from it. No `Timer`s, no second clock. |
 | **Pure core, thin I/O edges** | Models, timing math, synthesis and choreography are pure value types. Audio, disk and display-link live behind protocols at the edge. |
 | **Composition root** | `BeatBauApp` is the only place concrete I/O types are created. Everything else receives them as protocols. |
-| **The app speaks music; the avatar speaks motion** | The app says *what* is happening musically ("move X on beat 3, off-beat, mirrored"). The avatar module decides *how* it looks. 🟢 |
+| **The app speaks music; the avatar speaks motion** | The app says *what* is happening musically ("move X on beat 3, off-beat"). The avatar module decides *how* it looks. 🟢 |
 | **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. 🟢 |
 | **Unidirectional flow** | Views send intents to a store. The store changes value-type state. Views re-render from that state. |
 
@@ -88,7 +88,7 @@ AvatarKit owns **everything about how the dancer looks and moves**:
 - **Move vocabulary:** which moves exist, plus the card metadata the app shows (emoji, label, tint).
   Moves are either **core** (every avatar dances them) or **special** (owned by one avatar,
   each with a core **fallback**). See §4.7.
-- **Rigs:** the body's joint model (`Pose`, `Limb`) and its geometry (skeleton proportions). Mirroring is a rig operation.
+- **Rigs:** the body's joint model (`Pose`, `Limb`) and its geometry (skeleton proportions). Mirroring is a rig operation, used to define sided moves (for example wave right = wave left mirrored).
 - **Motion:** how each avatar performs each move (two keyframes today; longer keyframe
   tracks 🟡 Phase 2), and behaviors outside the dance 🟡 Phase 2: idle, count-in anticipation,
   finished/celebrate.
@@ -123,7 +123,7 @@ public struct MoveCatalog {          // a value, so it can be injected; tests bu
 public enum StageCue: Equatable, Sendable {
     case idle
     case countIn(beat: Int, beatDuration: Duration)
-    case dance(DanceBeat)   // move: MoveID?, beat, isOffBeat, isMirrored, beatDuration
+    case dance(DanceBeat)   // move: MoveID?, beat, isOffBeat, beatDuration
     // `.finished` (celebrate) is added with the Phase 2 behaviors.
 }
 

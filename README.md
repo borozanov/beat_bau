@@ -96,7 +96,7 @@ BeatBauTests/
 ### Character
 
 The dancer lives in AvatarKit. The app only sends a `StageCue` (which move, which beat,
-on- or off-beat, mirrored); AvatarKit's `Performer` picks the pose and `AvatarView` draws
+on- or off-beat); AvatarKit's `Performer` picks the pose and `AvatarView` draws
 it. `Pose` holds joint angles for two arms and two legs plus tilt, sway, lift and spin. Each
 move has two keyframes: the character hits the on-beat pose on the beat and relaxes to the
 off-beat pose. The pose is the view's animatable data, so one SwiftUI spring per change

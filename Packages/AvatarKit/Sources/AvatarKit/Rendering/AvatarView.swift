@@ -29,7 +29,7 @@ public struct AvatarView: View {
     AvatarView(
         avatar: .bau,
         skin: .berry,
-        cue: .dance(DanceBeat(move: .jump, beat: 0, isOffBeat: false, isMirrored: false, beatDuration: .milliseconds(600)))
+        cue: .dance(DanceBeat(move: .jump, beat: 0, isOffBeat: false, beatDuration: .milliseconds(600)))
     )
     .padding()
 }

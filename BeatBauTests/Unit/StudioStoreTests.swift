@@ -349,7 +349,7 @@ struct StudioStoreTests {
 
         // Assert
         #expect(store.stageCue == .dance(DanceBeat(
-            move: .jump, beat: BeatClock.countInBeatCount, isOffBeat: false, isMirrored: false,
+            move: .jump, beat: BeatClock.countInBeatCount, isOffBeat: false,
             beatDuration: StudioStore.beatDuration
         )))
     }
