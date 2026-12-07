@@ -78,4 +78,36 @@ struct StorageBootstrapTests {
         // Assert
         #expect(!FileManager.default.fileExists(atPath: directory.path))
     }
+
+    @Test func test_run_whenRoutineIsDamaged_keepsOriginalBytesAside() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        let damaged = Data("{ half a routine".utf8)
+        try FileStorage.write(damaged, to: bootstrap.routineURL)
+
+        // Act
+        try bootstrap.run()
+
+        // Assert
+        let kept = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("routine.unreadable-") }
+            .map { try Data(contentsOf: $0) }
+        #expect(kept == [damaged])
+    }
+
+    @Test func test_run_whenRoutineIsDamaged_nextSaveDoesNotTouchKeptFile() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        let damaged = Data("{ half a routine".utf8)
+        try FileStorage.write(damaged, to: bootstrap.routineURL)
+        try bootstrap.run()
+
+        // Act
+        try JSONRoutineRepository(fileURL: bootstrap.routineURL).save(Routine())
+
+        // Assert
+        let names = try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
+        #expect(names.count == 2 && names.first == "routine.json" && names.last?.hasPrefix("routine.unreadable-") == true)
+    }
 }
+

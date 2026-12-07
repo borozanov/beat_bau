@@ -101,4 +101,88 @@ struct StoragePlannerTests {
         // Assert
         #expect(actions == [.write(.routine, try Self.migratedRoutine())])
     }
+
+    // MARK: - Unreadable files are kept, never overwritten
+
+    private static let garbage = Data("not json".utf8)
+
+    @Test func test_plan_whenRoutineIsDamaged_setsItAside() throws {
+        // Arrange / Act
+        let actions = try StoragePlanner.plan(routine: Self.garbage, dancer: try Self.dancer(.ocean))
+
+        // Assert
+        #expect(actions == [.setAside(.routine)])
+    }
+
+    @Test func test_plan_whenRoutineIsFromNewerVersion_setsItAside() throws {
+        // Arrange
+        let newer = Data(#"{"schemaVersion":2,"routine":{}}"#.utf8)
+
+        // Act
+        let actions = try StoragePlanner.plan(routine: newer, dancer: nil)
+
+        // Assert
+        #expect(actions == [.setAside(.routine)])
+    }
+
+    @Test func test_plan_whenDancerIsDamaged_setsItAside() throws {
+        // Arrange / Act
+        let actions = try StoragePlanner.plan(routine: try Self.migratedRoutine(), dancer: Self.garbage)
+
+        // Assert
+        #expect(actions == [.setAside(.dancer)])
+    }
+
+    @Test func test_plan_whenDancerIsDamagedAndRoutineIsLegacy_setsAsideThenMigratesColour() throws {
+        // Arrange / Act
+        let actions = try StoragePlanner.plan(routine: Self.legacyRoutine, dancer: Self.garbage)
+
+        // Assert
+        #expect(actions == [
+            .setAside(.dancer),
+            .write(.dancer, try Self.dancer(.berry)),
+            .write(.routine, try Self.migratedRoutine()),
+        ])
+    }
+
+    @Test func test_plan_whenRunAgainAfterSettingAside_doesNothing() throws {
+        // Arrange
+        var files: [StoredFile: Data] = [.routine: Self.garbage, .dancer: Self.garbage]
+        for action in try StoragePlanner.plan(routine: files[.routine], dancer: files[.dancer]) {
+            switch action {
+            case let .setAside(file): files[file] = nil
+            case let .write(file, data): files[file] = data
+            }
+        }
+
+        // Act
+        let secondRun = try StoragePlanner.plan(routine: files[.routine], dancer: files[.dancer])
+
+        // Assert
+        #expect(secondRun.isEmpty)
+    }
+}
+
+struct AsideURLTests {
+    private static let url = URL(filePath: "/data/routine.json")
+    private static let date = Date(timeIntervalSince1970: 1_796_675_400) // 2026-12-07 20:30:00 UTC
+
+    @Test func test_asideURL_whenNameIsFree_usesUTCTimestamp() {
+        // Arrange / Act
+        let aside = StorageBootstrap.asideURL(for: Self.url, at: Self.date) { _ in false }
+
+        // Assert
+        #expect(aside.path == "/data/routine.unreadable-20261207T203000Z.json")
+    }
+
+    @Test func test_asideURL_whenNameIsTaken_appendsCounter() {
+        // Arrange
+        let taken = "/data/routine.unreadable-20261207T203000Z.json"
+
+        // Act
+        let aside = StorageBootstrap.asideURL(for: Self.url, at: Self.date) { $0.path == taken }
+
+        // Assert
+        #expect(aside.path == "/data/routine.unreadable-20261207T203000Z-2.json")
+    }
 }
