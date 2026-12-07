@@ -13,7 +13,8 @@ struct StorageBootstrapTests {
         directory = FileManager.default.temporaryDirectory.appending(path: "BeatBauTests-\(UUID().uuidString)")
         bootstrap = StorageBootstrap(
             routineURL: directory.appending(path: "routine.json"),
-            dancerURL: directory.appending(path: "dancer.json")
+            dancerURL: directory.appending(path: "dancer.json"),
+            now: { Date(timeIntervalSince1970: 1_796_675_400) } // 2026-12-07 20:30:00 UTC
         )
     }
 
@@ -106,8 +107,34 @@ struct StorageBootstrapTests {
         try JSONRoutineRepository(fileURL: bootstrap.routineURL).save(Routine())
 
         // Assert
-        let names = try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
-        #expect(names.count == 2 && names.first == "routine.json" && names.last?.hasPrefix("routine.unreadable-") == true)
+        let kept = try Data(contentsOf: directory.appending(path: "routine.unreadable-20261207T203000Z.json"))
+        #expect(kept == damaged)
+    }
+
+    @Test func test_run_whenDancerIsDamaged_keepsOriginalBytesAside() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        let damaged = Data("{ half a dancer".utf8)
+        try FileStorage.write(damaged, to: bootstrap.dancerURL)
+
+        // Act
+        try bootstrap.run()
+
+        // Assert
+        let kept = try Data(contentsOf: directory.appending(path: "dancer.unreadable-20261207T203000Z.json"))
+        #expect(kept == damaged)
+    }
+
+    @Test func test_run_whenDancerIsDamaged_leavesNoCurrentDancerFile() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        try FileStorage.write(Data("{ half a dancer".utf8), to: bootstrap.dancerURL)
+
+        // Act
+        try bootstrap.run()
+
+        // Assert
+        #expect(try JSONDancerRepository(fileURL: bootstrap.dancerURL).load() == nil)
     }
 
     @Test func test_run_whenNoRoutineButReadableKeptCopy_restoresIt() throws {
