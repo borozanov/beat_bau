@@ -5,8 +5,8 @@ import AVFoundation
 enum AudioSessionEvent: Equatable, Sendable {
     /// A phone call, Siri, an alarm, … took the audio. The system has stopped the engine.
     case interruptionBegan
-    /// The interruption is over. BeatBau never resumes by itself: music must not start by
-    /// surprise after a call, so the child presses play again.
+    /// The interruption is over. BeatBau gets ready again in the background but never resumes
+    /// by itself: music must not start by surprise after a call, so the child presses play.
     case interruptionEnded(shouldResume: Bool)
     /// The device that was playing went away, for example headphones were unplugged.
     /// Without action the engine keeps playing, out of the loudspeaker.
@@ -53,10 +53,14 @@ enum AudioSessionEvent: Equatable, Sendable {
     /// What `AudioTransport` does about the event.
     var response: AudioSessionResponse {
         switch self {
-        case .interruptionBegan, .outputDeviceLost, .engineConfigurationChanged:
+        case .interruptionBegan, .outputDeviceLost:
             .stopPlayback
-        case .interruptionEnded, .otherRouteChange:
+        case .interruptionEnded:
+            .prepareAgain
+        case .otherRouteChange:
             .ignore
+        case .engineConfigurationChanged:
+            .stopAndPrepareAgain
         case .mediaServicesReset:
             .rebuildEngine
         }
@@ -64,10 +68,17 @@ enum AudioSessionEvent: Equatable, Sendable {
 }
 
 /// How the transport reacts to an audio session event.
+///
+/// "Prepare again" re-activates the session and restarts the engine in the background, so the
+/// next tap on play doesn't have to wait for the audio hardware. It never starts playback.
 enum AudioSessionResponse: Equatable, Sendable {
     case ignore
     /// Stop the player. The store notices on its next frame and shows the play button.
     case stopPlayback
-    /// Stop, and replace the engine and player before the next play.
+    /// Get the audio ready again in the background.
+    case prepareAgain
+    /// Stop, then get the audio ready again in the background.
+    case stopAndPrepareAgain
+    /// Stop, replace the engine and player, then get the audio ready again in the background.
     case rebuildEngine
 }

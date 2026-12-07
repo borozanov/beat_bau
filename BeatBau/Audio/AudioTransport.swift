@@ -4,6 +4,8 @@ import os
 enum AudioTransportError: Error {
     case formatUnavailable
     case bufferAllocationFailed
+    /// The system reported that the session could not be activated, without an error.
+    case sessionNotActivated
 }
 
 /// Plays the generated music through `AVAudioEngine`.
@@ -60,8 +62,9 @@ final class AudioTransport: Transport {
         return Int64(frame.rounded(.down))
     }
 
-    func prepare() {
+    func prepare() async {
         do {
+            try await Self.activateSession()
             try startEngineIfNeeded()
         } catch {
             logger.error("Could not warm up audio: \(error)")
@@ -70,6 +73,13 @@ final class AudioTransport: Transport {
 
     func start(clock: BeatClock) throws {
         let buffers = try buffers(for: clock)
+        if !engine.isRunning {
+            // Normally `prepare()` has already done this in the background. This only happens if
+            // play is tapped before that finished; it is logged so device tests can spot it.
+            logger.notice("Audio wasn't ready yet; activating the session on the main thread.")
+            try session.setCategory(.playback, mode: .default)
+            try session.setActive(true)
+        }
         try startEngineIfNeeded()
         player.stop()
         if clock.countInBeats > 0 {
@@ -94,12 +104,38 @@ final class AudioTransport: Transport {
             break
         case .stopPlayback:
             player.stop()
+        case .prepareAgain:
+            prepareInBackground()
+        case .stopAndPrepareAgain:
+            player.stop()
+            prepareInBackground()
         case .rebuildEngine:
             player.stop()
             engine.stop()
             engine = AVAudioEngine()
             player = AVAudioPlayerNode()
             isPlayerAttached = false
+            prepareInBackground()
+        }
+    }
+
+    private func prepareInBackground() {
+        Task { await prepare() }
+    }
+
+    /// Sets the category and activates the session. Activation blocks while the system routes
+    /// audio (longer with Bluetooth, or when other audio has to stop), so it runs off the main
+    /// actor: with the asynchronous API on iOS 27, on a background thread before that.
+    @concurrent
+    private nonisolated static func activateSession() async throws {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playback, mode: .default)
+        if #available(iOS 27.0, *) {
+            guard try await session.activate(options: []) else {
+                throw AudioTransportError.sessionNotActivated
+            }
+        } else {
+            try session.setActive(true)
         }
     }
 
@@ -132,8 +168,8 @@ final class AudioTransport: Transport {
             isPlayerAttached = true
         }
         guard !engine.isRunning else { return }
-        try session.setCategory(.playback, mode: .default)
-        try session.setActive(true)
+        // The session is already active here (see `prepare()` and `start(clock:)`), so starting
+        // the engine doesn't activate it implicitly on the main thread.
         // Connecting on every start also restores the graph after a configuration change.
         engine.connect(player, to: engine.mainMixerNode, format: format)
         engine.prepare()

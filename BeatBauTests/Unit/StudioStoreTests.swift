@@ -188,6 +188,17 @@ struct StudioStoreTests {
 
     // MARK: - Playback
 
+    @Test func test_prepareAudio_whenCalled_preparesTransport() async {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        await store.prepareAudio()
+
+        // Assert
+        #expect(transport.prepareCount == 1)
+    }
+
     @Test func test_play_whenStarted_alwaysCountsIn() {
         // Arrange
         let store = makeStore()

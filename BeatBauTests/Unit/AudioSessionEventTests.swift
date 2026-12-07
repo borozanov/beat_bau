@@ -103,11 +103,11 @@ struct AudioSessionEventTests {
 
     @Test(arguments: [
         (AudioSessionEvent.interruptionBegan, AudioSessionResponse.stopPlayback),
-        (.interruptionEnded(shouldResume: true), .ignore),
-        (.interruptionEnded(shouldResume: false), .ignore),
+        (.interruptionEnded(shouldResume: true), .prepareAgain),
+        (.interruptionEnded(shouldResume: false), .prepareAgain),
         (.outputDeviceLost, .stopPlayback),
         (.otherRouteChange, .ignore),
-        (.engineConfigurationChanged, .stopPlayback),
+        (.engineConfigurationChanged, .stopAndPrepareAgain),
         (.mediaServicesReset, .rebuildEngine),
     ])
     func test_response_forEachEvent_matchesPolicy(event: AudioSessionEvent, expected: AudioSessionResponse) {

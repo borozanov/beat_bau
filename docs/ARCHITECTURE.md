@@ -298,11 +298,17 @@ notifications. A pure `AudioSessionEvent` reads each one, and its `response` dec
 | Event | Response |
 |---|---|
 | Interruption began (call, Siri, alarm) | Stop playback |
-| Interruption ended | Nothing. BeatBau never resumes by itself; the child presses play |
+| Interruption ended | Get ready again in the background. BeatBau never resumes by itself; the child presses play |
 | Output device lost (headphones unplugged) | Stop playback, so the music doesn't jump to the loudspeaker |
 | Other route change (headphones plugged in, …) | Nothing; playback continues |
-| Engine configuration change | Stop playback; the next play reconnects the graph |
-| Media services reset | Stop, and replace the engine and player before the next play |
+| Engine configuration change | Stop playback, then get ready again in the background |
+| Media services reset | Stop, replace the engine and player, then get ready again in the background |
+
+**The session is never activated on the main thread in normal use.** Activation blocks while
+the system routes audio (longer with Bluetooth), so `prepare()` (at launch and after the events
+above) runs it off the main actor: the asynchronous `activate(options:)` on iOS 27, a background
+thread before that. Only if play is tapped before that finished does `start(clock:)` activate
+on the main thread, and it logs that so device tests can spot it.
 
 Stopping the player is all the store needs: `isPlaying` turns false and its next frame stops
 playback, exactly as at the end of a routine.
