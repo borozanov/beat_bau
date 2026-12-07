@@ -291,6 +291,22 @@ Designed now only so that Phase 1 formats don't block it.
 - Lit slot, avatar cue and the Jetzt du! card are all derived from that one position.
 - **Tempo rule:** `44_100 × 60 / BPM` must be a whole number, so there's no rounding drift.
 
+**What the system does to audio.** `AudioTransport` listens for the system's audio
+notifications. A pure `AudioSessionEvent` reads each one, and its `response` decides what happens
+(unit-tested for every case):
+
+| Event | Response |
+|---|---|
+| Interruption began (call, Siri, alarm) | Stop playback |
+| Interruption ended | Nothing. BeatBau never resumes by itself; the child presses play |
+| Output device lost (headphones unplugged) | Stop playback, so the music doesn't jump to the loudspeaker |
+| Other route change (headphones plugged in, …) | Nothing; playback continues |
+| Engine configuration change | Stop playback; the next play reconnects the graph |
+| Media services reset | Stop, and replace the engine and player before the next play |
+
+Stopping the player is all the store needs: `isPlaying` turns false and its next frame stops
+playback, exactly as at the end of a routine.
+
 ## 8. 🟢 State and data flow
 
 ```
