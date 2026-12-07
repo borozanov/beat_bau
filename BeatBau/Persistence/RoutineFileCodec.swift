@@ -46,7 +46,8 @@ enum RoutineFileCodec {
             let file = try JSONDecoder().decode(FileV1.self, from: data)
             return RoutineFileContents(routine: file.routine, version: currentVersion, legacySkin: nil)
         case let version?:
-            throw FileFormatError.unsupportedVersion(found: version, newestSupported: currentVersion)
+            try FileFormatError.check(version, newestSupported: currentVersion)
+            throw FileFormatError.invalidVersion(found: version)
         }
     }
 

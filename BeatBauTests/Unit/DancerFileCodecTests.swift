@@ -31,7 +31,7 @@ struct DancerFileCodecTests {
         let data = Data(#"{"schemaVersion":2,"avatar":"bau","skin":"berry"}"#.utf8)
 
         // Act / Assert
-        #expect(throws: FileFormatError.unsupportedVersion(found: 2, newestSupported: 1)) {
+        #expect(throws: FileFormatError.newerVersion(found: 2, newestSupported: 1)) {
             try DancerFileCodec.decode(data)
         }
     }
@@ -42,6 +42,16 @@ struct DancerFileCodecTests {
 
         // Act / Assert
         #expect(throws: DecodingError.self) {
+            try DancerFileCodec.decode(data)
+        }
+    }
+
+    @Test func test_decode_whenFileHasNoVersion_throwsInvalidVersion() {
+        // Arrange
+        let data = Data(#"{"avatar":"bau","skin":"berry"}"#.utf8)
+
+        // Act / Assert
+        #expect(throws: FileFormatError.invalidVersion(found: nil)) {
             try DancerFileCodec.decode(data)
         }
     }

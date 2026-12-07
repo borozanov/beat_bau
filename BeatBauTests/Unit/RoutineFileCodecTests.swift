@@ -78,7 +78,7 @@ struct RoutineFileCodecTests {
         let data = Data(#"{"schemaVersion":2,"routine":{}}"#.utf8)
 
         // Act / Assert
-        #expect(throws: FileFormatError.unsupportedVersion(found: 2, newestSupported: 1)) {
+        #expect(throws: FileFormatError.newerVersion(found: 2, newestSupported: 1)) {
             try RoutineFileCodec.decode(data)
         }
     }
@@ -89,6 +89,16 @@ struct RoutineFileCodecTests {
 
         // Act / Assert
         #expect(throws: DecodingError.self) {
+            try RoutineFileCodec.decode(data)
+        }
+    }
+
+    @Test func test_decode_whenVersionIsZero_throwsInvalidVersion() {
+        // Arrange
+        let data = Data(#"{"schemaVersion":0,"routine":{}}"#.utf8)
+
+        // Act / Assert
+        #expect(throws: FileFormatError.invalidVersion(found: 0)) {
             try RoutineFileCodec.decode(data)
         }
     }

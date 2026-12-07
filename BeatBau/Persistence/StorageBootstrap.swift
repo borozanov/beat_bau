@@ -8,10 +8,26 @@ enum StoredFile: Equatable, Sendable {
     case dancer
 }
 
+/// Why a file was set aside, so the log says what happened.
+enum SetAsideReason: Equatable, Sendable {
+    case newerVersion(found: Int)
+    case invalidVersion(found: Int?)
+    /// Not valid JSON, or not the shape its version promises.
+    case damaged
+
+    init(_ error: any Error) {
+        switch error as? FileFormatError {
+        case let .newerVersion(found, _)?: self = .newerVersion(found: found)
+        case let .invalidVersion(found)?: self = .invalidVersion(found: found)
+        case nil: self = .damaged
+        }
+    }
+}
+
 /// One change to the files on disk.
 enum StorageAction: Equatable, Sendable {
     /// Rename a file this app version can't read, so it is kept and never overwritten.
-    case setAside(StoredFile)
+    case setAside(StoredFile, SetAsideReason)
     case write(StoredFile, Data)
 }
 
@@ -31,12 +47,12 @@ enum StoragePlanner {
         var actions: [StorageAction] = []
 
         let routine = routineData.map { data in Result { try RoutineFileCodec.decode(data) } }
-        if case .failure = routine {
-            actions.append(.setAside(.routine))
+        if case let .failure(error) = routine {
+            actions.append(.setAside(.routine, SetAsideReason(error)))
         }
         let dancer = dancerData.map { data in Result { try DancerFileCodec.decode(data) } }
-        if case .failure = dancer {
-            actions.append(.setAside(.dancer))
+        if case let .failure(error) = dancer {
+            actions.append(.setAside(.dancer, SetAsideReason(error)))
         }
 
         guard case let .success(contents)? = routine, contents.needsMigration else { return actions }
@@ -65,12 +81,12 @@ struct StorageBootstrap {
         )
         for action in actions {
             switch action {
-            case let .setAside(file):
+            case let .setAside(file, reason):
                 let source = url(for: file)
                 let destination = Self.asideURL(for: source, at: now()) { FileManager.default.fileExists(atPath: $0.path) }
                 try FileManager.default.moveItem(at: source, to: destination)
                 Logger(subsystem: "BeatBau", category: "StorageBootstrap")
-                    .error("Kept an unreadable file as \(destination.lastPathComponent); starting fresh.")
+                    .error("Kept an unreadable file (\(String(describing: reason))) as \(destination.lastPathComponent); starting fresh.")
             case let .write(file, data):
                 try FileStorage.write(data, to: url(for: file))
             }

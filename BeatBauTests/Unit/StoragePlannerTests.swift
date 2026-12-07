@@ -111,7 +111,7 @@ struct StoragePlannerTests {
         let actions = try StoragePlanner.plan(routine: Self.garbage, dancer: try Self.dancer(.ocean))
 
         // Assert
-        #expect(actions == [.setAside(.routine)])
+        #expect(actions == [.setAside(.routine, .damaged)])
     }
 
     @Test func test_plan_whenRoutineIsFromNewerVersion_setsItAside() throws {
@@ -122,7 +122,18 @@ struct StoragePlannerTests {
         let actions = try StoragePlanner.plan(routine: newer, dancer: nil)
 
         // Assert
-        #expect(actions == [.setAside(.routine)])
+        #expect(actions == [.setAside(.routine, .newerVersion(found: 2))])
+    }
+
+    @Test func test_plan_whenDancerHasInvalidVersion_setsItAsideWithThatReason() throws {
+        // Arrange
+        let invalid = Data(#"{"schemaVersion":-1,"avatar":"bau","skin":"berry"}"#.utf8)
+
+        // Act
+        let actions = try StoragePlanner.plan(routine: nil, dancer: invalid)
+
+        // Assert
+        #expect(actions == [.setAside(.dancer, .invalidVersion(found: -1))])
     }
 
     @Test func test_plan_whenDancerIsDamaged_setsItAside() throws {
@@ -130,7 +141,7 @@ struct StoragePlannerTests {
         let actions = try StoragePlanner.plan(routine: try Self.migratedRoutine(), dancer: Self.garbage)
 
         // Assert
-        #expect(actions == [.setAside(.dancer)])
+        #expect(actions == [.setAside(.dancer, .damaged)])
     }
 
     @Test func test_plan_whenDancerIsDamagedAndRoutineIsLegacy_setsAsideThenMigratesColour() throws {
@@ -139,7 +150,7 @@ struct StoragePlannerTests {
 
         // Assert
         #expect(actions == [
-            .setAside(.dancer),
+            .setAside(.dancer, .damaged),
             .write(.dancer, try Self.dancer(.berry)),
             .write(.routine, try Self.migratedRoutine()),
         ])
@@ -150,7 +161,7 @@ struct StoragePlannerTests {
         var files: [StoredFile: Data] = [.routine: Self.garbage, .dancer: Self.garbage]
         for action in try StoragePlanner.plan(routine: files[.routine], dancer: files[.dancer]) {
             switch action {
-            case let .setAside(file): files[file] = nil
+            case let .setAside(file, _): files[file] = nil
             case let .write(file, data): files[file] = data
             }
         }

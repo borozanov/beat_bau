@@ -3,7 +3,18 @@ import Foundation
 /// Why a saved file can't be read by this app version.
 enum FileFormatError: Error, Equatable {
     /// The file was written by a newer app version.
-    case unsupportedVersion(found: Int, newestSupported: Int)
+    case newerVersion(found: Int, newestSupported: Int)
+    /// A version no app version writes: missing where one is required, zero or negative.
+    case invalidVersion(found: Int?)
+
+    /// Checks a file's version against the newest one this app version reads.
+    /// Versions below `newestSupported` must be handled by the codec before calling this.
+    static func check(_ version: Int?, newestSupported: Int) throws {
+        guard let version, version > 0 else { throw invalidVersion(found: version) }
+        guard version <= newestSupported else {
+            throw newerVersion(found: version, newestSupported: newestSupported)
+        }
+    }
 }
 
 /// Reads only the `schemaVersion` of a saved file, so a codec can pick the right format.

@@ -31,10 +31,7 @@ enum DancerFileCodec {
     }()
 
     static func decode(_ data: Data) throws -> DancerSelection {
-        let version = try SchemaVersionProbe.version(of: data)
-        guard version == currentVersion else {
-            throw FileFormatError.unsupportedVersion(found: version ?? 0, newestSupported: currentVersion)
-        }
+        try FileFormatError.check(try SchemaVersionProbe.version(of: data), newestSupported: currentVersion)
         let file = try JSONDecoder().decode(FileV1.self, from: data)
         return DancerSelection(avatar: file.avatar, skin: file.skin)
     }
