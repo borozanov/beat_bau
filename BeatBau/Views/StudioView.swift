@@ -4,6 +4,7 @@ import SwiftUI
 /// The main screen: stage on top, then controls, the beat train and the card tray.
 struct StudioView: View {
     let store: StudioStore
+    let dancerStore: DancerStore
 
     @State private var dragState = CardDragState()
     @State private var isNowYouPresented = false
@@ -54,7 +55,7 @@ struct StudioView: View {
     }
 
     private var stage: some View {
-        StageView(store: store) {
+        StageView(store: store, dancerStore: dancerStore) {
             isNowYouPresented = true
         }
     }
@@ -62,7 +63,7 @@ struct StudioView: View {
     private func board(columns: Int) -> some View {
         VStack(spacing: Self.padding) {
             BeatTrainView(store: store, dragState: dragState, columns: columns)
-            MoveTrayView(store: store, dragState: dragState, columns: columns)
+            MoveTrayView(store: store, dancer: dancerStore.dancer.avatar, dragState: dragState, columns: columns)
                 .padding(.horizontal, Theme.spacing)
         }
     }
@@ -88,6 +89,7 @@ struct StudioView: View {
             transport: AudioTransport(),
             repository: JSONRoutineRepository(fileURL: JSONRoutineRepository.defaultFileURL),
             ticker: DisplayLinkTicker()
-        )
+        ),
+        dancerStore: DancerStore(repository: JSONDancerRepository(fileURL: JSONDancerRepository.defaultFileURL))
     )
 }

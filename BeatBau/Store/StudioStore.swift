@@ -16,8 +16,6 @@ enum DragOrigin: Equatable, Sendable {
 final class StudioStore {
     static let tempoBPM = 100.0
     static let beatDuration = Duration.seconds(60 / tempoBPM)
-    /// The child's dancer. Fixed to the starter avatar until the dancer becomes app state (AV-2).
-    static let dancer = AvatarID.bau
 
     private(set) var routine: Routine
     /// The musical position that is audible right now; `nil` while stopped.
@@ -53,19 +51,9 @@ final class StudioStore {
 
     // MARK: - Derived state
 
-    /// The cards the tray offers: core moves plus the dancer's own special moves.
-    var trayMoves: [MoveInfo] {
-        catalog.trayMoves(for: Self.dancer)
-    }
-
-    /// The skins the dancer can wear, in picker order.
-    var skins: [SkinInfo] {
-        AvatarCatalog.info(for: Self.dancer)?.skins ?? []
-    }
-
-    /// The skin the dancer is wearing.
-    var currentSkin: SkinID {
-        routine.characterColor.skin
+    /// The cards the tray offers: core moves plus the given dancer's own special moves.
+    func trayMoves(for dancer: AvatarID) -> [MoveInfo] {
+        catalog.trayMoves(for: dancer)
     }
 
     /// The card for a move; a "?" card for a move this app version doesn't know.
@@ -126,15 +114,6 @@ final class StudioStore {
 
     func toggleCountIn() {
         edit { $0.hasCountIn.toggle() }
-    }
-
-    /// Dresses the dancer in a skin. A skin the routine can't store yet is ignored.
-    func setSkin(_ skin: SkinID) {
-        guard let color = CharacterColor(rawValue: skin.rawValue) else {
-            logger.error("Ignoring unknown skin \(skin.rawValue)")
-            return
-        }
-        edit { $0.characterColor = color }
     }
 
     // MARK: - Playback

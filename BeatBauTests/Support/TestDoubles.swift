@@ -68,3 +68,21 @@ final class RepositoryDouble: RoutineRepository {
         saved.append(routine)
     }
 }
+
+/// In-memory dancer repository that returns a canned dancer and records every save.
+final class DancerRepositoryDouble: DancerRepository {
+    var stored: DancerSelection?
+    var loadError: (any Error)?
+    var saveError: (any Error)?
+    private(set) var saved: [DancerSelection] = []
+
+    func load() throws -> DancerSelection? {
+        if let loadError { throw loadError }
+        return stored
+    }
+
+    func save(_ dancer: DancerSelection) throws {
+        if let saveError { throw saveError }
+        saved.append(dancer)
+    }
+}
