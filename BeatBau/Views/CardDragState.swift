@@ -37,6 +37,13 @@ final class CardDragState {
         return slot(at: location)
     }
 
+    /// Ends a drag that never finished, for example when a system gesture took over.
+    /// Only that card's drag is ended; another finger's drag keeps going.
+    func cancel(move: MoveID, origin: DragOrigin) {
+        guard session?.move == move, session?.origin == origin else { return }
+        session = nil
+    }
+
     func isDragging(fromSlot index: Int) -> Bool {
         session?.origin == .slot(index)
     }
@@ -47,26 +54,43 @@ final class CardDragState {
 }
 
 /// Lets a card be picked up immediately (no long-press) and dropped on a slot.
+///
+/// `onEnded` is not called when the system cancels a drag (a system gesture, an alert, the
+/// app going to the background). SwiftUI does reset `@GestureState` in that case, so its
+/// reset is what ends a cancelled drag. On a normal release `finish` has usually already
+/// ended the session and `cancel` does nothing; if SwiftUI resets first, `finish` still
+/// returns the slot under the finger, so the order doesn't matter.
 private struct CardDragModifier: ViewModifier {
     let move: MoveID
     let origin: DragOrigin
     let dragState: CardDragState
     let store: StudioStore
 
+    @GestureState private var isPressed = false
+
     func body(content: Content) -> some View {
-        content.gesture(
-            DragGesture(
-                minimumDistance: CardDragState.minimumDistance,
-                coordinateSpace: .named(CardDragState.coordinateSpace)
+        content
+            .gesture(
+                DragGesture(
+                    minimumDistance: CardDragState.minimumDistance,
+                    coordinateSpace: .named(CardDragState.coordinateSpace)
+                )
+                .updating($isPressed) { _, isPressed, _ in
+                    isPressed = true
+                }
+                .onChanged { value in
+                    dragState.update(move: move, origin: origin, location: value.location)
+                }
+                .onEnded { value in
+                    let target = dragState.finish(at: value.location)
+                    store.drop(move, from: origin, onSlot: target)
+                }
             )
-            .onChanged { value in
-                dragState.update(move: move, origin: origin, location: value.location)
+            .onChange(of: isPressed) { _, isPressed in
+                if !isPressed {
+                    dragState.cancel(move: move, origin: origin)
+                }
             }
-            .onEnded { value in
-                let target = dragState.finish(at: value.location)
-                store.drop(move, from: origin, onSlot: target)
-            }
-        )
     }
 }
 

@@ -141,8 +141,6 @@ crouches, stomps and jumps look right without extra data.
   frame by frame, not by a two-minute listening test.
 - **Audio interruptions** (phone call, headphones unplugged) stop playback; the child
   presses play again. Playback does not resume by itself.
-- **A cancelled drag** (for example a system gesture taking over mid-drag) can leave the
-  floating card on screen until the next drag.
 - **Spin** turns one full circle on the beat and back on the off-beat.
 - **Character art** is placeholder shapes; card pictures are emoji.
 - **Not verified on physical devices.** Everything below still needs a real device.
