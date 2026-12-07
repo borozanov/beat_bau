@@ -1,7 +1,7 @@
 import AvatarKit
 import Foundation
 import Testing
-@testable import BeatBau
+@testable import BeatBauCore
 
 /// Real dancer repository against a real, throwaway directory.
 @Suite(.tags(.integration))

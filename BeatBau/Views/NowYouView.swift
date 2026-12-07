@@ -1,4 +1,5 @@
 import AvatarKit
+import BeatBauCore
 import SwiftUI
 
 /// "Jetzt du!": the child dances the routine. One huge card for the current count,

@@ -1,3 +1,4 @@
+import BeatBauCore
 import QuartzCore
 
 /// Fires once per display refresh, so the playhead is re-read from the audio clock every frame.
