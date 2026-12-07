@@ -89,9 +89,11 @@ there in the same commit. Actions are pinned to commit SHAs; keep it that way.
 - **Phase 1 — Hardening + avatar decoupling**, in this order:
   AV-1 extract AvatarKit package (no behaviour change) ✅ → AV-2 + A (built together):
   app-wide dancer, versioned save files, launch-time migration, unreadable files kept ✅ →
-  B cancelled-drag cleanup ✅ → C audio interruption/route handling ✅ → D endless loop.
+  B cancelled-drag cleanup ✅ → C audio interruption/route handling ✅ → simplified controls (repeat + play,
+  count-in always on, routine format v2) ✅ → D endless loop.
   Visual lead for the beat hit waits for device results.
-- **Phase 2 also gets:** avatar behaviours (idle, count-in, celebrate), keyframe tracks
+- **Phase 2 also gets:** sided move cards (for example wave left / wave right, built by
+  mirroring poses in AvatarKit), avatar behaviours (idle, count-in, celebrate), keyframe tracks
   beyond A/B, a second avatar/skins as content.
 - **Phase 2 — MVP features:** scope pending (multiple routines, tracks, more moves, art).
 - **Phase 3 — Release:** privacy manifest, parental gate, accessibility, localization,
