@@ -1,3 +1,4 @@
+import AvatarKit
 import Foundation
 
 /// Maps a playhead position onto what the character should be doing.

@@ -1,3 +1,4 @@
+import AvatarKit
 import Testing
 @testable import BeatBau
 

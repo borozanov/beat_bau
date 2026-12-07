@@ -1,3 +1,4 @@
+import AvatarKit
 import CoreGraphics
 import Foundation
 

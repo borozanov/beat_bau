@@ -1,3 +1,4 @@
+import AvatarKit
 import SwiftUI
 
 /// The stage: the dancing character, the colour picker and the way into "Jetzt du!".

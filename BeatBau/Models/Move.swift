@@ -1,3 +1,4 @@
+import AvatarKit
 import Foundation
 
 enum MoveID: String, Codable, CaseIterable, Sendable {

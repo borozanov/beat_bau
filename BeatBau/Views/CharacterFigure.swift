@@ -1,10 +1,5 @@
+import AvatarKit
 import SwiftUI
-
-extension Pose: VectorArithmetic {
-    mutating func scale(by rhs: Double) {
-        self = scaled(by: rhs)
-    }
-}
 
 /// The dancer, drawn from plain shapes. Because the pose is the view's animatable data,
 /// any SwiftUI animation (here a spring per beat) interpolates every joint angle.
