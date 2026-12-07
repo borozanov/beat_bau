@@ -109,5 +109,33 @@ struct StorageBootstrapTests {
         let names = try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
         #expect(names.count == 2 && names.first == "routine.json" && names.last?.hasPrefix("routine.unreadable-") == true)
     }
+
+    @Test func test_run_whenNoRoutineButReadableKeptCopy_restoresIt() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        var routine = Routine()
+        try routine.place(.wave, at: 3)
+        let keptURL = directory.appending(path: "routine.unreadable-20261207T203000Z.json")
+        try FileStorage.write(try RoutineFileCodec.encode(routine), to: keptURL)
+
+        // Act
+        try bootstrap.run()
+
+        // Assert
+        #expect(try JSONRoutineRepository(fileURL: bootstrap.routineURL).load() == routine)
+    }
+
+    @Test func test_run_whenKeptCopyIsRestored_removesItFromKeptCopies() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        let keptURL = directory.appending(path: "routine.unreadable-20261207T203000Z.json")
+        try FileStorage.write(try RoutineFileCodec.encode(Routine()), to: keptURL)
+
+        // Act
+        try bootstrap.run()
+
+        // Assert
+        #expect(!FileManager.default.fileExists(atPath: keptURL.path))
+    }
 }
 

@@ -324,6 +324,7 @@ reads a file. A pure `StoragePlanner` looks at both files' contents and returns 
 | On disk | Actions, in order |
 |---|---|
 | Damaged or newer-version file | Set it aside as `<name>.unreadable-<UTC timestamp>.json` (never overwritten; the app starts fresh) |
+| No current file of a kind (missing, or just set aside) and a kept copy this version can read | Restore the newest readable kept copy. A current file is never replaced, so if the child already started something new, the kept copy stays on disk (a future routine gallery can offer it) |
 | v0 routine, no readable dancer | Write `dancer.json` with the old colour as Bau's skin, then rewrite the routine as v1 |
 | v0 routine, dancer exists | Rewrite the routine as v1 |
 | Current files | Nothing |

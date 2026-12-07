@@ -163,6 +163,7 @@ struct StoragePlannerTests {
             switch action {
             case let .setAside(file, _): files[file] = nil
             case let .write(file, data): files[file] = data
+            case .restore: Issue.record("Nothing was kept, so nothing should be restored")
             }
         }
 
@@ -171,6 +172,139 @@ struct StoragePlannerTests {
 
         // Assert
         #expect(secondRun.isEmpty)
+    }
+}
+
+extension StoragePlannerTests {
+    // MARK: - Kept copies come back when there is no current file
+
+    private static func kept(_ name: String, _ data: Data) -> KeptFile {
+        KeptFile(name: name, data: data)
+    }
+
+    @Test func test_plan_whenNoRoutineAndReadableKeptCopy_restoresIt() throws {
+        // Arrange
+        let kept = [Self.kept("routine.unreadable-20261207T203000Z.json", try Self.migratedRoutine())]
+
+        // Act
+        let actions = try StoragePlanner.plan(routine: nil, dancer: try Self.dancer(.ocean), keptRoutines: kept)
+
+        // Assert
+        #expect(actions == [.restore(.routine, fromKept: "routine.unreadable-20261207T203000Z.json")])
+    }
+
+    @Test func test_plan_whenNewestKeptCopyIsStillUnreadable_restoresNewestReadableOne() throws {
+        // Arrange
+        let kept = [
+            Self.kept("routine.unreadable-20261208T090000Z.json", Self.garbage),
+            Self.kept("routine.unreadable-20261207T203000Z.json", try Self.migratedRoutine()),
+        ]
+
+        // Act
+        let actions = try StoragePlanner.plan(routine: nil, dancer: try Self.dancer(.ocean), keptRoutines: kept)
+
+        // Assert
+        #expect(actions == [.restore(.routine, fromKept: "routine.unreadable-20261207T203000Z.json")])
+    }
+
+    @Test func test_plan_whenCurrentRoutineExists_neverRestoresOverIt() throws {
+        // Arrange
+        let current = try RoutineFileCodec.encode(Routine())
+        let kept = [Self.kept("routine.unreadable-20261207T203000Z.json", try Self.migratedRoutine())]
+
+        // Act
+        let actions = try StoragePlanner.plan(routine: current, dancer: try Self.dancer(.ocean), keptRoutines: kept)
+
+        // Assert
+        #expect(actions.isEmpty)
+    }
+
+    @Test func test_plan_whenRoutineIsDamagedAndReadableKeptCopyExists_setsAsideThenRestores() throws {
+        // Arrange
+        let kept = [Self.kept("routine.unreadable-20261207T203000Z.json", try Self.migratedRoutine())]
+
+        // Act
+        let actions = try StoragePlanner.plan(routine: Self.garbage, dancer: try Self.dancer(.ocean), keptRoutines: kept)
+
+        // Assert
+        #expect(actions == [
+            .setAside(.routine, .damaged),
+            .restore(.routine, fromKept: "routine.unreadable-20261207T203000Z.json"),
+        ])
+    }
+
+    @Test func test_plan_whenRestoredRoutineIsLegacy_migratesIt() throws {
+        // Arrange
+        let kept = [Self.kept("routine.unreadable-20261207T203000Z.json", Self.legacyRoutine)]
+
+        // Act
+        let actions = try StoragePlanner.plan(routine: nil, dancer: nil, keptRoutines: kept)
+
+        // Assert
+        #expect(actions == [
+            .restore(.routine, fromKept: "routine.unreadable-20261207T203000Z.json"),
+            .write(.dancer, try Self.dancer(.berry)),
+            .write(.routine, try Self.migratedRoutine()),
+        ])
+    }
+
+    @Test func test_plan_whenDancerIsRestored_doesNotOverwriteItWithLegacyColour() throws {
+        // Arrange
+        let kept = [Self.kept("dancer.unreadable-20261207T203000Z.json", try Self.dancer(.ocean))]
+
+        // Act
+        let actions = try StoragePlanner.plan(routine: Self.legacyRoutine, dancer: nil, keptDancers: kept)
+
+        // Assert
+        #expect(actions == [
+            .restore(.dancer, fromKept: "dancer.unreadable-20261207T203000Z.json"),
+            .write(.routine, try Self.migratedRoutine()),
+        ])
+    }
+
+    @Test func test_plan_whenRunAgainAfterRestoring_doesNothing() throws {
+        // Arrange
+        var files: [StoredFile: Data] = [:]
+        var kept = [Self.kept("routine.unreadable-20261207T203000Z.json", Self.legacyRoutine)]
+        for action in try StoragePlanner.plan(routine: nil, dancer: nil, keptRoutines: kept) {
+            switch action {
+            case let .setAside(file, _): files[file] = nil
+            case let .write(file, data): files[file] = data
+            case let .restore(file, name):
+                files[file] = kept.first { $0.name == name }?.data
+                kept.removeAll { $0.name == name }
+            }
+        }
+
+        // Act
+        let secondRun = try StoragePlanner.plan(routine: files[.routine], dancer: files[.dancer], keptRoutines: kept)
+
+        // Assert
+        #expect(secondRun.isEmpty)
+    }
+}
+
+struct KeptNamesTests {
+    @Test func test_keptNames_whenSeveralKeptCopies_ordersNewestFirst() {
+        // Arrange
+        let names = [
+            "routine.json",
+            "routine.unreadable-20261207T203000Z.json",
+            "routine.unreadable-20261208T090000Z.json",
+            "routine.unreadable-20261207T203000Z-2.json",
+            "dancer.unreadable-20261209T000000Z.json",
+            ".DS_Store",
+        ]
+
+        // Act
+        let kept = FileStorage.keptNames(of: "routine.json", among: names)
+
+        // Assert
+        #expect(kept == [
+            "routine.unreadable-20261208T090000Z.json",
+            "routine.unreadable-20261207T203000Z-2.json",
+            "routine.unreadable-20261207T203000Z.json",
+        ])
     }
 }
 

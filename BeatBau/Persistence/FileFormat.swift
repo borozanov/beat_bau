@@ -71,6 +71,29 @@ enum FileStorage {
     }
 }
 
+extension FileStorage {
+    /// The set-aside copies of `fileName` among `names`, newest first. Names follow
+    /// `asideURL`: `routine.unreadable-<UTC timestamp>[-<n>].json`, where a higher `n` is newer
+    /// within the same second.
+    static func keptNames(of fileName: String, among names: [String]) -> [String] {
+        let stem = (fileName as NSString).deletingPathExtension
+        let fileExtension = (fileName as NSString).pathExtension
+        let prefix = "\(stem).unreadable-"
+        let suffix = ".\(fileExtension)"
+        let kept: [(name: String, timestamp: String, counter: Int)] = names.compactMap { name in
+            guard name.hasPrefix(prefix), name.hasSuffix(suffix) else { return nil }
+            let middle = name.dropFirst(prefix.count).dropLast(suffix.count)
+            let parts = middle.split(separator: "-", maxSplits: 1)
+            guard let timestamp = parts.first else { return nil }
+            let counter = parts.count == 2 ? Int(parts[1]) ?? 1 : 1
+            return (name, String(timestamp), counter)
+        }
+        return kept
+            .sorted { ($0.timestamp, $0.counter) > ($1.timestamp, $1.counter) }
+            .map(\.name)
+    }
+}
+
 /// A saved file couldn't be read. It has already been set aside, so saving again is safe.
 struct UnreadableFileKept: Error, Equatable {
     let keptAs: URL
