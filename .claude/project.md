@@ -19,6 +19,9 @@ Current stage: moving from proof of concept to MVP (see "Roadmap" below).
 boundaries, dependency rules, persisted formats or timing updates it in the same commit.
 Quick map below.
 
+**Open issues and review findings: `issues/todo.md`.** Also a kept document: new findings are
+added there, and fixing one marks it `done` with its commit.
+
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
