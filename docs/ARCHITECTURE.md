@@ -123,15 +123,19 @@ It does **not** know about routines, slots, repeats, audio, persistence or the s
 // Vocabulary — shared with the app
 public struct MoveID: RawRepresentable, Hashable, Codable, Sendable   // "clap", "jump", …
                                                                        // a struct, not an enum: unknown IDs survive decoding
-public struct MoveInfo {
-    id, icon, labelKey, tint
-    owner: AvatarID?      // nil = core move
-    fallback: MoveID?     // special moves only; always a core move
+public struct MoveInfo: Identifiable {
+    id: MoveID
+    emoji: String                    // card picture (artwork later)
+    label: LocalizedStringResource   // resolved from AvatarKit's own string catalog
+    tint: Color
+    owner: AvatarID?                 // nil = core move
+    fallback: MoveID?                // special moves only; always a core move
 }
-public enum MoveCatalog {
-    static var all: [MoveInfo]
-    static func info(_: MoveID) -> MoveInfo?          // nil for an unknown move
-    static func trayMoves(for dancer: AvatarID) -> [MoveInfo]   // core + that dancer's specials
+public struct MoveCatalog {          // a value, so it can be injected; tests build their own
+    static let standard: MoveCatalog
+    func info(_: MoveID) -> MoveInfo?                     // nil for an unknown move
+    func card(for: MoveID) -> MoveInfo                    // "?" placeholder for an unknown move
+    func trayMoves(for dancer: AvatarID) -> [MoveInfo]    // core + that dancer's specials
 }
 
 // What the app tells the avatar, derived from the audio playhead

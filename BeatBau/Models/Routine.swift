@@ -1,3 +1,4 @@
+import AvatarKit
 import Foundation
 
 enum RoutineError: Error, Equatable {

@@ -1,8 +1,9 @@
+import AvatarKit
 import SwiftUI
 
 /// A big picture card for one move.
 struct MoveCardView: View {
-    let move: Move
+    let move: MoveInfo
     var showsLabel = true
     var isSelected = false
     var emojiSize: CGFloat = Theme.emojiSize
@@ -13,7 +14,7 @@ struct MoveCardView: View {
             Text(verbatim: move.emoji)
                 .font(.system(size: emojiSize))
             if showsLabel {
-                Text(move.id.label)
+                Text(move.label)
                     .font(Theme.label(labelSize))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
@@ -22,12 +23,12 @@ struct MoveCardView: View {
         }
         .padding(4)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(move.id.tint, in: shape)
+        .background(move.tint, in: shape)
         .overlay {
             shape.strokeBorder(isSelected ? Theme.accent : .white.opacity(0.7), lineWidth: isSelected ? 5 : 2)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(move.id.label)
+        .accessibilityLabel(Text(move.label))
     }
 
     private var shape: RoundedRectangle {

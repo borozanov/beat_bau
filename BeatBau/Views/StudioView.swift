@@ -1,3 +1,4 @@
+import AvatarKit
 import SwiftUI
 
 /// The main screen: stage on top, then controls, the beat train and the card tray.
@@ -70,7 +71,7 @@ struct StudioView: View {
     @ViewBuilder
     private var floatingCard: some View {
         if let session = dragState.session {
-            MoveCardView(move: MoveLibrary.move(for: session.move), showsLabel: false, emojiSize: 44)
+            MoveCardView(move: store.card(for: session.move), showsLabel: false, emojiSize: 44)
                 .frame(width: Self.floatingCardSize, height: Self.floatingCardSize)
                 .shadow(color: .black.opacity(0.25), radius: 10, y: 6)
                 .rotationEffect(.degrees(-4))

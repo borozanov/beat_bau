@@ -6,6 +6,7 @@ import PackageDescription
 /// See docs/ARCHITECTURE.md §4.
 let package = Package(
     name: "AvatarKit",
+    defaultLocalization: "de",
     platforms: [
         .iOS(.v17),
         // Only so `swift test` runs natively on the Mac; the app ships on iOS only.
@@ -15,7 +16,7 @@ let package = Package(
         .library(name: "AvatarKit", targets: ["AvatarKit"]),
     ],
     targets: [
-        .target(name: "AvatarKit"),
+        .target(name: "AvatarKit", resources: [.process("Resources")]),
         .testTarget(name: "AvatarKitTests", dependencies: ["AvatarKit"]),
     ]
 )

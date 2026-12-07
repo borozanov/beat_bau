@@ -359,7 +359,7 @@ struct StudioStoreTests {
         store.tick()
 
         // Assert
-        #expect(store.currentPose == MoveLibrary.move(for: .jump).poseB)
+        #expect(store.currentPose == MoveLibrary.move(for: .jump)?.poseB)
     }
 
     @Test func test_upcomingPosition_whenCountingInOnEight_isFirstRoutineCount() {

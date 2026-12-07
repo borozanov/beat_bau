@@ -36,7 +36,7 @@ struct ChoreographyTests {
         let pose = routine.pose(at: position(count: 2))
 
         // Assert
-        #expect(pose == MoveLibrary.move(for: .jump).poseB)
+        #expect(pose == MoveLibrary.move(for: .jump)?.poseB)
     }
 
     @Test func test_pose_whenOnTheOffBeat_returnsPoseA() throws {
@@ -47,7 +47,7 @@ struct ChoreographyTests {
         let pose = routine.pose(at: position(count: 2, isOffBeat: true))
 
         // Assert
-        #expect(pose == MoveLibrary.move(for: .jump).poseA)
+        #expect(pose == MoveLibrary.move(for: .jump)?.poseA)
     }
 
     @Test func test_pose_whenSlotIsEmpty_returnsNeutral() throws {
@@ -80,7 +80,18 @@ struct ChoreographyTests {
         let pose = routine.pose(at: position(count: 0))
 
         // Assert
-        #expect(pose == MoveLibrary.move(for: .wave).poseB.mirrored())
+        #expect(pose == MoveLibrary.move(for: .wave)?.poseB.mirrored())
+    }
+
+    @Test func test_pose_whenMoveIsUnknown_returnsNeutral() throws {
+        // Arrange
+        let routine = try routine(with: MoveID(rawValue: "moonwalk"), at: 1)
+
+        // Act
+        let pose = routine.pose(at: position(count: 1))
+
+        // Assert
+        #expect(pose == .neutral)
     }
 
     @Test func test_moveAtPosition_whenCountingIn_returnsNil() throws {

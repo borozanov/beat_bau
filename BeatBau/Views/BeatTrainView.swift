@@ -1,3 +1,4 @@
+import AvatarKit
 import SwiftUI
 
 /// The 8-count timeline. Each slot holds at most one move card.
@@ -20,7 +21,7 @@ struct BeatTrainView: View {
     }
 
     private func slotView(_ index: Int) -> some View {
-        let move = store.routine.move(at: index).map(MoveLibrary.move(for:))
+        let move = store.routine.move(at: index).map(store.card(for:))
         let isLit = store.playhead?.section == .routine && store.playhead?.count == index
         let isHovered = dragState.hoveredSlot == index
         let shape = RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
@@ -61,7 +62,7 @@ struct BeatTrainView: View {
         .modifier(SlotDrag(move: move?.id, index: index, dragState: dragState, store: store))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("slot.count \(index + 1)"))
-        .accessibilityValue(move.map { Text($0.id.label) } ?? Text(verbatim: ""))
+        .accessibilityValue(move.map { Text($0.label) } ?? Text(verbatim: ""))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("slot-\(index + 1)")
     }

@@ -23,34 +23,6 @@ enum Theme {
     }
 }
 
-extension MoveID {
-    var label: LocalizedStringKey {
-        switch self {
-        case .clap: "move.clap"
-        case .jump: "move.jump"
-        case .spin: "move.spin"
-        case .stomp: "move.stomp"
-        case .wave: "move.wave"
-        case .sway: "move.sway"
-        case .stepTouch: "move.stepTouch"
-        case .shake: "move.shake"
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .clap: Color(red: 1.00, green: 0.80, blue: 0.36)
-        case .jump: Color(red: 0.62, green: 0.87, blue: 0.48)
-        case .spin: Color(red: 0.52, green: 0.80, blue: 0.98)
-        case .stomp: Color(red: 1.00, green: 0.66, blue: 0.55)
-        case .wave: Color(red: 0.99, green: 0.74, blue: 0.86)
-        case .sway: Color(red: 0.56, green: 0.88, blue: 0.80)
-        case .stepTouch: Color(red: 0.78, green: 0.72, blue: 0.98)
-        case .shake: Color(red: 1.00, green: 0.88, blue: 0.45)
-        }
-    }
-}
-
 extension CharacterColor {
     var body: Color {
         switch self {
