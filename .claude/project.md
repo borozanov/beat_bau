@@ -77,8 +77,8 @@ cd Packages/AvatarKit && swift test
 - **Phase 0 — Foundation:** project context ✅, bundle ID ✅, device validation of
   audio-visual sync (`docs/device-check.md`, pending). Gates the Phase 1 sync tuning.
 - **Phase 1 — Hardening + avatar decoupling**, in this order:
-  AV-1 extract AvatarKit package (no behaviour change) ✅ → AV-2 skins as data + avatar
-  selection out of the routine → A versioned save format + preserve unreadable files →
+  AV-1 extract AvatarKit package (no behaviour change) ✅ → AV-2 + A (built together):
+  app-wide dancer, versioned save files, launch-time migration, unreadable files kept ✅ →
   B cancelled-drag cleanup → C audio interruption/route handling → D endless loop.
   Visual lead for the beat hit waits for device results.
 - **Phase 2 also gets:** avatar behaviours (idle, count-in, celebrate), keyframe tracks
