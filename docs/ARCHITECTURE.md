@@ -6,7 +6,7 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-07 (AV-1: AvatarKit extracted)
+> Last updated: 2026-12-07 (AV-2 + A: app-wide dancer, versioned saves)
 
 ---
 
@@ -25,7 +25,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 | **Pure core, thin I/O edges** | Models, timing math, synthesis and choreography are pure value types. Audio, disk and display-link live behind protocols at the edge. |
 | **Composition root** | `BeatBauApp` is the only place concrete I/O types are created. Everything else receives them as protocols. |
 | **The app speaks music; the avatar speaks motion** | The app says *what* is happening musically ("move X on beat 3, off-beat, mirrored"). The avatar module decides *how* it looks. 🟢 |
-| **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. 🟡 |
+| **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. 🟢 |
 | **Unidirectional flow** | Views send intents to a store. The store changes value-type state. Views re-render from that state. |
 
 ## 3. Module map
@@ -39,17 +39,19 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 └───────────────────────────────┬──────────────────────────────────┘
                                 │ injects protocols
 ┌───────────────────────────────▼──────────────────────────────────┐
-│ Store/StudioStore  (@MainActor @Observable — single source of     │
-│   truth for routine + playback; publishes StageCue, tray, skins)  │
+│ Store/StudioStore (routine + playback; publishes StageCue, tray)  │
+│ Store/DancerStore (the app-wide dancer: avatar + skin)            │
 │ Views/  StudioView, StageView → AvatarView(avatar:skin:cue:),     │
 │         BeatTrainView, MoveTrayView, ControlsBar, NowYouView      │
 └──────┬─────────────┬───────────────┬──────────────────┬──────────┘
        │             │               │                  │
 ┌──────▼─────────┐ ┌─▼────────────┐ ┌▼───────────────┐ ┌▼────────────────────────────┐
 │ Models/        │ │ Timing/      │ │ Persistence/   │ │ AvatarKit (local Swift pkg)  │
-│ Routine (slots │ │ BeatClock    │ │ Routine-       │ │  Vocabulary: MoveID,         │
-│  of MoveID)    │ │ Transport ◇  │ │ Repository ◇   │ │   MoveCatalog, StageCue      │
-│ Choreography:  │ │ FrameTicker ◇│ │ + JSON impl    │ │  Rig: Pose, Limb, skeleton   │
+│ Routine (slots │ │ BeatClock    │ │ Routine- and   │ │  Vocabulary: MoveID,         │
+│  of MoveID)    │ │ Transport ◇  │ │ DancerRepo ◇   │ │   MoveCatalog, StageCue      │
+│ DancerSelection│ │ FrameTicker ◇│ │ file codecs,   │ │  Rig: Pose, Limb, skeleton   │
+│ Choreography:  │ │              │ │ StorageBoot-   │ │                              │
+│                │ │              │ │ strap          │ │                              │
 │  playhead →    │ └──────▲───────┘ └────────────────┘ │  Motion: MoveAnimation,      │
 │  StageCue      │        │ implements                │   MotionSet, Performer       │
 └───────┬────────┘ ┌──────┴───────┐                    │  Appearance: skins           │
@@ -61,8 +63,8 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 ◇ protocol
 ```
 
-Still to come in Phase 1: the dancer selection moves out of the routine (AV-2), and
-persistence gets a versioned format (A). See §5 and §9.
+Since AV-2 + A: the dancer is app-wide state in its own versioned file, routines are
+versioned too, and old or unreadable files are handled once at launch (§9).
 
 ### 3.2 Why the avatar moved out (AV-1, 2026-12-07)
 
@@ -73,7 +75,7 @@ Before AV-1 the avatar was tangled into the app:
 | `Models/Move.swift` | One `Move` type held card identity (`emoji`) **and** animation (`poseA`/`poseB`). `MoveLibrary` was a hard-coded `switch` over an enum. | A new avatar couldn't animate a move differently; an unknown move ID made the whole save unreadable. |
 | `Models/Choreography.swift` | `Routine.pose(at:)` turned the routine into joint angles. | The choreography model depended on one specific body. |
 | `Store/StudioStore.swift` | Published `currentPose: Pose`. | The store knew about joints. |
-| `Models/Routine.swift` | `characterColor` saved in every routine. | Appearance mixed into choreography. **Still true; AV-2 fixes it.** |
+| `Models/Routine.swift` | `characterColor` saved in every routine. | Appearance mixed into choreography. Fixed in AV-2. |
 | `Views/StageView.swift` | `beatSpring` decided how the body moves. | Animation feel was a view constant. |
 | `Views/CharacterFigure`, `CharacterSkeleton`, `Theme` | One hard-coded humanoid, colours in `Theme`. | No way to add a second avatar or skin. |
 
@@ -132,7 +134,7 @@ public struct AvatarInfo: Identifiable { id, skins: [SkinInfo] /* picker order *
 public struct SkinInfo: Identifiable { id: SkinID, label: LocalizedStringResource, swatch: Color }
 public enum AvatarCatalog { static func info(for: AvatarID) -> AvatarInfo? }   // nil = unknown avatar
 // AvatarID.bau (the starter avatar); SkinID.sunny / .berry / .ocean (Bau's skins)
-// 🟡 AV-2 adds AvatarCatalog.all and an avatar name label for the dancer picker.
+// 🟡 With the second avatar: AvatarCatalog.all and an avatar name label for a dancer picker.
 
 // Rendering
 public struct AvatarView: View { init(avatar: AvatarID, skin: SkinID, cue: StageCue) }
@@ -221,12 +223,14 @@ the **current dancer's** special moves. Special cards already in a routine from 
 stay; they can be moved or removed, but not added from the tray. Switching dancers never
 changes a routine; only how its cards are danced changes.
 
-## 5. 🟡 Dancer, ownership and unlocks (app side)
+## 5. Dancer, ownership and unlocks (app side)
 
-**The dancer belongs to the whole app**, not to a routine: one `DancerSelection { avatarID, skinID }`,
-saved in its own file (§9). Every routine is danced by it.
+🟢 **The dancer belongs to the whole app**, not to a routine: one `DancerSelection { avatar, skin }`
+held by `DancerStore` (separate from `StudioStore`) and saved in `dancer.json` (§9). Every
+routine is danced by it. On load, `resolved()` repairs what this version can't show: an
+unknown avatar becomes the starter dancer, a skin the avatar doesn't have becomes its default.
 
-**Ownership** decides which avatars (and skins) a child can pick. It is app state, not
+🟡 **Ownership** (built with the second avatar; with one avatar, "known" already means "owned") decides which avatars (and skins) a child can pick. It is app state, not
 AvatarKit state. AvatarKit only describes what exists.
 
 ```
@@ -293,34 +297,76 @@ Designed now only so that Phase 1 formats don't block it.
 View intent ─► StudioStore.edit { Routine mutation (pure, throws on invalid) } ─► autosave via RoutineRepository
                          │
                          └──► @Observable state ─► Views re-render
+
+Skin tap   ─► DancerStore.setSkin ─► autosave via DancerRepository ─► stage re-renders
 ```
 
 - `Routine` is a value type that validates its own changes (`RoutineError`).
 - A rejected change leaves state untouched and is logged.
-- Playback settings that change while playing (mirror, cards, colour) show up immediately;
+- Changes made while playing (mirror, cards, skin) show up immediately;
   repeat and count-in apply at the next play.
 
-## 9. Persistence
+## 9. 🟢 Persistence
 
-| | 🟢 Current | 🟡 Proposed |
+Everything lives in `Application Support/` on the device. Every write is atomic.
+
+| File | Format (v1) | Codec |
 |---|---|---|
-| Routine file | `Application Support/routine.json`, bare `Routine` JSON, no version | `{ "schemaVersion": 1, "routine": {…} }` via a pure `RoutineFileCodec`; v0 (current format) is migrated |
-| Unreadable file | Replaced by a fresh routine on the next edit (**data-loss risk**) | Renamed to `routine.unreadable-<ISO8601>.json` before starting fresh |
-| Unknown move IDs | 🟢 Kept as-is and round-tripped (§4.6) since AV-1 | — |
-| Appearance | `characterColor` inside each routine | `dancer.json`: `{ "schemaVersion": 1, "avatarID", "skinID" }`, one per app. The v0 migration takes the colour from the existing routine and turns it into the starter avatar's matching skin |
-| Ownership | — | Earned progress in its own local file; purchases from StoreKit (§5) |
+| `routine.json` | `{ "schemaVersion": 1, "routine": { "slots", "repeatCount", "isMirrored", "hasCountIn" } }` | `RoutineFileCodec` (also reads v0, the unversioned PoC format) |
+| `dancer.json` | `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }` | `DancerFileCodec` |
+
+Both codecs are pure and reject a file from a newer app version
+(`FileFormatError.unsupportedVersion`). JSON is written with sorted keys, so files are stable.
+
+**Launch-time bootstrap.** `StorageBootstrap` runs in the composition root before any store
+reads a file. A pure `StoragePlanner` looks at both files' contents and returns the actions:
+
+| On disk | Actions, in order |
+|---|---|
+| Damaged or newer-version file | Set it aside as `<name>.unreadable-<UTC timestamp>.json` (never overwritten; the app starts fresh) |
+| No current file of a kind (missing, or just set aside) and a kept copy this version can read | Restore the newest readable kept copy. A current file is never replaced, so if the child already started something new, the kept copy stays on disk (a future routine gallery can offer it) |
+| v0 routine, no readable dancer | Write `dancer.json` with the old colour as Bau's skin, then rewrite the routine as v1 |
+| v0 routine, dancer exists | Rewrite the routine as v1 |
+| Current files | Nothing |
+
+The dancer is written before the routine, so a stop in between is finished by the next
+launch; planning again after applying yields nothing (both are tested).
+
+**Unknown move IDs** are kept as-is and round-tripped (§4.6).
+
+**Evolving a saved format.** A file written by a newer build must never cost an older build
+the child's cards (testers switch between TestFlight builds). So:
+
+| Change | Rule |
+|---|---|
+| New optional field | Decode with `decodeIfPresent` and a default. No version bump. |
+| New case in a saved enum | The enum decodes leniently: an unknown value becomes a documented default (`RepeatCount` → ×1). Identifiers (`MoveID`, `AvatarID`, `SkinID`) are string structs and already survive unknown values. |
+| Renamed, removed or re-meant field | Bump `schemaVersion`, and teach the codec to read the old version and the planner to migrate it (with tests, like v0 → v1). |
+
+An older build that reads a lenient default and then saves loses only that one value
+(for example ∞ becomes ×1), never the routine. The same holds for the dancer: if an older
+build doesn't know the saved avatar or skin, it shows the starter (or the default skin), and
+the next skin tap saves that choice over the newer one. That is accepted; it only happens
+when going back to an older build.
+
+**After launch.** The repositories apply the same rule: a file that can't be read when a store
+loads it is set aside first (`UnreadableFileKept` is thrown, the store logs it and starts fresh),
+so a later autosave never overwrites it. The only remaining risk is the rename itself failing
+(an I/O error), which is logged.
+
+🟡 **Ownership** (Phase 2): earned progress in its own local file; purchases from StoreKit (§5).
 
 ## 10. Dependency rules
 
 | Module | May depend on | Must not depend on |
 |---|---|---|
 | AvatarKit | SwiftUI, Foundation | anything in the app |
-| Models (Routine) | AvatarKit vocabulary (`MoveID`, `StageCue`, `SkinID`) | SwiftUI, AVFoundation, Store, Views |
+| Models (Routine, DancerSelection) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups | SwiftUI, AVFoundation, Store, Views |
 | Timing | Foundation | SwiftUI, AVFoundation |
 | Audio | Timing protocols, AVFoundation | Store, Views |
-| Persistence | Models | Store, Views |
+| Persistence | Models, AvatarKit IDs | Store, Views |
 | Ownership 🟡 | AvatarKit IDs, StoreKit (purchase source only), Persistence | Store, Views |
-| Store | Models, Timing protocols, Persistence protocol, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol 🟡 | concrete Audio/Persistence/Ownership types, SwiftUI |
+| Stores (`StudioStore`, `DancerStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol 🟡 | concrete Audio/Persistence/Ownership types, SwiftUI, each other |
 | Views | Store, AvatarKit public API | concrete I/O types |
 | BeatBauApp | everything (composition root) | — |
 
@@ -328,8 +374,8 @@ View intent ─► StudioStore.edit { Routine mutation (pure, throws on invalid)
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| App unit | `BeatBauTests/Unit` | every change (fast loop) | Routine, BeatClock, SoundSynth, StudioStore with test doubles, StageCue mapping |
-| App integration | `BeatBauTests/Integration` (tag `integration`) | on demand / CI | JSON repository against a temporary directory |
+| App unit | `BeatBauTests/Unit` | every change (fast loop) | Routine, BeatClock, SoundSynth, StudioStore and DancerStore with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner |
+| App integration | `BeatBauTests/Integration` (tag `integration`) | on demand / CI | JSON repositories and the storage bootstrap (migration, setting aside) against a temporary directory |
 | AvatarKit unit | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, under a second) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules, labels from the package catalog |
 | UI smoke 🟡 | `BeatBauUITests` | before release | build → play → Jetzt du! → relaunch restores |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
@@ -356,4 +402,8 @@ stubs for input and mocks for side effects, never mock value types.
 | 2026-12-07 | Tray shows core moves + the current dancer's special moves | 🟢 Accepted |
 | 2026-12-07 | Avatars are starter, earned in the app, or bought ("super premium", parental gate) | 🟢 Accepted |
 | 2026-12-07 | Sharing is after the MVP; imports become editable copies (no read-only mode) | 🟢 Accepted |
-| 2026-12-07 | Versioned save format; unreadable files preserved | 🟡 Proposed |
+| 2026-12-07 | AV-2 and A built together: one launch-time migration serves both | 🟢 Built |
+| 2026-12-07 | `DancerStore` separate from `StudioStore` | 🟢 Built (AV-2) |
+| 2026-12-07 | Versioned save files; old formats migrated and unreadable files set aside once, at launch, by a pure planner | 🟢 Built (A) |
+| 2026-12-07 | Ownership store and avatar picker wait for the second avatar | 🟢 Accepted |
+| 2026-12-07 | CI on GitHub Actions: `xcode-27` runner pinned to Xcode 27.2, read-only token, actions pinned to commits, runs on every pull request and on `main` | 🟢 Built |

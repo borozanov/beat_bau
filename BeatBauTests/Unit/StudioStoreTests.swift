@@ -18,7 +18,7 @@ struct StudioStoreTests {
 
     @Test func test_init_whenRoutineWasSaved_restoresIt() throws {
         // Arrange
-        var saved = Routine(repeatCount: .twice, isMirrored: true, hasCountIn: false, characterColor: .berry)
+        var saved = Routine(repeatCount: .twice, isMirrored: true, hasCountIn: false)
         try saved.place(.stomp, at: 4)
         repository.stored = saved
 
@@ -194,40 +194,6 @@ struct StudioStoreTests {
         #expect(repository.saved.last?.hasCountIn == false)
     }
 
-    @Test func test_setSkin_whenSkinIsKnown_savesMatchingColor() {
-        // Arrange
-        let store = makeStore()
-
-        // Act
-        store.setSkin(.ocean)
-
-        // Assert
-        #expect(repository.saved.last?.characterColor == .ocean)
-    }
-
-    @Test func test_setSkin_whenSkinIsUnknown_doesNotSave() {
-        // Arrange
-        let store = makeStore()
-
-        // Act
-        store.setSkin(SkinID(rawValue: "plaid"))
-
-        // Assert
-        #expect(repository.saved.isEmpty)
-    }
-
-    @Test func test_currentSkin_whenRoutineWasSavedWithColor_isMatchingSkin() {
-        // Arrange
-        repository.stored = Routine(characterColor: .berry)
-        let store = makeStore()
-
-        // Act
-        let skin = store.currentSkin
-
-        // Assert
-        #expect(skin == .berry)
-    }
-
     @Test func test_toggleMirror_whenSavingFails_stillUpdatesRoutine() {
         // Arrange
         repository.saveError = StubError()
@@ -396,6 +362,17 @@ struct StudioStoreTests {
         #expect(store.stageCue == .dance(DanceBeat(
             move: .jump, beat: 0, isOffBeat: false, isMirrored: false, beatDuration: StudioStore.beatDuration
         )))
+    }
+
+    @Test func test_trayMoves_whenStarterDancer_offersEveryCoreMove() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let tray = store.trayMoves(for: .bau)
+
+        // Assert
+        #expect(tray.map(\.id) == MoveCatalog.standard.moves.filter(\.isCore).map(\.id))
     }
 
     @Test func test_upcomingPosition_whenCountingInOnEight_isFirstRoutineCount() {

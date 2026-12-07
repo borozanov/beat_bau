@@ -1,0 +1,116 @@
+# BeatBau — Issues and TODO
+
+> **This document is kept up to date.** Every finding from a review, every known defect
+> and every accepted shortcut gets an entry here. Fixing one updates its status and records
+> the commit that fixed it.
+>
+> - **IDs are permanent** (`I-001`, `I-002`, …). Never reuse or renumber one.
+> - A fix commit says `Fixes I-0xx`; the entry then records that commit (a commit can't contain
+>   its own hash, so this happens in the next commit).
+> - **Status:** `open` · `in progress` · `done` (with commit) · `won't fix` (with reason).
+> - **Severity:** `medium` (can lose a child's work or break a planned step) · `low` · `test` (test quality).
+> - Architecture decisions live in `docs/ARCHITECTURE.md` §12, not here.
+>
+> Last updated: 2026-12-07 (I-012 resolved: cancelled drags)
+
+## Overview
+
+| ID | Severity | Status | Area | Title | Source |
+|---|---|---|---|---|---|
+| I-001 | medium | done | Persistence | A new enum case in a saved type makes older builds set the whole routine aside | Review AV-2 (M1) |
+| I-002 | medium | done | Persistence | Set-aside files are never recovered, even when a later build can read them | Review AV-2 (M2) |
+| I-003 | medium | done | Persistence | A store that can't load still autosaves over the file outside the launch bootstrap | Review AV-2 (M3) |
+| I-004 | low | done | Persistence | `unsupportedVersion` is reported for versions that aren't newer | Review AV-2 (L1) |
+| I-005 | low | done | Persistence | The reason a file was set aside isn't logged | Review AV-2 (L2) |
+| I-006 | low | done | Persistence | A non-string v0 colour makes the whole v0 routine unreadable | Review AV-2 (L3) |
+| I-007 | low | done | Docs | `DancerSelection.resolved()` uses `AvatarCatalog`, which §10 doesn't allow for Models | Review AV-2 (L4) |
+| I-008 | low | won't fix | Dancer | An older build overwrites a newer build's dancer choice on the next skin tap | Review AV-2 (L5) |
+| I-009 | test | done | Tests | Two `#expect`s combine several checks with `&&` | Review AV-2 (T1) |
+| I-010 | test | done | Tests | A damaged dancer file is only tested at the planner level, not on disk | Review AV-2 (T2) |
+| I-011 | low | done | Repo | `xcuserdata/…/xcschememanagement.plist` is tracked and changes on every Xcode run | Noticed during AV-1 |
+| I-012 | low | done | Studio | A drag the system cancels leaves the floating card on screen | README known limitations (Phase 1 B) |
+
+---
+
+## Review AV-2 + A — 2026-12-07
+
+Scope: `mvp/av-1-avatarkit..mvp/av-2-dancer` (4 commits, 27 files). Nothing here breaks
+today's behaviour. Security, memory and performance: nothing found.
+
+### I-001 · medium · done — A new enum case in a saved type makes older builds set the whole routine aside
+- **Resolution (done, `d3b7190`):** `RepeatCount` decodes leniently (unknown → ×1); rule "Evolving a saved format" added to §9 and to project.md.
+- **Where:** `BeatBau/Models/Routine.swift` (`RepeatCount: Int, Codable` decodes strictly), `BeatBau/Persistence/StorageBootstrap.swift` (`StoragePlanner` sets aside anything that fails to decode).
+- **Scenario:** Step D adds `RepeatCount.endless`. A tester saves a routine with ∞, then installs an older TestFlight build. The older build can't decode the repeat count, so the launch bootstrap sets the **whole routine** aside and the child sees an empty train.
+- **Fix:** a rule in `docs/ARCHITECTURE.md` §9, plus a test: a new case in a persisted enum either bumps `schemaVersion`, or the type decodes leniently (unknown value → a documented default). Decide before step D.
+
+### I-002 · medium · done — Set-aside files are never recovered
+- **Resolution (done, `6c828c7`):** The planner restores the newest readable kept copy when there is no current file; it never replaces a current file.
+- **Where:** `BeatBau/Persistence/StorageBootstrap.swift`. Nothing reads `*.unreadable-*.json` back.
+- **Scenario:** newer build → older build (the newer routine is set aside) → newer build again. The newer build could read the set-aside file but starts with an empty routine anyway. The work is kept on disk but lost to the child.
+- **Fix:** at launch, if `routine.json` (or `dancer.json`) is missing and a set-aside file of that kind is now readable, restore the newest one. Add this as a planner case with unit tests and one on-disk test.
+
+### I-003 · medium · done — A store that can't load still autosaves over the file outside the launch bootstrap
+- **Resolution (done, `6e38763`):** The repositories set an unreadable file aside on load and throw `UnreadableFileKept`; the next save writes a new file.
+- **Where:** `StudioStore.init` / `DancerStore.init` (catch the load error and start fresh), `JSONRoutineRepository.load` / `JSONDancerRepository.load`.
+- **Scenario:** the bootstrap fails (a disk error, which is logged), or a file goes bad while the app is running. The store starts fresh, and its next autosave replaces the unreadable file. This is documented as a known limit in §9.
+- **Fix:** the repositories set an unreadable file aside on load (reusing `StorageBootstrap.asideURL`) and return `nil`, so a later save can never overwrite it. Update §9.
+
+### I-004 · low · done — `unsupportedVersion` is reported for versions that aren't newer
+- **Resolution (done, `d30a575`):** `FileFormatError.newerVersion` vs `.invalidVersion`.
+- **Where:** `BeatBau/Persistence/FileFormat.swift`, `RoutineFileCodec.decode`, `DancerFileCodec.decode` (`version ?? 0`).
+- **Scenario:** `schemaVersion: 0`, a negative value, or a dancer file without a version all log "newer version", which misleads debugging.
+- **Fix:** rename it to `unknownVersion(found:newestSupported:)`, or split it into `newerVersion` and `invalidVersion`.
+
+### I-005 · low · done — The reason a file was set aside isn't logged
+- **Resolution (done, `d30a575`):** `.setAside(file, SetAsideReason)`; the reason is logged.
+- **Where:** `StoragePlanner.plan` turns the decode `Result` into `.setAside` and drops the error.
+- **Fix:** carry the error in the action (`.setAside(file, reason:)`) and log it when applying.
+
+### I-006 · low · done — A non-string v0 colour makes the whole v0 routine unreadable
+- **Resolution (done, `419d9ab`):** The legacy colour decodes leniently (a value that isn't text → no colour).
+- **Where:** `RoutineFileCodec` decodes `LegacyColor.characterColor` as `String?` strictly.
+- **Scenario:** only a hand-edited v0 file can hit this (the PoC always wrote a valid string), but the cards would be lost over a cosmetic field.
+- **Fix:** if the colour can't be decoded, treat it as `nil`.
+
+### I-007 · low · done — `DancerSelection.resolved()` breaks a §10 rule
+- **Resolution (done, `04f261f`):** §10 allows Models read-only `AvatarCatalog` lookups.
+- **Where:** `BeatBau/Models/DancerSelection.swift` uses `AvatarCatalog`; `docs/ARCHITECTURE.md` §10 lets Models use only the AvatarKit vocabulary.
+- **Fix:** add `AvatarCatalog` (read-only lookups) to the Models row in §10. Moving the logic would only spread it out.
+
+### I-008 · low · won't fix — An older build overwrites a newer build's dancer choice
+- **Resolution (won't fix, `04f261f`):** Documented in §9 as accepted downgrade behaviour.
+- **Where:** `DancerStore.init` resolves an unknown avatar to the starter in memory; the next `setSkin` saves that.
+- **Scenario:** this only happens after going back to an older build.
+- **Decision:** document it in §9 and don't change the code. The behaviour is acceptable, and preventing it would cost more than it's worth.
+
+### I-009 · test · done — Two `#expect`s combine several checks with `&&`
+- **Resolution (done, `3d4f8a4`):** Golden-file format test; the bootstrap test reads the kept file at its known name.
+- **Where:** `BeatBauTests/Unit/RoutineFileCodecTests.swift` (`test_encode_whenRoutine_writesVersionOneWithoutColour`), `BeatBauTests/Integration/StorageBootstrapTests.swift` (`test_run_whenRoutineIsDamaged_nextSaveDoesNotTouchKeptFile`).
+- **Why:** a failure doesn't say which part broke, and it goes against "one logical assertion per test".
+- **Fix:** compare one whole value (for example the sorted list of file names, or a decoded struct), or split into separate tests.
+
+### I-010 · test · done — A damaged dancer file isn't tested on disk
+- **Resolution (done, `3d4f8a4`):** Two on-disk tests for a damaged `dancer.json`.
+- **Where:** `BeatBauTests/Integration/StorageBootstrapTests.swift` covers only the damaged routine.
+- **Fix:** add an on-disk test: a damaged `dancer.json` is kept aside and the app starts with the starter dancer.
+
+---
+
+## Housekeeping
+
+### I-011 · low · done — A per-user Xcode file is tracked in git
+- **Resolution (done, `c212411`):** `git rm --cached`; the file stays on disk.
+- **Where:** `BeatBau.xcodeproj/xcuserdata/vasil.xcuserdatad/xcschemes/xcschememanagement.plist`, committed in the initial commit even though `.gitignore` lists `xcuserdata/`.
+- **Effect:** it shows as modified after every Xcode run and is noise in a public repo.
+- **Fix:** `git rm --cached` the file (it stays on disk) in a housekeeping commit.
+
+---
+
+## Phase 1 hardening
+
+### I-012 · low · done — A drag the system cancels leaves the floating card on screen
+- **Resolution (done, `8dec389`):** a `@GestureState` flag (SwiftUI resets it on cancel) calls `CardDragState.cancel(move:origin:)`, which ends only that card's drag. Covered by 6 unit tests in `CardDragStateTests`.
+- **Where:** `BeatBau/Views/CardDragState.swift`.
+- **Scenario:** a system gesture, an alert or going to the background mid-drag. `onEnded` never runs, so the floating card, the faded slot and the hover highlight stayed until the next drag.
+- **Not verifiable in the simulator:** it can't cancel a touch. README device check 11 covers it on a real device.
+

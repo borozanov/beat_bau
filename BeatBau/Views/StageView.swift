@@ -4,6 +4,7 @@ import SwiftUI
 /// The stage: the dancing character, the colour picker and the way into "Jetzt du!".
 struct StageView: View {
     let store: StudioStore
+    let dancerStore: DancerStore
     let onNowYou: () -> Void
 
     private static let swatchSize: CGFloat = Theme.minTouch
@@ -19,7 +20,7 @@ struct StageView: View {
                     )
                 )
 
-            AvatarView(avatar: StudioStore.dancer, skin: store.currentSkin, cue: store.stageCue)
+            AvatarView(avatar: dancerStore.dancer.avatar, skin: dancerStore.dancer.skin, cue: store.stageCue)
                 .padding(.vertical, 8)
 
             if let playhead = store.playhead, playhead.section == .countIn {
@@ -38,10 +39,10 @@ struct StageView: View {
 
     private var colorPicker: some View {
         VStack(spacing: 6) {
-            ForEach(store.skins) { skin in
-                let isSelected = store.currentSkin == skin.id
+            ForEach(dancerStore.skins) { skin in
+                let isSelected = dancerStore.dancer.skin == skin.id
                 Button {
-                    store.setSkin(skin.id)
+                    dancerStore.setSkin(skin.id)
                 } label: {
                     Circle()
                         .fill(skin.swatch)

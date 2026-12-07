@@ -19,6 +19,9 @@ Current stage: moving from proof of concept to MVP (see "Roadmap" below).
 boundaries, dependency rules, persisted formats or timing updates it in the same commit.
 Quick map below.
 
+**Open issues and review findings: `issues/todo.md`.** Also a kept document: new findings are
+added there, and fixing one marks it `done` with its commit.
+
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
@@ -49,7 +52,8 @@ BeatBauTests/
    Kids Category rules apply.
 5. **Never lose a child's work.** Routine edits autosave; a card is never deleted as a side
    effect (moving onto an occupied slot swaps). Persisted formats need a migration path
-   before they change.
+   before they change; follow "Evolving a saved format" in `docs/ARCHITECTURE.md` §9
+   (for example, new enum cases decode leniently).
 6. **Text is minimal.** Only move labels and "Jetzt du!" are visible text; everything else is
    an icon with a localized VoiceOver label in `Localizable.xcstrings` (de + en).
 7. **Touch targets ≥ 60 pt.**
@@ -64,7 +68,7 @@ Run from the repository root (`BeatBau/`).
 xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 
 # Fast unit tests (no disk)
-xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests -skip-testing:BeatBauTests/JSONRoutineRepositoryTests
+xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests -skip-testing:BeatBauTests/JSONRoutineRepositoryTests -skip-testing:BeatBauTests/JSONDancerRepositoryTests -skip-testing:BeatBauTests/StorageBootstrapTests
 
 # Unit + integration
 xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests
@@ -83,9 +87,9 @@ there in the same commit. Actions are pinned to commit SHAs; keep it that way.
 - **Phase 0 — Foundation:** project context ✅, bundle ID ✅, device validation of
   audio-visual sync (`docs/device-check.md`, pending). Gates the Phase 1 sync tuning.
 - **Phase 1 — Hardening + avatar decoupling**, in this order:
-  AV-1 extract AvatarKit package (no behaviour change) ✅ → AV-2 skins as data + avatar
-  selection out of the routine → A versioned save format + preserve unreadable files →
-  B cancelled-drag cleanup → C audio interruption/route handling → D endless loop.
+  AV-1 extract AvatarKit package (no behaviour change) ✅ → AV-2 + A (built together):
+  app-wide dancer, versioned save files, launch-time migration, unreadable files kept ✅ →
+  B cancelled-drag cleanup ✅ → C audio interruption/route handling → D endless loop.
   Visual lead for the beat hit waits for device results.
 - **Phase 2 also gets:** avatar behaviours (idle, count-in, celebrate), keyframe tracks
   beyond A/B, a second avatar/skins as content.

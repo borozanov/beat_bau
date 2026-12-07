@@ -4,11 +4,13 @@ import SwiftUI
 /// The library of move cards. Drag a card onto a slot, or tap it and then tap slots.
 struct MoveTrayView: View {
     let store: StudioStore
+    /// The tray offers this avatar's special moves next to the core moves.
+    let dancer: AvatarID
     let dragState: CardDragState
     let columns: Int
 
     var body: some View {
-        CardGrid(items: store.trayMoves, columns: columns) { move in
+        CardGrid(items: store.trayMoves(for: dancer), columns: columns) { move in
             MoveCardView(move: move, isSelected: store.selectedMove == move.id)
                 .cardCell()
                 .scaleEffect(store.selectedMove == move.id ? 1.06 : 1)

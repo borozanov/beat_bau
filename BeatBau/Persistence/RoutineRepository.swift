@@ -12,19 +12,21 @@ struct JSONRoutineRepository: RoutineRepository {
     static let defaultFileURL = URL.applicationSupportDirectory.appending(path: "routine.json")
 
     let fileURL: URL
+    var now: @Sendable () -> Date = { Date() }
 
+    /// - Throws: `UnreadableFileKept` after setting an unreadable file aside, so the next
+    ///   save starts a new file instead of overwriting it.
     func load() throws -> Routine? {
-        guard FileManager.default.fileExists(atPath: fileURL.path) else { return nil }
-        let data = try Data(contentsOf: fileURL)
-        return try JSONDecoder().decode(Routine.self, from: data)
+        guard let data = try FileStorage.read(fileURL) else { return nil }
+        do {
+            return try RoutineFileCodec.decode(data).routine
+        } catch {
+            let keptAs = try FileStorage.setAside(fileURL, at: now())
+            throw UnreadableFileKept(keptAs: keptAs, reason: SetAsideReason(error))
+        }
     }
 
     func save(_ routine: Routine) throws {
-        let data = try JSONEncoder().encode(routine)
-        try FileManager.default.createDirectory(
-            at: fileURL.deletingLastPathComponent(),
-            withIntermediateDirectories: true
-        )
-        try data.write(to: fileURL, options: .atomic)
+        try FileStorage.write(try RoutineFileCodec.encode(routine), to: fileURL)
     }
 }
