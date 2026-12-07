@@ -1,0 +1,75 @@
+# Runs the AvatarKit package tests and the app's unit + integration tests.
+# See docs/ARCHITECTURE.md §11 (testing strategy).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only token: the repository is public and CI never writes back.
+permissions:
+  contents: read
+
+# A new push to the same pull request cancels its older run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep in step with the Xcode used locally (README, .claude/project.md).
+  XCODE_APP: /Applications/Xcode_27.2.app
+  SIMULATOR: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
+
+jobs:
+  avatarkit:
+    name: AvatarKit (swift test)
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: sudo xcode-select --switch "$XCODE_APP"
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Test AvatarKit
+        working-directory: Packages/AvatarKit
+        run: swift test
+
+  app:
+    name: App (unit + integration tests)
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: sudo xcode-select --switch "$XCODE_APP"
+
+      - name: Show toolchain
+        run: xcodebuild -version
+
+      - name: Test BeatBau
+        run: >
+          xcodebuild test
+          -project BeatBau.xcodeproj
+          -scheme BeatBau
+          -destination "$SIMULATOR"
+          -only-testing:BeatBauTests
+          -resultBundlePath TestResults.xcresult
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Keep test results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: TestResults-run-${{ github.run_number }}
+          path: TestResults.xcresult
+          retention-days: 14
+          if-no-files-found: ignore
