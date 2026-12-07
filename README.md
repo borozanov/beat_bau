@@ -54,7 +54,7 @@ integration tests on the iPhone 18 Pro (iOS 27.2) simulator. A failed run keeps 
   frame) and then tap as many counts as you like.
 - **Rearrange:** drag a card from one count to another; two cards swap places.
 - **Remove:** tap a filled count, or drag its card off the train.
-- **Controls, left to right:** repeat (x1, x2, x4), mirror, play/stop, count-in.
+- **Controls:** repeat (×1, ×2, ×4) and play/stop. Every performance counts in (5-6-7-8).
 - **Colour:** the three circles on the stage.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
 
@@ -111,13 +111,13 @@ crouches, stomps and jumps look right without extra data.
 - **Default actor isolation removed.** The template set `SWIFT_DEFAULT_ACTOR_ISOLATION =
   MainActor`. It was removed so the model and timing types stay plain, non-isolated Swift;
   UI and audio types are marked `@MainActor` explicitly.
-- **Mirror.** For a left/right symmetric character, flipping the picture and swapping the
-  limb poses cancel each other out. Mirror is therefore implemented once, as a pose
-  transform: limbs swap sides and tilt, sway and spin change sign. What was done with the
-  left arm is now done with the right.
-- **Count-in** is four clicks shown as 5-6-7-8; the character stands still during it.
-- **Changes while playing.** Card, mirror and colour changes show immediately; repeat and
-  count-in changes take effect on the next play.
+- **No mirror switch, sides live in the moves.** Instead of a routine-wide mirror switch,
+  sided moves will be their own cards (for example wave left / wave right). Inside AvatarKit a
+  sided move is defined once and mirrored as a pose transform (limbs swap sides; tilt, sway
+  and spin change sign), so there is no second set of poses to maintain.
+- **Count-in** is always on: four clicks shown as 5-6-7-8, the character stands still during it.
+- **Changes while playing.** Card and skin changes show immediately; a repeat change takes
+  effect on the next play.
 - **Moving a card onto an occupied count swaps** the two cards, so nothing is lost.
 - **Audio session is `.playback`**, so music plays even with the silent switch on and
   pauses other audio.
@@ -174,6 +174,6 @@ Drag and drop feel
 
 General
 12. Rotate between portrait and landscape in the studio and in Jetzt du! mode, also while playing.
-13. Kill the app and relaunch: cards, repeat, mirror, count-in and colour are restored.
+13. Kill the app and relaunch: cards, repeat and skin are restored.
 14. Switch the device language between German and English.
 15. Jetzt du! from across the room in landscape: are the card and the counter readable from 2 to 3 m?

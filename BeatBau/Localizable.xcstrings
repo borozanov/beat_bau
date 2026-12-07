@@ -17,38 +17,6 @@
         }
       }
     },
-    "control.countIn": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einzählen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Count-in"
-          }
-        }
-      }
-    },
-    "control.mirror": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spiegeln"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mirror"
-          }
-        }
-      }
-    },
     "control.play": {
       "localizations": {
         "de": {

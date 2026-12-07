@@ -1,30 +1,15 @@
 import SwiftUI
 
-/// Play/stop plus the three routine settings. Icons only; nothing here can be "wrong".
+/// Play/stop and how often to dance the routine. Icons only; nothing here can be "wrong".
 struct ControlsBar: View {
     let store: StudioStore
 
     private static let playSize: CGFloat = 76
-    private static let mirrorSymbol = "arrow.left.and.right.righttriangle.left.righttriangle.right.fill"
 
     var body: some View {
-        HStack(spacing: Theme.spacing) {
+        HStack(spacing: Theme.spacing * 2) {
             repeatButton
-            toggle(
-                symbol: Self.mirrorSymbol,
-                isOn: store.routine.isMirrored,
-                label: "control.mirror",
-                identifier: "mirror",
-                action: store.toggleMirror
-            )
             playButton
-            toggle(
-                symbol: "metronome.fill",
-                isOn: store.routine.hasCountIn,
-                label: "control.countIn",
-                identifier: "countIn",
-                action: store.toggleCountIn
-            )
         }
         .frame(maxWidth: .infinity)
     }
@@ -62,26 +47,5 @@ struct ControlsBar: View {
         .accessibilityLabel("control.repeat")
         .accessibilityValue(Text(verbatim: "\(store.routine.repeatCount.rawValue)"))
         .accessibilityIdentifier("repeat")
-    }
-
-    private func toggle(
-        symbol: String,
-        isOn: Bool,
-        label: LocalizedStringKey,
-        identifier: String,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: Theme.iconSize, weight: .bold))
-                .foregroundStyle(isOn ? .white : Theme.ink.opacity(0.45))
-                .frame(width: Theme.minTouch + 4, height: Theme.minTouch)
-                .background(isOn ? Theme.accent : Theme.emptySlot, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .animation(.snappy(duration: 0.15), value: isOn)
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-        .accessibilityIdentifier(identifier)
     }
 }

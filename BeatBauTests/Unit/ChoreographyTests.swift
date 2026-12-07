@@ -20,8 +20,8 @@ struct ChoreographyTests {
         )
     }
 
-    private func routine(with move: MoveID, at index: Int, isMirrored: Bool = false) throws -> Routine {
-        var routine = Routine(isMirrored: isMirrored)
+    private func routine(with move: MoveID, at index: Int) throws -> Routine {
+        var routine = Routine()
         try routine.place(move, at: index)
         return routine
     }
@@ -79,17 +79,6 @@ struct ChoreographyTests {
 
         // Assert
         #expect(cue == .dance(DanceBeat(move: nil, beat: 5, isOffBeat: false, isMirrored: false, beatDuration: Self.beatDuration)))
-    }
-
-    @Test func test_cue_whenRoutineIsMirrored_marksMirrored() throws {
-        // Arrange
-        let routine = try routine(with: .wave, at: 0, isMirrored: true)
-
-        // Act
-        let cue = routine.cue(at: position(count: 0), beatDuration: Self.beatDuration)
-
-        // Assert
-        #expect(cue == .dance(DanceBeat(move: .wave, beat: 0, isOffBeat: false, isMirrored: true, beatDuration: Self.beatDuration)))
     }
 
     @Test func test_cue_whenMoveIsUnknown_passesItThrough() throws {

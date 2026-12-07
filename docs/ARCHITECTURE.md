@@ -319,8 +319,8 @@ Skin tap   ─► DancerStore.setSkin ─► autosave via DancerRepository ─�
 
 - `Routine` is a value type that validates its own changes (`RoutineError`).
 - A rejected change leaves state untouched and is logged.
-- Changes made while playing (mirror, cards, skin) show up immediately;
-  repeat and count-in apply at the next play.
+- Changes made while playing (cards, skin) show up immediately; repeat applies at the next
+  play. Every performance counts in (5-6-7-8); there is no switch for it.
 
 ## 9. 🟢 Persistence
 
@@ -328,7 +328,7 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 
 | File | Format (v1) | Codec |
 |---|---|---|
-| `routine.json` | `{ "schemaVersion": 1, "routine": { "slots", "repeatCount", "isMirrored", "hasCountIn" } }` | `RoutineFileCodec` (also reads v0, the unversioned PoC format) |
+| `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "slots", "repeatCount" } }` | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
 | `dancer.json` | `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }` | `DancerFileCodec` |
 
 Both codecs are pure and reject a file from a newer app version
@@ -341,8 +341,9 @@ reads a file. A pure `StoragePlanner` looks at both files' contents and returns 
 |---|---|
 | Damaged or newer-version file | Set it aside as `<name>.unreadable-<UTC timestamp>.json` (never overwritten; the app starts fresh) |
 | No current file of a kind (missing, or just set aside) and a kept copy this version can read | Restore the newest readable kept copy. A current file is never replaced, so if the child already started something new, the kept copy stays on disk (a future routine gallery can offer it) |
-| v0 routine, no readable dancer | Write `dancer.json` with the old colour as Bau's skin, then rewrite the routine as v1 |
-| v0 routine, dancer exists | Rewrite the routine as v1 |
+| v0 routine, no readable dancer | Write `dancer.json` with the old colour as Bau's skin, then rewrite the routine in the current format |
+| v0 routine, dancer exists | Rewrite the routine in the current format |
+| v1 routine | Rewrite it in the current format (v2 dropped the mirror and count-in switches) |
 | Current files | Nothing |
 
 The dancer is written before the routine, so a stop in between is finished by the next
@@ -423,3 +424,4 @@ stubs for input and mocks for side effects, never mock value types.
 | 2026-12-07 | Versioned save files; old formats migrated and unreadable files set aside once, at launch, by a pure planner | 🟢 Built (A) |
 | 2026-12-07 | Ownership store and avatar picker wait for the second avatar | 🟢 Accepted |
 | 2026-12-07 | CI on GitHub Actions: `xcode-27` runner pinned to Xcode 27.2, read-only token, actions pinned to commits, runs on every pull request and on `main` | 🟢 Built |
+| 2026-12-07 | Controls simplified to repeat + play: count-in always on, no mirror switch (sides become move cards); routine format v2 | 🟢 Built |
