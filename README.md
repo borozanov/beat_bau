@@ -1,5 +1,7 @@
 # Beatbau (proof of concept)
 
+[![CI](https://github.com/borozanov/beat_bau/actions/workflows/ci.yml/badge.svg)](https://github.com/borozanov/beat_bau/actions/workflows/ci.yml)
+
 A kids' dance studio where the child is the choreographer. Put picture cards on an
 8-count "beat train", watch the character dance them to music, then dance along in
 "Jetzt du!" mode. No scores, no levels, no failure state. German first, English second.
@@ -7,7 +9,7 @@ Everything runs on the device: no network, no accounts, no analytics, no third-p
 
 ## Run it
 
-Requirements: Xcode 27 (built and tested with 27.1). Deployment target is iOS 17.
+Requirements: Xcode 27 (built and tested with 27.2). Deployment target is iOS 17.
 
 1. Open `BeatBau.xcodeproj`.
 2. Pick the `BeatBau` scheme and an iPhone simulator or device, then Run.
@@ -38,6 +40,13 @@ xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfor
 
 To see the English version on a German device (or the reverse), add the launch argument
 `-AppleLanguages "(en)"` in the scheme, or change the simulator language.
+
+### Continuous integration
+
+Every pull request (and every push to `main`) runs `.github/workflows/ci.yml` on GitHub's
+`xcode-27` runner with Xcode 27.2: AvatarKit's `swift test`, and the app's unit and
+integration tests on the iPhone 18 Pro (iOS 27.2) simulator. A failed run keeps its
+`.xcresult` as a downloadable artifact.
 
 ## How to use it
 
