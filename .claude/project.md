@@ -11,6 +11,8 @@ Current stage: moving from proof of concept to MVP (see "Roadmap" below).
 - AVAudioEngine for audio, CADisplayLink for frame ticks, Observation (`@Observable`).
 - Swift Testing for unit and integration tests. XCTest only for UI tests.
 - No third-party dependencies.
+- Bundle ID (final, decided 2026-12-07): `com.getbetter.guide.BeatBau`
+  (tests: `.BeatBauTests`, `.BeatBauUITests`). Do not change it.
 
 ## Architecture
 Layered, with one composition root and a single `@Observable` store per screen.
@@ -64,8 +66,8 @@ xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfor
 ```
 
 ## Roadmap (PoC → MVP)
-- **Phase 0 — Foundation:** project context, final bundle ID, device validation of
-  audio-visual sync (`docs/device-check.md`). Gate for everything after.
+- **Phase 0 — Foundation:** project context ✅, bundle ID ✅, device validation of
+  audio-visual sync (`docs/device-check.md`, pending). Gates the Phase 1 sync tuning.
 - **Phase 1 — Hardening:** audio interruption/route handling, persisted schema versioning
   + migration, cancelled-drag cleanup, endless loop mode, visual lead for the beat hit.
 - **Phase 2 — MVP features:** scope pending (multiple routines, tracks, more moves, art).
