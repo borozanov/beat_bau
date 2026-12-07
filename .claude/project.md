@@ -64,7 +64,7 @@ Run from the repository root (`BeatBau/`).
 xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 
 # Fast unit tests (no disk)
-xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests -skip-testing:BeatBauTests/JSONRoutineRepositoryTests
+xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests -skip-testing:BeatBauTests/JSONRoutineRepositoryTests -skip-testing:BeatBauTests/JSONDancerRepositoryTests
 
 # Unit + integration
 xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests

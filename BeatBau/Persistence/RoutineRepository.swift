@@ -14,17 +14,10 @@ struct JSONRoutineRepository: RoutineRepository {
     let fileURL: URL
 
     func load() throws -> Routine? {
-        guard FileManager.default.fileExists(atPath: fileURL.path) else { return nil }
-        let data = try Data(contentsOf: fileURL)
-        return try JSONDecoder().decode(Routine.self, from: data)
+        try FileStorage.read(fileURL).map { try JSONDecoder().decode(Routine.self, from: $0) }
     }
 
     func save(_ routine: Routine) throws {
-        let data = try JSONEncoder().encode(routine)
-        try FileManager.default.createDirectory(
-            at: fileURL.deletingLastPathComponent(),
-            withIntermediateDirectories: true
-        )
-        try data.write(to: fileURL, options: .atomic)
+        try FileStorage.write(try JSONEncoder().encode(routine), to: fileURL)
     }
 }
