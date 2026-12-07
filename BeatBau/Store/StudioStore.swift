@@ -1,3 +1,4 @@
+import AvatarKit
 import Foundation
 import Observation
 import os
@@ -14,6 +15,9 @@ enum DragOrigin: Equatable, Sendable {
 @Observable
 final class StudioStore {
     static let tempoBPM = 100.0
+    static let beatDuration = Duration.seconds(60 / tempoBPM)
+    /// The child's dancer. Fixed to the starter avatar until the dancer becomes app state (AV-2).
+    static let dancer = AvatarID.bau
 
     private(set) var routine: Routine
     /// The musical position that is audible right now; `nil` while stopped.
@@ -25,13 +29,20 @@ final class StudioStore {
     @ObservationIgnored private let transport: any Transport
     @ObservationIgnored private let repository: any RoutineRepository
     @ObservationIgnored private let ticker: any FrameTicker
+    @ObservationIgnored private let catalog: MoveCatalog
     @ObservationIgnored private var activeClock: BeatClock?
     @ObservationIgnored private let logger = Logger(subsystem: "BeatBau", category: "StudioStore")
 
-    init(transport: any Transport, repository: any RoutineRepository, ticker: any FrameTicker) {
+    init(
+        transport: any Transport,
+        repository: any RoutineRepository,
+        ticker: any FrameTicker,
+        catalog: MoveCatalog = .standard
+    ) {
         self.transport = transport
         self.repository = repository
         self.ticker = ticker
+        self.catalog = catalog
         do {
             self.routine = try repository.load() ?? Routine()
         } catch {
@@ -42,8 +53,29 @@ final class StudioStore {
 
     // MARK: - Derived state
 
-    var currentPose: Pose {
-        routine.pose(at: playhead)
+    /// The cards the tray offers: core moves plus the dancer's own special moves.
+    var trayMoves: [MoveInfo] {
+        catalog.trayMoves(for: Self.dancer)
+    }
+
+    /// The skins the dancer can wear, in picker order.
+    var skins: [SkinInfo] {
+        AvatarCatalog.info(for: Self.dancer)?.skins ?? []
+    }
+
+    /// The skin the dancer is wearing.
+    var currentSkin: SkinID {
+        routine.characterColor.skin
+    }
+
+    /// The card for a move; a "?" card for a move this app version doesn't know.
+    func card(for move: MoveID) -> MoveInfo {
+        catalog.card(for: move)
+    }
+
+    /// What the dancer should be doing right now.
+    var stageCue: StageCue {
+        routine.cue(at: playhead, beatDuration: Self.beatDuration)
     }
 
     /// The position one beat after the playhead, or `nil` when stopped or on the last beat.
@@ -96,7 +128,12 @@ final class StudioStore {
         edit { $0.hasCountIn.toggle() }
     }
 
-    func setCharacterColor(_ color: CharacterColor) {
+    /// Dresses the dancer in a skin. A skin the routine can't store yet is ignored.
+    func setSkin(_ skin: SkinID) {
+        guard let color = CharacterColor(rawValue: skin.rawValue) else {
+            logger.error("Ignoring unknown skin \(skin.rawValue)")
+            return
+        }
         edit { $0.characterColor = color }
     }
 

@@ -1,3 +1,4 @@
+import AvatarKit
 import Foundation
 import Testing
 @testable import BeatBau
@@ -114,6 +115,20 @@ struct RoutineTests {
 
         // Assert
         #expect(decoded == routine)
+    }
+
+    @Test func test_codable_whenSlotHasUnknownMove_keepsItThroughRoundTrip() throws {
+        // Arrange
+        let json = Data("""
+        {"slots":["moonwalk",null,null,null,null,null,null,"clap"],"repeatCount":1,"isMirrored":false,"hasCountIn":true,"characterColor":"sunny"}
+        """.utf8)
+
+        // Act
+        let decoded = try JSONDecoder().decode(Routine.self, from: json)
+        let roundTripped = try JSONDecoder().decode(Routine.self, from: try JSONEncoder().encode(decoded))
+
+        // Assert
+        #expect(roundTripped.move(at: 0) == MoveID(rawValue: "moonwalk"))
     }
 
     @Test func test_decode_whenSlotCountIsWrong_throws() {

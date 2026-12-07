@@ -1,0 +1,41 @@
+import Foundation
+
+/// Stable identifier of an avatar. It is persisted (the child's dancer, shared dances),
+/// so an existing value must never be renamed; retire it with a migration instead.
+public struct AvatarID: RawRepresentable, Hashable, Sendable, Codable {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    /// The avatar every child owns from the first launch.
+    public static let bau = AvatarID(rawValue: "bau")
+
+    public init(from decoder: any Decoder) throws {
+        rawValue = try decoder.singleValueContainer().decode(String.self)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+}
+
+/// Stable identifier of a skin. Persisted like `AvatarID`, with the same renaming rule.
+public struct SkinID: RawRepresentable, Hashable, Sendable, Codable {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public init(from decoder: any Decoder) throws {
+        rawValue = try decoder.singleValueContainer().decode(String.self)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+}

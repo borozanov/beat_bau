@@ -1,3 +1,4 @@
+import AvatarKit
 import SwiftUI
 
 /// The stage: the dancing character, the colour picker and the way into "Jetzt du!".
@@ -5,7 +6,6 @@ struct StageView: View {
     let store: StudioStore
     let onNowYou: () -> Void
 
-    private static let beatSpring = Animation.spring(response: 0.2, dampingFraction: 0.55)
     private static let swatchSize: CGFloat = Theme.minTouch
 
     var body: some View {
@@ -19,8 +19,7 @@ struct StageView: View {
                     )
                 )
 
-            CharacterFigure(pose: store.currentPose, color: store.routine.characterColor)
-                .animation(Self.beatSpring, value: store.currentPose)
+            AvatarView(avatar: StudioStore.dancer, skin: store.currentSkin, cue: store.stageCue)
                 .padding(.vertical, 8)
 
             if let playhead = store.playhead, playhead.section == .countIn {
@@ -39,13 +38,13 @@ struct StageView: View {
 
     private var colorPicker: some View {
         VStack(spacing: 6) {
-            ForEach(CharacterColor.allCases, id: \.self) { color in
-                let isSelected = store.routine.characterColor == color
+            ForEach(store.skins) { skin in
+                let isSelected = store.currentSkin == skin.id
                 Button {
-                    store.setCharacterColor(color)
+                    store.setSkin(skin.id)
                 } label: {
                     Circle()
-                        .fill(color.body)
+                        .fill(skin.swatch)
                         .padding(isSelected ? 4 : 10)
                         .overlay { Circle().strokeBorder(.white, lineWidth: isSelected ? 5 : 0) }
                         .frame(width: Self.swatchSize, height: Self.swatchSize)
@@ -53,9 +52,9 @@ struct StageView: View {
                 }
                 .buttonStyle(.plain)
                 .animation(.snappy(duration: 0.15), value: isSelected)
-                .accessibilityLabel(color.label)
+                .accessibilityLabel(Text(skin.label))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
-                .accessibilityIdentifier("color-\(color.rawValue)")
+                .accessibilityIdentifier("color-\(skin.id.rawValue)")
             }
         }
     }

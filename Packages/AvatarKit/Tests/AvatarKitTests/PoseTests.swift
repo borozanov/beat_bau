@@ -1,5 +1,5 @@
 import Testing
-@testable import BeatBau
+@testable import AvatarKit
 
 struct PoseTests {
     private let lopsided = Pose(

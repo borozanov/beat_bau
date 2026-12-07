@@ -3,3 +3,6 @@ xcuserdata/
 build/
 DerivedData/
 *.xcresult
+.claude/settings.local.json
+.build/
+.swiftpm/

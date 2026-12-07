@@ -1,16 +1,10 @@
 import SwiftUI
 
-extension Pose: VectorArithmetic {
-    mutating func scale(by rhs: Double) {
-        self = scaled(by: rhs)
-    }
-}
-
 /// The dancer, drawn from plain shapes. Because the pose is the view's animatable data,
 /// any SwiftUI animation (here a spring per beat) interpolates every joint angle.
 struct CharacterFigure: View, Animatable {
     var pose: Pose
-    let color: CharacterColor
+    let skin: Skin
 
     nonisolated var animatableData: Pose {
         get { pose }
@@ -19,9 +13,9 @@ struct CharacterFigure: View, Animatable {
 
     var body: some View {
         let pose = pose
-        let color = color
+        let skin = skin
         Canvas { context, size in
-            CharacterRenderer(pose: pose, color: color).draw(in: &context, size: size)
+            CharacterRenderer(pose: pose, skin: skin).draw(in: &context, size: size)
         }
         .accessibilityHidden(true)
     }
@@ -29,9 +23,9 @@ struct CharacterFigure: View, Animatable {
 
 private struct CharacterRenderer {
     let pose: Pose
-    let color: CharacterColor
+    let skin: Skin
 
-    private typealias Proportion = CharacterSkeleton.Proportion
+    private typealias Proportion = HumanoidSkeleton.Proportion
 
     private enum Face {
         static let eyeOffset = CGPoint(x: 0.042, y: -0.012)
@@ -52,7 +46,7 @@ private struct CharacterRenderer {
     func draw(in context: inout GraphicsContext, size: CGSize) {
         let unit = min(size.height / (Proportion.totalHeight + Self.groundMargin), size.width / Self.figureWidth)
         let ground = CGPoint(x: size.width / 2, y: size.height - Self.groundMargin * unit)
-        let skeleton = CharacterSkeleton(pose: pose)
+        let skeleton = HumanoidSkeleton(pose: pose)
 
         context.translateBy(x: ground.x + pose.sway * unit, y: ground.y)
         context.scaleBy(x: unit, y: unit)
@@ -63,8 +57,8 @@ private struct CharacterRenderer {
         let spinScale = max(abs(facing), Self.minimumSpinScale) * (isFacingFront ? 1 : -1)
         context.scaleBy(x: spinScale, y: 1)
 
-        let limbShading = GraphicsContext.Shading.color(color.limb)
-        let bodyShading = GraphicsContext.Shading.color(color.body)
+        let limbShading = GraphicsContext.Shading.color(skin.limb)
+        let bodyShading = GraphicsContext.Shading.color(skin.body)
 
         for leg in [skeleton.leftLeg, skeleton.rightLeg] {
             stroke(leg, width: Proportion.legWidth, shading: limbShading, in: context)
@@ -106,7 +100,7 @@ private struct CharacterRenderer {
         for side in [-1.0, 1.0] {
             let eye = CGPoint(x: Face.eyeOffset.x * side, y: Face.eyeOffset.y)
             fillCircle(at: eye, radius: Face.eyeRadius, shading: .color(.white), in: face)
-            fillCircle(at: eye, radius: Face.pupilRadius, shading: .color(Theme.ink), in: face)
+            fillCircle(at: eye, radius: Face.pupilRadius, shading: .color(skin.ink), in: face)
         }
 
         var smile = Path()
@@ -115,11 +109,11 @@ private struct CharacterRenderer {
             to: CGPoint(x: Face.smileHalfWidth, y: Face.smileTop),
             control: CGPoint(x: 0, y: Face.smileDepth)
         )
-        face.stroke(smile, with: .color(Theme.ink), style: StrokeStyle(lineWidth: Face.smileWidth, lineCap: .round))
+        face.stroke(smile, with: .color(skin.ink), style: StrokeStyle(lineWidth: Face.smileWidth, lineCap: .round))
     }
 
     private func stroke(
-        _ limb: CharacterSkeleton.LimbPoints,
+        _ limb: HumanoidSkeleton.LimbPoints,
         width: Double,
         shading: GraphicsContext.Shading,
         in context: GraphicsContext

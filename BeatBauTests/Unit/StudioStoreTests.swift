@@ -1,3 +1,4 @@
+import AvatarKit
 import Testing
 @testable import BeatBau
 
@@ -193,15 +194,38 @@ struct StudioStoreTests {
         #expect(repository.saved.last?.hasCountIn == false)
     }
 
-    @Test func test_setCharacterColor_whenCalled_savesColor() {
+    @Test func test_setSkin_whenSkinIsKnown_savesMatchingColor() {
         // Arrange
         let store = makeStore()
 
         // Act
-        store.setCharacterColor(.ocean)
+        store.setSkin(.ocean)
 
         // Assert
         #expect(repository.saved.last?.characterColor == .ocean)
+    }
+
+    @Test func test_setSkin_whenSkinIsUnknown_doesNotSave() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.setSkin(SkinID(rawValue: "plaid"))
+
+        // Assert
+        #expect(repository.saved.isEmpty)
+    }
+
+    @Test func test_currentSkin_whenRoutineWasSavedWithColor_isMatchingSkin() {
+        // Arrange
+        repository.stored = Routine(characterColor: .berry)
+        let store = makeStore()
+
+        // Act
+        let skin = store.currentSkin
+
+        // Assert
+        #expect(skin == .berry)
     }
 
     @Test func test_toggleMirror_whenSavingFails_stillUpdatesRoutine() {
@@ -347,7 +371,18 @@ struct StudioStoreTests {
 
     // MARK: - Derived state
 
-    @Test func test_currentPose_whenPlayheadIsOnPlacedMove_returnsItsBeatPose() {
+    @Test func test_stageCue_whenStopped_isIdle() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let cue = store.stageCue
+
+        // Assert
+        #expect(cue == .idle)
+    }
+
+    @Test func test_stageCue_whenPlayheadIsOnPlacedMove_dancesThatMove() {
         // Arrange
         repository.stored = Routine(hasCountIn: false)
         let store = makeStore()
@@ -358,7 +393,9 @@ struct StudioStoreTests {
         store.tick()
 
         // Assert
-        #expect(store.currentPose == MoveLibrary.move(for: .jump).poseB)
+        #expect(store.stageCue == .dance(DanceBeat(
+            move: .jump, beat: 0, isOffBeat: false, isMirrored: false, beatDuration: StudioStore.beatDuration
+        )))
     }
 
     @Test func test_upcomingPosition_whenCountingInOnEight_isFirstRoutineCount() {

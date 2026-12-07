@@ -1,3 +1,4 @@
+import AvatarKit
 import SwiftUI
 
 /// "Jetzt du!": the child dances the routine. One huge card for the current count,
@@ -130,12 +131,12 @@ struct NowYouView: View {
 
     // MARK: - Derived
 
-    private var currentMove: Move? {
-        store.routine.move(at: store.playhead).map(MoveLibrary.move(for:))
+    private var currentMove: MoveInfo? {
+        store.routine.move(at: store.playhead).map(store.card(for:))
     }
 
-    private var upcomingMove: Move? {
-        store.routine.move(at: store.upcomingPosition).map(MoveLibrary.move(for:))
+    private var upcomingMove: MoveInfo? {
+        store.routine.move(at: store.upcomingPosition).map(store.card(for:))
     }
 
     private var isLastBeat: Bool {

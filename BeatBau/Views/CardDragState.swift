@@ -1,3 +1,4 @@
+import AvatarKit
 import SwiftUI
 
 /// View state for a card that is being dragged, plus where the slots are on screen.

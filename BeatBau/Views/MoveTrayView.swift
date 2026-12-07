@@ -1,3 +1,4 @@
+import AvatarKit
 import SwiftUI
 
 /// The library of move cards. Drag a card onto a slot, or tap it and then tap slots.
@@ -7,7 +8,7 @@ struct MoveTrayView: View {
     let columns: Int
 
     var body: some View {
-        CardGrid(items: MoveLibrary.all, columns: columns) { move in
+        CardGrid(items: store.trayMoves, columns: columns) { move in
             MoveCardView(move: move, isSelected: store.selectedMove == move.id)
                 .cardCell()
                 .scaleEffect(store.selectedMove == move.id ? 1.06 : 1)

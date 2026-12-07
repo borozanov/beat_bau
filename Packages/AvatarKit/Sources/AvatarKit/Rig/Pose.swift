@@ -9,25 +9,50 @@ struct Limb: Equatable, Sendable {
     var upper: Double
     var lower: Double
 
+    init(upper: Double, lower: Double) {
+        self.upper = upper
+        self.lower = lower
+    }
+
     static let restingArm = Limb(upper: 18, lower: 12)
     static let restingLeg = Limb(upper: 8, lower: 0)
 }
 
-/// One keyframe of the character. Left and right are the character's own sides;
+/// One keyframe of the humanoid rig. Left and right are the character's own sides;
 /// the character faces the viewer, so its left is on the right of the screen.
 struct Pose: Equatable, Sendable {
-    var leftArm: Limb = .restingArm
-    var rightArm: Limb = .restingArm
-    var leftLeg: Limb = .restingLeg
-    var rightLeg: Limb = .restingLeg
+    var leftArm: Limb
+    var rightArm: Limb
+    var leftLeg: Limb
+    var rightLeg: Limb
     /// Lean of the upper body in degrees; positive leans towards the character's left.
-    var tilt: Double = 0
+    var tilt: Double
     /// Sideways shift as a fraction of the figure height; positive moves towards the character's left.
-    var sway: Double = 0
+    var sway: Double
     /// Height above the ground as a fraction of the figure height.
-    var lift: Double = 0
+    var lift: Double
     /// Rotation about the vertical axis in degrees.
-    var spin: Double = 0
+    var spin: Double
+
+    init(
+        leftArm: Limb = .restingArm,
+        rightArm: Limb = .restingArm,
+        leftLeg: Limb = .restingLeg,
+        rightLeg: Limb = .restingLeg,
+        tilt: Double = 0,
+        sway: Double = 0,
+        lift: Double = 0,
+        spin: Double = 0
+    ) {
+        self.leftArm = leftArm
+        self.rightArm = rightArm
+        self.leftLeg = leftLeg
+        self.rightLeg = rightLeg
+        self.tilt = tilt
+        self.sway = sway
+        self.lift = lift
+        self.spin = spin
+    }
 
     static let neutral = Pose()
 
