@@ -73,6 +73,19 @@ struct RoutineFileCodecTests {
         #expect(contents.legacySkin == nil)
     }
 
+    @Test func test_decode_whenLegacyColourIsNotText_keepsRoutineWithoutSkin() throws {
+        // Arrange
+        let data = Data("""
+        {"slots":["jump",null,null,null,null,null,null,"clap"],"repeatCount":2,"isMirrored":true,"hasCountIn":false,"characterColor":7}
+        """.utf8)
+
+        // Act
+        let contents = try RoutineFileCodec.decode(data)
+
+        // Assert
+        #expect(contents == RoutineFileContents(routine: try Self.routine(), version: 0, legacySkin: nil))
+    }
+
     @Test func test_decode_whenFileIsFromNewerVersion_throwsUnsupportedVersion() {
         // Arrange
         let data = Data(#"{"schemaVersion":2,"routine":{}}"#.utf8)

@@ -28,6 +28,17 @@ enum RoutineFileCodec {
 
     private struct LegacyColor: Decodable {
         let characterColor: String?
+
+        private enum CodingKeys: CodingKey {
+            case characterColor
+        }
+
+        /// Lenient on purpose: the colour is cosmetic, so a value that isn't text is ignored
+        /// rather than making the routine (and its cards) unreadable.
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            characterColor = try? container.decodeIfPresent(String.self, forKey: .characterColor)
+        }
     }
 
     /// Always writes the current format.
