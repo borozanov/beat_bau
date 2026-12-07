@@ -44,7 +44,8 @@ To see the English version on a German device (or the reverse), add the launch a
 
 Every pull request (and every push to `main`) runs `.github/workflows/ci.yml` in two stages:
 
-1. **Unit:** `swift test` for AvatarKit and BeatBauCore on a `macos-26` runner, with no simulator.
+1. **Unit:** `swift test` for AvatarKit and BeatBauCore on the `xcode-27` runner (Xcode 27.2),
+   with no simulator.
 2. **Integration:** the app's tests on the iPhone 18 Pro (iOS 27.2) simulator on GitHub's
    `xcode-27` runner with Xcode 27.2. It starts only after the unit stage passed. A failed
    run keeps its `.xcresult` as a downloadable artifact.

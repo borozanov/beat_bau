@@ -401,7 +401,7 @@ so a later autosave never overwrites it. The only remaining risk is the rename i
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
 | UI smoke 🟡 | `BeatBauUITests` | before release | build → play → Jetzt du! → relaunch restores |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
-| **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 1 `unit`: both packages with `swift test` on `macos-26`, no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed** |
+| **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 1 `unit`: both packages with `swift test` on `xcode-27` (Xcode 27.2), no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed** |
 
 **Where a new test goes:** pure logic → the package's `Tests/Unit` (runs on the Mac). Only a
 test that needs the iOS file system, an iOS-only API or the running app goes into
@@ -435,3 +435,4 @@ stubs for input and mocks for side effects, never mock value types.
 | 2026-12-07 | CI on GitHub Actions: `xcode-27` runner pinned to Xcode 27.2, read-only token, actions pinned to commits, runs on every pull request and on `main` | 🟢 Built |
 | 2026-12-07 | Controls simplified to repeat + play: count-in always on, no mirror switch (sides become move cards); routine format v2 | 🟢 Built |
 | 2026-12-07 | Platform-neutral app code moved into the BeatBauCore package; unit tests run on a plain Mac, only integration and iOS-only tests on the simulator; CI runs unit first, simulator after | 🟢 Built |
+| 2026-12-08 | Unit CI stage on `xcode-27`, not `macos-26`: Xcode 26's SwiftPM doesn't compile String Catalogs, so AvatarKit's label tests failed; same toolchain as local now | 🟢 Built |

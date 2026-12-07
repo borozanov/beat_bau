@@ -1,5 +1,5 @@
 # Two stages (docs/ARCHITECTURE.md §11):
-#   1. unit        - AvatarKit and BeatBauCore with `swift test` on a plain Mac. No simulator.
+#   1. unit        - AvatarKit and BeatBauCore with `swift test` on the Mac. No simulator.
 #   2. integration - the app's tests on the iPhone simulator (real iOS file system, iOS-only APIs).
 #                    Starts only after every unit job passed, so scarce Xcode 27 machines
 #                    aren't spent on code that is already broken.
@@ -23,17 +23,22 @@ concurrency:
 jobs:
   unit:
     name: Unit (${{ matrix.package }})
-    # macOS runners are far more available than xcode-27. If a package ever needs a newer
-    # Swift than this image's default Xcode has, switch this job to `xcode-27`; it still
-    # needs no simulator.
-    runs-on: macos-26
+    # Same Xcode as local builds and the integration stage. `macos-26` (Xcode 26) was tried
+    # first: its SwiftPM doesn't compile AvatarKit's String Catalog, so labels fell back to
+    # their keys and the label tests failed. Still no simulator here.
+    runs-on: xcode-27
     timeout-minutes: 15
+    env:
+      XCODE_APP: /Applications/Xcode_27.2.app
     strategy:
       fail-fast: false
       matrix:
         package: [AvatarKit, BeatBauCore]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: sudo xcode-select --switch "$XCODE_APP"
 
       - name: Show toolchain
         run: |

@@ -80,13 +80,13 @@ that need the simulator go into `BeatBauTests` (`Integration/`, `Platform/`).
 
 ## CI
 `.github/workflows/ci.yml`, on every pull request and push to `main`, in two stages:
-1. `unit`: `swift test` for both packages on `macos-26`, with no simulator.
+1. `unit`: `swift test` for both packages on `xcode-27` (Xcode 27.2), with no simulator.
 2. `integration`: `BeatBauTests` on the `xcode-27` runner (Xcode 27.2, iPhone 18 Pro iOS 27.2),
    only after `unit` passed.
 
 When the local Xcode changes, update `XCODE_APP` there in the same commit. Actions are pinned
-to commit SHAs; keep it that way. If a package needs a newer Swift than `macos-26` has, move the
-`unit` job to `xcode-27` (still without a simulator).
+to commit SHAs; keep it that way. Both stages use the same Xcode on purpose: `macos-26`'s Xcode 26
+doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests failed there.
 
 ## Roadmap (PoC → MVP)
 - **Phase 0 — Foundation:** project context ✅, bundle ID ✅, device validation of
