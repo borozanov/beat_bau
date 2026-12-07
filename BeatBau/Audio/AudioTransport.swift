@@ -11,6 +11,10 @@ enum AudioTransportError: Error {
 /// The count-in and one bar are rendered once into PCM buffers and queued back to back on a
 /// player node, so every beat starts on an exact sample. `currentFrame` is read from the
 /// player's own sample clock, which makes the audio the single source of time for the UI.
+///
+/// It also reacts to what the system does to audio (`AudioSessionEvent`): interruptions and a
+/// lost output device stop playback, and a media services reset replaces the engine. Stopping
+/// is enough for the store, which sees `isPlaying` turn false on its next frame.
 @MainActor
 final class AudioTransport: Transport {
     let sampleRate = 44_100.0
@@ -21,12 +25,19 @@ final class AudioTransport: Transport {
         let bar: AVAudioPCMBuffer
     }
 
-    private let engine = AVAudioEngine()
-    private let player = AVAudioPlayerNode()
+    /// Replaced after a media services reset, when the old objects stop working.
+    private var engine = AVAudioEngine()
+    private var player = AVAudioPlayerNode()
+    private var isPlayerAttached = false
     private let session = AVAudioSession.sharedInstance()
     private let logger = Logger(subsystem: "BeatBau", category: "AudioTransport")
     private var format: AVAudioFormat?
     private var buffers: Buffers?
+    private var observers: NotificationObservers?
+
+    init() {
+        observers = observeSystemAudio()
+    }
 
     var isPlaying: Bool {
         engine.isRunning && player.isPlaying
@@ -74,31 +85,73 @@ final class AudioTransport: Transport {
         player.stop()
     }
 
+    // MARK: - System audio events
+
+    func handle(_ event: AudioSessionEvent) {
+        logger.notice("Audio session event: \(String(describing: event))")
+        switch event.response {
+        case .ignore:
+            break
+        case .stopPlayback:
+            player.stop()
+        case .rebuildEngine:
+            player.stop()
+            engine.stop()
+            engine = AVAudioEngine()
+            player = AVAudioPlayerNode()
+            isPlayerAttached = false
+        }
+    }
+
+    private func observeSystemAudio() -> NotificationObservers {
+        NotificationObservers(
+            names: [
+                AVAudioSession.interruptionNotification,
+                AVAudioSession.routeChangeNotification,
+                AVAudioSession.mediaServicesWereResetNotification,
+                .AVAudioEngineConfigurationChange,
+            ]
+        ) { [weak self] notification in
+            guard let event = AudioSessionEvent(name: notification.name, userInfo: notification.userInfo) else { return }
+            let sender = (notification.object as AnyObject?).map(ObjectIdentifier.init)
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                // An old engine's configuration change (from before a rebuild) is not ours.
+                if event == .engineConfigurationChanged, sender != ObjectIdentifier(self.engine) { return }
+                self.handle(event)
+            }
+        }
+    }
+
     // MARK: - Private
 
     private func startEngineIfNeeded() throws {
-        let format = try connectedFormat()
+        let format = try playbackFormat()
+        if !isPlayerAttached {
+            engine.attach(player)
+            isPlayerAttached = true
+        }
         guard !engine.isRunning else { return }
         try session.setCategory(.playback, mode: .default)
         try session.setActive(true)
+        // Connecting on every start also restores the graph after a configuration change.
         engine.connect(player, to: engine.mainMixerNode, format: format)
         engine.prepare()
         try engine.start()
     }
 
-    private func connectedFormat() throws -> AVAudioFormat {
+    private func playbackFormat() throws -> AVAudioFormat {
         if let format { return format }
         guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else {
             throw AudioTransportError.formatUnavailable
         }
-        engine.attach(player)
         self.format = format
         return format
     }
 
     private func buffers(for clock: BeatClock) throws -> Buffers {
         if let buffers, buffers.framesPerBeat == clock.framesPerBeat { return buffers }
-        let format = try connectedFormat()
+        let format = try playbackFormat()
         let synth = SoundSynth(sampleRate: sampleRate)
         let framesPerBeat = Int(clock.framesPerBeat)
         let rendered = Buffers(
@@ -127,5 +180,21 @@ final class AudioTransport: Transport {
             channel[index] = sample
         }
         return buffer
+    }
+}
+
+/// Keeps block-based notification observers alive and removes them when released.
+/// Callbacks arrive on the main queue.
+private final class NotificationObservers {
+    private let tokens: [any NSObjectProtocol]
+
+    init(names: [Notification.Name], handler: @escaping @Sendable (Notification) -> Void) {
+        tokens = names.map { name in
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main, using: handler)
+        }
+    }
+
+    deinit {
+        tokens.forEach(NotificationCenter.default.removeObserver)
     }
 }

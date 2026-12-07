@@ -139,8 +139,10 @@ crouches, stomps and jumps look right without extra data.
 - **No endless loop.** The longest performance is count-in plus four repeats (about 22 s).
   "No drift over two minutes" is covered by a unit test that checks an hour of beats
   frame by frame, not by a two-minute listening test.
-- **Audio interruptions** (phone call, headphones unplugged) stop playback; the child
-  presses play again. Playback does not resume by itself.
+- **Audio interruptions** (a phone call, Siri, an alarm, unplugged headphones) stop playback;
+  the child presses play again. Playback never resumes by itself, on purpose: music should not
+  start by surprise after a call. If the system's audio services restart, the next play uses a
+  fresh audio engine.
 - **Spin** turns one full circle on the beat and back on the off-beat.
 - **Character art** is placeholder shapes; card pictures are emoji.
 - **Not verified on physical devices.** Everything below still needs a real device.
