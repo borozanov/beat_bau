@@ -30,25 +30,18 @@ enum RepeatCount: Int, Codable, CaseIterable, Sendable {
     }
 }
 
-/// Everything the child has built: one optional move per count plus the playback settings.
+/// Everything the child has built: one optional move per count plus how often to dance it.
+/// Every performance counts in; sides are part of the moves (for example wave left/right).
 /// How it looks (the dancer) is not part of it; see `DancerSelection`.
 struct Routine: Equatable, Codable, Sendable {
     static let slotCount = 8
 
     private(set) var slots: [MoveID?]
     var repeatCount: RepeatCount
-    var isMirrored: Bool
-    var hasCountIn: Bool
 
-    init(
-        repeatCount: RepeatCount = .once,
-        isMirrored: Bool = false,
-        hasCountIn: Bool = true
-    ) {
+    init(repeatCount: RepeatCount = .once) {
         self.slots = Array(repeating: nil, count: Self.slotCount)
         self.repeatCount = repeatCount
-        self.isMirrored = isMirrored
-        self.hasCountIn = hasCountIn
     }
 
     init(from decoder: any Decoder) throws {
@@ -63,8 +56,6 @@ struct Routine: Equatable, Codable, Sendable {
         }
         self.slots = slots
         self.repeatCount = try container.decode(RepeatCount.self, forKey: .repeatCount)
-        self.isMirrored = try container.decode(Bool.self, forKey: .isMirrored)
-        self.hasCountIn = try container.decode(Bool.self, forKey: .hasCountIn)
     }
 
     /// The move on a count, or `nil` for an empty or non-existent slot.

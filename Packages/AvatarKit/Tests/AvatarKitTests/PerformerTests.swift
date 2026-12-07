@@ -28,8 +28,8 @@ struct PerformerTests {
 
     private let performer = Performer(catalog: Self.catalog)
 
-    private static func dance(_ move: MoveID?, isOffBeat: Bool = false, isMirrored: Bool = false) -> StageCue {
-        .dance(DanceBeat(move: move, beat: 0, isOffBeat: isOffBeat, isMirrored: isMirrored, beatDuration: .milliseconds(600)))
+    private static func dance(_ move: MoveID?, isOffBeat: Bool = false) -> StageCue {
+        .dance(DanceBeat(move: move, beat: 0, isOffBeat: isOffBeat, beatDuration: .milliseconds(600)))
     }
 
     @Test func test_pose_whenIdle_returnsNeutral() {
@@ -73,14 +73,6 @@ struct PerformerTests {
 
         // Assert
         #expect(pose == .neutral)
-    }
-
-    @Test func test_pose_whenMirrored_returnsMirroredPose() {
-        // Arrange / Act
-        let pose = performer.pose(for: Self.dance(Self.roar, isMirrored: true), by: Self.dinoDancer)
-
-        // Assert
-        #expect(pose == Self.roarAnimation.onBeat.mirrored())
     }
 
     @Test func test_pose_whenMoveIsUnknown_returnsNeutral() {

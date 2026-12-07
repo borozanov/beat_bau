@@ -5,6 +5,8 @@ import Testing
 @MainActor
 struct StudioStoreTests {
     private static let framesPerBeat: Int64 = 26_460
+    /// Every performance counts in for four beats before count 1.
+    private static let countInFrames = 4 * framesPerBeat
 
     private let transport = TransportDouble()
     private let ticker = TickerDouble()
@@ -18,7 +20,7 @@ struct StudioStoreTests {
 
     @Test func test_init_whenRoutineWasSaved_restoresIt() throws {
         // Arrange
-        var saved = Routine(repeatCount: .twice, isMirrored: true, hasCountIn: false)
+        var saved = Routine(repeatCount: .twice)
         try saved.place(.stomp, at: 4)
         repository.stored = saved
 
@@ -161,17 +163,6 @@ struct StudioStoreTests {
         #expect(repository.saved.isEmpty)
     }
 
-    @Test func test_toggleMirror_whenCalled_savesMirroredRoutine() {
-        // Arrange
-        let store = makeStore()
-
-        // Act
-        store.toggleMirror()
-
-        // Assert
-        #expect(repository.saved.last?.isMirrored == true)
-    }
-
     @Test func test_cycleRepeat_whenCalled_savesNextRepeatCount() {
         // Arrange
         let store = makeStore()
@@ -183,34 +174,34 @@ struct StudioStoreTests {
         #expect(repository.saved.last?.repeatCount == .twice)
     }
 
-    @Test func test_toggleCountIn_whenCalled_savesCountInOff() {
-        // Arrange
-        let store = makeStore()
-
-        // Act
-        store.toggleCountIn()
-
-        // Assert
-        #expect(repository.saved.last?.hasCountIn == false)
-    }
-
-    @Test func test_toggleMirror_whenSavingFails_stillUpdatesRoutine() {
+    @Test func test_cycleRepeat_whenSavingFails_stillUpdatesRoutine() {
         // Arrange
         repository.saveError = StubError()
         let store = makeStore()
 
         // Act
-        store.toggleMirror()
+        store.cycleRepeat()
 
         // Assert
-        #expect(store.routine.isMirrored)
+        #expect(store.routine.repeatCount == .twice)
     }
 
     // MARK: - Playback
 
+    @Test func test_play_whenStarted_alwaysCountsIn() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.play()
+
+        // Assert
+        #expect(transport.startedClocks.last?.countInBeats == BeatClock.countInBeatCount)
+    }
+
     @Test func test_play_whenRepeatIsFourTimes_startsTransportWithMatchingClock() {
         // Arrange
-        repository.stored = Routine(repeatCount: .fourTimes, hasCountIn: true)
+        repository.stored = Routine(repeatCount: .fourTimes)
         let store = makeStore()
 
         // Act
@@ -246,10 +237,9 @@ struct StudioStoreTests {
 
     @Test func test_tick_whenAudioReachesSecondRoutineBeat_movesPlayheadThere() {
         // Arrange
-        repository.stored = Routine(hasCountIn: false)
         let store = makeStore()
         store.play()
-        transport.currentFrame = Self.framesPerBeat
+        transport.currentFrame = Self.countInFrames + Self.framesPerBeat
 
         // Act
         store.tick()
@@ -273,10 +263,9 @@ struct StudioStoreTests {
 
     @Test func test_tick_whenPerformanceIsOver_stopsPlayback() {
         // Arrange
-        repository.stored = Routine(hasCountIn: false)
         let store = makeStore()
         store.play()
-        transport.currentFrame = 8 * Self.framesPerBeat
+        transport.currentFrame = Self.countInFrames + 8 * Self.framesPerBeat
 
         // Act
         store.tick()
@@ -350,17 +339,18 @@ struct StudioStoreTests {
 
     @Test func test_stageCue_whenPlayheadIsOnPlacedMove_dancesThatMove() {
         // Arrange
-        repository.stored = Routine(hasCountIn: false)
         let store = makeStore()
         store.drop(.jump, from: .tray, onSlot: 0)
         store.play()
+        transport.currentFrame = Self.countInFrames
 
         // Act
         store.tick()
 
         // Assert
         #expect(store.stageCue == .dance(DanceBeat(
-            move: .jump, beat: 0, isOffBeat: false, isMirrored: false, beatDuration: StudioStore.beatDuration
+            move: .jump, beat: BeatClock.countInBeatCount, isOffBeat: false,
+            beatDuration: StudioStore.beatDuration
         )))
     }
 
@@ -391,10 +381,9 @@ struct StudioStoreTests {
 
     @Test func test_upcomingPosition_whenOnLastBeat_isNil() {
         // Arrange
-        repository.stored = Routine(hasCountIn: false)
         let store = makeStore()
         store.play()
-        transport.currentFrame = 7 * Self.framesPerBeat
+        transport.currentFrame = Self.countInFrames + 7 * Self.framesPerBeat
         store.tick()
 
         // Act

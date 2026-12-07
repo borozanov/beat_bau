@@ -20,8 +20,8 @@ struct ChoreographyTests {
         )
     }
 
-    private func routine(with move: MoveID, at index: Int, isMirrored: Bool = false) throws -> Routine {
-        var routine = Routine(isMirrored: isMirrored)
+    private func routine(with move: MoveID, at index: Int) throws -> Routine {
+        var routine = Routine()
         try routine.place(move, at: index)
         return routine
     }
@@ -56,7 +56,7 @@ struct ChoreographyTests {
         let cue = routine.cue(at: position(count: 2, absoluteBeat: 6), beatDuration: Self.beatDuration)
 
         // Assert
-        #expect(cue == .dance(DanceBeat(move: .jump, beat: 6, isOffBeat: false, isMirrored: false, beatDuration: Self.beatDuration)))
+        #expect(cue == .dance(DanceBeat(move: .jump, beat: 6, isOffBeat: false, beatDuration: Self.beatDuration)))
     }
 
     @Test func test_cue_whenOnTheOffBeat_marksOffBeat() throws {
@@ -67,7 +67,7 @@ struct ChoreographyTests {
         let cue = routine.cue(at: position(count: 2, isOffBeat: true), beatDuration: Self.beatDuration)
 
         // Assert
-        #expect(cue == .dance(DanceBeat(move: .jump, beat: 2, isOffBeat: true, isMirrored: false, beatDuration: Self.beatDuration)))
+        #expect(cue == .dance(DanceBeat(move: .jump, beat: 2, isOffBeat: true, beatDuration: Self.beatDuration)))
     }
 
     @Test func test_cue_whenSlotIsEmpty_dancesNoMove() throws {
@@ -78,18 +78,7 @@ struct ChoreographyTests {
         let cue = routine.cue(at: position(count: 5), beatDuration: Self.beatDuration)
 
         // Assert
-        #expect(cue == .dance(DanceBeat(move: nil, beat: 5, isOffBeat: false, isMirrored: false, beatDuration: Self.beatDuration)))
-    }
-
-    @Test func test_cue_whenRoutineIsMirrored_marksMirrored() throws {
-        // Arrange
-        let routine = try routine(with: .wave, at: 0, isMirrored: true)
-
-        // Act
-        let cue = routine.cue(at: position(count: 0), beatDuration: Self.beatDuration)
-
-        // Assert
-        #expect(cue == .dance(DanceBeat(move: .wave, beat: 0, isOffBeat: false, isMirrored: true, beatDuration: Self.beatDuration)))
+        #expect(cue == .dance(DanceBeat(move: nil, beat: 5, isOffBeat: false, beatDuration: Self.beatDuration)))
     }
 
     @Test func test_cue_whenMoveIsUnknown_passesItThrough() throws {
@@ -101,7 +90,7 @@ struct ChoreographyTests {
         let cue = routine.cue(at: position(count: 1), beatDuration: Self.beatDuration)
 
         // Assert
-        #expect(cue == .dance(DanceBeat(move: unknown, beat: 1, isOffBeat: false, isMirrored: false, beatDuration: Self.beatDuration)))
+        #expect(cue == .dance(DanceBeat(move: unknown, beat: 1, isOffBeat: false, beatDuration: Self.beatDuration)))
     }
 
     @Test func test_moveAtPosition_whenCountingIn_returnsNil() throws {

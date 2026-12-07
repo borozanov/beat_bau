@@ -19,16 +19,13 @@ public struct DanceBeat: Equatable, Sendable {
     public let beat: Int
     /// `true` during the second half of the beat.
     public let isOffBeat: Bool
-    /// Dance everything to the other side.
-    public let isMirrored: Bool
     /// How long one beat lasts, so an avatar can scale its motion to the tempo.
     public let beatDuration: Duration
 
-    public init(move: MoveID?, beat: Int, isOffBeat: Bool, isMirrored: Bool, beatDuration: Duration) {
+    public init(move: MoveID?, beat: Int, isOffBeat: Bool, beatDuration: Duration) {
         self.move = move
         self.beat = beat
         self.isOffBeat = isOffBeat
-        self.isMirrored = isMirrored
         self.beatDuration = beatDuration
     }
 }

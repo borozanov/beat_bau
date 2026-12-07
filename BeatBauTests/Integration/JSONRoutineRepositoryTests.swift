@@ -46,7 +46,7 @@ struct JSONRoutineRepositoryTests {
     @Test func test_load_whenRoutineWasSaved_returnsSameRoutine() throws {
         // Arrange
         defer { try? cleanUp() }
-        var routine = Routine(repeatCount: .fourTimes, isMirrored: true, hasCountIn: false)
+        var routine = Routine(repeatCount: .fourTimes)
         try routine.place(.sway, at: 5)
         try repository.save(routine)
 

@@ -69,6 +69,19 @@ struct StoragePlannerTests {
         #expect(actions.first == .write(.dancer, try DancerFileCodec.encode(.starter)))
     }
 
+    @Test func test_plan_whenRoutineIsVersionOne_rewritesItAsCurrentVersion() throws {
+        // Arrange
+        let versionOne = Data("""
+        {"schemaVersion":1,"routine":{"slots":["jump",null,null,null,null,null,null,null],"repeatCount":1,"isMirrored":true,"hasCountIn":false}}
+        """.utf8)
+
+        // Act
+        let actions = try StoragePlanner.plan(routine: versionOne, dancer: try Self.dancer(.ocean))
+
+        // Assert
+        #expect(actions == [.write(.routine, try Self.migratedRoutine())])
+    }
+
     @Test func test_plan_whenFilesAreCurrent_doesNothing() throws {
         // Arrange / Act
         let actions = try StoragePlanner.plan(routine: try Self.migratedRoutine(), dancer: try Self.dancer(.ocean))
@@ -116,13 +129,13 @@ struct StoragePlannerTests {
 
     @Test func test_plan_whenRoutineIsFromNewerVersion_setsItAside() throws {
         // Arrange
-        let newer = Data(#"{"schemaVersion":2,"routine":{}}"#.utf8)
+        let newer = Data(#"{"schemaVersion":3,"routine":{}}"#.utf8)
 
         // Act
         let actions = try StoragePlanner.plan(routine: newer, dancer: nil)
 
         // Assert
-        #expect(actions == [.setAside(.routine, .newerVersion(found: 2))])
+        #expect(actions == [.setAside(.routine, .newerVersion(found: 3))])
     }
 
     @Test func test_plan_whenDancerHasInvalidVersion_setsItAsideWithThatReason() throws {

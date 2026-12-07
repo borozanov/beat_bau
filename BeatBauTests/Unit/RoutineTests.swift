@@ -4,14 +4,6 @@ import Testing
 @testable import BeatBau
 
 struct RoutineTests {
-    @Test func test_init_whenDefault_hasCountInEnabled() {
-        // Arrange / Act
-        let routine = Routine()
-
-        // Assert
-        #expect(routine.hasCountIn)
-    }
-
     @Test func test_place_whenSlotIsValid_storesMove() throws {
         // Arrange
         var routine = Routine()
@@ -106,7 +98,7 @@ struct RoutineTests {
 
     @Test func test_codable_whenRoundTripped_returnsEqualRoutine() throws {
         // Arrange
-        var routine = Routine(repeatCount: .fourTimes, isMirrored: true, hasCountIn: false)
+        var routine = Routine(repeatCount: .fourTimes)
         try routine.place(.shake, at: 7)
 
         // Act

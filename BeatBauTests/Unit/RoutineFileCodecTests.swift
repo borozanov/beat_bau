@@ -9,7 +9,7 @@ struct RoutineFileCodecTests {
     """.utf8)
 
     private static func routine() throws -> Routine {
-        var routine = Routine(repeatCount: .twice, isMirrored: true, hasCountIn: false)
+        var routine = Routine(repeatCount: .twice)
         try routine.place(.jump, at: 0)
         try routine.place(.clap, at: 7)
         return routine
@@ -23,16 +23,15 @@ struct RoutineFileCodecTests {
         let contents = try RoutineFileCodec.decode(try RoutineFileCodec.encode(routine))
 
         // Assert
-        #expect(contents == RoutineFileContents(routine: routine, version: 1, legacySkin: nil))
+        #expect(contents == RoutineFileContents(routine: routine, version: RoutineFileCodec.currentVersion, legacySkin: nil))
     }
 
-    /// Golden file: the exact v1 bytes. A change here is a format change (see §9 of the architecture doc).
-    @Test func test_encode_whenRoutine_writesExactVersionOneFormat() throws {
+    /// Golden file: the exact v2 bytes. A change here is a format change (see §9 of the architecture doc).
+    @Test func test_encode_whenRoutine_writesExactVersionTwoFormat() throws {
         // Arrange
         var routine = Routine(repeatCount: .twice)
         try routine.place(.clap, at: 0)
-        let expected = #"{"routine":{"hasCountIn":true,"isMirrored":false,"repeatCount":2,"#
-            + #""slots":["clap",null,null,null,null,null,null,null]},"schemaVersion":1}"#
+        let expected = #"{"routine":{"repeatCount":2,"slots":["clap",null,null,null,null,null,null,null]},"schemaVersion":2}"#
 
         // Act
         let json = String(decoding: try RoutineFileCodec.encode(routine), as: UTF8.self)
@@ -91,10 +90,10 @@ struct RoutineFileCodecTests {
 
     @Test func test_decode_whenFileIsFromNewerVersion_throwsUnsupportedVersion() {
         // Arrange
-        let data = Data(#"{"schemaVersion":2,"routine":{}}"#.utf8)
+        let data = Data(#"{"schemaVersion":3,"routine":{}}"#.utf8)
 
         // Act / Assert
-        #expect(throws: FileFormatError.newerVersion(found: 2, newestSupported: 1)) {
+        #expect(throws: FileFormatError.newerVersion(found: 3, newestSupported: 2)) {
             try RoutineFileCodec.decode(data)
         }
     }
@@ -117,5 +116,18 @@ struct RoutineFileCodecTests {
         #expect(throws: FileFormatError.invalidVersion(found: 0)) {
             try RoutineFileCodec.decode(data)
         }
+    }
+
+    @Test func test_decode_whenVersionOneFile_readsRoutineAndNeedsMigration() throws {
+        // Arrange
+        let data = Data("""
+        {"schemaVersion":1,"routine":{"slots":["jump",null,null,null,null,null,null,"clap"],"repeatCount":2,"isMirrored":true,"hasCountIn":false}}
+        """.utf8)
+
+        // Act
+        let contents = try RoutineFileCodec.decode(data)
+
+        // Assert
+        #expect(contents == RoutineFileContents(routine: try Self.routine(), version: 1, legacySkin: nil))
     }
 }

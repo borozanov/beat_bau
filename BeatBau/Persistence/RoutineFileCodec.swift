@@ -7,7 +7,7 @@ struct RoutineFileContents: Equatable {
     /// The format the file was written in. 0 is the unversioned proof-of-concept format.
     let version: Int
     /// The character colour saved by the v0 format, as a skin of the starter avatar.
-    /// It belongs to the dancer now; `nil` for v1 files.
+    /// It belongs to the dancer now; `nil` for versioned files.
     let legacySkin: SkinID?
 
     var needsMigration: Bool { version < RoutineFileCodec.currentVersion }
@@ -15,13 +15,19 @@ struct RoutineFileContents: Equatable {
 
 /// Converts the routine to and from `routine.json`. Pure: no disk access.
 ///
-/// - v0 (proof of concept, unversioned): the bare routine, including `characterColor`.
+/// - v0 (proof of concept, unversioned): the bare routine, including `characterColor`,
+///   `isMirrored` and `hasCountIn`.
 /// - v1: `{ "schemaVersion": 1, "routine": { "slots", "repeatCount", "isMirrored", "hasCountIn" } }`
+/// - v2: `{ "schemaVersion": 2, "routine": { "slots", "repeatCount" } }`. The mirror and
+///   count-in switches are gone: every performance counts in, and sides are part of the moves.
+///
+/// Fields a version no longer has are simply not read, so v0 and v1 files still load.
 enum RoutineFileCodec {
-    static let currentVersion = 1
+    static let currentVersion = 2
     private static let legacyVersion = 0
+    private static let firstVersionedVersion = 1
 
-    private struct FileV1: Codable {
+    private struct VersionedFile: Codable {
         let schemaVersion: Int
         let routine: Routine
     }
@@ -43,7 +49,7 @@ enum RoutineFileCodec {
 
     /// Always writes the current format.
     static func encode(_ routine: Routine) throws -> Data {
-        try encoder.encode(FileV1(schemaVersion: currentVersion, routine: routine))
+        try encoder.encode(VersionedFile(schemaVersion: currentVersion, routine: routine))
     }
 
     /// Reads any format this app version knows; throws for a newer or damaged file.
@@ -53,9 +59,9 @@ enum RoutineFileCodec {
             let routine = try JSONDecoder().decode(Routine.self, from: data)
             let color = try JSONDecoder().decode(LegacyColor.self, from: data).characterColor
             return RoutineFileContents(routine: routine, version: legacyVersion, legacySkin: color.map(SkinID.init))
-        case currentVersion:
-            let file = try JSONDecoder().decode(FileV1.self, from: data)
-            return RoutineFileContents(routine: file.routine, version: currentVersion, legacySkin: nil)
+        case let version? where (firstVersionedVersion...currentVersion).contains(version):
+            let file = try JSONDecoder().decode(VersionedFile.self, from: data)
+            return RoutineFileContents(routine: file.routine, version: version, legacySkin: nil)
         case let version?:
             try FileFormatError.check(version, newestSupported: currentVersion)
             throw FileFormatError.invalidVersion(found: version)

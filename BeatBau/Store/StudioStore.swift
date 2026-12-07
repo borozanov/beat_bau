@@ -16,6 +16,8 @@ enum DragOrigin: Equatable, Sendable {
 final class StudioStore {
     static let tempoBPM = 100.0
     static let beatDuration = Duration.seconds(60 / tempoBPM)
+    /// Every performance starts with the 5-6-7-8 count-in, so the child can get ready.
+    static let countsIn = true
 
     private(set) var routine: Routine
     /// The musical position that is audible right now; `nil` while stopped.
@@ -108,14 +110,6 @@ final class StudioStore {
         edit { $0.repeatCount = $0.repeatCount.next }
     }
 
-    func toggleMirror() {
-        edit { $0.isMirrored.toggle() }
-    }
-
-    func toggleCountIn() {
-        edit { $0.hasCountIn.toggle() }
-    }
-
     // MARK: - Playback
 
     func prepareAudio() {
@@ -130,13 +124,13 @@ final class StudioStore {
         }
     }
 
-    /// Starts the routine from the top, using the repeat and count-in settings as they are now.
+    /// Starts the routine from the top, with the count-in and the repeat setting as it is now.
     func play() {
         stop()
         let clock = BeatClock(
             sampleRate: transport.sampleRate,
             tempoBPM: Self.tempoBPM,
-            hasCountIn: routine.hasCountIn,
+            hasCountIn: Self.countsIn,
             repeats: routine.repeatCount.rawValue
         )
         do {

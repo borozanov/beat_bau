@@ -24,7 +24,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 | **One clock** | The audio sample clock is the only source of musical time. Every visual is derived from it. No `Timer`s, no second clock. |
 | **Pure core, thin I/O edges** | Models, timing math, synthesis and choreography are pure value types. Audio, disk and display-link live behind protocols at the edge. |
 | **Composition root** | `BeatBauApp` is the only place concrete I/O types are created. Everything else receives them as protocols. |
-| **The app speaks music; the avatar speaks motion** | The app says *what* is happening musically ("move X on beat 3, off-beat, mirrored"). The avatar module decides *how* it looks. 🟢 |
+| **The app speaks music; the avatar speaks motion** | The app says *what* is happening musically ("move X on beat 3, off-beat"). The avatar module decides *how* it looks. 🟢 |
 | **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. 🟢 |
 | **Unidirectional flow** | Views send intents to a store. The store changes value-type state. Views re-render from that state. |
 
@@ -88,7 +88,7 @@ AvatarKit owns **everything about how the dancer looks and moves**:
 - **Move vocabulary:** which moves exist, plus the card metadata the app shows (emoji, label, tint).
   Moves are either **core** (every avatar dances them) or **special** (owned by one avatar,
   each with a core **fallback**). See §4.7.
-- **Rigs:** the body's joint model (`Pose`, `Limb`) and its geometry (skeleton proportions). Mirroring is a rig operation.
+- **Rigs:** the body's joint model (`Pose`, `Limb`) and its geometry (skeleton proportions). Mirroring is a rig operation, used to define sided moves (for example wave right = wave left mirrored).
 - **Motion:** how each avatar performs each move (two keyframes today; longer keyframe
   tracks 🟡 Phase 2), and behaviors outside the dance 🟡 Phase 2: idle, count-in anticipation,
   finished/celebrate.
@@ -123,7 +123,7 @@ public struct MoveCatalog {          // a value, so it can be injected; tests bu
 public enum StageCue: Equatable, Sendable {
     case idle
     case countIn(beat: Int, beatDuration: Duration)
-    case dance(DanceBeat)   // move: MoveID?, beat, isOffBeat, isMirrored, beatDuration
+    case dance(DanceBeat)   // move: MoveID?, beat, isOffBeat, beatDuration
     // `.finished` (celebrate) is added with the Phase 2 behaviors.
 }
 
@@ -319,8 +319,8 @@ Skin tap   ─► DancerStore.setSkin ─► autosave via DancerRepository ─�
 
 - `Routine` is a value type that validates its own changes (`RoutineError`).
 - A rejected change leaves state untouched and is logged.
-- Changes made while playing (mirror, cards, skin) show up immediately;
-  repeat and count-in apply at the next play.
+- Changes made while playing (cards, skin) show up immediately; repeat applies at the next
+  play. Every performance counts in (5-6-7-8); there is no switch for it.
 
 ## 9. 🟢 Persistence
 
@@ -328,7 +328,7 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 
 | File | Format (v1) | Codec |
 |---|---|---|
-| `routine.json` | `{ "schemaVersion": 1, "routine": { "slots", "repeatCount", "isMirrored", "hasCountIn" } }` | `RoutineFileCodec` (also reads v0, the unversioned PoC format) |
+| `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "slots", "repeatCount" } }` | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
 | `dancer.json` | `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }` | `DancerFileCodec` |
 
 Both codecs are pure and reject a file from a newer app version
@@ -341,8 +341,9 @@ reads a file. A pure `StoragePlanner` looks at both files' contents and returns 
 |---|---|
 | Damaged or newer-version file | Set it aside as `<name>.unreadable-<UTC timestamp>.json` (never overwritten; the app starts fresh) |
 | No current file of a kind (missing, or just set aside) and a kept copy this version can read | Restore the newest readable kept copy. A current file is never replaced, so if the child already started something new, the kept copy stays on disk (a future routine gallery can offer it) |
-| v0 routine, no readable dancer | Write `dancer.json` with the old colour as Bau's skin, then rewrite the routine as v1 |
-| v0 routine, dancer exists | Rewrite the routine as v1 |
+| v0 routine, no readable dancer | Write `dancer.json` with the old colour as Bau's skin, then rewrite the routine in the current format |
+| v0 routine, dancer exists | Rewrite the routine in the current format |
+| v1 routine | Rewrite it in the current format (v2 dropped the mirror and count-in switches) |
 | Current files | Nothing |
 
 The dancer is written before the routine, so a stop in between is finished by the next
@@ -423,3 +424,4 @@ stubs for input and mocks for side effects, never mock value types.
 | 2026-12-07 | Versioned save files; old formats migrated and unreadable files set aside once, at launch, by a pure planner | 🟢 Built (A) |
 | 2026-12-07 | Ownership store and avatar picker wait for the second avatar | 🟢 Accepted |
 | 2026-12-07 | CI on GitHub Actions: `xcode-27` runner pinned to Xcode 27.2, read-only token, actions pinned to commits, runs on every pull request and on `main` | 🟢 Built |
+| 2026-12-07 | Controls simplified to repeat + play: count-in always on, no mirror switch (sides become move cards); routine format v2 | 🟢 Built |

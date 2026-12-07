@@ -16,8 +16,7 @@ struct Performer: Sendable {
             guard let move = beat.move, let animation = animation(for: move, by: dancer) else {
                 return .neutral
             }
-            let pose = beat.isOffBeat ? animation.offBeat : animation.onBeat
-            return beat.isMirrored ? pose.mirrored() : pose
+            return beat.isOffBeat ? animation.offBeat : animation.onBeat
         }
     }
 
