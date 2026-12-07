@@ -15,6 +15,7 @@ enum DragOrigin: Equatable, Sendable {
 @Observable
 final class StudioStore {
     static let tempoBPM = 100.0
+    static let beatDuration = Duration.seconds(60 / tempoBPM)
     /// The child's dancer. Fixed to the starter avatar until the dancer becomes app state (AV-2).
     static let dancer = AvatarID.bau
 
@@ -62,8 +63,9 @@ final class StudioStore {
         catalog.card(for: move)
     }
 
-    var currentPose: Pose {
-        routine.pose(at: playhead)
+    /// What the dancer should be doing right now.
+    var stageCue: StageCue {
+        routine.cue(at: playhead, beatDuration: Self.beatDuration)
     }
 
     /// The position one beat after the playhead, or `nil` when stopped or on the last beat.

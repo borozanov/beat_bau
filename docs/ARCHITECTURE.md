@@ -142,9 +142,8 @@ public struct MoveCatalog {          // a value, so it can be injected; tests bu
 public enum StageCue: Equatable, Sendable {
     case idle
     case countIn(beat: Int, beatDuration: Duration)
-    case dance(move: MoveID?, beat: Int, isOffBeat: Bool,
-               isMirrored: Bool, beatDuration: Duration)
-    case finished
+    case dance(DanceBeat)   // move: MoveID?, beat, isOffBeat, isMirrored, beatDuration
+    // `.finished` (celebrate) is added with the Phase 2 behaviors.
 }
 
 // Choosing an avatar and a skin
@@ -180,7 +179,7 @@ Packages/AvatarKit/
 ### 4.4 How a beat becomes motion
 
 ```
-audio frame ─► BeatClock ─► PlayheadPosition ─► StageCue.make(playhead, routine, tempo)   [app, pure]
+audio frame ─► BeatClock ─► PlayheadPosition ─► Routine.cue(at: playhead, beatDuration:)   [app, pure]
                                                        │
                                                        ▼
                                    Performer.target(for: cue, motion: avatar.motionSet)   [AvatarKit, pure]

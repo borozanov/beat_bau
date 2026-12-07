@@ -20,8 +20,9 @@ struct StageView: View {
                     )
                 )
 
-            CharacterFigure(pose: store.currentPose, color: store.routine.characterColor)
-                .animation(Self.beatSpring, value: store.currentPose)
+            let pose = store.stageCue.transitionalPose(for: StudioStore.dancer)
+            CharacterFigure(pose: pose, color: store.routine.characterColor)
+                .animation(Self.beatSpring, value: pose)
                 .padding(.vertical, 8)
 
             if let playhead = store.playhead, playhead.section == .countIn {

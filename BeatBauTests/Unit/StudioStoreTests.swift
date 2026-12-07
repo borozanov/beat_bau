@@ -348,7 +348,18 @@ struct StudioStoreTests {
 
     // MARK: - Derived state
 
-    @Test func test_currentPose_whenPlayheadIsOnPlacedMove_returnsItsBeatPose() {
+    @Test func test_stageCue_whenStopped_isIdle() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let cue = store.stageCue
+
+        // Assert
+        #expect(cue == .idle)
+    }
+
+    @Test func test_stageCue_whenPlayheadIsOnPlacedMove_dancesThatMove() {
         // Arrange
         repository.stored = Routine(hasCountIn: false)
         let store = makeStore()
@@ -359,7 +370,9 @@ struct StudioStoreTests {
         store.tick()
 
         // Assert
-        #expect(store.currentPose == MoveLibrary.move(for: .jump)?.poseB)
+        #expect(store.stageCue == .dance(DanceBeat(
+            move: .jump, beat: 0, isOffBeat: false, isMirrored: false, beatDuration: StudioStore.beatDuration
+        )))
     }
 
     @Test func test_upcomingPosition_whenCountingInOnEight_isFirstRoutineCount() {
