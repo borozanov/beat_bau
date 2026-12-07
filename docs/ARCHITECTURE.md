@@ -344,7 +344,10 @@ the child's cards (testers switch between TestFlight builds). So:
 | Renamed, removed or re-meant field | Bump `schemaVersion`, and teach the codec to read the old version and the planner to migrate it (with tests, like v0 → v1). |
 
 An older build that reads a lenient default and then saves loses only that one value
-(for example ∞ becomes ×1), never the routine.
+(for example ∞ becomes ×1), never the routine. The same holds for the dancer: if an older
+build doesn't know the saved avatar or skin, it shows the starter (or the default skin), and
+the next skin tap saves that choice over the newer one. That is accepted; it only happens
+when going back to an older build.
 
 **After launch.** The repositories apply the same rule: a file that can't be read when a store
 loads it is set aside first (`UnreadableFileKept` is thrown, the store logs it and starts fresh),
@@ -358,7 +361,7 @@ so a later autosave never overwrites it. The only remaining risk is the rename i
 | Module | May depend on | Must not depend on |
 |---|---|---|
 | AvatarKit | SwiftUI, Foundation | anything in the app |
-| Models (Routine) | AvatarKit vocabulary (`MoveID`, `StageCue`, `SkinID`) | SwiftUI, AVFoundation, Store, Views |
+| Models (Routine, DancerSelection) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups | SwiftUI, AVFoundation, Store, Views |
 | Timing | Foundation | SwiftUI, AVFoundation |
 | Audio | Timing protocols, AVFoundation | Store, Views |
 | Persistence | Models, AvatarKit IDs | Store, Views |
