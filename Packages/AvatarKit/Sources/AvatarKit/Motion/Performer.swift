@@ -29,12 +29,3 @@ struct Performer: Sendable {
         return dancer.motion.animation(for: fallback)
     }
 }
-
-// TRANSITIONAL (AV-1): public only until `AvatarView` draws the character (step 5).
-extension StageCue {
-    /// The pose the given avatar takes for this cue. An unknown avatar dances as the starter avatar.
-    public func transitionalPose(for avatar: AvatarID) -> Pose {
-        let dancer = AvatarCatalog.definition(for: avatar) ?? .bau
-        return Performer(catalog: .standard).pose(for: self, by: dancer)
-    }
-}

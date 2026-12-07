@@ -58,6 +58,16 @@ final class StudioStore {
         catalog.trayMoves(for: Self.dancer)
     }
 
+    /// The skins the dancer can wear, in picker order.
+    var skins: [SkinInfo] {
+        AvatarCatalog.info(for: Self.dancer)?.skins ?? []
+    }
+
+    /// The skin the dancer is wearing.
+    var currentSkin: SkinID {
+        routine.characterColor.skin
+    }
+
     /// The card for a move; a "?" card for a move this app version doesn't know.
     func card(for move: MoveID) -> MoveInfo {
         catalog.card(for: move)
@@ -118,7 +128,12 @@ final class StudioStore {
         edit { $0.hasCountIn.toggle() }
     }
 
-    func setCharacterColor(_ color: CharacterColor) {
+    /// Dresses the dancer in a skin. A skin the routine can't store yet is ignored.
+    func setSkin(_ skin: SkinID) {
+        guard let color = CharacterColor(rawValue: skin.rawValue) else {
+            logger.error("Ignoring unknown skin \(skin.rawValue)")
+            return
+        }
         edit { $0.characterColor = color }
     }
 

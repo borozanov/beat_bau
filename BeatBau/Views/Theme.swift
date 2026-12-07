@@ -22,29 +22,3 @@ enum Theme {
         .system(size: size, weight: .heavy, design: .rounded)
     }
 }
-
-extension CharacterColor {
-    var body: Color {
-        switch self {
-        case .sunny: Color(red: 1.00, green: 0.72, blue: 0.16)
-        case .berry: Color(red: 0.93, green: 0.36, blue: 0.60)
-        case .ocean: Color(red: 0.20, green: 0.62, blue: 0.90)
-        }
-    }
-
-    var limb: Color {
-        switch self {
-        case .sunny: Color(red: 0.93, green: 0.55, blue: 0.08)
-        case .berry: Color(red: 0.78, green: 0.24, blue: 0.48)
-        case .ocean: Color(red: 0.12, green: 0.46, blue: 0.74)
-        }
-    }
-
-    var label: LocalizedStringKey {
-        switch self {
-        case .sunny: "color.sunny"
-        case .berry: "color.berry"
-        case .ocean: "color.ocean"
-        }
-    }
-}

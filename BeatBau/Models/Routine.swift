@@ -20,10 +20,14 @@ enum RepeatCount: Int, Codable, CaseIterable, Sendable {
     }
 }
 
+// TRANSITIONAL (AV-1 → AV-2): the colour is still saved in the routine. AV-2 replaces it
+// with the app-wide dancer selection. Raw values equal the starter avatar's skin IDs.
 enum CharacterColor: String, Codable, CaseIterable, Sendable {
     case sunny
     case berry
     case ocean
+
+    var skin: SkinID { SkinID(rawValue: rawValue) }
 }
 
 /// Everything the child has built: one optional move per count plus the playback settings.

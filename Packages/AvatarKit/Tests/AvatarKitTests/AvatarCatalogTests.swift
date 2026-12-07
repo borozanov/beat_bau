@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import AvatarKit
 
@@ -77,5 +78,50 @@ struct AvatarCatalogTests {
 
         // Assert
         #expect(definition == nil)
+    }
+}
+
+struct SkinTests {
+    @Test func test_info_whenStarterAvatar_listsSkinsInPickerOrder() throws {
+        // Arrange / Act
+        let info = try #require(AvatarCatalog.info(for: .bau))
+
+        // Assert
+        #expect(info.skins.map(\.id) == [.sunny, .berry, .ocean])
+    }
+
+    @Test func test_skin_whenSkinIsUnknown_returnsDefaultSkin() {
+        // Arrange
+        let bau = AvatarDefinition.bau
+
+        // Act
+        let skin = bau.skin(SkinID(rawValue: "plaid"))
+
+        // Assert
+        #expect(skin == bau.defaultSkin)
+    }
+
+    @Test(arguments: AvatarCatalog.definitions.map(\.id))
+    func test_skins_whenShippedAvatar_haveUniqueIDs(avatar: AvatarID) throws {
+        // Arrange
+        let skins = try #require(AvatarCatalog.definition(for: avatar)).skins.map(\.id)
+
+        // Act
+        let unique = Set(skins)
+
+        // Assert
+        #expect(unique.count == skins.count)
+    }
+
+    @Test func test_label_whenEnglish_resolvesSkinNameFromPackageCatalog() throws {
+        // Arrange
+        var label = try #require(AvatarCatalog.info(for: .bau)?.skins.first).label
+        label.locale = Locale(identifier: "en")
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text == "Yellow")
     }
 }

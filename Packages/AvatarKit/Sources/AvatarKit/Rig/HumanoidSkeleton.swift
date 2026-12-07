@@ -1,4 +1,3 @@
-import AvatarKit
 import CoreGraphics
 import Foundation
 
@@ -6,7 +5,7 @@ import Foundation
 /// The origin is the spot on the ground under the body; x grows to the right of the screen
 /// and y grows downwards, so everything above the ground has a negative y.
 /// Sideways sway and spin are left to the renderer.
-struct CharacterSkeleton: Equatable {
+struct HumanoidSkeleton: Equatable {
     struct LimbPoints: Equatable {
         let root: CGPoint
         let joint: CGPoint
@@ -102,9 +101,9 @@ struct CharacterSkeleton: Equatable {
     }
 }
 
-private extension CharacterSkeleton.LimbPoints {
-    func offset(by delta: CGPoint) -> CharacterSkeleton.LimbPoints {
-        CharacterSkeleton.LimbPoints(root: root.offset(by: delta), joint: joint.offset(by: delta), tip: tip.offset(by: delta))
+private extension HumanoidSkeleton.LimbPoints {
+    func offset(by delta: CGPoint) -> HumanoidSkeleton.LimbPoints {
+        HumanoidSkeleton.LimbPoints(root: root.offset(by: delta), joint: joint.offset(by: delta), tip: tip.offset(by: delta))
     }
 }
 

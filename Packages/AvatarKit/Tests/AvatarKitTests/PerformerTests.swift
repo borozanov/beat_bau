@@ -12,13 +12,18 @@ struct PerformerTests {
         MoveInfo(id: .clap, emoji: "x", label: "x", tint: .gray, owner: nil, fallback: nil),
         MoveInfo(id: roar, emoji: "x", label: "x", tint: .gray, owner: dino, fallback: .clap),
     ])
+    private static let plainSkin = Skin(id: SkinID(rawValue: "plain"), label: "x", body: .gray, limb: .gray, ink: .black)
     private static let dinoDancer = AvatarDefinition(
         id: dino,
-        motion: MotionSet(animations: [.clap: clapAnimation, roar: roarAnimation])
+        motion: MotionSet(animations: [.clap: clapAnimation, roar: roarAnimation]),
+        defaultSkin: plainSkin,
+        otherSkins: []
     )
     private static let otherDancer = AvatarDefinition(
         id: AvatarID(rawValue: "robot"),
-        motion: MotionSet(animations: [.clap: clapAnimation])
+        motion: MotionSet(animations: [.clap: clapAnimation]),
+        defaultSkin: plainSkin,
+        otherSkins: []
     )
 
     private let performer = Performer(catalog: Self.catalog)

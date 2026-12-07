@@ -194,15 +194,38 @@ struct StudioStoreTests {
         #expect(repository.saved.last?.hasCountIn == false)
     }
 
-    @Test func test_setCharacterColor_whenCalled_savesColor() {
+    @Test func test_setSkin_whenSkinIsKnown_savesMatchingColor() {
         // Arrange
         let store = makeStore()
 
         // Act
-        store.setCharacterColor(.ocean)
+        store.setSkin(.ocean)
 
         // Assert
         #expect(repository.saved.last?.characterColor == .ocean)
+    }
+
+    @Test func test_setSkin_whenSkinIsUnknown_doesNotSave() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.setSkin(SkinID(rawValue: "plaid"))
+
+        // Assert
+        #expect(repository.saved.isEmpty)
+    }
+
+    @Test func test_currentSkin_whenRoutineWasSavedWithColor_isMatchingSkin() {
+        // Arrange
+        repository.stored = Routine(characterColor: .berry)
+        let store = makeStore()
+
+        // Act
+        let skin = store.currentSkin
+
+        // Assert
+        #expect(skin == .berry)
     }
 
     @Test func test_toggleMirror_whenSavingFails_stillUpdatesRoutine() {

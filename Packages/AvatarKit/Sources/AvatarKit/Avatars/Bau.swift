@@ -1,8 +1,39 @@
-import Foundation
+import SwiftUI
 
 /// The starter avatar every child owns from the first launch.
 extension AvatarDefinition {
-    static let bau = AvatarDefinition(id: .bau, motion: BauMotion.set)
+    static let bau = AvatarDefinition(
+        id: .bau,
+        motion: BauMotion.set,
+        defaultSkin: BauSkins.sunny,
+        otherSkins: [BauSkins.berry, BauSkins.ocean]
+    )
+}
+
+private enum BauSkins {
+    private static let ink = Color(red: 0.20, green: 0.16, blue: 0.30)
+
+    static let sunny = Skin(
+        id: .sunny,
+        label: localized("skin.sunny"),
+        body: Color(red: 1.00, green: 0.72, blue: 0.16),
+        limb: Color(red: 0.93, green: 0.55, blue: 0.08),
+        ink: ink
+    )
+    static let berry = Skin(
+        id: .berry,
+        label: localized("skin.berry"),
+        body: Color(red: 0.93, green: 0.36, blue: 0.60),
+        limb: Color(red: 0.78, green: 0.24, blue: 0.48),
+        ink: ink
+    )
+    static let ocean = Skin(
+        id: .ocean,
+        label: localized("skin.ocean"),
+        body: Color(red: 0.20, green: 0.62, blue: 0.90),
+        limb: Color(red: 0.12, green: 0.46, blue: 0.74),
+        ink: ink
+    )
 }
 
 /// How Bau dances each core move. Bau has no special moves yet.
