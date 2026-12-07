@@ -406,3 +406,4 @@ stubs for input and mocks for side effects, never mock value types.
 | 2026-12-07 | `DancerStore` separate from `StudioStore` | 🟢 Built (AV-2) |
 | 2026-12-07 | Versioned save files; old formats migrated and unreadable files set aside once, at launch, by a pure planner | 🟢 Built (A) |
 | 2026-12-07 | Ownership store and avatar picker wait for the second avatar | 🟢 Accepted |
+| 2026-12-07 | CI on GitHub Actions: `xcode-27` runner pinned to Xcode 27.2, read-only token, actions pinned to commits, runs on every pull request and on `main` | 🟢 Built |
