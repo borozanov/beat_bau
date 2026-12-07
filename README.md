@@ -7,6 +7,8 @@ A kids' dance studio where the child is the choreographer. Put picture cards on 
 "Jetzt du!" mode. No scores, no levels, no failure state. German first, English second.
 Everything runs on the device: no network, no accounts, no analytics, no third-party code.
 
+**Plan:** [docs/MVP_PLAN.md](docs/MVP_PLAN.md) · **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Issues:** [issues/todo.md](issues/todo.md)
+
 ## Run it
 
 Requirements: Xcode 27 (built and tested with 27.2). Deployment target is iOS 17.
