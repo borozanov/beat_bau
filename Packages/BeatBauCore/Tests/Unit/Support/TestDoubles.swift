@@ -1,0 +1,88 @@
+import Foundation
+@testable import BeatBauCore
+
+struct StubError: Error {}
+
+/// Transport whose clock is set by the test and which records how it was driven.
+@MainActor
+final class TransportDouble: Transport {
+    let sampleRate = 44_100.0
+    var isPlaying = false
+    var currentFrame: Int64?
+    var startError: (any Error)?
+
+    private(set) var startedClocks: [BeatClock] = []
+    private(set) var stopCount = 0
+    private(set) var prepareCount = 0
+
+    func prepare() async {
+        prepareCount += 1
+    }
+
+    func start(clock: BeatClock) throws {
+        if let startError { throw startError }
+        startedClocks.append(clock)
+        isPlaying = true
+        currentFrame = 0
+    }
+
+    func stop() {
+        stopCount += 1
+        isPlaying = false
+        currentFrame = nil
+    }
+}
+
+/// Ticker that only records whether it is running; tests call `store.tick()` themselves.
+@MainActor
+final class TickerDouble: FrameTicker {
+    private(set) var isRunning = false
+
+    func start(onFrame: @escaping @MainActor () -> Void) {
+        isRunning = true
+    }
+
+    func stop() {
+        isRunning = false
+    }
+}
+
+/// In-memory repository that returns a canned routine and records every save.
+final class RepositoryDouble: RoutineRepository {
+    var stored: Routine?
+    var loadError: (any Error)?
+    var saveError: (any Error)?
+    private(set) var saved: [Routine] = []
+
+    init(stored: Routine? = nil) {
+        self.stored = stored
+    }
+
+    func load() throws -> Routine? {
+        if let loadError { throw loadError }
+        return stored
+    }
+
+    func save(_ routine: Routine) throws {
+        if let saveError { throw saveError }
+        saved.append(routine)
+    }
+}
+
+/// In-memory dancer repository that returns a canned dancer and records every save.
+final class DancerRepositoryDouble: DancerRepository {
+    var stored: DancerSelection?
+    var loadError: (any Error)?
+    var saveError: (any Error)?
+    private(set) var saved: [DancerSelection] = []
+
+    func load() throws -> DancerSelection? {
+        if let loadError { throw loadError }
+        return stored
+    }
+
+    func save(_ dancer: DancerSelection) throws {
+        if let saveError { throw saveError }
+        saved.append(dancer)
+    }
+}

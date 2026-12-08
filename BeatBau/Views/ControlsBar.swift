@@ -1,3 +1,4 @@
+import BeatBauCore
 import SwiftUI
 
 /// Play/stop and how often to dance the routine. Icons only; nothing here can be "wrong".

@@ -6,7 +6,7 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-07 (AV-2 + A: app-wide dancer, versioned saves)
+> Last updated: 2026-12-07 (BeatBauCore package; two-stage CI)
 
 ---
 
@@ -33,38 +33,35 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 ### 3.1 🟢 Current
 
 ```
-┌──────────────────────────────────────────────────────────────────┐
-│ BeatBauApp  (composition root: creates AudioTransport,            │
-│              JSONRoutineRepository, DisplayLinkTicker)            │
-└───────────────────────────────┬──────────────────────────────────┘
-                                │ injects protocols
-┌───────────────────────────────▼──────────────────────────────────┐
-│ Store/StudioStore (routine + playback; publishes StageCue, tray)  │
-│ Store/DancerStore (the app-wide dancer: avatar + skin)            │
-│ Views/  StudioView, StageView → AvatarView(avatar:skin:cue:),     │
-│         BeatTrainView, MoveTrayView, ControlsBar, NowYouView      │
-└──────┬─────────────┬───────────────┬──────────────────┬──────────┘
-       │             │               │                  │
-┌──────▼─────────┐ ┌─▼────────────┐ ┌▼───────────────┐ ┌▼────────────────────────────┐
-│ Models/        │ │ Timing/      │ │ Persistence/   │ │ AvatarKit (local Swift pkg)  │
-│ Routine (slots │ │ BeatClock    │ │ Routine- and   │ │  Vocabulary: MoveID,         │
-│  of MoveID)    │ │ Transport ◇  │ │ DancerRepo ◇   │ │   MoveCatalog, StageCue      │
-│ DancerSelection│ │ FrameTicker ◇│ │ file codecs,   │ │  Rig: Pose, Limb, skeleton   │
-│ Choreography:  │ │              │ │ StorageBoot-   │ │                              │
-│                │ │              │ │ strap          │ │                              │
-│  playhead →    │ └──────▲───────┘ └────────────────┘ │  Motion: MoveAnimation,      │
-│  StageCue      │        │ implements                │   MotionSet, Performer       │
-└───────┬────────┘ ┌──────┴───────┐                    │  Appearance: skins           │
-        │          │ Audio/       │                    │  Avatars: Bau, AvatarCatalog │
-        └── uses MoveID, StageCue ─────────────────────►  Rendering: AvatarView       │
-                   │ AudioTransport, SoundSynth,       └──────────────────────────────┘
-                   │ DisplayLinkTicker │
-                   └───────────────────┘
-◇ protocol
+┌─ BeatBau app target (iOS only) ─────────────────────────────────────────────────┐
+│ BeatBauApp   composition root: creates AudioTransport, JSON repositories,       │
+│              DisplayLinkTicker, StorageBootstrap; hands them to the stores       │
+│ Views/       StudioView, StageView → AvatarView, BeatTrainView, MoveTrayView,    │
+│              ControlsBar, NowYouView, CardDrag (gesture)                         │
+│ Audio/       AudioTransport (AVAudioEngine), DisplayLinkTicker (CADisplayLink),  │
+│              AudioSessionEvent+Notification (reads iOS audio notifications)     │
+└───────────────┬────────────────────────────────────────────┬────────────────────┘
+                │ import                                      │ import
+┌───────────────▼──────────────────────────────┐   ┌─────────▼────────────────────────┐
+│ BeatBauCore (local Swift package, iOS+macOS) │──►│ AvatarKit (local Swift package)   │
+│  Store/      StudioStore, DancerStore        │   │  Vocabulary: MoveID, MoveCatalog,  │
+│  Models/     Routine, DancerSelection,       │   │   StageCue                         │
+│              Choreography (playhead → cue)   │   │  Rig, Motion, Performer            │
+│  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins                 │
+│              FrameTicker ◇                   │   │  Avatars: Bau, AvatarCatalog       │
+│  Audio/      SoundSynth, AudioSessionEvent   │   │  Rendering: AvatarView             │
+│              (+ response rules)              │   └────────────────────────────────────┘
+│  Persistence/ codecs, repositories ◇,        │
+│              StorageBootstrap                │
+│  Studio/     CardDragState                   │
+└──────────────────────────────────────────────┘
+◇ protocol (implemented in the app target)
 ```
 
-Since AV-2 + A: the dancer is app-wide state in its own versioned file, routines are
-versioned too, and old or unreadable files are handled once at launch (§9).
+**Why the split (2026-12-07):** everything in BeatBauCore and AvatarKit builds and tests on a
+plain Mac with `swift test`, in about a second, with no iPhone simulator. Only code that needs
+iOS (the audio engine, the display link, reading AVAudioSession notifications, the views)
+stays in the app target.
 
 ### 3.2 Why the avatar moved out (AV-1, 2026-12-07)
 
@@ -383,26 +380,32 @@ so a later autosave never overwrites it. The only remaining risk is the rename i
 
 | Module | May depend on | Must not depend on |
 |---|---|---|
-| AvatarKit | SwiftUI, Foundation | anything in the app |
-| Models (Routine, DancerSelection) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups | SwiftUI, AVFoundation, Store, Views |
-| Timing | Foundation | SwiftUI, AVFoundation |
-| Audio | Timing protocols, AVFoundation | Store, Views |
-| Persistence | Models, AvatarKit IDs | Store, Views |
+| AvatarKit | SwiftUI, Foundation | anything else in the project |
+| BeatBauCore (package) | AvatarKit, Foundation, Observation, CoreGraphics, os | the app target, SwiftUI views, AVFoundation, iOS-only APIs (it must build on macOS) |
+| … Models (Routine, DancerSelection) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups | Store |
+| … Timing | Foundation | everything else |
+| … Persistence | Models, AvatarKit IDs | Store |
+| … Stores (`StudioStore`, `DancerStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol 🟡 | concrete audio/persistence types, each other |
 | Ownership 🟡 | AvatarKit IDs, StoreKit (purchase source only), Persistence | Store, Views |
-| Stores (`StudioStore`, `DancerStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol 🟡 | concrete Audio/Persistence/Ownership types, SwiftUI, each other |
-| Views | Store, AvatarKit public API | concrete I/O types |
+| App: Audio | BeatBauCore protocols and rules, AVFoundation, QuartzCore | Store internals, Views |
+| App: Views | BeatBauCore public API, AvatarKit public API | concrete I/O types |
 | BeatBauApp | everything (composition root) | — |
 
 ## 11. Testing strategy
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| App unit | `BeatBauTests/Unit` | every change (fast loop) | Routine, BeatClock, SoundSynth, StudioStore and DancerStore with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner |
-| App integration | `BeatBauTests/Integration` (tag `integration`) | on demand / CI | JSON repositories and the storage bootstrap (migration, setting aside) against a temporary directory |
-| AvatarKit unit | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, under a second) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules, labels from the package catalog |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore and DancerStore with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response rules |
+| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules, labels from the package catalog |
+| **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
+| **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
 | UI smoke 🟡 | `BeatBauUITests` | before release | build → play → Jetzt du! → relaunch restores |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
-| CI | `.github/workflows/ci.yml` (`xcode-27` runner, Xcode 27.2) | every pull request and push to `main` | AvatarKit `swift test`, plus app unit + integration tests on iPhone 18 Pro / iOS 27.2 |
+| **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 1 `unit`: both packages with `swift test` on `xcode-27` (Xcode 27.2), no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed** |
+
+**Where a new test goes:** pure logic → the package's `Tests/Unit` (runs on the Mac). Only a
+test that needs the iOS file system, an iOS-only API or the running app goes into
+`BeatBauTests` (simulator). Keep the simulator suite small; it needs scarce Xcode 27 machines.
 
 Rules: Swift Testing, AAA, one behavior per test, `test_<method>_<condition>_<outcome>`,
 stubs for input and mocks for side effects, never mock value types.
@@ -431,3 +434,5 @@ stubs for input and mocks for side effects, never mock value types.
 | 2026-12-07 | Ownership store and avatar picker wait for the second avatar | 🟢 Accepted |
 | 2026-12-07 | CI on GitHub Actions: `xcode-27` runner pinned to Xcode 27.2, read-only token, actions pinned to commits, runs on every pull request and on `main` | 🟢 Built |
 | 2026-12-07 | Controls simplified to repeat + play: count-in always on, no mirror switch (sides become move cards); routine format v2 | 🟢 Built |
+| 2026-12-07 | Platform-neutral app code moved into the BeatBauCore package; unit tests run on a plain Mac, only integration and iOS-only tests on the simulator; CI runs unit first, simulator after | 🟢 Built |
+| 2026-12-08 | Unit CI stage on `xcode-27`, not `macos-26`: Xcode 26's SwiftPM doesn't compile String Catalogs, so AvatarKit's label tests failed; same toolchain as local now | 🟢 Built |

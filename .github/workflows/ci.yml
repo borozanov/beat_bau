@@ -1,5 +1,8 @@
-# Runs the AvatarKit package tests and the app's unit + integration tests.
-# See docs/ARCHITECTURE.md §11 (testing strategy).
+# Two stages (docs/ARCHITECTURE.md §11):
+#   1. unit        - AvatarKit and BeatBauCore with `swift test` on the Mac. No simulator.
+#   2. integration - the app's tests on the iPhone simulator (real iOS file system, iOS-only APIs).
+#                    Starts only after every unit job passed, so scarce Xcode 27 machines
+#                    aren't spent on code that is already broken.
 name: CI
 
 on:
@@ -17,16 +20,20 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-env:
-  # Keep in step with the Xcode used locally (README, .claude/project.md).
-  XCODE_APP: /Applications/Xcode_27.2.app
-  SIMULATOR: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
-
 jobs:
-  avatarkit:
-    name: AvatarKit (swift test)
+  unit:
+    name: Unit (${{ matrix.package }})
+    # Same Xcode as local builds and the integration stage. `macos-26` (Xcode 26) was tried
+    # first: its SwiftPM doesn't compile AvatarKit's String Catalog, so labels fell back to
+    # their keys and the label tests failed. Still no simulator here.
     runs-on: xcode-27
     timeout-minutes: 15
+    env:
+      XCODE_APP: /Applications/Xcode_27.2.app
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [AvatarKit, BeatBauCore]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -38,14 +45,19 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Test AvatarKit
-        working-directory: Packages/AvatarKit
+      - name: Test ${{ matrix.package }}
+        working-directory: Packages/${{ matrix.package }}
         run: swift test
 
-  app:
-    name: App (unit + integration tests)
+  integration:
+    name: Integration (iPhone simulator)
+    needs: unit
     runs-on: xcode-27
     timeout-minutes: 30
+    env:
+      # Keep in step with the Xcode used locally (README, .claude/project.md).
+      XCODE_APP: /Applications/Xcode_27.2.app
+      SIMULATOR: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -55,7 +67,7 @@ jobs:
       - name: Show toolchain
         run: xcodebuild -version
 
-      - name: Test BeatBau
+      - name: Test BeatBau on the simulator
         run: >
           xcodebuild test
           -project BeatBau.xcodeproj

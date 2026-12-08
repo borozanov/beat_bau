@@ -1,7 +1,7 @@
 import AvatarKit
 import Foundation
 import Testing
-@testable import BeatBau
+@testable import BeatBauCore
 
 extension Tag {
     /// Tests that touch real boundaries (disk). Skip with `-skip-test-tag integration`

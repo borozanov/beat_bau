@@ -1,4 +1,5 @@
 import AVFoundation
+import BeatBauCore
 import os
 
 enum AudioTransportError: Error {

@@ -1,4 +1,5 @@
 import AvatarKit
+import BeatBauCore
 import SwiftUI
 
 /// The main screen: stage on top, then controls, the beat train and the card tray.

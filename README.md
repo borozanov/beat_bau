@@ -22,22 +22,21 @@ From the command line:
 xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 ```
 
-Unit and integration tests:
+**Unit tests** run on the Mac itself, with no simulator, in about a second. This is the fast loop:
 
 ```bash
-xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests
+cd Packages/BeatBauCore && swift test
 ```
-
-AvatarKit (the dancer module) on its own, natively on the Mac in under a second:
 
 ```bash
 cd Packages/AvatarKit && swift test
 ```
 
-Fast loop without the disk-touching integration suite:
+**Integration and iOS-only tests** run on the iPhone simulator (real iOS file system, audio
+session notifications):
 
 ```bash
-xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests -skip-testing:BeatBauTests/JSONRoutineRepositoryTests -skip-testing:BeatBauTests/JSONDancerRepositoryTests -skip-testing:BeatBauTests/StorageBootstrapTests
+xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests
 ```
 
 To see the English version on a German device (or the reverse), add the launch argument
@@ -45,10 +44,13 @@ To see the English version on a German device (or the reverse), add the launch a
 
 ### Continuous integration
 
-Every pull request (and every push to `main`) runs `.github/workflows/ci.yml` on GitHub's
-`xcode-27` runner with Xcode 27.2: AvatarKit's `swift test`, and the app's unit and
-integration tests on the iPhone 18 Pro (iOS 27.2) simulator. A failed run keeps its
-`.xcresult` as a downloadable artifact.
+Every pull request (and every push to `main`) runs `.github/workflows/ci.yml` in two stages:
+
+1. **Unit:** `swift test` for AvatarKit and BeatBauCore on the `xcode-27` runner (Xcode 27.2),
+   with no simulator.
+2. **Integration:** the app's tests on the iPhone 18 Pro (iOS 27.2) simulator on GitHub's
+   `xcode-27` runner with Xcode 27.2. It starts only after the unit stage passed. A failed
+   run keeps its `.xcresult` as a downloadable artifact.
 
 ## How to use it
 
@@ -65,20 +67,24 @@ integration tests on the iPhone 18 Pro (iOS 27.2) simulator. A failed run keeps 
 The full, maintained description is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Quick map:
 
 ```
-Packages/AvatarKit/   the dancer: moves, rig, motion, skins, AvatarView (local Swift package)
-BeatBau/
-  Models/        Routine, Choreography (playhead → StageCue)              (pure Swift)
-  Timing/        BeatClock, PlayheadPosition, Transport + FrameTicker protocols (pure Swift)
-  Audio/         SoundSynth (pure), AudioTransport (AVAudioEngine), DisplayLinkTicker
-  Persistence/   RoutineRepository protocol, JSONRoutineRepository
-  Store/         StudioStore (@Observable, all collaborators injected)
-  Views/         StudioView, StageView, BeatTrainView, MoveTrayView,
-                 ControlsBar, NowYouView, CardDragState
+Packages/
+  AvatarKit/     the dancer: moves, rig, motion, skins, AvatarView        (Swift package)
+  BeatBauCore/   platform-neutral app logic, builds and tests on macOS    (Swift package)
+    Models/        Routine, DancerSelection, Choreography (playhead → StageCue)
+    Timing/        BeatClock, PlayheadPosition, Transport + FrameTicker protocols
+    Audio/         SoundSynth, AudioSessionEvent + response rules
+    Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
+    Store/         StudioStore, DancerStore (@Observable, all collaborators injected)
+    Studio/        CardDragState
+    Tests/Unit/    all unit tests (swift test, no simulator)
+BeatBau/                                                                  (iOS app target)
+  Audio/         AudioTransport (AVAudioEngine), DisplayLinkTicker, reading audio notifications
+  Views/         StudioView, StageView, BeatTrainView, MoveTrayView, ControlsBar, NowYouView,
+                 CardDrag (gesture)
   BeatBauApp     composition root: the only place real audio/disk/display-link are created
-BeatBauTests/
-  Unit/          Routine, Choreography, BeatClock, SoundSynth, StudioStore
-  Integration/   JSONRoutineRepository against a temporary directory
-  Support/       test doubles for Transport, FrameTicker, RoutineRepository
+BeatBauTests/                                                             (iPhone simulator)
+  Integration/   JSON repositories and launch migration on the real iOS file system
+  Platform/      reading AVAudioSession notifications (iOS-only types)
 ```
 
 ### How sound and picture stay together
