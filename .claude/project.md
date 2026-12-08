@@ -25,7 +25,7 @@ added there, and fixing one marks it `done` with its commit.
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
-Packages/AvatarKit/    the dancers Bau, boy, girl (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
+Packages/AvatarKit/    the dancers Bau, boy, girl, dog (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ Audio/ (SoundSynth, audio response rules) Persistence/ Store/ Studio/
   Tests/Unit/          all unit tests, test doubles in Support/
@@ -107,6 +107,6 @@ In short:
 - **Done:** Phase 0, AvatarKit (AV-1), app-wide dancer + versioned saves (AV-2 + A), review fixes,
   CI, B cancelled drags, C audio interruptions, simplified controls (routine v2), audio session off
   the main thread (device confirmation pending), BeatBauCore split (#8), UI smoke tests (#11).
-- **In review:** F6 avatars: a boy and a girl next to Bau, and a dancer picker (the dog comes next).
+- **In review:** F6 avatars: a boy, a girl and a dog next to Bau, and a dancer picker.
 - **Skipped for now:** D endless loop.
 - **Next:** device validation; decisions D1–D8; release-readiness items that don't depend on scope.

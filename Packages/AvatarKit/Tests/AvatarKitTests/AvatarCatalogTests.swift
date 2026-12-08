@@ -77,7 +77,7 @@ struct AvatarCatalogTests {
         let avatars = AvatarCatalog.all.map(\.id)
 
         // Assert
-        #expect(avatars == [.bau, .boy, .girl])
+        #expect(avatars == [.bau, .boy, .girl, .dog])
     }
 
     /// The avatars differ in more than colour: each one has a look of its own.
@@ -136,8 +136,8 @@ struct SkinTests {
     }
 
     /// So a child who switches dancer keeps the colour they chose.
-    @Test(arguments: [AvatarID.boy, .girl])
-    func test_info_whenChild_offersStarterColoursInPickerOrder(avatar: AvatarID) throws {
+    @Test(arguments: [AvatarID.boy, .girl, .dog])
+    func test_info_whenNotStarter_offersStarterColoursInPickerOrder(avatar: AvatarID) throws {
         // Arrange
         let starterColours = try #require(AvatarCatalog.info(for: .bau)).skins.map(\.id)
 

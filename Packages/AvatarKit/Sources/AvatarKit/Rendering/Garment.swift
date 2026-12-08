@@ -1,0 +1,25 @@
+import SwiftUI
+
+/// Clothes more than one figure wears: the boy's and the dog's T-shirt. Shapes are in the body's
+/// frame (origin at the hip, upright, see `Sketch.frame`); shoulders are at y = -0.24.
+enum Garment {
+    /// A T-shirt from the shoulders to just above the hip.
+    static let tShirt = CGRect(x: -0.11, y: -0.28, width: 0.22, height: 0.25)
+    static let tShirtCorner = 0.05
+    /// Below the T-shirt, over the tops of the legs: the boy's shorts, the dog's furry hips.
+    static let hips = CGRect(x: -0.105, y: -0.08, width: 0.21, height: 0.11)
+    static let hipsCorner = 0.035
+    /// How much of the upper arm a short sleeve covers.
+    static let sleeveLength = 0.5
+    static let sleeveWidth = 0.085
+
+    static func fill(_ rect: CGRect, cornerRadius: Double, color: Color, in body: GraphicsContext) {
+        body.fill(Path(roundedRect: rect, cornerRadius: cornerRadius), with: .color(color))
+    }
+
+    /// A short sleeve over the top of the upper arm. Drawn after the arm, in the figure's frame.
+    static func sleeve(on arm: HumanoidSkeleton.LimbPoints, width: Double, color: Color, in context: GraphicsContext) {
+        let end = Sketch.point(sleeveLength, from: arm.root, to: arm.joint)
+        Sketch.stroke([arm.root, end], width: width, color: color, in: context)
+    }
+}

@@ -16,13 +16,13 @@ struct IdentifierTests {
 
     @Test func test_rawValue_whenShippedAvatar_neverChanges() {
         // Arrange
-        let avatars: [AvatarID] = [.bau, .boy, .girl]
+        let avatars: [AvatarID] = [.bau, .boy, .girl, .dog]
 
         // Act
         let saved = avatars.map(\.rawValue)
 
         // Assert
-        #expect(saved == ["bau", "boy", "girl"])
+        #expect(saved == ["bau", "boy", "girl", "dog"])
     }
 
     @Test func test_decode_whenSkinIDIsPlainString_readsIt() throws {

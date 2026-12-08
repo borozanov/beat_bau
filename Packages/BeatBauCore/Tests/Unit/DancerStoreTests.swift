@@ -73,7 +73,7 @@ struct DancerStoreTests {
         let avatars = store.avatars
 
         // Assert
-        #expect(avatars.map(\.id) == [.bau, .boy, .girl])
+        #expect(avatars.map(\.id) == [.bau, .boy, .girl, .dog])
     }
 
     @Test func test_selection_whenOtherAvatarHasCurrentColour_keepsColour() {

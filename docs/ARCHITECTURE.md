@@ -50,7 +50,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 │  Models/     Routine, DancerSelection,       │   │   MoveCatalog, StageCue          │
 │              Choreography (playhead → cue)   │   │  Rig, Motion, Performer          │
 │  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins, figures      │
-│              FrameTicker ◇                   │   │  Avatars: Bau, boy, girl,        │
+│              FrameTicker ◇                   │   │  Avatars: Bau, boy, girl, dog,   │
 │  Audio/      SoundSynth, AudioSessionEvent   │   │   AvatarCatalog                  │
 │              (+ response rules)              │   │  Rendering: AvatarView,          │
 │                                              │   │   AvatarPortrait                 │
@@ -149,7 +149,7 @@ public enum AvatarCatalog {
     static var all: [AvatarInfo]                       // picker order, the starter first
     static func info(for: AvatarID) -> AvatarInfo?     // nil = unknown avatar
 }
-// AvatarID.bau (the starter avatar), .boy, .girl
+// AvatarID.bau (the starter avatar), .boy, .girl, .dog
 // SkinID.sunny / .berry / .ocean: yellow, pink, blue; every avatar offers all three, in that order
 
 // Rendering
@@ -172,13 +172,15 @@ Packages/AvatarKit/
     Motion/       MoveAnimation (2 keyframes), MotionSet, Performer,             pure
                   StandardMotion (the moves every avatar dances for now)
     Appearance/   Skin (2 colours + ink) and the shared colours, SkinInfo,       pure data
-                  AvatarInfo, skin IDs; Figure + ChildLook (what an avatar looks like)
+                  AvatarInfo, skin IDs; Figure + ChildLook + DogLook (what an
+                  avatar looks like)
     Avatars/      AvatarID/SkinID, AvatarDefinition + AvatarCatalog, Bau,        pure data
-                  Children (the boy and the girl)
+                  Children (the boy and the girl), Dog
     Rendering/    AvatarView + AvatarPortrait (public), CharacterFigure          SwiftUI
                   (Canvas, places the figure, sway and spin), FigureLayout (pure
                   framing: full body or portrait), Sketch (shared shapes, face),
-                  Bau's drawing, ChildDrawing
+                  Garment (the T-shirt the boy and the dog share), Bau's
+                  drawing, ChildDrawing, DogDrawing
     Resources/    Localizable.xcstrings (move, skin and avatar labels, de/en)
   Tests/AvatarKitTests/   catalog rules, Performer, avatar rules (every look different),
                           pose maths, framing, IDs, labels
@@ -210,7 +212,7 @@ one beat of animation, which is corrected by the next cue.
 |---|---|---|
 | A new skin for an existing avatar | One `Skin` value (two colours + label) in the avatar's definition | No (the picker reads `AvatarInfo.skins`) |
 | A new avatar with an existing look (another child) | An `AvatarDefinition`: an `AvatarID`, a label, a `ChildLook`, `MotionSet.standard`, skins | No (the picker reads `AvatarCatalog.all`) |
-| A new look on the humanoid skeleton (the dog, standing up to dance) | A `Figure` case and its drawing in `Rendering/` (like `ChildDrawing`), then the avatar's definition | No |
+| A new look on the humanoid skeleton (like the dog, standing up to dance) | A `Figure` case and its drawing in `Rendering/` (like `DogDrawing`), then the avatar's definition | No |
 | Its own dance style or other proportions | A `MotionSet` of its own (keyframes per move); proportions per avatar need the skeleton to take them as a value (today they are shared constants) | No |
 | A new core move | A `MoveInfo` in the catalog, plus a `MoveAnimation` in **every** motion set (a test enforces this) | No (the tray reads the catalog) |
 | A new special move | A `MoveInfo` with `owner` and a core `fallback`, plus a `MoveAnimation` in the owner's motion set only | No |
@@ -256,21 +258,22 @@ changes a routine; only how its cards are danced changes.
 | Bau, the starter | `bau` | Round body | Body / arms and legs |
 | Boy | `boy` | Short hair with a fringe, ears; T-shirt and shorts, red trainers | T-shirt / shorts (denim; navy with the blue T-shirt) |
 | Girl | `girl` | Centre parting and pigtails; dress with a sash, plum shoes | Dress / sash and hair ties |
-| Dog 🟡 next | `dog` | Standing up to dance: floppy ears, snout, tail | Fur / ears and patches |
+| Dog | `dog` | Standing up to dance: golden fur, floppy ears, a patch round one eye, muzzle and tongue, a tail; the fur stays | T-shirt / neckerchief |
 
-- **All three dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
+- **All four dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
   routine looks right with every dancer. An avatar can get its own style or special moves later
   (§4.7); the dog's first special move would be a tail wag, with a core fallback.
 - **Every avatar offers the same colours in the same order** (`sunny`, `berry`, `ocean`; the
   swatch is the main colour), so the chosen colour stays when the child switches dancer.
   A future avatar may offer others; switching to it then shows its default skin (§5).
-- **A figure is not a skin.** Skin tone and hair colour belong to the child's look and don't
-  change with the colour. One per child for now; a skin-tone choice is decision D8 in
+- **A figure is not a skin.** Skin tone and hair colour belong to the child's look, and the
+  dog's fur to its look; none of them changes with the colour. One per child for now; a skin-tone choice is decision D8 in
   `docs/MVP_PLAN.md`.
 - **Drawing order** is back to front: legs and shoes, the clothed body (tilted with the body),
   the head with hair and face (tilted), then the arms. Shoes are drawn so their soles sit where
   Bau's round feet touch the ground, so jumps and crouches land the same for every figure.
-  Seen from behind (mid-spin), a child's head is all hair.
+  Seen from behind (mid-spin), a child's head is all hair and the dog shows only fur and ears.
+  The dog's tail is drawn behind its body, and in front of it when seen from behind.
 
 ## 5. Dancer, ownership and unlocks (app side)
 
@@ -290,7 +293,7 @@ is no text: avatar and colour names are VoiceOver labels.
 
 🟡 **Ownership** decides which avatars (and skins) a child can pick. It is app state, not
 AvatarKit state. AvatarKit only describes what exists. Not built yet: every shipped avatar
-(Bau, the boy, the girl) is a starter avatar, so "known" still means "owned". It arrives with
+(Bau, the boy, the girl, the dog) is a starter avatar, so "known" still means "owned". It arrives with
 the first avatar to earn or buy; until then the picker offers every avatar.
 
 ```
@@ -396,7 +399,7 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 | File | Current format | Codec |
 |---|---|---|
 | `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "slots", "repeatCount" } }` | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
-| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the boy and the girl are `"boy"` and `"girl"` (new values, no format change) | `DancerFileCodec` |
+| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the boy, the girl and the dog are `"boy"`, `"girl"` and `"dog"` (new values, no format change) | `DancerFileCodec` |
 
 Both codecs are pure. They reject a file from a newer app version
 (`FileFormatError.newerVersion`) and a version no app version writes: missing where one is
@@ -471,7 +474,7 @@ is ignored, so it can't point outside `Application Support/`.
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules (picker order, every look different, shared colours, stable IDs), full-body and portrait framing, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
-| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | build → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → choose the girl in pink in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) |
+| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | build → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
 | **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 1 `unit`: both packages with `swift test` on `xcode-27` (Xcode 27.2), no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed**. Stage 3 `ui`: the UI smoke tests after stage 2, on pushes to `main` and on demand only, not on pull requests; one simulator (no parallel clones), and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`) |
 
@@ -517,4 +520,5 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | Every avatar offers the same colours in the same order, so the colour stays when switching dancer | 🟢 Built (F6) |
 | 2026-12-08 | All shipped avatars are starter avatars; no ownership store until the first avatar to earn or buy | 🟢 Accepted |
 | 2026-12-08 | Dancer picker: a sheet opened from the dancer's face on the stage; the colour swatches moved into it | 🟢 Built (F6) |
-| 2026-12-08 | The dog stands up to dance on the same skeleton (a new figure), not a four-legged rig, so it dances every core move | 🟡 Proposed |
+| 2026-12-08 | The dog stands up to dance on the same skeleton (a new figure), not a four-legged rig, so it dances every core move | 🟢 Built (F6) |
+| 2026-12-08 | The dog's fur stays the same; its colours are a T-shirt and a neckerchief, so it offers the shared colours like everyone else | 🟢 Built (F6) |

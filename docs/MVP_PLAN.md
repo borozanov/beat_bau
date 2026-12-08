@@ -5,7 +5,7 @@
 > decision in §5 is recorded with its date once made (and in `docs/ARCHITECTURE.md` §12 if it
 > affects the architecture). Defects live in `issues/todo.md`, not here.
 >
-> Last updated: 2026-12-08 (F6 avatars: boy and girl built, in review; decision D8)
+> Last updated: 2026-12-08 (F6 avatars: boy, girl and dog built, in review; decision D8)
 
 ## 1. What the MVP is (proposed, confirmed by decisions D1–D6)
 
@@ -59,7 +59,7 @@ Proposed lean set, in this order:
 | F3 | **Music**: 2–3 tracks or tempos | M | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …) |
 | F4 | **Routine gallery**: several saved routines | M | New routine file format (v3, a list); also the place to offer kept copies back |
 | F5 | **Art**: character and card art, or a polished version of the current shapes | L or M | Needs D4 |
-| F6 | **Avatars**: a boy and a girl next to Bau, chosen in a dancer picker; then the dog | M | Boy, girl and picker **built, in review** (branch `claude/ecstatic-fermat-mv6gwt`). Dog next: standing up on the same skeleton (ears, snout, tail), so it dances every move; a tail-wag special move later. Skin tones: D8 |
+| F6 | **Avatars**: a boy, a girl and a dog next to Bau, chosen in a dancer picker | M | Boy, girl, dog and picker **built, in review** (branch `claude/ecstatic-fermat-mv6gwt`). The dog stands up on the same skeleton (ears, muzzle, tail), so it dances every move; its colours are a T-shirt and a neckerchief. A tail-wag special move later. Skin tones: D8 |
 
 ### M3 — Release readiness (needed whatever the scope)
 

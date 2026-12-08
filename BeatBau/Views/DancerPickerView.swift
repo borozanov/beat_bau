@@ -42,7 +42,7 @@ struct DancerPickerView: View {
     // MARK: - Avatars
 
     /// One card per avatar, shown in the colour it would wear if chosen. The cards share the
-    /// width, so a fourth avatar (the dog) still fits on an iPhone.
+    /// width, so all four avatars fit side by side on an iPhone.
     private var avatarRow: some View {
         HStack(spacing: Theme.spacing) {
             ForEach(dancerStore.avatars) { avatar in

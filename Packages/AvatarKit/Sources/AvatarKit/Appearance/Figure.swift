@@ -3,13 +3,15 @@ import SwiftUI
 /// What an avatar looks like, apart from the colours a skin changes. Every figure is drawn on
 /// the same humanoid skeleton, so every avatar dances every move; only the drawing differs.
 ///
-/// A new look on that skeleton (the dog, standing up to dance, with ears, a snout and a tail)
-/// is a new case here plus its drawing in `Rendering/`. See docs/ARCHITECTURE.md §4.5.
+/// A new look on that skeleton is a new case here plus its drawing in `Rendering/`.
+/// See docs/ARCHITECTURE.md §4.5.
 enum Figure: Hashable, Sendable {
     /// Bau, the starter: a round body in the skin's main colour, arms and legs in its second colour.
     case bau
     /// A child with skin, hair and clothes. The skin's colours are the clothes.
     case child(ChildLook)
+    /// The dog, standing up to dance. The skin's colours are its T-shirt and neckerchief.
+    case dog(DogLook)
 }
 
 /// What makes one child figure: hair and clothes, plus the colours a skin doesn't change.
@@ -33,4 +35,13 @@ struct ChildLook: Hashable, Sendable {
     let skinTone: Color
     let hairColor: Color
     let shoes: Color
+}
+
+/// What makes the dog: its fur, which a skin doesn't change.
+struct DogLook: Hashable, Sendable {
+    let fur: Color
+    /// The floppy ears and the patch round one eye.
+    let markings: Color
+    /// The muzzle, the paws and the tip of the tail.
+    let muzzle: Color
 }

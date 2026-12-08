@@ -110,7 +110,7 @@ final class BeatBauUITests: XCTestCase {
         place("card-clap", onSlot: 2, in: app)
         place("card-jump", onSlot: 5, in: app)
         element("repeat", in: app).tap()
-        chooseDancer("avatar-girl", color: "color-berry", in: app)
+        chooseDancer("avatar-dog", color: "color-ocean", in: app)
 
         // Act
         app.terminate()
@@ -120,7 +120,7 @@ final class BeatBauUITests: XCTestCase {
         // Assert
         XCTAssertEqual(
             studioState(in: app),
-            StudioState(slots: ["", "Clap", "", "", "Jump", "", "", ""], repeatCount: "2", dancer: "Girl, Pink")
+            StudioState(slots: ["", "Clap", "", "", "Jump", "", "", ""], repeatCount: "2", dancer: "Dog, Blue")
         )
     }
 

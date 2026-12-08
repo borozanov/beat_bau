@@ -64,18 +64,26 @@ enum Sketch {
 
     /// Eyes and a smile, in a context centred on the head (see `frame(_:at:tilt:)`).
     static func face(ink: Color, in head: GraphicsContext) {
+        eyes(ink: ink, in: head)
+        smile(ink: ink, in: head)
+    }
+
+    /// Two round eyes looking at the viewer, in a context centred on the head.
+    static func eyes(ink: Color, in head: GraphicsContext) {
         for side in [-1.0, 1.0] {
             let eye = CGPoint(x: Face.eyeOffset.x * side, y: Face.eyeOffset.y)
             circle(at: eye, radius: Face.eyeRadius, color: .white, in: head)
             circle(at: eye, radius: Face.pupilRadius, color: ink, in: head)
         }
+    }
 
-        var smile = Path()
-        smile.move(to: CGPoint(x: -Face.smileHalfWidth, y: Face.smileTop))
-        smile.addQuadCurve(
+    private static func smile(ink: Color, in head: GraphicsContext) {
+        var path = Path()
+        path.move(to: CGPoint(x: -Face.smileHalfWidth, y: Face.smileTop))
+        path.addQuadCurve(
             to: CGPoint(x: Face.smileHalfWidth, y: Face.smileTop),
             control: CGPoint(x: 0, y: Face.smileDepth)
         )
-        head.stroke(smile, with: .color(ink), style: StrokeStyle(lineWidth: Face.smileWidth, lineCap: .round))
+        head.stroke(path, with: .color(ink), style: StrokeStyle(lineWidth: Face.smileWidth, lineCap: .round))
     }
 }

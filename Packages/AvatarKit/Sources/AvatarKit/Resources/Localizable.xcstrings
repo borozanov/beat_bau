@@ -33,6 +33,22 @@
         }
       }
     },
+    "avatar.dog": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hund"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dog"
+          }
+        }
+      }
+    },
     "avatar.girl": {
       "localizations": {
         "de": {
