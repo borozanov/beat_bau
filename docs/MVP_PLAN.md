@@ -5,7 +5,7 @@
 > decision in §5 is recorded with its date once made (and in `docs/ARCHITECTURE.md` §12 if it
 > affects the architecture). Defects live in `issues/todo.md`, not here.
 >
-> Last updated: 2026-12-08 (F6 avatars: boy, girl and dog built, in review; F7 clear all built, in review; decision D8)
+> Last updated: 2026-12-08 (F6 avatars and F7 clear all done, #12; decision D8)
 
 ## 1. What the MVP is (proposed, confirmed by decisions D1–D6)
 
@@ -34,6 +34,8 @@ No accounts, no network, no tracking, no scores or failure. Saved work is never 
 | Audio session activated off the main thread (I-014, **device confirmation pending**) | #7 |
 | BeatBauCore package; unit tests on the Mac, simulator only for integration; two-stage CI | #8 |
 | R6 UI smoke tests: build → play → Jetzt du! → relaunch restores; in CI on `main` and on demand | #11 |
+| F6 avatars: a boy, a girl and a dog next to Bau, in a dancer picker; the same colours for every avatar | #12 |
+| F7 clear all, with an undo until the next change | #12 |
 
 ## 3. Remaining work, in order
 
@@ -59,8 +61,8 @@ Proposed lean set, in this order:
 | F3 | **Music**: 2–3 tracks or tempos | M | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …) |
 | F4 | **Routine gallery**: several saved routines | M | New routine file format (v3, a list); also the place to offer kept copies back |
 | F5 | **Art**: character and card art, or a polished version of the current shapes | L or M | Needs D4 |
-| F6 | **Avatars**: a boy, a girl and a dog next to Bau, chosen in a dancer picker | M | Boy, girl, dog and picker **built, in review** (branch `claude/ecstatic-fermat-mv6gwt`). The dog stands up on the same skeleton (ears, muzzle, tail), so it dances every move; its colours are a T-shirt and a neckerchief. A tail-wag special move later. Skin tones: D8 |
-| F7 | **Clear all**: one button takes every card off the train; it then turns into an undo that brings them back until the next change | S | **Built, in review** (branch `claude/ecstatic-fermat-mv6gwt`). Undo instead of a confirmation question; it is not saved, so a relaunch forgets it |
+| F6 | **Avatars**: a boy, a girl and a dog next to Bau, chosen in a dancer picker | M | Boy, girl, dog and picker **done** (#12). The dog stands up on the same skeleton (ears, muzzle, tail), so it dances every move; its colours are a T-shirt and a neckerchief. A tail-wag special move later. Skin tones: D8 |
+| F7 | **Clear all**: one button takes every card off the train; it then turns into an undo that brings them back until the next change | S | **Done** (#12). Undo instead of a confirmation question; it is not saved, so a relaunch forgets it |
 
 ### M3 — Release readiness (needed whatever the scope)
 

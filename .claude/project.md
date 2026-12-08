@@ -107,8 +107,8 @@ decisions D1–D8. Update its status in the same pull request as the work.
 In short:
 - **Done:** Phase 0, AvatarKit (AV-1), app-wide dancer + versioned saves (AV-2 + A), review fixes,
   CI, B cancelled drags, C audio interruptions, simplified controls (routine v2), audio session off
-  the main thread (device confirmation pending), BeatBauCore split (#8), UI smoke tests (#11).
-- **In review:** F6 avatars: a boy, a girl and a dog next to Bau, and a dancer picker;
-  F7 clear all (with undo).
+  the main thread (device confirmation pending), BeatBauCore split (#8), UI smoke tests (#11),
+  F6 avatars (a boy, a girl and a dog next to Bau, in a dancer picker) and F7 clear all with
+  undo (#12).
 - **Skipped for now:** D endless loop.
 - **Next:** device validation; decisions D1–D8; release-readiness items that don't depend on scope.
