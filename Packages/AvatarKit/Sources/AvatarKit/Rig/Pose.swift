@@ -56,6 +56,17 @@ struct Pose: Equatable, Sendable {
 
     static let neutral = Pose()
 
+    /// This pose, with its spin moved to the equivalent angle (mod 360°) that lies at or just
+    /// ahead of `previousSpin`, so moving into it turns forward by less than a full turn
+    /// instead of unwinding backwards. Equal angles give no turn at all.
+    func continuingSpin(after previousSpin: Double) -> Pose {
+        let fullTurn = 360.0
+        var copy = self
+        let ahead = (spin - previousSpin).truncatingRemainder(dividingBy: fullTurn)
+        copy.spin = previousSpin + (ahead < 0 ? ahead + fullTurn : ahead)
+        return copy
+    }
+
     /// The same pose performed to the other side: limbs swap and every sideways value flips.
     func mirrored() -> Pose {
         Pose(

@@ -196,10 +196,12 @@ Packages/AvatarKit/
 audio frame ─► BeatClock ─► PlayheadPosition ─► Routine.cue(at: playhead, beatDuration:)   [app, pure]
                                                        │  StageCue
                                                        ▼
-                                   Performer.pose(for: cue, by: dancer)                   [AvatarKit, pure]
-                                                       │  Pose (own animation → special's fallback → neutral)
+                                   Performer.transition(for: cue, by: dancer)             [AvatarKit, pure]
+                                                       │  PoseTransition: Pose (own animation → special's fallback
+                                                       │  → neutral), curve, duration = half a beat
                                                        ▼
-                                   AvatarView animates to it with the beat spring          [AvatarKit, SwiftUI]
+                                   AvatarView animates to it over that half-beat,          [AvatarKit, SwiftUI]
+                                   spin always continuing forward
                                                        │
                                                        ▼
                                    CharacterFigure draws HumanoidSkeleton + Figure + Skin  [AvatarKit, SwiftUI]
@@ -208,7 +210,9 @@ audio frame ─► BeatClock ─► PlayheadPosition ─► Routine.cue(at: play
 **Timing rule for avatars:** an avatar may animate *within* a beat, using the
 `beatDuration` in the cue to scale its keyframes. It must re-anchor on every new cue and
 must never run its own long-lived clock. Drift is therefore impossible: the worst case is
-one beat of animation, which is corrected by the next cue.
+one beat of animation, which is corrected by the next cue. Each transition lasts exactly
+the half-beat until the next cue, so the body is always moving and never freezes between
+keyframes (I-016). Accent moves ease out of the beat; flowing moves ease in and out.
 
 ### 4.5 Extension points (what "a new avatar" or "a new skin" costs)
 

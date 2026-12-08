@@ -5,8 +5,8 @@ struct PerformerTests {
     private static let dino = AvatarID(rawValue: "dino")
     private static let roar = MoveID(rawValue: "dinoRoar")
 
-    private static let clapAnimation = MoveAnimation(offBeat: Pose(tilt: 1), onBeat: Pose(tilt: 2))
-    private static let roarAnimation = MoveAnimation(offBeat: Pose(tilt: 3), onBeat: Pose(tilt: 4, spin: 90))
+    private static let clapAnimation = MoveAnimation(offBeat: Pose(tilt: 1), onBeat: Pose(tilt: 2), style: .accent)
+    private static let roarAnimation = MoveAnimation(offBeat: Pose(tilt: 3), onBeat: Pose(tilt: 4, spin: 90), style: .flowing)
 
     private static let catalog = MoveCatalog(moves: [
         MoveInfo(id: .clap, emoji: "x", label: "x", tint: .gray, owner: nil, fallback: nil),
@@ -101,5 +101,69 @@ struct PerformerTests {
 
         // Assert
         #expect(pose == Self.clapAnimation.onBeat)
+    }
+
+    // MARK: - Transition timing
+
+    @Test func test_transition_whenDancing_lastsHalfABeat() {
+        // Arrange / Act
+        let transition = performer.transition(for: Self.dance(.clap), by: Self.dinoDancer)
+
+        // Assert
+        #expect(transition.duration == .milliseconds(300))
+    }
+
+    @Test func test_transition_whenAccentMoveOnTheBeat_easesOut() {
+        // Arrange / Act
+        let transition = performer.transition(for: Self.dance(.clap), by: Self.dinoDancer)
+
+        // Assert
+        #expect(transition.curve == .easeOut)
+    }
+
+    @Test func test_transition_whenAccentMoveOnTheOffBeat_easesInAndOut() {
+        // Arrange / Act
+        let transition = performer.transition(for: Self.dance(.clap, isOffBeat: true), by: Self.dinoDancer)
+
+        // Assert
+        #expect(transition.curve == .easeInOut)
+    }
+
+    @Test func test_transition_whenFlowingMoveOnTheBeat_easesInAndOut() {
+        // Arrange / Act
+        let transition = performer.transition(for: Self.dance(Self.roar), by: Self.dinoDancer)
+
+        // Assert
+        #expect(transition.curve == .easeInOut)
+    }
+
+    @Test func test_transition_whenCountingIn_lastsHalfABeat() {
+        // Arrange
+        let cue = StageCue.countIn(beat: 1, beatDuration: .milliseconds(500))
+
+        // Act
+        let transition = performer.transition(for: cue, by: Self.dinoDancer)
+
+        // Assert
+        #expect(transition.duration == .milliseconds(250))
+    }
+
+    @Test func test_transition_whenIdle_usesIdleDuration() {
+        // Arrange / Act
+        let transition = performer.transition(for: .idle, by: Self.dinoDancer)
+
+        // Assert
+        #expect(transition.duration == Performer.idleDuration)
+    }
+
+    @Test func test_transition_whenStandardSpinGoesFromBeatToOffBeat_turnsHalfAFullTurn() throws {
+        // Arrange
+        let spin = try #require(MotionSet.standard.animation(for: .spin))
+
+        // Act
+        let turn = spin.offBeat.continuingSpin(after: spin.onBeat.spin).spin - spin.onBeat.spin
+
+        // Assert
+        #expect(turn == 180)
     }
 }

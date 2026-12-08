@@ -4,7 +4,10 @@ import Testing
 
 @MainActor
 struct StudioStoreTests {
-    private static let framesPerBeat: Int64 = 26_460
+    /// The test transport's sample rate (`TransportDouble`).
+    private static let sampleRate = 44_100.0
+    /// Derived from the app's tempo, so these tests follow a tempo change.
+    private static let framesPerBeat = Int64(sampleRate * 60 / StudioStore.tempoBPM)
     /// Every performance counts in for four beats before count 1.
     private static let countInFrames = 4 * framesPerBeat
 
@@ -462,7 +465,7 @@ struct StudioStoreTests {
         store.play()
 
         // Assert
-        let expected = BeatClock(sampleRate: 44_100, tempoBPM: 100, hasCountIn: true, repeats: 4)
+        let expected = BeatClock(sampleRate: Self.sampleRate, tempoBPM: StudioStore.tempoBPM, hasCountIn: true, repeats: 4)
         #expect(transport.startedClocks == [expected])
     }
 

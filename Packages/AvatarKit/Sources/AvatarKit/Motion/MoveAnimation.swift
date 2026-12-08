@@ -1,10 +1,19 @@
 import Foundation
 
+/// The character of a move, which decides how the body travels between its keyframes.
+enum MotionStyle: Equatable, Sendable {
+    /// A hit (clap, stomp): bursts out on the beat and settles over the half-beat.
+    case accent
+    /// A continuous motion (sway, spin): eases in and out, always moving.
+    case flowing
+}
+
 /// How one avatar dances one move: it hits `onBeat` on the beat and relaxes to `offBeat`
 /// in the second half of the beat. Two keyframes for now; longer tracks come with Phase 2.
 struct MoveAnimation: Equatable, Sendable {
     let offBeat: Pose
     let onBeat: Pose
+    let style: MotionStyle
 }
 
 /// Every move one avatar can dance: all core moves plus its own special moves.

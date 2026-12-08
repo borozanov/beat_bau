@@ -29,7 +29,7 @@ struct DancerPickerView: View {
     /// The chosen dancer waves, so the child sees who they picked. A still pose: nothing here
     /// plays music, so there is no beat to follow.
     private static let wave = StageCue.dance(
-        DanceBeat(move: .wave, beat: 0, isOffBeat: false, beatDuration: .milliseconds(600))
+        DanceBeat(move: .wave, beat: 0, isOffBeat: false, beatDuration: StudioStore.beatDuration)
     )
 
     var body: some View {

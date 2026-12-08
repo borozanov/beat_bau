@@ -14,7 +14,7 @@ public enum DragOrigin: Equatable, Sendable {
 @MainActor
 @Observable
 public final class StudioStore {
-    public static let tempoBPM = 100.0
+    public static let tempoBPM = 90.0
     public static let beatDuration = Duration.seconds(60 / tempoBPM)
     /// Every performance starts with the 5-6-7-8 count-in, so the child can get ready.
     public static let countsIn = true

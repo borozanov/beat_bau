@@ -64,4 +64,46 @@ struct PoseTests {
         // Assert
         #expect(abs(midpoint.lift - 0.1) < 1e-9)
     }
+
+    // MARK: - continuingSpin
+
+    @Test func test_continuingSpin_whenTargetIsAhead_turnsForwardToIt() {
+        // Arrange / Act
+        let pose = Pose(spin: 180).continuingSpin(after: 0)
+
+        // Assert
+        #expect(pose.spin == 180)
+    }
+
+    @Test func test_continuingSpin_whenTargetIsBehind_wrapsForwardInsteadOfUnwinding() {
+        // Arrange / Act
+        let pose = Pose(spin: 0).continuingSpin(after: 180)
+
+        // Assert
+        #expect(pose.spin == 360)
+    }
+
+    @Test func test_continuingSpin_whenTargetIsSameAngle_doesNotTurn() {
+        // Arrange / Act
+        let pose = Pose(spin: 0).continuingSpin(after: 720)
+
+        // Assert
+        #expect(pose.spin == 720)
+    }
+
+    @Test func test_continuingSpin_whenTargetIsMoreThanAFullTurnAhead_turnsLessThanAFullTurn() {
+        // Arrange / Act
+        let pose = Pose(spin: 900).continuingSpin(after: 0)
+
+        // Assert
+        #expect(pose.spin == 180)
+    }
+
+    @Test func test_continuingSpin_whenSpinChanges_keepsTheRestOfThePose() {
+        // Arrange / Act
+        let pose = lopsided.continuingSpin(after: 300)
+
+        // Assert
+        #expect(pose.leftArm == lopsided.leftArm && pose.tilt == lopsided.tilt && pose.lift == lopsided.lift)
+    }
 }
