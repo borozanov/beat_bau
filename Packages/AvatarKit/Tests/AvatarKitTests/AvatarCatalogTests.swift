@@ -72,6 +72,51 @@ struct AvatarCatalogTests {
         #expect(unique.count == ids.count)
     }
 
+    @Test func test_all_whenShipped_listsAvatarsInPickerOrder() {
+        // Arrange / Act
+        let avatars = AvatarCatalog.all.map(\.id)
+
+        // Assert
+        #expect(avatars == [.bau, .boy, .girl, .dog])
+    }
+
+    /// The avatars differ in more than colour: each one has a look of its own.
+    @Test func test_figures_whenShipped_areAllDifferent() {
+        // Arrange
+        let figures = AvatarCatalog.definitions.map(\.figure)
+
+        // Act
+        let unique = Set(figures)
+
+        // Assert
+        #expect(unique.count == figures.count)
+    }
+
+    @Test(arguments: shippedAvatars, ["de", "en"])
+    func test_label_whenShippedAvatar_isTranslated(avatar: AvatarID, language: String) throws {
+        // Arrange
+        var label = try #require(AvatarCatalog.info(for: avatar)).label
+        label.locale = Locale(identifier: language)
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text != label.key)
+    }
+
+    @Test func test_label_whenEnglish_resolvesAvatarNameFromPackageCatalog() throws {
+        // Arrange
+        var label = try #require(AvatarCatalog.info(for: .girl)).label
+        label.locale = Locale(identifier: "en")
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text == "Girl")
+    }
+
     @Test func test_definition_whenAvatarIsUnknown_returnsNil() {
         // Arrange / Act
         let definition = AvatarCatalog.definition(for: AvatarID(rawValue: "unicorn"))
@@ -88,6 +133,19 @@ struct SkinTests {
 
         // Assert
         #expect(info.skins.map(\.id) == [.sunny, .berry, .ocean])
+    }
+
+    /// So a child who switches dancer keeps the colour they chose.
+    @Test(arguments: [AvatarID.boy, .girl, .dog])
+    func test_info_whenNotStarter_offersStarterColoursInPickerOrder(avatar: AvatarID) throws {
+        // Arrange
+        let starterColours = try #require(AvatarCatalog.info(for: .bau)).skins.map(\.id)
+
+        // Act
+        let colours = try #require(AvatarCatalog.info(for: avatar)).skins.map(\.id)
+
+        // Assert
+        #expect(colours == starterColours)
     }
 
     @Test func test_skin_whenSkinIsUnknown_returnsDefaultSkin() {

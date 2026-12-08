@@ -4,7 +4,9 @@ import SwiftUI
 /// any SwiftUI animation (here a spring per beat) interpolates every joint angle.
 struct CharacterFigure: View, Animatable {
     var pose: Pose
+    let figure: Figure
     let skin: Skin
+    var framing: Framing = .fullBody
 
     nonisolated var animatableData: Pose {
         get { pose }
@@ -12,121 +14,91 @@ struct CharacterFigure: View, Animatable {
     }
 
     var body: some View {
-        let pose = pose
-        let skin = skin
+        let renderer = FigureRenderer(pose: pose, figure: figure, skin: skin, framing: framing)
         Canvas { context, size in
-            CharacterRenderer(pose: pose, skin: skin).draw(in: &context, size: size)
+            renderer.draw(in: &context, size: size)
         }
         .accessibilityHidden(true)
     }
 }
 
-private struct CharacterRenderer {
+/// Places the figure in the canvas, applies sway and spin, and hands the drawing to the
+/// figure's own drawing.
+private struct FigureRenderer: Sendable {
     let pose: Pose
+    let figure: Figure
     let skin: Skin
+    let framing: Framing
 
-    private typealias Proportion = HumanoidSkeleton.Proportion
-
-    private enum Face {
-        static let eyeOffset = CGPoint(x: 0.042, y: -0.012)
-        static let eyeRadius = 0.028
-        static let pupilRadius = 0.014
-        static let smileHalfWidth = 0.045
-        static let smileTop = 0.035
-        static let smileDepth = 0.085
-        static let smileWidth = 0.014
-    }
-
-    private static let groundMargin = 0.04
-    private static let figureWidth = 0.95
     private static let minimumSpinScale = 0.08
     private static let shadowHalfWidth = 0.17
     private static let shadowHalfHeight = 0.03
 
     func draw(in context: inout GraphicsContext, size: CGSize) {
-        let unit = min(size.height / (Proportion.totalHeight + Self.groundMargin), size.width / Self.figureWidth)
-        let ground = CGPoint(x: size.width / 2, y: size.height - Self.groundMargin * unit)
         let skeleton = HumanoidSkeleton(pose: pose)
+        let layout = FigureLayout.layout(framing, in: size, head: skeleton.head)
 
-        context.translateBy(x: ground.x + pose.sway * unit, y: ground.y)
-        context.scaleBy(x: unit, y: unit)
-        drawShadow(in: context)
+        context.translateBy(x: layout.origin.x + pose.sway * layout.unit, y: layout.origin.y)
+        context.scaleBy(x: layout.unit, y: layout.unit)
+        if framing == .fullBody {
+            drawShadow(in: context)
+        }
 
         let facing = cos(pose.spin * .pi / 180)
         let isFacingFront = facing >= 0
         let spinScale = max(abs(facing), Self.minimumSpinScale) * (isFacingFront ? 1 : -1)
         context.scaleBy(x: spinScale, y: 1)
 
-        let limbShading = GraphicsContext.Shading.color(skin.limb)
-        let bodyShading = GraphicsContext.Shading.color(skin.body)
-
-        for leg in [skeleton.leftLeg, skeleton.rightLeg] {
-            stroke(leg, width: Proportion.legWidth, shading: limbShading, in: context)
-            fillCircle(at: leg.tip, radius: Proportion.footRadius, shading: limbShading, in: context)
-        }
-
-        var torso = Path()
-        torso.move(to: skeleton.torsoBottom)
-        torso.addLine(to: skeleton.torsoTop)
-        context.stroke(torso, with: bodyShading, style: StrokeStyle(lineWidth: Proportion.torsoWidth, lineCap: .round))
-
-        fillCircle(at: skeleton.head, radius: Proportion.headRadius, shading: bodyShading, in: context)
-        if isFacingFront {
-            drawFace(at: skeleton.head, in: context)
-        }
-
-        for arm in [skeleton.leftArm, skeleton.rightArm] {
-            stroke(arm, width: Proportion.armWidth, shading: limbShading, in: context)
-            fillCircle(at: arm.tip, radius: Proportion.handRadius, shading: limbShading, in: context)
+        switch figure {
+        case .bau:
+            BauDrawing(skeleton: skeleton, tilt: pose.tilt, skin: skin)
+                .draw(in: context, isFacingFront: isFacingFront)
+        case let .child(look):
+            ChildDrawing(skeleton: skeleton, tilt: pose.tilt, look: look, skin: skin)
+                .draw(in: context, isFacingFront: isFacingFront)
+        case let .dog(look):
+            DogDrawing(skeleton: skeleton, tilt: pose.tilt, look: look, skin: skin)
+                .draw(in: context, isFacingFront: isFacingFront)
         }
     }
 
     private func drawShadow(in context: GraphicsContext) {
         let shrink = 1 - min(pose.lift * 2, 0.5)
-        let rect = CGRect(
-            x: -Self.shadowHalfWidth * shrink,
-            y: -Self.shadowHalfHeight * shrink,
-            width: Self.shadowHalfWidth * 2 * shrink,
-            height: Self.shadowHalfHeight * 2 * shrink
+        Sketch.ellipse(
+            at: .zero,
+            radiusX: Self.shadowHalfWidth * shrink,
+            radiusY: Self.shadowHalfHeight * shrink,
+            color: .black.opacity(0.15),
+            in: context
         )
-        context.fill(Path(ellipseIn: rect), with: .color(.black.opacity(0.15)))
     }
+}
 
-    private func drawFace(at head: CGPoint, in context: GraphicsContext) {
-        var face = context
-        face.translateBy(x: head.x, y: head.y)
-        face.rotate(by: .degrees(pose.tilt))
+/// Bau: a round body in the skin's main colour, arms and legs in its second colour.
+private struct BauDrawing {
+    let skeleton: HumanoidSkeleton
+    /// The body's lean in degrees.
+    let tilt: Double
+    let skin: Skin
 
-        for side in [-1.0, 1.0] {
-            let eye = CGPoint(x: Face.eyeOffset.x * side, y: Face.eyeOffset.y)
-            fillCircle(at: eye, radius: Face.eyeRadius, shading: .color(.white), in: face)
-            fillCircle(at: eye, radius: Face.pupilRadius, shading: .color(skin.ink), in: face)
+    private typealias Proportion = HumanoidSkeleton.Proportion
+
+    func draw(in context: GraphicsContext, isFacingFront: Bool) {
+        for leg in [skeleton.leftLeg, skeleton.rightLeg] {
+            Sketch.limb(leg, width: Proportion.legWidth, color: skin.secondary, in: context)
+            Sketch.circle(at: leg.tip, radius: Proportion.footRadius, color: skin.secondary, in: context)
         }
 
-        var smile = Path()
-        smile.move(to: CGPoint(x: -Face.smileHalfWidth, y: Face.smileTop))
-        smile.addQuadCurve(
-            to: CGPoint(x: Face.smileHalfWidth, y: Face.smileTop),
-            control: CGPoint(x: 0, y: Face.smileDepth)
-        )
-        face.stroke(smile, with: .color(skin.ink), style: StrokeStyle(lineWidth: Face.smileWidth, lineCap: .round))
-    }
+        Sketch.stroke([skeleton.torsoBottom, skeleton.torsoTop], width: Proportion.torsoWidth, color: skin.primary, in: context)
 
-    private func stroke(
-        _ limb: HumanoidSkeleton.LimbPoints,
-        width: Double,
-        shading: GraphicsContext.Shading,
-        in context: GraphicsContext
-    ) {
-        var path = Path()
-        path.move(to: limb.root)
-        path.addLine(to: limb.joint)
-        path.addLine(to: limb.tip)
-        context.stroke(path, with: shading, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
-    }
+        Sketch.circle(at: skeleton.head, radius: Proportion.headRadius, color: skin.primary, in: context)
+        if isFacingFront {
+            Sketch.face(ink: skin.ink, in: Sketch.frame(context, at: skeleton.head, tilt: tilt))
+        }
 
-    private func fillCircle(at center: CGPoint, radius: Double, shading: GraphicsContext.Shading, in context: GraphicsContext) {
-        let rect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
-        context.fill(Path(ellipseIn: rect), with: shading)
+        for arm in [skeleton.leftArm, skeleton.rightArm] {
+            Sketch.limb(arm, width: Proportion.armWidth, color: skin.secondary, in: context)
+            Sketch.circle(at: arm.tip, radius: Proportion.handRadius, color: skin.secondary, in: context)
+        }
     }
 }

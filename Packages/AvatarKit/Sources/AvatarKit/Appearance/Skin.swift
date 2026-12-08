@@ -1,13 +1,21 @@
 import SwiftUI
 
-/// How an avatar is painted. A palette for now; part artwork and accessories later.
+/// How an avatar is painted: the colours a picker can change. Where each colour goes is the
+/// figure's business (see `Figure`); part artwork and accessories come later.
 struct Skin: Equatable, Sendable {
     let id: SkinID
     let label: LocalizedStringResource
-    let body: Color
-    let limb: Color
+    /// The main colour, also the picker swatch: Bau's body, the boy's T-shirt, the girl's dress.
+    let primary: Color
+    /// The second colour: Bau's arms and legs, the boy's shorts, the girl's sash and hair ties.
+    let secondary: Color
     /// Eyes and smile.
     let ink: Color
+
+    /// The same skin with another second colour, for example the boy's shorts.
+    func with(secondary: Color) -> Skin {
+        Skin(id: id, label: label, primary: primary, secondary: secondary, ink: ink)
+    }
 }
 
 /// What the app needs to offer a skin in a picker.
@@ -21,6 +29,8 @@ public struct SkinInfo: Identifiable, Equatable, Sendable {
 /// What the app needs to know about an avatar.
 public struct AvatarInfo: Identifiable, Sendable {
     public let id: AvatarID
+    /// The avatar's name, for VoiceOver in a dancer picker. Never shown as text.
+    public let label: LocalizedStringResource
     /// In picker order.
     public let skins: [SkinInfo]
     public let defaultSkin: SkinID
@@ -30,4 +40,35 @@ extension SkinID {
     public static let sunny = SkinID(rawValue: "sunny")
     public static let berry = SkinID(rawValue: "berry")
     public static let ocean = SkinID(rawValue: "ocean")
+}
+
+// MARK: - The shared colours
+
+/// The three colours every avatar offers so far, in the same picker order, so the chosen colour
+/// stays when the child switches dancer. The second colour is a darker shade of the first;
+/// an avatar can swap it (the boy's shorts).
+extension Skin {
+    static let ink = Color(red: 0.20, green: 0.16, blue: 0.30)
+
+    static let sunny = Skin(
+        id: .sunny,
+        label: localized("skin.sunny"),
+        primary: Color(red: 1.00, green: 0.72, blue: 0.16),
+        secondary: Color(red: 0.93, green: 0.55, blue: 0.08),
+        ink: ink
+    )
+    static let berry = Skin(
+        id: .berry,
+        label: localized("skin.berry"),
+        primary: Color(red: 0.93, green: 0.36, blue: 0.60),
+        secondary: Color(red: 0.78, green: 0.24, blue: 0.48),
+        ink: ink
+    )
+    static let ocean = Skin(
+        id: .ocean,
+        label: localized("skin.ocean"),
+        primary: Color(red: 0.20, green: 0.62, blue: 0.90),
+        secondary: Color(red: 0.12, green: 0.46, blue: 0.74),
+        ink: ink
+    )
 }

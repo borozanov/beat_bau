@@ -26,6 +26,17 @@ struct DancerFileCodecTests {
         #expect(json == ["schemaVersion": 1, "avatar": "bau", "skin": "berry"])
     }
 
+    @Test func test_encode_whenChildAvatar_writesItsStableID() throws {
+        // Arrange
+        let dancer = DancerSelection(avatar: .girl, skin: .ocean)
+
+        // Act
+        let json = try JSONSerialization.jsonObject(with: try DancerFileCodec.encode(dancer)) as? [String: AnyHashable]
+
+        // Assert
+        #expect(json == ["schemaVersion": 1, "avatar": "girl", "skin": "ocean"])
+    }
+
     @Test func test_decode_whenFileIsFromNewerVersion_throwsUnsupportedVersion() {
         // Arrange
         let data = Data(#"{"schemaVersion":2,"avatar":"bau","skin":"berry"}"#.utf8)

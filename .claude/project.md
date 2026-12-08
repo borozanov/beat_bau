@@ -25,7 +25,7 @@ added there, and fixing one marks it `done` with its commit.
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
-Packages/AvatarKit/    the dancer (moves, rig, motion, skins, AvatarView); app talks to it via StageCue
+Packages/AvatarKit/    the dancers Bau, boy, girl, dog (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ Audio/ (SoundSynth, audio response rules) Persistence/ Store/ Studio/
   Tests/Unit/          all unit tests, test doubles in Support/
@@ -50,7 +50,8 @@ BeatBauUITests/        UI smoke tests (XCTest) on the simulator, own storage fol
 4. **Nothing leaves the device.** No network, accounts, analytics or third-party SDKs.
    Kids Category rules apply.
 5. **Never lose a child's work.** Routine edits autosave; a card is never deleted as a side
-   effect (moving onto an occupied slot swaps). Persisted formats need a migration path
+   effect (moving onto an occupied slot swaps), and "clear all" can be undone until the next
+   change. Persisted formats need a migration path
    before they change; follow "Evolving a saved format" in `docs/ARCHITECTURE.md` §9
    (for example, new enum cases decode leniently).
 6. **Text is minimal.** Only move labels and "Jetzt du!" are visible text; everything else is
@@ -101,11 +102,13 @@ doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests fail
 ## Roadmap (PoC → MVP)
 **The plan is `docs/MVP_PLAN.md`** (a kept document): what's done, what's left in order (M1 device
 validation, M2 content and features, M3 release readiness), what's out of scope, and the open
-decisions D1–D7. Update its status in the same pull request as the work.
+decisions D1–D8. Update its status in the same pull request as the work.
 
 In short:
 - **Done:** Phase 0, AvatarKit (AV-1), app-wide dancer + versioned saves (AV-2 + A), review fixes,
   CI, B cancelled drags, C audio interruptions, simplified controls (routine v2), audio session off
-  the main thread (device confirmation pending), BeatBauCore split (#8).
+  the main thread (device confirmation pending), BeatBauCore split (#8), UI smoke tests (#11),
+  F6 avatars (a boy, a girl and a dog next to Bau, in a dancer picker) and F7 clear all with
+  undo (#12).
 - **Skipped for now:** D endless loop.
-- **Next:** device validation; decisions D1–D7; release-readiness items that don't depend on scope.
+- **Next:** device validation; decisions D1–D8; release-readiness items that don't depend on scope.

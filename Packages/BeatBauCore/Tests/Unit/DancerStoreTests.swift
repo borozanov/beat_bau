@@ -63,6 +63,101 @@ struct DancerStoreTests {
         #expect(skins.map(\.id) == [.sunny, .berry, .ocean])
     }
 
+    // MARK: - Avatars
+
+    @Test func test_avatars_whenShipped_listsEveryAvatarStarterFirst() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let avatars = store.avatars
+
+        // Assert
+        #expect(avatars.map(\.id) == [.bau, .boy, .girl, .dog])
+    }
+
+    @Test func test_selection_whenOtherAvatarHasCurrentColour_keepsColour() {
+        // Arrange
+        repository.stored = DancerSelection(avatar: .bau, skin: .ocean)
+        let store = makeStore()
+
+        // Act
+        let selection = store.selection(as: .girl)
+
+        // Assert
+        #expect(selection == DancerSelection(avatar: .girl, skin: .ocean))
+    }
+
+    @Test func test_setAvatar_whenAvatarIsKnown_savesDancerAsThatAvatar() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.setAvatar(.boy)
+
+        // Assert
+        #expect(repository.saved == [DancerSelection(avatar: .boy, skin: .sunny)])
+    }
+
+    @Test func test_setAvatar_whenColourWasChosen_keepsColour() {
+        // Arrange
+        repository.stored = DancerSelection(avatar: .bau, skin: .berry)
+        let store = makeStore()
+
+        // Act
+        store.setAvatar(.girl)
+
+        // Assert
+        #expect(store.dancer == DancerSelection(avatar: .girl, skin: .berry))
+    }
+
+    @Test func test_setAvatar_whenAvatarIsUnknown_doesNotSave() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.setAvatar(AvatarID(rawValue: "unicorn"))
+
+        // Assert
+        #expect(repository.saved.isEmpty)
+    }
+
+    @Test func test_setAvatar_whenAvatarIsAlreadyDancing_doesNotSave() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.setAvatar(.bau)
+
+        // Assert
+        #expect(repository.saved.isEmpty)
+    }
+
+    @Test func test_setAvatar_whenSavingFails_stillSwitchesDancer() {
+        // Arrange
+        repository.saveError = StubError()
+        let store = makeStore()
+
+        // Act
+        store.setAvatar(.girl)
+
+        // Assert
+        #expect(store.dancer.avatar == .girl)
+    }
+
+    @Test func test_init_whenChildAvatarWasSaved_restoresIt() {
+        // Arrange
+        repository.stored = DancerSelection(avatar: .boy, skin: .ocean)
+
+        // Act
+        let store = makeStore()
+
+        // Assert
+        #expect(store.dancer == DancerSelection(avatar: .boy, skin: .ocean))
+    }
+
+    // MARK: - Skins
+
     @Test func test_setSkin_whenSkinIsKnown_savesDancerInThatSkin() {
         // Arrange
         let store = makeStore()

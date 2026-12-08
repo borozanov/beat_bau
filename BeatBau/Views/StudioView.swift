@@ -9,6 +9,7 @@ struct StudioView: View {
 
     @State private var dragState = CardDragState()
     @State private var isNowYouPresented = false
+    @State private var isDancerPickerPresented = false
 
     private static let padding: CGFloat = 12
     private static let wideStageFraction = 0.4
@@ -50,15 +51,21 @@ struct StudioView: View {
         .fullScreenCover(isPresented: $isNowYouPresented) {
             NowYouView(store: store)
         }
+        .sheet(isPresented: $isDancerPickerPresented) {
+            DancerPickerView(dancerStore: dancerStore)
+        }
         .task {
             await store.prepareAudio()
         }
     }
 
     private var stage: some View {
-        StageView(store: store, dancerStore: dancerStore) {
-            isNowYouPresented = true
-        }
+        StageView(
+            store: store,
+            dancerStore: dancerStore,
+            onChooseDancer: { isDancerPickerPresented = true },
+            onNowYou: { isNowYouPresented = true }
+        )
     }
 
     private func board(columns: Int) -> some View {

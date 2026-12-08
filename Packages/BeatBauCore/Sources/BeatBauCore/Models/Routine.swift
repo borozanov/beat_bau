@@ -63,6 +63,11 @@ public struct Routine: Equatable, Codable, Sendable {
         slots.indices.contains(index) ? slots[index] : nil
     }
 
+    /// No card on any count.
+    public var isEmpty: Bool {
+        slots.allSatisfy { $0 == nil }
+    }
+
     public mutating func place(_ move: MoveID, at index: Int) throws {
         try validate(index)
         slots[index] = move
@@ -71,6 +76,11 @@ public struct Routine: Equatable, Codable, Sendable {
     public mutating func clear(at index: Int) throws {
         try validate(index)
         slots[index] = nil
+    }
+
+    /// Takes every card off the train. How often to dance it stays as it is.
+    public mutating func clearAll() {
+        slots = Array(repeating: nil, count: Self.slotCount)
     }
 
     /// Moves a card to another slot. If the destination is occupied the two cards swap,

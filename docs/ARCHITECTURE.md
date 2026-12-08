@@ -6,8 +6,8 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-08 (UI smoke tests: §9 storage folder for UI tests, §11, §12; before
-> that the documentation pass: §3.1 map, §4.1–4.2 contract, §9 file-format errors)
+> Last updated: 2026-12-08 (F6 avatars: the boy and the girl, figures, dancer picker: §3.1, §4,
+> §5, §8, §11, §12; before that the UI smoke tests: §9 storage folder for UI tests, §11, §12)
 
 ---
 
@@ -26,7 +26,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 | **Pure core, thin I/O edges** | Models, timing math, synthesis and choreography are pure value types. Audio, disk and display-link live behind protocols at the edge. |
 | **Composition root** | `BeatBauApp` is the only place concrete I/O types are created. Everything else receives them as protocols. |
 | **The app speaks music; the avatar speaks motion** | The app says *what* is happening musically ("move X on beat 3, off-beat"). The avatar module decides *how* it looks. 🟢 |
-| **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. 🟢 |
+| **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. "Clear all" can be undone until the next change. 🟢 |
 | **Unidirectional flow** | Views send intents to a store. The store changes value-type state. Views re-render from that state. |
 
 ## 3. Module map
@@ -37,8 +37,9 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 ┌─ BeatBau app target (iOS only) ─────────────────────────────────────────────────┐
 │ BeatBauApp   composition root: creates AudioTransport, JSON repositories,       │
 │              DisplayLinkTicker, StorageBootstrap; hands them to the stores      │
-│ Views/       StudioView, StageView → AvatarView, BeatTrainView, MoveTrayView,   │
-│              MoveCardView, ControlsBar, NowYouView, CardDrag (gesture), Theme   │
+│ Views/       StudioView, StageView → AvatarView, DancerPickerView,              │
+│              BeatTrainView, MoveTrayView, MoveCardView, ControlsBar,            │
+│              NowYouView, CardDrag (gesture), Theme                              │
 │ Audio/       AudioTransport (AVAudioEngine), DisplayLinkTicker (CADisplayLink), │
 │              AudioSessionEvent+Notification (reads iOS audio notifications)     │
 └───────────────┬────────────────────────────────────────────┬────────────────────┘
@@ -48,10 +49,12 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 │  Store/      StudioStore, DancerStore        │   │  Vocabulary: MoveID,             │
 │  Models/     Routine, DancerSelection,       │   │   MoveCatalog, StageCue          │
 │              Choreography (playhead → cue)   │   │  Rig, Motion, Performer          │
-│  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins               │
-│              FrameTicker ◇                   │   │  Avatars: Bau, AvatarCatalog     │
-│  Audio/      SoundSynth, AudioSessionEvent   │   │  Rendering: AvatarView           │
-│              (+ response rules)              │   └──────────────────────────────────┘
+│  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins, figures      │
+│              FrameTicker ◇                   │   │  Avatars: Bau, boy, girl, dog,   │
+│  Audio/      SoundSynth, AudioSessionEvent   │   │   AvatarCatalog                  │
+│              (+ response rules)              │   │  Rendering: AvatarView,          │
+│                                              │   │   AvatarPortrait                 │
+│                                              │   └──────────────────────────────────┘
 │  Persistence/ codecs, repositories ◇,        │
 │              StorageBootstrap                │
 │  Studio/     CardDragState                   │
@@ -90,9 +93,14 @@ AvatarKit owns **everything about how the dancer looks and moves**:
 - **Motion:** how each avatar performs each move (two keyframes today; longer keyframe
   tracks 🟡 Phase 2), and behaviors outside the dance 🟡 Phase 2: idle, count-in anticipation,
   finished/celebrate.
-- **Appearance:** skins (palettes now; part artwork and accessories later).
-- **Avatars:** the catalog of available avatars, each one a motion set and its skins (one humanoid rig and renderer shared by all for now).
-- **Rendering:** a single public SwiftUI `AvatarView`.
+- **Appearance:** figures and skins. A **figure** is what an avatar looks like on the shared
+  humanoid skeleton (Bau's round body; a child's hair and clothes). A **skin** is the colours a
+  picker changes (a main and a second colour), and the figure decides where they go (§4.8).
+  Part artwork and accessories later.
+- **Avatars:** the catalog of available avatars, each one a figure, a motion set and its skins
+  (one humanoid skeleton and one set of moves shared by all for now).
+- **Rendering:** two public SwiftUI views: `AvatarView` (the dancer) and `AvatarPortrait` (head
+  and shoulders, for a button).
 
 It does **not** know about routines, slots, repeats, audio, persistence or the store.
 
@@ -130,18 +138,27 @@ public enum StageCue: Equatable, Sendable {
 // Choosing an avatar and a skin
 public struct AvatarID: Hashable, Codable, Sendable
 public struct SkinID:   Hashable, Codable, Sendable
-public struct AvatarInfo: Identifiable { id, skins: [SkinInfo] /* picker order */, defaultSkin: SkinID }
+public struct AvatarInfo: Identifiable {
+    id: AvatarID
+    label: LocalizedStringResource    // the avatar's name, for VoiceOver only
+    skins: [SkinInfo]                 // picker order
+    defaultSkin: SkinID
+}
 public struct SkinInfo: Identifiable { id: SkinID, label: LocalizedStringResource, swatch: Color }
-public enum AvatarCatalog { static func info(for: AvatarID) -> AvatarInfo? }   // nil = unknown avatar
-// AvatarID.bau (the starter avatar); SkinID.sunny / .berry / .ocean (Bau's skins)
-// 🟡 With the second avatar: AvatarCatalog.all and an avatar name label for a dancer picker.
+public enum AvatarCatalog {
+    static var all: [AvatarInfo]                       // picker order, the starter first
+    static func info(for: AvatarID) -> AvatarInfo?     // nil = unknown avatar
+}
+// AvatarID.bau (the starter avatar), .boy, .girl, .dog
+// SkinID.sunny / .berry / .ocean: yellow, pink, blue; every avatar offers all three, in that order
 
 // Rendering
 public struct AvatarView: View { init(avatar: AvatarID, skin: SkinID, cue: StageCue) }
-// An unknown avatar dances as Bau; an unknown skin shows the avatar's default skin.
+public struct AvatarPortrait: View { init(avatar: AvatarID, skin: SkinID) }   // head and shoulders, still
+// An unknown avatar shows as Bau; an unknown skin shows the avatar's default skin.
 ```
 
-Everything else (`Pose`, `Limb`, skeletons, keyframes, `Performer`, renderers) is `internal`.
+Everything else (`Pose`, `Limb`, skeletons, keyframes, `Performer`, figures, renderers) is `internal`.
 The app cannot reach a joint angle, and that is the point. The compiler enforces it.
 
 ### 4.3 Internal structure
@@ -152,12 +169,21 @@ Packages/AvatarKit/
   Sources/AvatarKit/
     Vocabulary/   MoveID, MoveCatalog + MoveInfo, StageCue + DanceBeat          pure
     Rig/          Limb, Pose (+ VectorArithmetic), HumanoidSkeleton              pure
-    Motion/       MoveAnimation (2 keyframes), MotionSet, Performer              pure
-    Appearance/   Skin (palette), SkinInfo, AvatarInfo, skin IDs                 pure data
-    Avatars/      AvatarID/SkinID, AvatarDefinition + AvatarCatalog, Bau         pure data
-    Rendering/    AvatarView (public), CharacterFigure (Canvas renderer)        SwiftUI
-    Resources/    Localizable.xcstrings (move + skin labels, de/en)
-  Tests/AvatarKitTests/   catalog rules, Performer, avatar rules, pose maths, IDs, labels
+    Motion/       MoveAnimation (2 keyframes), MotionSet, Performer,             pure
+                  StandardMotion (the moves every avatar dances for now)
+    Appearance/   Skin (2 colours + ink) and the shared colours, SkinInfo,       pure data
+                  AvatarInfo, skin IDs; Figure + ChildLook + DogLook (what an
+                  avatar looks like)
+    Avatars/      AvatarID/SkinID, AvatarDefinition + AvatarCatalog, Bau,        pure data
+                  Children (the boy and the girl), Dog
+    Rendering/    AvatarView + AvatarPortrait (public), CharacterFigure          SwiftUI
+                  (Canvas, places the figure, sway and spin), FigureLayout (pure
+                  framing: full body or portrait), Sketch (shared shapes, face),
+                  Garment (the T-shirt the boy and the dog share), Bau's
+                  drawing, ChildDrawing, DogDrawing
+    Resources/    Localizable.xcstrings (move, skin and avatar labels, de/en)
+  Tests/AvatarKitTests/   catalog rules, Performer, avatar rules (every look different),
+                          pose maths, framing, IDs, labels
 ```
 
 ### 4.4 How a beat becomes motion
@@ -172,7 +198,7 @@ audio frame ─► BeatClock ─► PlayheadPosition ─► Routine.cue(at: play
                                    AvatarView animates to it with the beat spring          [AvatarKit, SwiftUI]
                                                        │
                                                        ▼
-                                   CharacterFigure draws HumanoidSkeleton + Skin           [AvatarKit, SwiftUI]
+                                   CharacterFigure draws HumanoidSkeleton + Figure + Skin  [AvatarKit, SwiftUI]
 ```
 
 **Timing rule for avatars:** an avatar may animate *within* a beat, using the
@@ -184,8 +210,10 @@ one beat of animation, which is corrected by the next cue.
 
 | You want… | You add… | The app changes? |
 |---|---|---|
-| A new skin for an existing avatar | One `Skin` value (palette + label) in the avatar's definition | No (the picker reads `AvatarInfo.skins`) |
-| A new humanoid avatar (other proportions, other dance style) | An `AvatarDefinition`: skeleton proportions, a `MotionSet` (its own keyframes per move), skins | No |
+| A new skin for an existing avatar | One `Skin` value (two colours + label) in the avatar's definition | No (the picker reads `AvatarInfo.skins`) |
+| A new avatar with an existing look (another child) | An `AvatarDefinition`: an `AvatarID`, a label, a `ChildLook`, `MotionSet.standard`, skins | No (the picker reads `AvatarCatalog.all`) |
+| A new look on the humanoid skeleton (like the dog, standing up to dance) | A `Figure` case and its drawing in `Rendering/` (like `DogDrawing`), then the avatar's definition | No |
+| Its own dance style or other proportions | A `MotionSet` of its own (keyframes per move); proportions per avatar need the skeleton to take them as a value (today they are shared constants) | No |
 | A new core move | A `MoveInfo` in the catalog, plus a `MoveAnimation` in **every** motion set (a test enforces this) | No (the tray reads the catalog) |
 | A new special move | A `MoveInfo` with `owner` and a core `fallback`, plus a `MoveAnimation` in the owner's motion set only | No |
 | A non-humanoid avatar (4 legs, tail) | A new rig + renderer inside AvatarKit | No: the cue contract doesn't change |
@@ -223,6 +251,30 @@ the **current dancer's** special moves. Special cards already in a routine from 
 stay; they can be moved or removed, but not added from the tray. Switching dancers never
 changes a routine; only how its cards are danced changes.
 
+### 4.8 The avatars
+
+| Avatar | ID | Figure | Skins (main / second colour) |
+|---|---|---|---|
+| Bau, the starter | `bau` | Round body | Body / arms and legs |
+| Boy | `boy` | Short hair with a fringe, ears; T-shirt and shorts, red trainers | T-shirt / shorts (denim; navy with the blue T-shirt) |
+| Girl | `girl` | Centre parting and pigtails; dress with a sash, plum shoes | Dress / sash and hair ties |
+| Dog | `dog` | Standing up to dance: golden fur, floppy ears, a patch round one eye, muzzle and tongue, a tail; the fur stays | T-shirt / neckerchief |
+
+- **All four dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
+  routine looks right with every dancer. An avatar can get its own style or special moves later
+  (§4.7); the dog's first special move would be a tail wag, with a core fallback.
+- **Every avatar offers the same colours in the same order** (`sunny`, `berry`, `ocean`; the
+  swatch is the main colour), so the chosen colour stays when the child switches dancer.
+  A future avatar may offer others; switching to it then shows its default skin (§5).
+- **A figure is not a skin.** Skin tone and hair colour belong to the child's look, and the
+  dog's fur to its look; none of them changes with the colour. One per child for now; a skin-tone choice is decision D8 in
+  `docs/MVP_PLAN.md`.
+- **Drawing order** is back to front: legs and shoes, the clothed body (tilted with the body),
+  the head with hair and face (tilted), then the arms. Shoes are drawn so their soles sit where
+  Bau's round feet touch the ground, so jumps and crouches land the same for every figure.
+  Seen from behind (mid-spin), a child's head is all hair and the dog shows only fur and ears.
+  The dog's tail is drawn behind its body, and in front of it when seen from behind.
+
 ## 5. Dancer, ownership and unlocks (app side)
 
 🟢 **The dancer belongs to the whole app**, not to a routine: one `DancerSelection { avatar, skin }`
@@ -230,8 +282,19 @@ held by `DancerStore` (separate from `StudioStore`) and saved in `dancer.json` (
 routine is danced by it. On load, `resolved()` repairs what this version can't show: an
 unknown avatar becomes the starter dancer, a skin the avatar doesn't have becomes its default.
 
-🟡 **Ownership** (built with the second avatar; with one avatar, "known" already means "owned") decides which avatars (and skins) a child can pick. It is app state, not
-AvatarKit state. AvatarKit only describes what exists.
+🟢 **The dancer picker.** The stage shows the dancer's face (`AvatarPortrait`) at the top left;
+tapping it opens `DancerPickerView`, a sheet with one card per avatar (`DancerStore.avatars`,
+each shown in the colour it would wear, `selection(as:)`; the chosen one waves, a still
+`.dance(wave)` cue, since nothing in the picker follows the music) and the
+current avatar's colour swatches. Every tap calls `DancerStore.setAvatar` or `setSkin`, which
+saves straight away; the stage behind updates at once, also while a routine plays. Switching
+avatar keeps the colour if the new avatar has it, otherwise it wears its default skin. There
+is no text: avatar and colour names are VoiceOver labels.
+
+🟡 **Ownership** decides which avatars (and skins) a child can pick. It is app state, not
+AvatarKit state. AvatarKit only describes what exists. Not built yet: every shipped avatar
+(Bau, the boy, the girl, the dog) is a starter avatar, so "known" still means "owned". It arrives with
+the first avatar to earn or buy; until then the picker offers every avatar.
 
 ```
 protocol AvatarOwnership {            // injected into the store; test doubles in tests
@@ -320,13 +383,19 @@ View intent ─► StudioStore.edit { Routine mutation (pure, throws on invalid)
                          │
                          └──► @Observable state ─► Views re-render
 
-Skin tap   ─► DancerStore.setSkin ─► autosave via DancerRepository ─► stage re-renders
+Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
+               colour tap ─► DancerStore.setSkin   ─┴► autosave via DancerRepository ─► stage re-renders
 ```
 
 - `Routine` is a value type that validates its own changes (`RoutineError`).
 - A rejected change leaves state untouched and is logged.
-- Changes made while playing (cards, skin) show up immediately; repeat applies at the next
-  play. Every performance counts in (5-6-7-8); there is no switch for it.
+- Changes made while playing (cards, dancer, colour) show up immediately; repeat applies at
+  the next play. Every performance counts in (5-6-7-8); there is no switch for it.
+- **Clear all** (the bin in the controls) takes every card off the train in one edit; the repeat
+  setting stays. The store keeps the routine as it was, and the same button, now an arrow, puts
+  it back (`undoClearAll`). Any other change to the routine ends the undo; picking a tray card
+  doesn't. The undo lives in memory only, so a relaunch forgets it. Undo rather than a
+  confirmation question, because the children can't read one.
 
 ## 9. 🟢 Persistence
 
@@ -335,7 +404,7 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 | File | Current format | Codec |
 |---|---|---|
 | `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "slots", "repeatCount" } }` | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
-| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }` | `DancerFileCodec` |
+| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the boy, the girl and the dog are `"boy"`, `"girl"` and `"dog"` (new values, no format change) | `DancerFileCodec` |
 
 Both codecs are pure. They reject a file from a newer app version
 (`FileFormatError.newerVersion`) and a version no app version writes: missing where one is
@@ -406,11 +475,11 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore and DancerStore with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response rules, the UI tests' storage folder |
-| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules, labels from the package catalog |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo) and DancerStore (switching avatar and colour) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response rules, the UI tests' storage folder |
+| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules (picker order, every look different, shared colours, stable IDs), full-body and portrait framing, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
-| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | build → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → relaunch restores cards, repeat and skin. Real audio; each test has its own storage folder (§9) |
+| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | build → clear all and bring the cards back → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
 | **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 1 `unit`: both packages with `swift test` on `xcode-27` (Xcode 27.2), no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed**. Stage 3 `ui`: the UI smoke tests after stage 2, on pushes to `main` and on demand only, not on pull requests; one simulator (no parallel clones), and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`) |
 
@@ -420,6 +489,9 @@ test that needs the iOS file system, an iOS-only API or the running app goes int
 
 Rules: Swift Testing, AAA, one behavior per test, `test_<method>_<condition>_<outcome>`,
 stubs for input and mocks for side effects, never mock value types.
+
+Drawings have no unit tests beyond their pure parts (framing, catalog rules). Look at them in
+the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) and on the device.
 
 ## 12. Decision log
 
@@ -442,9 +514,17 @@ stubs for input and mocks for side effects, never mock value types.
 | 2026-12-07 | AV-2 and A built together: one launch-time migration serves both | 🟢 Built |
 | 2026-12-07 | `DancerStore` separate from `StudioStore` | 🟢 Built (AV-2) |
 | 2026-12-07 | Versioned save files; old formats migrated and unreadable files set aside once, at launch, by a pure planner | 🟢 Built (A) |
-| 2026-12-07 | Ownership store and avatar picker wait for the second avatar | 🟢 Accepted |
+| 2026-12-07 | Ownership store and avatar picker wait for the second avatar | Picker built 2026-12-08; ownership waits for the first avatar to earn or buy (see below) |
 | 2026-12-07 | CI on GitHub Actions: `xcode-27` runner pinned to Xcode 27.2, read-only token, actions pinned to commits, runs on every pull request and on `main` | 🟢 Built |
 | 2026-12-07 | Controls simplified to repeat + play: count-in always on, no mirror switch (sides become move cards); routine format v2 | 🟢 Built |
 | 2026-12-07 | Platform-neutral app code moved into the BeatBauCore package; unit tests run on a plain Mac, only integration and iOS-only tests on the simulator; CI runs unit first, simulator after | 🟢 Built |
 | 2026-12-08 | Unit CI stage on `xcode-27`, not `macos-26`: Xcode 26's SwiftPM doesn't compile String Catalogs, so AvatarKit's label tests failed; same toolchain as local now | 🟢 Built |
 | 2026-12-08 | UI smoke tests (R6) with real audio and a storage folder per test (`-storageFolder`); in CI after integration on `main` and on demand, not on pull requests, to spare the scarce simulator machines | 🟢 Built |
+| 2026-12-08 | Avatars differ by figure, not only colour: a boy and a girl (hair, clothes) next to Bau, on the shared skeleton with the shared moves; Bau stays the starter, so a new child's dancer has no gender | 🟢 Built (F6) |
+| 2026-12-08 | A skin is two colours (main, second) whose place the figure decides; skin tone and hair belong to the figure | 🟢 Built (F6) |
+| 2026-12-08 | Every avatar offers the same colours in the same order, so the colour stays when switching dancer | 🟢 Built (F6) |
+| 2026-12-08 | All shipped avatars are starter avatars; no ownership store until the first avatar to earn or buy | 🟢 Accepted |
+| 2026-12-08 | Dancer picker: a sheet opened from the dancer's face on the stage; the colour swatches moved into it | 🟢 Built (F6) |
+| 2026-12-08 | The dog stands up to dance on the same skeleton (a new figure), not a four-legged rig, so it dances every core move | 🟢 Built (F6) |
+| 2026-12-08 | The dog's fur stays the same; its colours are a T-shirt and a neckerchief, so it offers the shared colours like everyone else | 🟢 Built (F6) |
+| 2026-12-08 | "Clear all": one tap empties the train and the button turns into an undo that lasts until the next change (in memory only); no confirmation, since children can't read one | 🟢 Built (F7) |

@@ -2,13 +2,14 @@ import AvatarKit
 import BeatBauCore
 import SwiftUI
 
-/// The stage: the dancing character, the colour picker and the way into "Jetzt du!".
+/// The stage: the dancing character, the way to choose who dances, and the way into "Jetzt du!".
 struct StageView: View {
     let store: StudioStore
     let dancerStore: DancerStore
+    let onChooseDancer: () -> Void
     let onNowYou: () -> Void
 
-    private static let swatchSize: CGFloat = Theme.minTouch
+    private static let dancerButtonSize: CGFloat = 72
 
     var body: some View {
         ZStack {
@@ -34,31 +35,35 @@ struct StageView: View {
             }
         }
         .animation(.spring(response: 0.2, dampingFraction: 0.7), value: store.playhead?.absoluteBeat)
-        .overlay(alignment: .topLeading) { colorPicker.padding(8) }
+        .overlay(alignment: .topLeading) { dancerButton.padding(8) }
         .overlay(alignment: .topTrailing) { nowYouButton.padding(8) }
     }
 
-    private var colorPicker: some View {
-        VStack(spacing: 6) {
-            ForEach(dancerStore.skins) { skin in
-                let isSelected = dancerStore.dancer.skin == skin.id
-                Button {
-                    dancerStore.setSkin(skin.id)
-                } label: {
-                    Circle()
-                        .fill(skin.swatch)
-                        .padding(isSelected ? 4 : 10)
-                        .overlay { Circle().strokeBorder(.white, lineWidth: isSelected ? 5 : 0) }
-                        .frame(width: Self.swatchSize, height: Self.swatchSize)
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .animation(.snappy(duration: 0.15), value: isSelected)
-                .accessibilityLabel(Text(skin.label))
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-                .accessibilityIdentifier("color-\(skin.id.rawValue)")
-            }
+    /// The dancer's face; opens the dancer picker.
+    private var dancerButton: some View {
+        let dancer = dancerStore.dancer
+        return Button(action: onChooseDancer) {
+            AvatarPortrait(avatar: dancer.avatar, skin: dancer.skin)
+                .frame(width: Self.dancerButtonSize, height: Self.dancerButtonSize)
+                .background(Color.white.opacity(0.85))
+                .clipShape(Circle())
+                .overlay { Circle().strokeBorder(.white, lineWidth: 4) }
+                .contentShape(Circle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("dancer.choose")
+        .accessibilityValue(dancerDescription)
+        .accessibilityIdentifier("dancer")
+    }
+
+    /// Who dances, in which colour, for VoiceOver: for example "Girl, Pink".
+    private var dancerDescription: String {
+        let dancer = dancerStore.dancer
+        let names = [
+            dancerStore.avatars.first { $0.id == dancer.avatar }?.label,
+            dancerStore.skins.first { $0.id == dancer.skin }?.label,
+        ]
+        return names.compactMap { name in name.map { String(localized: $0) } }.joined(separator: ", ")
     }
 
     private var nowYouButton: some View {

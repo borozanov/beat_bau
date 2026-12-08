@@ -5,7 +5,7 @@
 > decision in §5 is recorded with its date once made (and in `docs/ARCHITECTURE.md` §12 if it
 > affects the architecture). Defects live in `issues/todo.md`, not here.
 >
-> Last updated: 2026-12-08
+> Last updated: 2026-12-08 (F6 avatars and F7 clear all done, #12; decision D8)
 
 ## 1. What the MVP is (proposed, confirmed by decisions D1–D6)
 
@@ -33,6 +33,9 @@ No accounts, no network, no tracking, no scores or failure. Saved work is never 
 | Simplified controls: Repeat + Play, count-in always on, routine format v2 | #6 |
 | Audio session activated off the main thread (I-014, **device confirmation pending**) | #7 |
 | BeatBauCore package; unit tests on the Mac, simulator only for integration; two-stage CI | #8 |
+| R6 UI smoke tests: build → play → Jetzt du! → relaunch restores; in CI on `main` and on demand | #11 |
+| F6 avatars: a boy, a girl and a dog next to Bau, in a dancer picker; the same colours for every avatar | #12 |
+| F7 clear all, with an undo until the next change | #12 |
 
 ## 3. Remaining work, in order
 
@@ -58,6 +61,8 @@ Proposed lean set, in this order:
 | F3 | **Music**: 2–3 tracks or tempos | M | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …) |
 | F4 | **Routine gallery**: several saved routines | M | New routine file format (v3, a list); also the place to offer kept copies back |
 | F5 | **Art**: character and card art, or a polished version of the current shapes | L or M | Needs D4 |
+| F6 | **Avatars**: a boy, a girl and a dog next to Bau, chosen in a dancer picker | M | Boy, girl, dog and picker **done** (#12). The dog stands up on the same skeleton (ears, muzzle, tail), so it dances every move; its colours are a T-shirt and a neckerchief. A tail-wag special move later. Skin tones: D8 |
+| F7 | **Clear all**: one button takes every card off the train; it then turns into an undo that brings them back until the next change | S | **Done** (#12). Undo instead of a confirmation question; it is not saved, so a relaunch forgets it |
 
 ### M3 — Release readiness (needed whatever the scope)
 
@@ -68,7 +73,7 @@ Proposed lean set, in this order:
 | R3 | Accessibility: VoiceOver walk-through, Reduce Motion (the full spin), contrast | M | — |
 | R4 | Localization: German and English completeness check | S | — |
 | R5 | App icon and launch screen | S | D4 (art) |
-| R6 | UI smoke tests (XCUITest): build → play → Jetzt du! → relaunch restores. **Built, in review** (branch `mvp/r6-ui-smoke-tests`); CI runs them after integration on `main` and on demand | M | — |
+| R6 | UI smoke tests (XCUITest): build → play → Jetzt du! → relaunch restores. **Done** (#11); CI runs them after integration on `main` and on demand | M | — |
 | R7 | App Store Connect: reserve the name, listing text, screenshots | S–M | D2, your accounts |
 | R8 | TestFlight build and a round of testing with children (device check 10) | M | M1, M2 |
 | R9 | Repository visibility settled before more work goes public | decision | D6 |
@@ -79,7 +84,7 @@ Proposed lean set, in this order:
 | Item | Why later |
 |---|---|
 | D: endless loop (∞ repeat) | Skipped on 2026-12-07; the format already allows it (lenient repeat count) |
-| Second avatar, earned unlocks, "super premium" purchase | Designed (`docs/ARCHITECTURE.md` §5); needs an ownership store, StoreKit and a parental gate |
+| Earned unlocks, "super premium" purchase | Designed (`docs/ARCHITECTURE.md` §5); needs an ownership store, StoreKit and a parental gate. The boy and the girl (F6) are starter avatars, owned by everyone |
 | Sharing dances | Designed (`docs/ARCHITECTURE.md` §6) |
 | Longer keyframe tracks, iCloud for earned progress | Phase 2+ polish |
 
@@ -94,10 +99,11 @@ Proposed lean set, in this order:
 | D5 | Launch price | Free with the starter dancer, no purchases (no parental gate needed, less App Review risk) | R2 |
 | D6 | Repository public or private | Private, before more work lands | R9 |
 | D7 | CI machines: GitHub-hosted only, or also a self-hosted Mac | GitHub-hosted for now; revisit if queues keep blocking merges | R10 |
+| D8 | Skin tones and hair: the boy and the girl have one each for now (boy medium brown with black hair, girl light with auburn hair). Offer a choice? | Yes, a skin-tone row in the dancer picker, before the App Store: children should find themselves. It is a new optional field in `dancer.json` (no version bump, §9) | F6 |
 
 ## 6. Order of work
 
-1. **Now, in parallel:** M1.1 device check (you) · decisions D1–D7 (you) · R1, R3, R4, R6, R10 (me; independent of scope).
+1. **Now, in parallel:** M1.1 device check (you) · decisions D1–D8 (you) · R1, R3, R4, R10 (me; independent of scope).
 2. **After D1:** F1 → F2 → F3 → F4, one branch and pull request each. F5 runs alongside once D4 is settled.
 3. **After M1:** M1.3 and M1.4.
 4. **After M2 and the art:** R5, R2, R7, then R8 (TestFlight). That's the MVP.

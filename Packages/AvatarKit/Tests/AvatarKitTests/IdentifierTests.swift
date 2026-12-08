@@ -14,6 +14,17 @@ struct IdentifierTests {
         #expect(json == "\"bau\"")
     }
 
+    @Test func test_rawValue_whenShippedAvatar_neverChanges() {
+        // Arrange
+        let avatars: [AvatarID] = [.bau, .boy, .girl, .dog]
+
+        // Act
+        let saved = avatars.map(\.rawValue)
+
+        // Assert
+        #expect(saved == ["bau", "boy", "girl", "dog"])
+    }
+
     @Test func test_decode_whenSkinIDIsPlainString_readsIt() throws {
         // Arrange
         let json = Data("\"ocean\"".utf8)
