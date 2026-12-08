@@ -9,15 +9,21 @@ struct DancerPickerView: View {
     let dancerStore: DancerStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let edgePadding: CGFloat = 20
     /// Cards are smaller where the sheet is short (iPhone in landscape).
     private static let cardHeight: CGFloat = 140
     private static let compactCardHeight: CGFloat = 100
     private static let cardAspectRatio: CGFloat = 0.75
-    private static let swatchSize: CGFloat = Theme.minTouch
-    /// Close enough that, on an iPhone in portrait, the last colour peeks in at the edge.
-    private static let swatchSpacing: CGFloat = Theme.spacing
+    /// Bigger than the 60 pt minimum: young children aim less precisely, and the colour itself
+    /// fills most of the target.
+    private static let swatchSize: CGFloat = 72
+    private static let swatchInset: CGFloat = 6
+    private static let selectedSwatchInset: CGFloat = 3
+    private static let selectionLineWidth: CGFloat = 5
+    /// Spaced so that, on an iPhone in portrait, the fifth colour peeks in at the edge.
+    private static let swatchSpacing: CGFloat = 12
     private static let closeSize: CGFloat = 60
 
     /// The chosen dancer waves, so the child sees who they picked. A still pose: nothing here
@@ -79,6 +85,8 @@ struct DancerPickerView: View {
             }
             .scrollIndicators(.hidden)
             .scrollTargetBehavior(.viewAligned)
+            // The hop and the pop reach past the row; don't cut them off.
+            .scrollClipDisabled()
             .contentMargins(.horizontal, Self.edgePadding, for: .scrollContent)
             .onAppear {
                 proxy.scrollTo(selection, anchor: .center)
@@ -102,9 +110,11 @@ struct DancerPickerView: View {
                     shape.strokeBorder(isSelected ? Theme.accent : .white.opacity(0.7), lineWidth: isSelected ? 5 : 2)
                 }
                 .contentShape(shape)
+                .pickedBounce(isPicked: isSelected, style: .hop, reduceMotion: reduceMotion)
         }
         .buttonStyle(.plain)
         .animation(.snappy(duration: 0.15), value: isSelected)
+        .sensoryFeedback(.selection, trigger: isSelected) { _, isNowSelected in isNowSelected }
         .accessibilityLabel(Text(avatar.label))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("avatar-\(avatar.id.rawValue)")
@@ -122,13 +132,17 @@ struct DancerPickerView: View {
                 } label: {
                     Circle()
                         .fill(skin.swatch)
-                        .padding(isSelected ? 4 : 10)
-                        .overlay { Circle().strokeBorder(Theme.accent, lineWidth: isSelected ? 5 : 0) }
+                        .padding(isSelected ? Self.selectedSwatchInset : Self.swatchInset)
+                        .overlay {
+                            Circle().strokeBorder(Theme.accent, lineWidth: isSelected ? Self.selectionLineWidth : 0)
+                        }
                         .frame(width: Self.swatchSize, height: Self.swatchSize)
                         .contentShape(Circle())
+                        .pickedBounce(isPicked: isSelected, style: .pop, reduceMotion: reduceMotion)
                 }
                 .buttonStyle(.plain)
                 .animation(.snappy(duration: 0.15), value: isSelected)
+                .sensoryFeedback(.selection, trigger: isSelected) { _, isNowSelected in isNowSelected }
                 .accessibilityLabel(Text(skin.label))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .accessibilityIdentifier("color-\(skin.id.rawValue)")
@@ -152,5 +166,76 @@ struct DancerPickerView: View {
         .buttonStyle(.plain)
         .accessibilityLabel("control.close")
         .accessibilityIdentifier("dancerPickerClose")
+    }
+}
+
+// MARK: - Picked feedback
+
+/// A short, playful move when something is picked: the dancer's card hops, a colour pops.
+/// Runs once each time `isPicked` turns true, never on appear and never when it turns false.
+/// With Reduce Motion on there is no movement; the selection frame still shows the choice.
+private enum PickedBounceStyle {
+    /// Up, a squash on landing, settle.
+    case hop
+    /// Grow a little, then settle.
+    case pop
+
+    /// How high the item jumps, in points (negative is up).
+    var lift: CGFloat {
+        switch self {
+        case .hop: -18
+        case .pop: 0
+        }
+    }
+
+    /// How the item's size changes after the pick.
+    var scale: PickedBounceScale {
+        switch self {
+        case .hop:
+            // Normal size in the air, a squash on landing, then settle.
+            PickedBounceScale(first: .init(scale: 1, duration: 0.3), second: .init(scale: 0.94, duration: 0.08))
+        case .pop:
+            // Grow a little, then back to normal.
+            PickedBounceScale(first: .init(scale: 1.18, duration: 0.12), second: .init(scale: 1, duration: 0.3))
+        }
+    }
+}
+
+/// Two scale keyframes, then a bouncy settle back to normal size.
+private struct PickedBounceScale {
+    struct Step {
+        let scale: CGFloat
+        let duration: TimeInterval
+    }
+
+    let first: Step
+    let second: Step
+    static let settleDuration: TimeInterval = 0.2
+}
+
+private struct PickedBounceValues {
+    var lift: CGFloat = 0
+    var scale: CGFloat = 1
+}
+
+private extension View {
+    func pickedBounce(isPicked: Bool, style: PickedBounceStyle, reduceMotion: Bool) -> some View {
+        let scale = style.scale
+        return keyframeAnimator(initialValue: PickedBounceValues(), trigger: isPicked) { content, values in
+            let isMoving = isPicked && !reduceMotion
+            content
+                .scaleEffect(isMoving ? values.scale : 1, anchor: .bottom)
+                .offset(y: isMoving ? values.lift : 0)
+        } keyframes: { _ in
+            KeyframeTrack(\.lift) {
+                SpringKeyframe(style.lift, duration: 0.16, spring: .snappy)
+                SpringKeyframe(0, duration: 0.3, spring: .bouncy)
+            }
+            KeyframeTrack(\.scale) {
+                SpringKeyframe(scale.first.scale, duration: scale.first.duration, spring: .snappy)
+                SpringKeyframe(scale.second.scale, duration: scale.second.duration, spring: .snappy)
+                SpringKeyframe(1, duration: PickedBounceScale.settleDuration, spring: .bouncy)
+            }
+        }
     }
 }

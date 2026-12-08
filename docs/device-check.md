@@ -28,7 +28,7 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 13 | Kill + relaunch restores everything (incl. dancer) |        |    |        |       |
 | 14 | German ↔ English                                   |        |    |        |       |
 | 15 | Jetzt du! readable from 2–3 m in landscape         |        |    |        |       |
-| 16 | Switch dancer + colour while playing; picker faces big enough |  |  | ✅ | 17 Pro, 2026-12-08: the cat, the six colours and the scrolling picker work. Not yet noted: switching while a routine plays |
+| 16 | Switch dancer + colour while playing; picker faces big enough; the hop, the pop and the haptic feel fun, not slow |  |  | ✅ | 17 Pro, 2026-12-08: the cat, the six colours and the scrolling picker work. Not yet noted: switching while a routine plays; the hop, pop and haptic (added after this check) |
 | 17 | Clear all, then the arrow brings every card back; understood without help? |  |  |  |       |
 
 ## Offsets measured (step 4)

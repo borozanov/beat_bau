@@ -298,7 +298,13 @@ current avatar's colour swatches. Both rows scroll sideways and snap to whole it
 avatars and colours fit; the next item peeks in at the edge, and the picker opens scrolled to
 the current choice. Cards are a fixed size (smaller where the height is compact, iPhone in
 landscape). The rows are plain `HStack`s, not lazy ones, so every item stays reachable for
-VoiceOver and the UI tests. Every tap calls `DancerStore.setAvatar` or `setSkin`, which
+VoiceOver and the UI tests. Colour swatches are 72 pt, above the 60 pt minimum, because young
+children aim less precisely. A pick is fun to make: the dancer's card hops and lands with a
+squash, a colour pops, and the phone gives a light selection haptic. These are SwiftUI keyframe
+animations triggered by the selection, not timed by a clock; nothing here follows the music, so
+the one-clock rule (§7) is untouched. With Reduce Motion on, nothing moves; the selection frame
+still shows the choice. A pick sound is not built (it would need a second player node in the
+audio engine and an injected effect player). Every tap calls `DancerStore.setAvatar` or `setSkin`, which
 saves straight away; the stage behind updates at once, also while a routine plays. Switching
 avatar keeps the colour if the new avatar has it, otherwise it wears its default skin. There
 is no text: avatar and colour names are VoiceOver labels.
@@ -543,3 +549,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | The cat stands up to dance on the same skeleton, like the dog; black and white fur that stays, a dress and a bow in the chosen colours | 🟢 Built (F6) |
 | 2026-12-08 | Six shared colours: `leaf`, `grape` and `pebble` (green, purple, grey) join `sunny`, `berry`, `ocean`, in that order, for every avatar | 🟢 Built (F6) |
 | 2026-12-08 | The dancer picker scrolls sideways (avatars and colours) instead of shrinking cards, so the catalog can grow | 🟢 Built (F6) |
+| 2026-12-08 | Picker feedback: 72 pt swatches; a hop, a pop and a selection haptic on pick, off with Reduce Motion; no sound for now | 🟢 Built (F6) |
