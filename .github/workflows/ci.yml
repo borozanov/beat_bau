@@ -93,6 +93,8 @@ jobs:
     needs: integration
     # Not on pull requests: it needs another scarce Xcode 27 machine for several minutes.
     # Runs after every merge to main, and on demand (Actions → CI → Run workflow, any branch).
+    # One simulator, not parallel clones: a second clone failed to connect on the runner, and
+    # the tests play real audio.
     if: github.event_name != 'pull_request'
     runs-on: xcode-27
     timeout-minutes: 30
@@ -115,8 +117,15 @@ jobs:
           -scheme BeatBau
           -destination "$SIMULATOR"
           -only-testing:BeatBauUITests
+          -parallel-testing-enabled NO
           -resultBundlePath UITestResults.xcresult
           CODE_SIGNING_ALLOWED=NO
+
+      # The messages and timed steps of failed tests, readable in this log without downloading
+      # the result bundle.
+      - name: Show why tests failed
+        if: failure() && hashFiles('UITestResults.xcresult/**') != ''
+        run: python3 .github/scripts/print_test_failures.py UITestResults.xcresult
 
       - name: Keep test results of a failed run
         if: failure()

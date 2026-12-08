@@ -62,7 +62,8 @@ Every pull request (and every push to `main`) runs `.github/workflows/ci.yml` in
 
 A third stage, **UI smoke**, runs after integration on every push to `main` and on demand
 (Actions → CI → Run workflow, on any branch), but not on pull requests: it needs another
-simulator machine for several minutes.
+simulator machine for several minutes. When a UI test fails, the job log shows its message and
+each step with its time.
 
 ## How to use it
 
