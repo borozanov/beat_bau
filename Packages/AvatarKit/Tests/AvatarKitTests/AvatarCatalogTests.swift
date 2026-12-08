@@ -132,7 +132,7 @@ struct SkinTests {
         let info = try #require(AvatarCatalog.info(for: .bau))
 
         // Assert
-        #expect(info.skins.map(\.id) == [.sunny, .berry, .ocean])
+        #expect(info.skins.map(\.id) == [.sunny, .berry, .ocean, .leaf, .grape, .pebble])
     }
 
     /// So a child who switches dancer keeps the colour they chose.
@@ -169,6 +169,31 @@ struct SkinTests {
 
         // Assert
         #expect(unique.count == skins.count)
+    }
+
+    @Test(arguments: AvatarDefinition.bau.skins.map(\.id), ["de", "en"])
+    func test_label_whenSharedSkin_isTranslated(skin: SkinID, language: String) throws {
+        // Arrange
+        var label = AvatarDefinition.bau.skin(skin).label
+        label.locale = Locale(identifier: language)
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text != label.key)
+    }
+
+    @Test func test_label_whenGermanGrey_resolvesSkinNameFromPackageCatalog() {
+        // Arrange
+        var label = AvatarDefinition.bau.skin(.pebble).label
+        label.locale = Locale(identifier: "de")
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text == "Grau")
     }
 
     @Test func test_label_whenEnglish_resolvesSkinNameFromPackageCatalog() throws {

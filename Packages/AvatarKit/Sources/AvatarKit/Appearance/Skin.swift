@@ -40,12 +40,15 @@ extension SkinID {
     public static let sunny = SkinID(rawValue: "sunny")
     public static let berry = SkinID(rawValue: "berry")
     public static let ocean = SkinID(rawValue: "ocean")
+    public static let leaf = SkinID(rawValue: "leaf")
+    public static let grape = SkinID(rawValue: "grape")
+    public static let pebble = SkinID(rawValue: "pebble")
 }
 
 // MARK: - The shared colours
 
-/// The three colours every avatar offers so far, in the same picker order, so the chosen colour
-/// stays when the child switches dancer. The second colour is a darker shade of the first;
+/// The six colours every avatar offers so far (yellow, pink, blue, green, purple, grey), in the
+/// same picker order, so the chosen colour stays when the child switches dancer. The second colour is a darker shade of the first;
 /// an avatar can swap it (the boy's shorts).
 extension Skin {
     static let ink = Color(red: 0.20, green: 0.16, blue: 0.30)
@@ -71,4 +74,29 @@ extension Skin {
         secondary: Color(red: 0.12, green: 0.46, blue: 0.74),
         ink: ink
     )
+    static let leaf = Skin(
+        id: .leaf,
+        label: localized("skin.leaf"),
+        primary: Color(red: 0.36, green: 0.74, blue: 0.32),
+        secondary: Color(red: 0.23, green: 0.57, blue: 0.22),
+        ink: ink
+    )
+    static let grape = Skin(
+        id: .grape,
+        label: localized("skin.grape"),
+        primary: Color(red: 0.60, green: 0.42, blue: 0.85),
+        secondary: Color(red: 0.45, green: 0.29, blue: 0.70),
+        ink: ink
+    )
+    static let pebble = Skin(
+        id: .pebble,
+        label: localized("skin.pebble"),
+        primary: Color(red: 0.62, green: 0.64, blue: 0.68),
+        secondary: Color(red: 0.45, green: 0.47, blue: 0.52),
+        ink: ink
+    )
+
+    /// The shared colours after the default (`sunny`), in picker order. An avatar that offers
+    /// the shared colours as they are uses `.sunny` as its default skin and these as the others.
+    static let sharedOthers: [Skin] = [.berry, .ocean, .leaf, .grape, .pebble]
 }

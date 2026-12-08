@@ -60,7 +60,7 @@ struct DancerStoreTests {
         let skins = store.skins
 
         // Assert
-        #expect(skins.map(\.id) == [.sunny, .berry, .ocean])
+        #expect(skins.map(\.id) == [.sunny, .berry, .ocean, .leaf, .grape, .pebble])
     }
 
     // MARK: - Avatars
@@ -167,6 +167,30 @@ struct DancerStoreTests {
 
         // Assert
         #expect(repository.saved == [DancerSelection(avatar: .bau, skin: .ocean)])
+    }
+
+    @Test func test_setSkin_whenNewerSharedColour_savesDancerInThatSkin() {
+        // Arrange
+        repository.stored = DancerSelection(avatar: .dog, skin: .sunny)
+        let store = makeStore()
+
+        // Act
+        store.setSkin(.pebble)
+
+        // Assert
+        #expect(repository.saved == [DancerSelection(avatar: .dog, skin: .pebble)])
+    }
+
+    @Test func test_setAvatar_whenNewerSharedColourWasChosen_keepsColour() {
+        // Arrange
+        repository.stored = DancerSelection(avatar: .boy, skin: .grape)
+        let store = makeStore()
+
+        // Act
+        store.setAvatar(.girl)
+
+        // Assert
+        #expect(store.dancer == DancerSelection(avatar: .girl, skin: .grape))
     }
 
     @Test func test_setSkin_whenSkinIsUnknown_doesNotSave() {
