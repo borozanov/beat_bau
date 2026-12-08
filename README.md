@@ -98,7 +98,7 @@ BeatBau/                                                                  (iOS a
 BeatBauTests/                                                             (iPhone simulator)
   Integration/   JSON repositories and launch migration on the real iOS file system
   Platform/      reading AVAudioSession notifications (iOS-only types)
-BeatBauUITests/  Xcode's template only; UI smoke tests are R6 in docs/MVP_PLAN.md
+BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch restores
 ```
 
 ### How sound and picture stay together
@@ -148,7 +148,7 @@ crouches, stomps and jumps look right without extra data.
   above 60 pt; wide screens (iPad) show one row of eight.
 - **Text** is limited to the eight move labels and "Jetzt du!". Everything else is an icon
   with a localized VoiceOver label.
-- **Tests use Swift Testing**, named `test_<method>_<condition>_<expected>`.
+- **Tests use Swift Testing** (the UI tests XCTest), named `test_<method>_<condition>_<expected>`.
 
 ## Known limitations
 

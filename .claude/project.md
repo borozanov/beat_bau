@@ -36,6 +36,7 @@ BeatBau/               iOS app target
 BeatBauTests/          iPhone simulator only
   Integration/         JSON repositories + launch migration on the real iOS file system
   Platform/            iOS-only API tests (AVAudioSession notifications)
+BeatBauUITests/        UI smoke tests (XCTest) on the simulator, own storage folder per test
 ```
 
 ## Iron rules

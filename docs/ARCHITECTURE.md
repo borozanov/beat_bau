@@ -6,8 +6,8 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-08 (documentation pass: §3.1 map, §4.1–4.2 contract, §9 file-format
-> errors brought in line with the code)
+> Last updated: 2026-12-08 (UI smoke tests: §9 storage folder for UI tests, §11, §12; before
+> that the documentation pass: §3.1 map, §4.1–4.2 contract, §9 file-format errors)
 
 ---
 
