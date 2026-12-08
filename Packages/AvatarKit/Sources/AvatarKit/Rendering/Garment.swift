@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Clothes more than one figure wears: the boy's and the dog's T-shirt. Shapes are in the body's
-/// frame (origin at the hip, upright, see `Sketch.frame`); shoulders are at y = -0.24.
+/// Clothes more than one figure wears: the boy's and the dog's T-shirt, the girl's and the cat's
+/// dress. Shapes are in the body's frame (origin at the hip, upright, see `Sketch.frame`);
+/// shoulders are at y = -0.24.
 enum Garment {
     /// A T-shirt from the shoulders to just above the hip.
     static let tShirt = CGRect(x: -0.11, y: -0.28, width: 0.22, height: 0.25)
@@ -12,6 +13,22 @@ enum Garment {
     /// How much of the upper arm a short sleeve covers.
     static let sleeveLength = 0.5
     static let sleeveWidth = 0.085
+    /// A dress has puffed sleeves, wider than a T-shirt's.
+    static let puffedSleeveWidth = 0.095
+
+    /// Fitted at the top, flared below the waist, the hem just above the knees.
+    static var dress: Path {
+        var path = Path()
+        path.move(to: CGPoint(x: -0.095, y: -0.28))
+        path.addLine(to: CGPoint(x: 0.095, y: -0.28))
+        path.addQuadCurve(to: CGPoint(x: 0.088, y: -0.10), control: CGPoint(x: 0.118, y: -0.19))
+        path.addQuadCurve(to: CGPoint(x: 0.19, y: 0.085), control: CGPoint(x: 0.10, y: -0.02))
+        path.addQuadCurve(to: CGPoint(x: -0.19, y: 0.085), control: CGPoint(x: 0, y: 0.12))
+        path.addQuadCurve(to: CGPoint(x: -0.088, y: -0.10), control: CGPoint(x: -0.10, y: -0.02))
+        path.addQuadCurve(to: CGPoint(x: -0.095, y: -0.28), control: CGPoint(x: -0.118, y: -0.19))
+        path.closeSubpath()
+        return path
+    }
 
     static func fill(_ rect: CGRect, cornerRadius: Double, color: Color, in body: GraphicsContext) {
         body.fill(Path(roundedRect: rect, cornerRadius: cornerRadius), with: .color(color))

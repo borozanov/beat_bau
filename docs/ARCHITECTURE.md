@@ -6,8 +6,9 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-08 (F6 avatars: the boy and the girl, figures, dancer picker: §3.1, §4,
-> §5, §8, §11, §12; before that the UI smoke tests: §9 storage folder for UI tests, §11, §12)
+> Last updated: 2026-12-08 (F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
+> §4.2, §4.3, §4.5, §4.8, §5, §9, §12; before that the boy, the girl and the dog, figures, the
+> picker, and the UI smoke tests)
 
 ---
 
@@ -51,6 +52,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 │              Choreography (playhead → cue)   │   │  Rig, Motion, Performer          │
 │  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins, figures      │
 │              FrameTicker ◇                   │   │  Avatars: Bau, boy, girl, dog,   │
+│                                              │   │   cat,                           │
 │  Audio/      SoundSynth, AudioSessionEvent   │   │   AvatarCatalog                  │
 │              (+ response rules)              │   │  Rendering: AvatarView,          │
 │                                              │   │   AvatarPortrait                 │
@@ -149,8 +151,9 @@ public enum AvatarCatalog {
     static var all: [AvatarInfo]                       // picker order, the starter first
     static func info(for: AvatarID) -> AvatarInfo?     // nil = unknown avatar
 }
-// AvatarID.bau (the starter avatar), .boy, .girl, .dog
-// SkinID.sunny / .berry / .ocean: yellow, pink, blue; every avatar offers all three, in that order
+// AvatarID.bau (the starter avatar), .boy, .girl, .dog, .cat
+// SkinID.sunny / .berry / .ocean / .leaf / .grape / .pebble: yellow, pink, blue, green, purple,
+// grey; every avatar offers all six, in that order
 
 // Rendering
 public struct AvatarView: View { init(avatar: AvatarID, skin: SkinID, cue: StageCue) }
@@ -172,15 +175,16 @@ Packages/AvatarKit/
     Motion/       MoveAnimation (2 keyframes), MotionSet, Performer,             pure
                   StandardMotion (the moves every avatar dances for now)
     Appearance/   Skin (2 colours + ink) and the shared colours, SkinInfo,       pure data
-                  AvatarInfo, skin IDs; Figure + ChildLook + DogLook (what an
+                  AvatarInfo, skin IDs; Figure + ChildLook + DogLook + CatLook (what an
                   avatar looks like)
     Avatars/      AvatarID/SkinID, AvatarDefinition + AvatarCatalog, Bau,        pure data
-                  Children (the boy and the girl), Dog
+                  Children (the boy and the girl), Dog, Cat
     Rendering/    AvatarView + AvatarPortrait (public), CharacterFigure          SwiftUI
                   (Canvas, places the figure, sway and spin), FigureLayout (pure
                   framing: full body or portrait), Sketch (shared shapes, face),
-                  Garment (the T-shirt the boy and the dog share), Bau's
-                  drawing, ChildDrawing, DogDrawing
+                  Garment (the T-shirt the boy and the dog share, the dress the
+                  girl and the cat share), Bau's drawing, ChildDrawing,
+                  DogDrawing, CatDrawing
     Resources/    Localizable.xcstrings (move, skin and avatar labels, de/en)
   Tests/AvatarKitTests/   catalog rules, Performer, avatar rules (every look different),
                           pose maths, framing, IDs, labels
@@ -212,7 +216,7 @@ one beat of animation, which is corrected by the next cue.
 |---|---|---|
 | A new skin for an existing avatar | One `Skin` value (two colours + label) in the avatar's definition | No (the picker reads `AvatarInfo.skins`) |
 | A new avatar with an existing look (another child) | An `AvatarDefinition`: an `AvatarID`, a label, a `ChildLook`, `MotionSet.standard`, skins | No (the picker reads `AvatarCatalog.all`) |
-| A new look on the humanoid skeleton (like the dog, standing up to dance) | A `Figure` case and its drawing in `Rendering/` (like `DogDrawing`), then the avatar's definition | No |
+| A new look on the humanoid skeleton (like the dog and the cat, standing up to dance) | A `Figure` case and its drawing in `Rendering/` (like `DogDrawing`, `CatDrawing`), then the avatar's definition | No (the picker scrolls, so it has room) |
 | Its own dance style or other proportions | A `MotionSet` of its own (keyframes per move); proportions per avatar need the skeleton to take them as a value (today they are shared constants) | No |
 | A new core move | A `MoveInfo` in the catalog, plus a `MoveAnimation` in **every** motion set (a test enforces this) | No (the tray reads the catalog) |
 | A new special move | A `MoveInfo` with `owner` and a core `fallback`, plus a `MoveAnimation` in the owner's motion set only | No |
@@ -259,21 +263,25 @@ changes a routine; only how its cards are danced changes.
 | Boy | `boy` | Short hair with a fringe, ears; T-shirt and shorts, red trainers | T-shirt / shorts (denim; navy with the blue T-shirt) |
 | Girl | `girl` | Centre parting and pigtails; dress with a sash, plum shoes | Dress / sash and hair ties |
 | Dog | `dog` | Standing up to dance: golden fur, floppy ears, a patch round one eye, muzzle and tongue, a tail; the fur stays | T-shirt / neckerchief |
+| Cat | `cat` | Standing up to dance: black and white ("tuxedo") fur, pointy ears, white muzzle and blaze, whiskers, white paws, a long tail with a white tip; the fur stays | Dress (puffed sleeves, the girl's cut) / bow on its head |
 
-- **All four dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
+- **All five dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
   routine looks right with every dancer. An avatar can get its own style or special moves later
   (§4.7); the dog's first special move would be a tail wag, with a core fallback.
-- **Every avatar offers the same colours in the same order** (`sunny`, `berry`, `ocean`; the
-  swatch is the main colour), so the chosen colour stays when the child switches dancer.
+- **Every avatar offers the same colours in the same order** (`sunny`, `berry`, `ocean`, `leaf`,
+  `grape`, `pebble`: yellow, pink, blue, green, purple, grey; the swatch is the main colour), so
+  the chosen colour stays when the child switches dancer. `Skin.sharedOthers` lists them after
+  the default; the boy swaps in his own second colours (the shorts).
   A future avatar may offer others; switching to it then shows its default skin (§5).
 - **A figure is not a skin.** Skin tone and hair colour belong to the child's look, and the
-  dog's fur to its look; none of them changes with the colour. One per child for now; a skin-tone choice is decision D8 in
+  dog's and the cat's fur to their looks; none of them changes with the colour. One per child for now; a skin-tone choice is decision D8 in
   `docs/MVP_PLAN.md`.
 - **Drawing order** is back to front: legs and shoes, the clothed body (tilted with the body),
   the head with hair and face (tilted), then the arms. Shoes are drawn so their soles sit where
   Bau's round feet touch the ground, so jumps and crouches land the same for every figure.
-  Seen from behind (mid-spin), a child's head is all hair and the dog shows only fur and ears.
-  The dog's tail is drawn behind its body, and in front of it when seen from behind.
+  Seen from behind (mid-spin), a child's head is all hair, the dog shows only fur and ears, and
+  the cat its fur, ears and bow. The dog's and the cat's tails are drawn behind the body, and in
+  front of it when seen from behind. The cat's tail curls out wide, clear of its black arm.
 
 ## 5. Dancer, ownership and unlocks (app side)
 
@@ -286,7 +294,11 @@ unknown avatar becomes the starter dancer, a skin the avatar doesn't have become
 tapping it opens `DancerPickerView`, a sheet with one card per avatar (`DancerStore.avatars`,
 each shown in the colour it would wear, `selection(as:)`; the chosen one waves, a still
 `.dance(wave)` cue, since nothing in the picker follows the music) and the
-current avatar's colour swatches. Every tap calls `DancerStore.setAvatar` or `setSkin`, which
+current avatar's colour swatches. Both rows scroll sideways and snap to whole items, so more
+avatars and colours fit; the next item peeks in at the edge, and the picker opens scrolled to
+the current choice. Cards are a fixed size (smaller where the height is compact, iPhone in
+landscape). The rows are plain `HStack`s, not lazy ones, so every item stays reachable for
+VoiceOver and the UI tests. Every tap calls `DancerStore.setAvatar` or `setSkin`, which
 saves straight away; the stage behind updates at once, also while a routine plays. Switching
 avatar keeps the colour if the new avatar has it, otherwise it wears its default skin. There
 is no text: avatar and colour names are VoiceOver labels.
@@ -404,7 +416,7 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 | File | Current format | Codec |
 |---|---|---|
 | `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "slots", "repeatCount" } }` | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
-| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the boy, the girl and the dog are `"boy"`, `"girl"` and `"dog"` (new values, no format change) | `DancerFileCodec` |
+| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"` and `"cat"`, the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
 
 Both codecs are pure. They reject a file from a newer app version
 (`FileFormatError.newerVersion`) and a version no app version writes: missing where one is
@@ -528,3 +540,6 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | The dog stands up to dance on the same skeleton (a new figure), not a four-legged rig, so it dances every core move | 🟢 Built (F6) |
 | 2026-12-08 | The dog's fur stays the same; its colours are a T-shirt and a neckerchief, so it offers the shared colours like everyone else | 🟢 Built (F6) |
 | 2026-12-08 | "Clear all": one tap empties the train and the button turns into an undo that lasts until the next change (in memory only); no confirmation, since children can't read one | 🟢 Built (F7) |
+| 2026-12-08 | The cat stands up to dance on the same skeleton, like the dog; black and white fur that stays, a dress and a bow in the chosen colours | 🟢 Built (F6) |
+| 2026-12-08 | Six shared colours: `leaf`, `grape` and `pebble` (green, purple, grey) join `sunny`, `berry`, `ocean`, in that order, for every avatar | 🟢 Built (F6) |
+| 2026-12-08 | The dancer picker scrolls sideways (avatars and colours) instead of shrinking cards, so the catalog can grow | 🟢 Built (F6) |

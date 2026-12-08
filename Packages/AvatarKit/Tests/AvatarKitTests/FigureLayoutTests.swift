@@ -67,4 +67,16 @@ struct FigureLayoutTests {
         // Assert
         #expect(pigtailEdge.x < Self.portraitSize.width)
     }
+
+    /// The cat's ear tips (0.155 above the head's centre) stay in the frame.
+    @Test func test_portrait_whenNeutralPose_keepsCatEarsInside() {
+        // Arrange
+        let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead)
+
+        // Act
+        let earTip = layout.place(CGPoint(x: Self.neutralHead.x, y: Self.neutralHead.y - 0.155))
+
+        // Assert
+        #expect(earTip.y > 0)
+    }
 }

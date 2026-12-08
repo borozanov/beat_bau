@@ -30,8 +30,6 @@ struct ChildDrawing {
         /// How much of the thigh the shorts cover.
         static let shortsLength = 0.6
         static let shortsWidth = 0.095
-        /// The dress has puffed sleeves, wider than a T-shirt's.
-        static let dressSleeveWidth = 0.095
     }
 
     private func drawLegs(in context: GraphicsContext) {
@@ -54,7 +52,7 @@ struct ChildDrawing {
     }
 
     private func drawArms(in context: GraphicsContext) {
-        let sleeveWidth = look.clothes == .dress ? Limbs.dressSleeveWidth : Garment.sleeveWidth
+        let sleeveWidth = look.clothes == .dress ? Garment.puffedSleeveWidth : Garment.sleeveWidth
         for arm in [skeleton.leftArm, skeleton.rightArm] {
             Sketch.limb(arm, width: Limbs.armWidth, color: look.skinTone, in: context)
             Sketch.circle(at: arm.tip, radius: Limbs.handRadius, color: look.skinTone, in: context)
@@ -69,20 +67,6 @@ struct ChildDrawing {
         static let neckWidth = 0.055
         static let sash = CGRect(x: -0.092, y: -0.125, width: 0.184, height: 0.035)
         static let sashCorner = 0.015
-
-        /// Fitted at the top, flared below the waist, the hem just above the knees.
-        static var dress: Path {
-            var path = Path()
-            path.move(to: CGPoint(x: -0.095, y: -0.28))
-            path.addLine(to: CGPoint(x: 0.095, y: -0.28))
-            path.addQuadCurve(to: CGPoint(x: 0.088, y: -0.10), control: CGPoint(x: 0.118, y: -0.19))
-            path.addQuadCurve(to: CGPoint(x: 0.19, y: 0.085), control: CGPoint(x: 0.10, y: -0.02))
-            path.addQuadCurve(to: CGPoint(x: -0.19, y: 0.085), control: CGPoint(x: 0, y: 0.12))
-            path.addQuadCurve(to: CGPoint(x: -0.088, y: -0.10), control: CGPoint(x: -0.10, y: -0.02))
-            path.addQuadCurve(to: CGPoint(x: -0.095, y: -0.28), control: CGPoint(x: -0.118, y: -0.19))
-            path.closeSubpath()
-            return path
-        }
     }
 
     private func drawBody(in body: GraphicsContext) {
@@ -92,7 +76,7 @@ struct ChildDrawing {
             Garment.fill(Garment.hips, cornerRadius: Garment.hipsCorner, color: skin.secondary, in: body)
             Garment.fill(Garment.tShirt, cornerRadius: Garment.tShirtCorner, color: skin.primary, in: body)
         case .dress:
-            body.fill(Torso.dress, with: .color(skin.primary))
+            body.fill(Garment.dress, with: .color(skin.primary))
             Garment.fill(Torso.sash, cornerRadius: Torso.sashCorner, color: skin.secondary, in: body)
         }
     }

@@ -12,6 +12,8 @@ enum Figure: Hashable, Sendable {
     case child(ChildLook)
     /// The dog, standing up to dance. The skin's colours are its T-shirt and neckerchief.
     case dog(DogLook)
+    /// The cat, standing up to dance. The skin's colours are its dress and the bow on its head.
+    case cat(CatLook)
 }
 
 /// What makes one child figure: hair and clothes, plus the colours a skin doesn't change.
@@ -44,4 +46,14 @@ struct DogLook: Hashable, Sendable {
     let markings: Color
     /// The muzzle, the paws and the tip of the tail.
     let muzzle: Color
+}
+
+/// What makes the cat: its black and white fur, which a skin doesn't change.
+struct CatLook: Hashable, Sendable {
+    /// Most of the fur: head, ears, arms, legs and tail.
+    let fur: Color
+    /// The muzzle, the blaze between the eyes, the paws and the tip of the tail.
+    let white: Color
+    /// The nose and the inside of the ears.
+    let nose: Color
 }
