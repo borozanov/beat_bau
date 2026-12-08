@@ -8,12 +8,16 @@ import SwiftUI
 struct DancerPickerView: View {
     let dancerStore: DancerStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    private static let cardMaxWidth: CGFloat = 120
-    /// The cards shrink towards the minimum where the sheet is short (iPhone in landscape).
-    private static let cardMinHeight: CGFloat = 100
-    private static let cardMaxHeight: CGFloat = 150
+    private static let edgePadding: CGFloat = 20
+    /// Cards are smaller where the sheet is short (iPhone in landscape).
+    private static let cardHeight: CGFloat = 140
+    private static let compactCardHeight: CGFloat = 100
+    private static let cardAspectRatio: CGFloat = 0.75
     private static let swatchSize: CGFloat = Theme.minTouch
+    /// Close enough that, on an iPhone in portrait, the last colour peeks in at the edge.
+    private static let swatchSpacing: CGFloat = Theme.spacing
     private static let closeSize: CGFloat = 60
 
     /// The chosen dancer waves, so the child sees who they picked. A still pose: nothing here
@@ -23,16 +27,17 @@ struct DancerPickerView: View {
     )
 
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: Self.edgePadding) {
             HStack {
                 Spacer()
                 closeButton
             }
+            .padding(.horizontal, Self.edgePadding)
             avatarRow
             colorRow
             Spacer(minLength: 0)
         }
-        .padding(20)
+        .padding(.vertical, Self.edgePadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.background.ignoresSafeArea())
         .presentationDetents([.medium, .large])
@@ -41,15 +46,44 @@ struct DancerPickerView: View {
 
     // MARK: - Avatars
 
-    /// One card per avatar, shown in the colour it would wear if chosen. The cards share the
-    /// width, so all four avatars fit side by side on an iPhone.
+    /// One card per avatar, shown in the colour it would wear if chosen. The row scrolls
+    /// sideways, so it has room for more avatars; the next card peeks in at the edge.
     private var avatarRow: some View {
-        HStack(spacing: Theme.spacing) {
+        pickerRow(selection: dancerStore.dancer.avatar, spacing: Theme.spacing) {
             ForEach(dancerStore.avatars) { avatar in
                 avatarCard(avatar)
+                    .id(avatar.id)
             }
         }
-        .frame(maxWidth: .infinity)
+    }
+
+    private var cardHeight: CGFloat {
+        verticalSizeClass == .compact ? Self.compactCardHeight : Self.cardHeight
+    }
+
+    /// A sideways scrolling row that snaps to whole items and opens with the chosen one in view.
+    /// A plain `HStack`, not a lazy one: the rows are short, and every item stays reachable for
+    /// VoiceOver and the UI tests.
+    private func pickerRow<ID: Hashable, Content: View>(
+        selection: ID,
+        spacing: CGFloat,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        let items = content()
+        return ScrollViewReader { proxy in
+            ScrollView(.horizontal) {
+                HStack(spacing: spacing) {
+                    items
+                }
+                .scrollTargetLayout()
+            }
+            .scrollIndicators(.hidden)
+            .scrollTargetBehavior(.viewAligned)
+            .contentMargins(.horizontal, Self.edgePadding, for: .scrollContent)
+            .onAppear {
+                proxy.scrollTo(selection, anchor: .center)
+            }
+        }
     }
 
     private func avatarCard(_ avatar: AvatarInfo) -> some View {
@@ -62,8 +96,7 @@ struct DancerPickerView: View {
             AvatarView(avatar: preview.avatar, skin: preview.skin, cue: isSelected ? Self.wave : .idle)
                 .padding(.vertical, 10)
                 .padding(.horizontal, 4)
-                .frame(maxWidth: Self.cardMaxWidth)
-                .frame(minHeight: Self.cardMinHeight, maxHeight: Self.cardMaxHeight)
+                .frame(width: cardHeight * Self.cardAspectRatio, height: cardHeight)
                 .background(isSelected ? Color.white : Theme.panel, in: shape)
                 .overlay {
                     shape.strokeBorder(isSelected ? Theme.accent : .white.opacity(0.7), lineWidth: isSelected ? 5 : 2)
@@ -79,8 +112,9 @@ struct DancerPickerView: View {
 
     // MARK: - Colours
 
+    /// The current avatar's colours. Scrolls sideways like the avatars, so more colours fit.
     private var colorRow: some View {
-        HStack(spacing: Theme.spacing * 2) {
+        pickerRow(selection: dancerStore.dancer.skin, spacing: Self.swatchSpacing) {
             ForEach(dancerStore.skins) { skin in
                 let isSelected = dancerStore.dancer.skin == skin.id
                 Button {
@@ -98,6 +132,7 @@ struct DancerPickerView: View {
                 .accessibilityLabel(Text(skin.label))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .accessibilityIdentifier("color-\(skin.id.rawValue)")
+                .id(skin.id)
             }
         }
     }
