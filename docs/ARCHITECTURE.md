@@ -6,7 +6,7 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-08 (the plan is now `docs/ROADMAP.md`; F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
+> Last updated: 2026-12-08 (F8 tap to fill: §5, §8, §11, §12; the plan is now `docs/ROADMAP.md`; F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
 > §4.2, §4.3, §4.5, §4.8, §5, §9, §12; before that the boy, the girl and the dog, figures, the
 > picker, and the UI smoke tests)
 
@@ -301,7 +301,7 @@ landscape). The rows are plain `HStack`s, not lazy ones, so every item stays rea
 VoiceOver and the UI tests. Colour swatches are 72 pt, above the 60 pt minimum, because young
 children aim less precisely. A pick is fun to make: the dancer's card hops and lands with a
 squash, a colour pops, and the phone gives a light selection haptic. The tray gives the same
-haptic when a move card is picked with a tap (not when it is put back). These are SwiftUI keyframe
+haptic each time a tap adds a move card to the train (§8). These are SwiftUI keyframe
 animations triggered by the selection, not timed by a clock; nothing here follows the music, so
 the one-clock rule (§7) is untouched. With Reduce Motion on, nothing moves; the selection frame
 still shows the choice. A pick sound is not built (it would need a second player node in the
@@ -402,18 +402,29 @@ View intent ─► StudioStore.edit { Routine mutation (pure, throws on invalid)
                          │
                          └──► @Observable state ─► Views re-render
 
+Tray card tap ─► StudioStore.tapTrayCard ─► Routine.add (first empty count) ─► the count it landed on
+                         └─ train full: nothing changes, fullTrainTaps goes up ─► the train shakes
+
 Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
                colour tap ─► DancerStore.setSkin   ─┴► autosave via DancerRepository ─► stage re-renders
 ```
 
 - `Routine` is a value type that validates its own changes (`RoutineError`).
 - A rejected change leaves state untouched and is logged.
+- **Tap fills, drag places (F8).** Tapping a tray card adds it to the first empty count
+  (`Routine.firstEmptySlot`, so a gap left by a removed card fills first). There is no picked
+  card and no mode to remember. A copy of the card flies from the finger to its count
+  (`CardDragState.startFlight`; the slot holds its card back until the flight lands), and the
+  phone ticks. A full train changes nothing: the store counts the tap (`fullTrainTaps`), the
+  train shakes and the phone gives a soft bump. With Reduce Motion on there is no flight and no
+  shake. Tapping a filled count takes its card off. Dragging is unchanged: put a card on any
+  count, swap two cards, drag a card off the train to remove it.
 - Changes made while playing (cards, dancer, colour) show up immediately; repeat applies at
   the next play. Every performance counts in (5-6-7-8); there is no switch for it.
 - **Clear all** (the bin in the controls) takes every card off the train in one edit; the repeat
   setting stays. The store keeps the routine as it was, and the same button, now an arrow, puts
-  it back (`undoClearAll`). Any other change to the routine ends the undo; picking a tray card
-  doesn't. The undo lives in memory only, so a relaunch forgets it. Undo rather than a
+  it back (`undoClearAll`). Any other change to the routine ends the undo, adding a card with a
+  tap included. The undo lives in memory only, so a relaunch forgets it. Undo rather than a
   confirmation question, because the children can't read one.
 
 ## 9. 🟢 Persistence
@@ -498,7 +509,7 @@ is ignored, so it can't point outside `Application Support/`.
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules (picker order, every look different, shared colours, stable IDs), full-body and portrait framing, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
-| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | build → clear all and bring the cards back → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) |
+| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
 | **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 1 `unit`: both packages with `swift test` on `xcode-27` (Xcode 27.2), no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed**. Stage 3 `ui`: the UI smoke tests after stage 2, on pushes to `main` and on demand only, not on pull requests; one simulator (no parallel clones), and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`) |
 
@@ -551,5 +562,6 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | Six shared colours: `leaf`, `grape` and `pebble` (green, purple, grey) join `sunny`, `berry`, `ocean`, in that order, for every avatar | 🟢 Built (F6) |
 | 2026-12-08 | The dancer picker scrolls sideways (avatars and colours) instead of shrinking cards, so the catalog can grow | 🟢 Built (F6) |
 | 2026-12-08 | Picker feedback: 72 pt swatches; a hop, a pop and a selection haptic on pick, off with Reduce Motion; no sound for now | 🟢 Built (F6) |
-| 2026-12-08 | The same selection haptic when a move card is picked in the tray (liked on the 17 Pro) | 🟢 Built (F6) |
+| 2026-12-08 | The same selection haptic when a move card is picked in the tray (liked on the 17 Pro) | 🟢 Built (F6); since F8 it ticks when a tap adds a card |
+| 2026-12-08 | "Tap fills, drag places" (F8): a tray tap adds the card to the first empty count; the picked-card mode (tap a card, then tap counts) is gone; a full train shakes and keeps its cards | 🟢 Built (F8) |
 | 2026-12-08 | TV casting (F9, after the alpha) uses AirPlay only, as a second stage-only window scene on the external display; no Chromecast, since its SDK is third-party code (D10) | 🟡 Proposed |

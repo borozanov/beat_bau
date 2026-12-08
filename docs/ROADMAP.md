@@ -9,7 +9,7 @@
 > these IDs (see `CLAUDE.md` §4).
 >
 > Last updated: 2026-12-08 (renamed from `MVP_PLAN.md`: the MVP is done, the alpha is next, D9;
-> F8 tap-to-fill planned; F9 TV over AirPlay added for after the alpha, D10)
+> F8 tap-to-fill built; F9 TV over AirPlay added for after the alpha, D10)
 
 ## 1. Stages
 
@@ -51,7 +51,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 
 | ID | Item | Size | Status | Notes |
 |---|---|---|---|---|
-| F8 | **Tap a card to add it to the train**: one tap puts the card on the first empty count | M | **planned**, next | Replaces tap-tap (pick a card, then tap counts). The card flies to its count with a selection haptic; a full train shakes and nothing changes; tapping a filled count still removes it; drag and drop is unchanged (place anywhere, swap, drag off to remove). The picked-card mode and its purple frame go away. Plan: §3.1 |
+| F8 | **Tap a card to add it to the train**: one tap puts the card on the first empty count | M | **built** on `feature/f8_tap_to_fill` | Replaces tap-tap (pick a card, then tap counts). The card flies to its count with a selection haptic; a full train shakes and nothing changes; tapping a filled count still removes it; drag and drop is unchanged (place anywhere, swap, drag off to remove). The picked-card mode and its purple frame go away. Plan: §3.1 |
 | F1 | **Sided moves and more cards** (about 12–16): wave left / wave right, … | M | open | AvatarKit defines the right side as the left side mirrored; replaces the old mirror switch. More cards make the tray scroll or grow: decide with F8's tray |
 | F2 | **Dancer behaviours**: idle bounce, getting ready during the count-in, celebrating at the end | M | open | Adds `.finished` to `StageCue` |
 | F3 | **Music**: 2–3 tracks or tempos | M | open | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …) |
@@ -71,10 +71,11 @@ Branch `feature/f8_tap_to_fill`. Built test-first, in this order, one commit per
    and saved, full train not saved, tapping a count clears it, clear-all undo still ends on
    the next edit.
 3. **Views (app).** The tray card no longer shows a selection; a tapped card flies from the
-   tray to its count (a matched-geometry or overlay animation, not a timer), with the selection
-   haptic on landing; a full train gives a short shake and the card wiggles. Reduce Motion: no
-   flight or shake, the card simply appears. VoiceOver: the tray card's action reads "add to
-   the train".
+   finger to its count (`CardDragState.startFlight`, an animation, not a timer; the slot holds
+   its card back until it lands), with the selection haptic on the tap; a full train shakes with
+   a soft haptic bump. Reduce Motion: no flight or shake, the card simply appears. VoiceOver:
+   the tray card's hint says it goes on the next free count. *(Built without the card wiggle on
+   a full train: the train's shake and the bump were enough.)*
 4. **UI test.** `test_tapSlots_afterPickingTrayCard…` becomes "tapping tray cards fills the
    counts in order"; add "a full train keeps its cards".
 5. **Docs.** README "How to use it", `docs/ARCHITECTURE.md` §8 (and §12: "tap fills, drag
