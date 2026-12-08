@@ -1,6 +1,6 @@
 import XCTest
 
-/// UI smoke tests (R6 in docs/MVP_PLAN.md): build a routine → clear it and bring it back → play
+/// UI smoke tests (R6 in docs/ROADMAP.md): build a routine → clear it and bring it back → play
 /// → Jetzt du! → choose a dancer → relaunch restores.
 ///
 /// Each test launches the app with an empty storage folder of its own (`-storageFolder`, see

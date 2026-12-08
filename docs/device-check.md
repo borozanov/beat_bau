@@ -1,4 +1,4 @@
-# Device check — M1 in docs/MVP_PLAN.md
+# Device check — M1 in docs/ROADMAP.md
 
 The steps are the ones in README.md, under "What to test on real devices". Fill in one
 column per device. Use ✅ (good), ⚠️ (works but needs tuning: add a note) or ❌ (broken).

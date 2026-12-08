@@ -4,7 +4,7 @@
 A kids' dance studio where the child is the choreographer: picture cards on an 8-count
 "beat train", a character dances them to music, then "Jetzt du!" mode to dance along.
 No scores, no levels, no failure state. German first, English second.
-Current stage: moving from proof of concept to MVP (see "Roadmap" below).
+Current stage: the MVP is done; building the **alpha**, a public TestFlight build (see "Roadmap" below).
 
 ## Tech stack
 - Swift + SwiftUI, iOS 17 minimum, iPhone and iPad. Xcode 27.
@@ -99,16 +99,14 @@ When the local Xcode changes, update `XCODE_APP` there in the same commit. Actio
 to commit SHAs; keep it that way. Both stages use the same Xcode on purpose: `macos-26`'s Xcode 26
 doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests failed there.
 
-## Roadmap (PoC → MVP)
-**The plan is `docs/MVP_PLAN.md`** (a kept document): what's done, what's left in order (M1 device
-validation, M2 content and features, M3 release readiness), what's out of scope, and the open
-decisions D1–D8. Update its status in the same pull request as the work.
+## Roadmap (MVP → alpha → App Store)
+**The plan is `docs/ROADMAP.md`** (a kept document, renamed from `MVP_PLAN.md`): the stages, the
+alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D9. It holds
+every tracked ID (`F*`, `M*`, `R*`, `D*`). Update its status in the same pull request as the work.
 
 In short:
-- **Done:** Phase 0, AvatarKit (AV-1), app-wide dancer + versioned saves (AV-2 + A), review fixes,
-  CI, B cancelled drags, C audio interruptions, simplified controls (routine v2), audio session off
-  the main thread (device confirmation pending), BeatBauCore split (#8), UI smoke tests (#11),
-  F6 avatars (a boy, a girl and a dog next to Bau, in a dancer picker) and F7 clear all with
-  undo (#12). Built on `feature/f6_expand_avatars`: the cat, six shared colours, a scrolling picker.
-- **Skipped for now:** D endless loop.
-- **Next:** device validation; decisions D1–D8; release-readiness items that don't depend on scope.
+- **Done (the MVP, through #13):** the studio, sync, Jetzt du!, AvatarKit, versioned saves, CI,
+  UI smoke tests, five dancers in a scrolling picker with six colours (F6), clear all (F7).
+- **Alpha (now, D9):** F8 tap to fill (next), F1 sided moves, F2 dancer behaviours, F3 music; device
+  checks M1; release items R1, R3, R4, R5, R7, R8 (public TestFlight), R9, R10.
+- **Later:** F4 gallery, F5 art, D8 skin tones, Kids Category listing; D endless loop skipped.

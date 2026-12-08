@@ -6,7 +6,7 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-08 (F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
+> Last updated: 2026-12-08 (the plan is now `docs/ROADMAP.md`; F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
 > §4.2, §4.3, §4.5, §4.8, §5, §9, §12; before that the boy, the girl and the dog, figures, the
 > picker, and the UI smoke tests)
 
@@ -91,7 +91,7 @@ AvatarKit owns **everything about how the dancer looks and moves**:
 - **Move vocabulary:** which moves exist, plus the card metadata the app shows (emoji, label, tint).
   Moves are either **core** (every avatar dances them) or **special** (owned by one avatar,
   each with a core **fallback**). See §4.7.
-- **Rigs:** the body's joint model (`Pose`, `Limb`) and its geometry (skeleton proportions). Mirroring is a rig operation (`Pose.mirrored()`, built and tested). Sided moves defined with it (for example wave right = wave left mirrored) arrive with F1 in `docs/MVP_PLAN.md` 🟡.
+- **Rigs:** the body's joint model (`Pose`, `Limb`) and its geometry (skeleton proportions). Mirroring is a rig operation (`Pose.mirrored()`, built and tested). Sided moves defined with it (for example wave right = wave left mirrored) arrive with F1 in `docs/ROADMAP.md` 🟡.
 - **Motion:** how each avatar performs each move (two keyframes today; longer keyframe
   tracks 🟡 Phase 2), and behaviors outside the dance 🟡 Phase 2: idle, count-in anticipation,
   finished/celebrate.
@@ -275,7 +275,7 @@ changes a routine; only how its cards are danced changes.
   A future avatar may offer others; switching to it then shows its default skin (§5).
 - **A figure is not a skin.** Skin tone and hair colour belong to the child's look, and the
   dog's and the cat's fur to their looks; none of them changes with the colour. One per child for now; a skin-tone choice is decision D8 in
-  `docs/MVP_PLAN.md`.
+  `docs/ROADMAP.md`.
 - **Drawing order** is back to front: legs and shoes, the clothed body (tilted with the body),
   the head with hair and face (tilted), then the arms. Shoes are drawn so their soles sit where
   Bau's round feet touch the ground, so jumps and crouches land the same for every figure.
@@ -328,7 +328,7 @@ protocol AvatarOwnership {            // injected into the store; test doubles i
 | Earned | Unlocked through play in the app | Local progress file (on-device) |
 | Purchased ("super premium") | In-app purchase via StoreKit 2, behind a **parental gate** | Verified StoreKit transactions; nothing of our own |
 
-Ownership is made of these three sources combined. In the MVP, before earning or
+Ownership is made of these three sources combined. Until earning or
 purchasing exists, only the starter source is active.
 
 **Rules**
@@ -347,7 +347,7 @@ purchasing exists, only the starter source is active.
 Open for Phase 2: the earning rules, and whether earned progress should survive a
 reinstall (for example via iCloud key-value storage, which is Apple-only).
 
-## 6. ⚪ Sharing (later, not in the MVP)
+## 6. ⚪ Sharing (later, after the App Store release)
 
 Designed now only so that Phase 1 formats don't block it.
 
@@ -529,7 +529,7 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-07 | Avatars have special moves with a core fallback; a routine is never tied to an avatar | 🟢 Accepted |
 | 2026-12-07 | Tray shows core moves + the current dancer's special moves | 🟢 Accepted |
 | 2026-12-07 | Avatars are starter, earned in the app, or bought ("super premium", parental gate) | 🟢 Accepted |
-| 2026-12-07 | Sharing is after the MVP; imports become editable copies (no read-only mode) | 🟢 Accepted |
+| 2026-12-07 | Sharing is after the first release; imports become editable copies (no read-only mode) | 🟢 Accepted |
 | 2026-12-07 | AV-2 and A built together: one launch-time migration serves both | 🟢 Built |
 | 2026-12-07 | `DancerStore` separate from `StudioStore` | 🟢 Built (AV-2) |
 | 2026-12-07 | Versioned save files; old formats migrated and unreadable files set aside once, at launch, by a pure planner | 🟢 Built (A) |

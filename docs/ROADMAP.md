@@ -1,0 +1,167 @@
+# BeatBau — Roadmap
+
+> **This document is kept up to date.** It is the single plan for every stage, from the proof of
+> concept to the App Store, and the home of the tracked IDs (`F*` features, `M*` device work,
+> `R*` release items, `D*` decisions). **IDs are permanent:** never reuse or renumber one, also
+> across stages. When an item's status changes, update it here in the same pull request. Every
+> decision in §6 is recorded with its date once made (and in `docs/ARCHITECTURE.md` §12 if it
+> affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
+> these IDs (see `CLAUDE.md` §4).
+>
+> Last updated: 2026-12-08 (renamed from `MVP_PLAN.md`: the MVP is done, the alpha is next, D9;
+> F8 tap-to-fill planned)
+
+## 1. Stages
+
+| Stage | Who gets it | Status |
+|---|---|---|
+| **MVP** | Our own devices | **Done** (2026-12-08, through #13). See §4 |
+| **Alpha** | Anyone with a **public TestFlight link** (needs Beta App Review) | **Now.** See §2 and §3 |
+| **App Store** | Everyone, Kids Category | Later. See §5 |
+
+## 2. Alpha: goal, scope and exit criteria
+
+**Goal.** A public TestFlight build that families can install, so we learn how children actually
+use BeatBau (do they drag or tap, do they find the dancers, do they dance along) before the App
+Store.
+
+**Scope (decision D9).** Features F8, F1, F2 and F3; the device checks M1; and the release items a
+public TestFlight build needs: R1, R3, R4, R5, R7, R8, R9 and R10. Everything else is later (§5).
+
+**Exit criteria.** The alpha is done when:
+1. The public TestFlight link is live (Beta App Review passed).
+2. `docs/device-check.md` steps 1–6 have no ❌ on any of the three devices (M1.1).
+3. No `medium` issue is open in `issues/todo.md`.
+4. Feedback from at least five families is written down (where: decided with R8).
+
+## 3. Alpha work
+
+Sizes are relative: **S** small, **M** medium, **L** large.
+
+### M1 — Prove it on real devices
+
+| ID | Item | Who | Size | Status |
+|---|---|---|---|---|
+| M1.1 | Run `docs/device-check.md` on iPhone 12 Pro, 13 and 17 Pro | you | — | in progress: 17 Pro checks 12 and 16 done |
+| M1.2 | Confirm I-014 on the device: no main-thread warning at launch or after a call | me, with the phone unlocked | S | open |
+| M1.3 | Visual lead for the beat "hit", if check step 4 shows it lands late | me | S | waits for M1.1 |
+| M1.4 | Fix whatever M1.1 finds | me | ? | waits for M1.1 |
+
+### Features
+
+| ID | Item | Size | Status | Notes |
+|---|---|---|---|---|
+| F8 | **Tap a card to add it to the train**: one tap puts the card on the first empty count | M | **planned**, next | Replaces tap-tap (pick a card, then tap counts). The card flies to its count with a selection haptic; a full train shakes and nothing changes; tapping a filled count still removes it; drag and drop is unchanged (place anywhere, swap, drag off to remove). The picked-card mode and its purple frame go away. Plan: §3.1 |
+| F1 | **Sided moves and more cards** (about 12–16): wave left / wave right, … | M | open | AvatarKit defines the right side as the left side mirrored; replaces the old mirror switch. More cards make the tray scroll or grow: decide with F8's tray |
+| F2 | **Dancer behaviours**: idle bounce, getting ready during the count-in, celebrating at the end | M | open | Adds `.finished` to `StageCue` |
+| F3 | **Music**: 2–3 tracks or tempos | M | open | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …) |
+
+#### 3.1 F8 plan: tap to fill
+
+Branch `feature/f8_tap_to_fill`. Built test-first, in this order, one commit per step:
+
+1. **Model (BeatBauCore, pure).** `Routine.firstEmptySlot` (the lowest empty count, or `nil` when
+   full) and `Routine.append(_:)` that places a move there and throws `RoutineError.full` when
+   there is no room. Unit tests: empty train → count 1; a gap in the middle → that gap; full
+   train → throws and the routine is unchanged.
+2. **Store (BeatBauCore).** `StudioStore.tapTrayCard(_:)` adds the card through `append` and
+   autosaves; on a full train it changes nothing and reports it (a published "train is full"
+   signal the view can animate). `selectedMove` and the stamping branch of `tapSlot` are
+   removed; `tapSlot` only clears a filled count. Unit tests with the existing doubles: placed
+   and saved, full train not saved, tapping a count clears it, clear-all undo still ends on
+   the next edit.
+3. **Views (app).** The tray card no longer shows a selection; a tapped card flies from the
+   tray to its count (a matched-geometry or overlay animation, not a timer), with the selection
+   haptic on landing; a full train gives a short shake and the card wiggles. Reduce Motion: no
+   flight or shake, the card simply appears. VoiceOver: the tray card's action reads "add to
+   the train".
+4. **UI test.** `test_tapSlots_afterPickingTrayCard…` becomes "tapping tray cards fills the
+   counts in order"; add "a full train keeps its cards".
+5. **Docs.** README "How to use it", `docs/ARCHITECTURE.md` §8 (and §12: "tap fills, drag
+   places"), this roadmap, device check (a new step: does a child understand tap-to-fill
+   without help?).
+
+Open question for the build: does the stage dancer show the new card's move once as it lands
+(a small preview)? Proposed: no for now; F2 adds dancer behaviours.
+
+### Release items the alpha needs
+
+| ID | Item | Size | Status | Notes |
+|---|---|---|---|---|
+| R1 | Privacy manifest (`PrivacyInfo.xcprivacy`) and the "Data Not Collected" label | S | open | |
+| R3 | Accessibility: VoiceOver walk-through, Reduce Motion (the full spin), contrast | M | open | The picker's hop and pop already respect Reduce Motion |
+| R4 | Localization: German and English completeness check | S | open | |
+| R5 | App icon and launch screen | S | open | A build can't be uploaded without an icon; polished shapes unless D4 says an artist |
+| R7 | App Store Connect: the app record, name, age rating, export compliance (no encryption), TestFlight test information (beta description, feedback email, privacy policy) | S–M | open | Your accounts. Kids Category listing text and screenshots wait for the App Store stage |
+| R8 | **Public TestFlight**: upload, Beta App Review, public link, a round with families (device check 10) | M | open | Waits for M1, F8, F1–F3, R1, R5, R7 |
+| R9 | Repository visibility settled before more work goes public | decision | open | D6. The repository is public today |
+| R10 | CI reliability: require the checks on `main`; self-hosted runner if queues keep blocking | S | open | D7 |
+
+## 4. MVP (done)
+
+The MVP was a complete app on our own devices: a child builds an 8-count dance from picture
+cards, watches their dancer perform it in sync with the music, and dances along in "Jetzt du!".
+No accounts, no network, no tracking, no scores or failure; saved work is never lost.
+
+| Item | Pull request |
+|---|---|
+| Proof of concept: studio, beat train, card tray, dancer, sample-accurate sync, Jetzt du! | `main` (initial) |
+| Phase 0: project context, architecture doc, device-check sheet, bundle ID final | #1 |
+| AV-1: AvatarKit package (dancer behind the `StageCue` contract); unknown moves no longer wipe a save | #1 |
+| CI on GitHub Actions | #1 |
+| AV-2 + A: app-wide dancer, versioned save files, launch-time migration, unreadable files kept | #2, #4 |
+| Review findings I-001 to I-011 resolved; `issues/todo.md` tracker | #2, #4 |
+| B: a cancelled drag no longer leaves the card floating (I-012) | #3 |
+| C: calls, unplugged headphones and audio resets handled (I-013) | #5 |
+| Simplified controls: Repeat + Play, count-in always on, routine format v2 | #6 |
+| Audio session activated off the main thread (I-014, **device confirmation pending**: M1.2) | #7 |
+| BeatBauCore package; unit tests on the Mac, simulator only for integration; two-stage CI | #8 |
+| R6 UI smoke tests: build → play → Jetzt du! → relaunch restores; in CI on `main` and on demand | #11 |
+| F6 avatars: a boy, a girl, a dog and a cat next to Bau, in a scrolling dancer picker; six shared colours; a hop, pop and haptic on pick, and on picking a move card | #12, #13 |
+| F7 clear all, with an undo until the next change | #12 |
+| `CLAUDE.md` with branch naming; the shared `BeatBau` scheme tracked | #13 |
+
+## 5. Later (after the alpha)
+
+| Item | Stage | Why later |
+|---|---|---|
+| F4 routine gallery: several saved routines | App Store | New routine format (v3, a list); also the place to offer kept copies back |
+| F5 art: character and card art, or polished shapes | App Store | Needs D4 |
+| D8 skin tones and hair for the boy and the girl | App Store | Recommended before the App Store: children should find themselves |
+| R2 Kids Category: age band; parental gate only with purchases or links out | App Store | D2, D5 |
+| R7 (rest): Kids Category listing text and screenshots | App Store | D2 |
+| D: endless loop (∞ repeat) | — | Skipped on 2026-12-07; the format already allows it (lenient repeat count) |
+| Earned unlocks, "super premium" purchase | After the App Store | Designed (`docs/ARCHITECTURE.md` §5); needs an ownership store, StoreKit and a parental gate |
+| Sharing dances | After the App Store | Designed (`docs/ARCHITECTURE.md` §6) |
+| Longer keyframe tracks, iCloud for earned progress | Polish | |
+
+## 6. Decisions
+
+| ID | Decision | Recommendation or outcome | Status | Blocks |
+|---|---|---|---|---|
+| D1 | Which of F1–F5 are in the MVP | Replaced by D9 for the alpha | **Closed** 2026-12-08 | — |
+| D2 | Kids Category age band: 5 and under, 6–8, or 9–11 | 6–8: building an 8-count and dancing along fits that age; the icon-only UI also works for younger children | open | R2 |
+| D3 | iPad: a designed layout, or "it works" | "It works" for the alpha (it already shows one row of eight) | open | — |
+| D4 | Art: an artist, or polished shapes | Your call | open | F5, R5 |
+| D5 | Launch price | Free with the starter dancer, no purchases (no parental gate needed, less App Review risk) | open | R2 |
+| D6 | Repository public or private | Private, before more work lands, and before the public TestFlight link | open | R9 |
+| D7 | CI machines: GitHub-hosted only, or also a self-hosted Mac | GitHub-hosted for now; revisit if queues keep blocking merges | open | R10 |
+| D8 | Skin tones and hair: the boy and the girl have one each for now. Offer a choice? | Yes, a skin-tone row in the dancer picker, before the App Store. A new optional field in `dancer.json` (no version bump, §9) | open | — |
+| D9 | The MVP is done; the next stage is an **alpha on a public TestFlight link**, with F8, F1, F2, F3, M1 and the release items in §3 | Decided by you | **Decided** 2026-12-08 | §2 |
+
+## 7. Order of work for the alpha
+
+1. **Now, in parallel:** F8 (me) · M1.1 device checks on the 12 Pro and 13 (you) · D6 repository
+   visibility (you) · R1, R4, R10 (me; independent of features).
+2. **Then:** F1 → F2 → F3, one branch and pull request each. R5 alongside (D4 decides the art).
+3. **After M1.1:** M1.2, M1.3 and M1.4.
+4. **Last:** R3 accessibility pass over the finished features, R7 in App Store Connect, then R8:
+   upload, Beta App Review and the public link. That's the alpha.
+
+## 8. How work is done
+
+- Each item gets its own branch, named after its ID (`CLAUDE.md` §4), and a pull request into
+  `main`; CI must pass (unit stage on the Mac, then the simulator stage).
+- New code goes into `Packages/BeatBauCore` unless it needs iOS; the dancer stays in AvatarKit.
+- Defects and review findings go into `issues/todo.md`; architecture changes into
+  `docs/ARCHITECTURE.md`; this file tracks stages, scope, order and status.

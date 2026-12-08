@@ -128,7 +128,7 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Not verifiable in the simulator:** it can't produce these events. README device check 5 covers them.
 
 ### I-014 · medium · in progress — The audio session is activated on the main thread
-- **Status (in progress, code fix `982018a`, merged in #7):** built; the response rules and `StudioStore.prepareAudio()` are unit-tested, but activating off the main thread can only be checked on a device, so it stays `in progress` until the check below is done (M1.2 in `docs/MVP_PLAN.md`).
+- **Status (in progress, code fix `982018a`, merged in #7):** built; the response rules and `StudioStore.prepareAudio()` are unit-tested, but activating off the main thread can only be checked on a device, so it stays `in progress` until the check below is done (M1.2 in `docs/ROADMAP.md`).
 - **Where:** `BeatBau/Audio/AudioTransport.swift` (`setCategory` + `setActive(true)` in `startEngineIfNeeded`, reached from `prepare()` at launch and from `start(clock:)`).
 - **Seen as:** on the iPhone 17 Pro, `AVAudioSession … This method can lead to UI unresponsiveness if called on the main thread`.
 - **Effect:** activation blocks while the system routes audio (longer with Bluetooth), which can freeze the UI briefly and delay the first count-in click (device check 2).
