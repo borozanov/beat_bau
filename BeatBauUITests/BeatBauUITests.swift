@@ -1,7 +1,7 @@
 import XCTest
 
-/// UI smoke tests (R6 in docs/MVP_PLAN.md): build a routine → play → Jetzt du! → relaunch
-/// restores.
+/// UI smoke tests (R6 in docs/MVP_PLAN.md): build a routine → play → Jetzt du! → choose a
+/// dancer → relaunch restores.
 ///
 /// Each test launches the app with an empty storage folder of its own (`-storageFolder`, see
 /// `StorageDirectory` in BeatBauCore), so tests never see each other's routines or the files of
@@ -104,13 +104,13 @@ final class BeatBauUITests: XCTestCase {
     // MARK: - Relaunch
 
     @MainActor
-    func test_relaunch_afterEditing_restoresCardsRepeatAndSkin() {
+    func test_relaunch_afterEditing_restoresCardsRepeatAndDancer() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
         place("card-clap", onSlot: 2, in: app)
         place("card-jump", onSlot: 5, in: app)
         element("repeat", in: app).tap()
-        element("color-berry", in: app).tap()
+        chooseDancer("avatar-girl", color: "color-berry", in: app)
 
         // Act
         app.terminate()
@@ -120,7 +120,7 @@ final class BeatBauUITests: XCTestCase {
         // Assert
         XCTAssertEqual(
             studioState(in: app),
-            StudioState(slots: ["", "Clap", "", "", "Jump", "", "", ""], repeatCount: "2", berryIsSelected: true)
+            StudioState(slots: ["", "Clap", "", "", "Jump", "", "", ""], repeatCount: "2", dancer: "Girl, Pink")
         )
     }
 
@@ -129,7 +129,8 @@ final class BeatBauUITests: XCTestCase {
     private struct StudioState: Equatable {
         let slots: [String]
         let repeatCount: String
-        let berryIsSelected: Bool
+        /// The stage's dancer button reads out who dances, in which colour.
+        let dancer: String
     }
 
     /// A folder name the app accepts: letters, digits and `-` only.
@@ -170,6 +171,22 @@ final class BeatBauUITests: XCTestCase {
         element("slot-\(slot)", in: app).tap()
     }
 
+    /// Opens the dancer picker from the stage, picks an avatar and a colour, and closes it.
+    @MainActor
+    private func chooseDancer(_ avatar: String, color: String, in app: XCUIApplication) {
+        element("dancer", in: app).tap()
+        let avatarCard = element(avatar, in: app)
+        XCTAssertTrue(avatarCard.waitForExistence(timeout: Self.launchTimeout), "The dancer picker didn't open")
+        avatarCard.tap()
+        element(color, in: app).tap()
+        let close = element("dancerPickerClose", in: app)
+        close.tap()
+        XCTAssertTrue(
+            waitUntil(close, matches: "exists == false", timeout: Self.launchTimeout),
+            "The dancer picker didn't close"
+        )
+    }
+
     /// Each slot's accessibility value: the move's label, or "" for an empty slot.
     @MainActor
     private func slotValues(in app: XCUIApplication) -> [String] {
@@ -183,7 +200,7 @@ final class BeatBauUITests: XCTestCase {
         StudioState(
             slots: slotValues(in: app),
             repeatCount: element("repeat", in: app).value as? String ?? "",
-            berryIsSelected: element("color-berry", in: app).isSelected
+            dancer: element("dancer", in: app).value as? String ?? ""
         )
     }
 
