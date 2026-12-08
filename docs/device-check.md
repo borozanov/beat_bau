@@ -31,6 +31,7 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 16 | Switch dancer + colour while playing; picker faces big enough; the hop, the pop and the haptic feel fun, not slow |  |  | ✅ | 17 Pro, 2026-12-08: the cat, the six colours and the scrolling picker work. Not yet noted: switching while a routine plays; the hop, pop and haptic (added after this check) |
 | 17 | Clear all, then the arrow brings every card back; understood without help? |  |  |  |       |
 | 18 | Tap cards to fill the train: understood without help? full-train shake clear? (F8) |  |  |  |       |
+| 19 | Wagons vs shelf: where cards go and which to take, clear without help? (I-015) |  |  |  |       |
 
 ## Offsets measured (step 4)
 

@@ -2,8 +2,9 @@ import AvatarKit
 import BeatBauCore
 import SwiftUI
 
-/// The library of move cards. Tap a card to add it to the next free count, or drag it onto
-/// the count you want.
+/// The library of move cards, on a warm toy shelf: the cards stand raised with a soft shadow,
+/// so they look like things to pick up, unlike the cards riding flat in the train (I-015).
+/// Tap a card to add it to the next free count, or drag it onto the count you want.
 struct MoveTrayView: View {
     let store: StudioStore
     /// The tray offers this avatar's special moves next to the core moves.
@@ -19,6 +20,7 @@ struct MoveTrayView: View {
         CardGrid(items: store.trayMoves(for: dancer), columns: columns) { move in
             MoveCardView(move: move)
                 .cardCell()
+                .shadow(color: Theme.raisedCardShadow, radius: Shelf.shadowRadius, y: Shelf.shadowDrop)
                 .onTapGesture(coordinateSpace: .named(CardDragState.coordinateSpace)) { location in
                     add(move.id, from: location)
                 }
@@ -26,6 +28,15 @@ struct MoveTrayView: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint(Text("tray.addHint"))
                 .accessibilityIdentifier("card-\(move.id.rawValue)")
+        }
+        .padding(Theme.spacing)
+        .background(Theme.shelf, in: RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
+        .overlay(alignment: .bottom) {
+            // The shelf's front edge, a little darker, like a plank seen from the front.
+            UnevenRoundedRectangle(bottomLeadingRadius: Theme.panelCorner, bottomTrailingRadius: Theme.panelCorner, style: .continuous)
+                .fill(Theme.shelfEdge)
+                .frame(height: Shelf.edgeHeight)
+                .accessibilityHidden(true)
         }
         // The same light tick as picking a dancer or a colour, once per card added.
         .sensoryFeedback(.selection, trigger: cardsAdded)
@@ -42,4 +53,10 @@ struct MoveTrayView: View {
             dragState.startFlight(move: move, from: location, toSlot: slot)
         }
     }
+}
+
+private enum Shelf {
+    static let shadowRadius: CGFloat = 3
+    static let shadowDrop: CGFloat = 3
+    static let edgeHeight: CGFloat = 6
 }

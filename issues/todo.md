@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-08 (I-014 records its code fix `982018a`; note on paths moved by #8)
+> Last updated: 2026-12-08 (I-015 added; before that I-014 records its code fix `982018a`; note on paths moved by #8)
 
 ## Overview
 
@@ -36,6 +36,7 @@
 | I-012 | low | done | Studio | A drag the system cancels leaves the floating card on screen | README known limitations (Phase 1 B) |
 | I-013 | medium | done | Audio | Unplugging headphones moves the music to the loudspeaker; an audio reset leaves the app silent | Phase 1 C |
 | I-014 | medium | in progress | Audio | The audio session is activated on the main thread (device warning; can freeze the UI and delay the first play) | Device run, 2026-12-07 |
+| I-015 | low | done | Studio | The train's counts and the tray's cards look the same, so a child can't tell where cards go from cards to take | Device run, 2026-12-08 |
 
 ---
 
@@ -134,4 +135,12 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Effect:** activation blocks while the system routes audio (longer with Bluetooth), which can freeze the UI briefly and delay the first count-in click (device check 2).
 - **Fix:** `prepare()` is async and activates off the main actor (`activate(options:)` on iOS 27, a background thread before that). After an interruption ends, a configuration change or an audio reset, the transport gets ready again in the background. `start(clock:)` keeps a logged main-thread fallback.
 - **Still to verify:** on the device, the warning no longer appears at launch or after a call (README device checks 2 and 5).
+
+## Alpha
+
+### I-015 · low · done — The train's counts and the tray's cards look the same
+- **Resolution (done, on `bugfix/i015_train_tray_look`; the commit is recorded here after the merge):** each count is a wagon with two wheels on a track that runs under the whole row; a card rides flat inside its wagon; an empty wagon is white with a dashed outline and a faint count number. The tray stands on a warm shelf with a darker front edge, and its cards are raised with a soft shadow. Checked on the iPhone 18 Pro simulator in portrait and landscape, and on the iPad Pro 11-inch.
+- **Where:** `BeatBau/Views/BeatTrainView.swift`, `BeatBau/Views/MoveTrayView.swift`, `BeatBau/Views/Theme.swift`.
+- **Seen as:** on the iPhone 17 Pro, a filled count and a tray card are the same coloured rounded card with the same emoji; only a faint white panel sits behind the train. A child can't tell "cards I can take" from "places where cards go".
+- **Fix (proposed 2026-12-08, from research on ScratchJr and kids' UX):** make the two areas look like different things instead of adding a divider line. The train becomes wagons with wheels on a track (a card sits flat inside its wagon; an empty wagon has a dashed outline and a faint count number). The tray becomes a warm toy shelf whose cards are raised with a soft shadow. Views and theme only; no store change.
 

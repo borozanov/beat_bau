@@ -6,7 +6,7 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-08 (F8 tap to fill: §5, §8, §11, §12; the plan is now `docs/ROADMAP.md`; F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
+> Last updated: 2026-12-08 (I-015 train and shelf look: §12; F8 tap to fill: §5, §8, §11, §12; the plan is now `docs/ROADMAP.md`; F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
 > §4.2, §4.3, §4.5, §4.8, §5, §9, §12; before that the boy, the girl and the dog, figures, the
 > picker, and the UI smoke tests)
 
@@ -563,5 +563,6 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | The dancer picker scrolls sideways (avatars and colours) instead of shrinking cards, so the catalog can grow | 🟢 Built (F6) |
 | 2026-12-08 | Picker feedback: 72 pt swatches; a hop, a pop and a selection haptic on pick, off with Reduce Motion; no sound for now | 🟢 Built (F6) |
 | 2026-12-08 | The same selection haptic when a move card is picked in the tray (liked on the 17 Pro) | 🟢 Built (F6); since F8 it ticks when a tap adds a card |
+| 2026-12-08 | The train and the tray look like different things, not one grid with a divider: wagons with wheels on a track (cards ride flat; empty wagons dashed) and a warm shelf of raised cards (I-015) | 🟢 Built |
 | 2026-12-08 | "Tap fills, drag places" (F8): a tray tap adds the card to the first empty count; the picked-card mode (tap a card, then tap counts) is gone; a full train shakes and keeps its cards | 🟢 Built (F8) |
 | 2026-12-08 | TV casting (F9, after the alpha) uses AirPlay only, as a second stage-only window scene on the external display; no Chromecast, since its SDK is third-party code (D10) | 🟡 Proposed |

@@ -46,10 +46,12 @@ extension View {
 struct CardGrid<Item: Identifiable, Cell: View>: View {
     let items: [Item]
     let columns: Int
+    /// Space between rows; the train needs more, for its wheels and track.
+    var rowSpacing: CGFloat = Theme.spacing
     @ViewBuilder let cell: (Item) -> Cell
 
     var body: some View {
-        VStack(spacing: Theme.spacing) {
+        VStack(spacing: rowSpacing) {
             ForEach(Array(stride(from: 0, to: items.count, by: columns)), id: \.self) { rowStart in
                 HStack(spacing: Theme.spacing) {
                     ForEach(items[rowStart..<min(rowStart + columns, items.count)]) { item in

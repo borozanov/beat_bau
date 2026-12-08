@@ -73,7 +73,6 @@ struct StudioView: View {
         VStack(spacing: Self.padding) {
             BeatTrainView(store: store, dragState: dragState, columns: columns)
             MoveTrayView(store: store, dancer: dancerStore.dancer.avatar, dragState: dragState, columns: columns)
-                .padding(.horizontal, Theme.spacing)
         }
     }
 

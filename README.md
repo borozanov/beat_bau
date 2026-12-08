@@ -67,7 +67,9 @@ each step with its time.
 
 ## How to use it
 
-- **Build:** tap a card in the tray: it flies to the next free count and the phone ticks.
+- **The train and the shelf:** the eight counts are wagons on a track (an empty wagon has a
+  dashed outline); the cards to choose from stand on the shelf below.
+- **Build:** tap a card on the shelf: it flies to the next free count and the phone ticks.
   When all eight counts are taken, the train shakes and nothing changes. To put a card on a
   particular count, drag it there.
 - **Rearrange:** drag a card from one count to another; two cards swap places.
@@ -224,3 +226,5 @@ General
     the arrow without help, and is the bin far enough from play not to be hit by mistake?
 18. Tap cards to fill the train: does a child understand where each card goes without help? Is
     the shake of a full train clear?
+19. Train and shelf: can a child tell the wagons (where cards go) from the shelf (cards to take)
+    without help? Are the empty dashed wagons clear?
