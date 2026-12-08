@@ -1,22 +1,23 @@
-# Device check — Phase 0 gate
+# Device check — M1 in docs/MVP_PLAN.md
 
 The steps are the ones in README.md, under "What to test on real devices". Fill in one
 column per device. Use ✅ (good), ⚠️ (works but needs tuning: add a note) or ❌ (broken).
 
-**Pass rule:** Phase 1 can start when steps 1–6 have no ❌ on any device. Any ⚠️ in steps
-1–4 becomes a Phase 1 tuning task, sized by the offset measured in step 4.
+**Pass rule:** M1.1 is done when steps 1–6 have no ❌ on any device. Any ⚠️ in steps 1–4
+becomes a tuning task (M1.3 visual lead, M1.4 fixes), sized by the offset measured in step 4.
+Steps 2 and 5 also confirm I-014 (M1.2): no main-thread audio warning in the Xcode console.
 
 Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 
 | #  | Check                                              | 12 Pro | 13 | 17 Pro | Notes |
 |----|----------------------------------------------------|--------|----|--------|-------|
 | 1  | Speaker, 8 cards, x4: hit lands on kick, every count |      |    |        |       |
-| 2  | Play x5: first click and "5" appear together       |        |    |        |       |
+| 2  | Play x5: first click and "5" together; no main-thread audio warning |  |  |  |       |
 | 3a | Wired headphones: constant offset?                 |        |    |        |       |
 | 3b | AirPods: constant offset?                          |        |    |        |       |
 | 3c | Bluetooth speaker: constant offset?                |        |    |        |       |
 | 4  | 240 fps video: slot-light vs kick offset (ms)      |        |    |        |       |
-| 5  | Lock / call / unplug / app switch: clean stop, replay works |  |  |   |       |
+| 5  | Lock / call / unplug / app switch: clean stop, replay works, no warning |  |  |   |       |
 | 6  | Silent switch on: music still plays                |        |    |        |       |
 | 7  | Small fast drag from tray lifts card               |        |    |        |       |
 | 8  | Drop between counts / on panel edge: no-op         |        |    |        |       |

@@ -10,8 +10,13 @@
 > - **Status:** `open` · `in progress` · `done` (with commit) · `won't fix` (with reason).
 > - **Severity:** `medium` (can lose a child's work or break a planned step) · `low` · `test` (test quality).
 > - Architecture decisions live in `docs/ARCHITECTURE.md` §12, not here.
+> - **Paths** are as they were when an entry was written. #8 moved the platform-neutral code
+>   from `BeatBau/` to `Packages/BeatBauCore/Sources/BeatBauCore/` (same subfolders;
+>   `CardDragState` is in `Studio/`, its gesture stayed in `BeatBau/Views/CardDrag.swift`) and
+>   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
+>   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-07 (I-014 opened: audio session activated on the main thread)
+> Last updated: 2026-12-08 (I-014 records its code fix `982018a`; note on paths moved by #8)
 
 ## Overview
 
@@ -123,9 +128,10 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Not verifiable in the simulator:** it can't produce these events. README device check 5 covers them.
 
 ### I-014 · medium · in progress — The audio session is activated on the main thread
+- **Status (in progress, code fix `982018a`, merged in #7):** built; the response rules and `StudioStore.prepareAudio()` are unit-tested, but activating off the main thread can only be checked on a device, so it stays `in progress` until the check below is done (M1.2 in `docs/MVP_PLAN.md`).
 - **Where:** `BeatBau/Audio/AudioTransport.swift` (`setCategory` + `setActive(true)` in `startEngineIfNeeded`, reached from `prepare()` at launch and from `start(clock:)`).
 - **Seen as:** on the iPhone 17 Pro, `AVAudioSession … This method can lead to UI unresponsiveness if called on the main thread`.
 - **Effect:** activation blocks while the system routes audio (longer with Bluetooth), which can freeze the UI briefly and delay the first count-in click (device check 2).
 - **Fix:** `prepare()` is async and activates off the main actor (`activate(options:)` on iOS 27, a background thread before that). After an interruption ends, a configuration change or an audio reset, the transport gets ready again in the background. `start(clock:)` keeps a logged main-thread fallback.
-- **Still to verify:** on the device, the warning no longer appears at launch or after a call.
+- **Still to verify:** on the device, the warning no longer appears at launch or after a call (README device checks 2 and 5).
 
