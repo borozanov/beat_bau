@@ -25,7 +25,7 @@ added there, and fixing one marks it `done` with its commit.
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
-Packages/AvatarKit/    the dancer (moves, rig, motion, skins, AvatarView); app talks to it via StageCue
+Packages/AvatarKit/    the dancers Bau, boy, girl (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ Audio/ (SoundSynth, audio response rules) Persistence/ Store/ Studio/
   Tests/Unit/          all unit tests, test doubles in Support/
@@ -101,11 +101,12 @@ doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests fail
 ## Roadmap (PoC → MVP)
 **The plan is `docs/MVP_PLAN.md`** (a kept document): what's done, what's left in order (M1 device
 validation, M2 content and features, M3 release readiness), what's out of scope, and the open
-decisions D1–D7. Update its status in the same pull request as the work.
+decisions D1–D8. Update its status in the same pull request as the work.
 
 In short:
 - **Done:** Phase 0, AvatarKit (AV-1), app-wide dancer + versioned saves (AV-2 + A), review fixes,
   CI, B cancelled drags, C audio interruptions, simplified controls (routine v2), audio session off
-  the main thread (device confirmation pending), BeatBauCore split (#8).
+  the main thread (device confirmation pending), BeatBauCore split (#8), UI smoke tests (#11).
+- **In review:** F6 avatars: a boy and a girl next to Bau, and a dancer picker (the dog comes next).
 - **Skipped for now:** D endless loop.
-- **Next:** device validation; decisions D1–D7; release-readiness items that don't depend on scope.
+- **Next:** device validation; decisions D1–D8; release-readiness items that don't depend on scope.

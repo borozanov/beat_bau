@@ -72,7 +72,8 @@ each step with its time.
 - **Rearrange:** drag a card from one count to another; two cards swap places.
 - **Remove:** tap a filled count, or drag its card off the train.
 - **Controls:** repeat (×1, ×2, ×4) and play/stop. Every performance counts in (5-6-7-8).
-- **Colour:** the three circles on the stage.
+- **Dancer:** the round face at the top left of the stage opens the dancer picker: choose Bau,
+  the boy or the girl, and yellow, pink or blue. The colour stays when you switch dancer.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
 
 ## Architecture
@@ -81,7 +82,7 @@ The full, maintained description is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ```
 Packages/
-  AvatarKit/     the dancer: moves, rig, motion, skins, AvatarView        (Swift package)
+  AvatarKit/     the dancer: moves, rig, motion, skins, figures, AvatarView (Swift package)
   BeatBauCore/   platform-neutral app logic, builds and tests on macOS    (Swift package)
     Models/        Routine, DancerSelection, Choreography (playhead → StageCue)
     Timing/        BeatClock, PlayheadPosition, Transport + FrameTicker protocols
@@ -92,8 +93,8 @@ Packages/
     Tests/Unit/    all unit tests (swift test, no simulator)
 BeatBau/                                                                  (iOS app target)
   Audio/         AudioTransport (AVAudioEngine), DisplayLinkTicker, reading audio notifications
-  Views/         StudioView, StageView, BeatTrainView, MoveTrayView, MoveCardView, ControlsBar,
-                 NowYouView, CardDrag (gesture), Theme
+  Views/         StudioView, StageView, DancerPickerView, BeatTrainView, MoveTrayView,
+                 MoveCardView, ControlsBar, NowYouView, CardDrag (gesture), Theme
   BeatBauApp     composition root: the only place real audio/disk/display-link are created
 BeatBauTests/                                                             (iPhone simulator)
   Integration/   JSON repositories and launch migration on the real iOS file system
@@ -124,6 +125,10 @@ move has two keyframes: the character hits the on-beat pose on the beat and rela
 off-beat pose. The pose is the view's animatable data, so one SwiftUI spring per change
 interpolates every joint. The lower foot is always placed on the ground, which makes
 crouches, stomps and jumps look right without extra data.
+
+There are three dancers: Bau (the starter), a boy and a girl. They share one skeleton and one
+set of moves; each has its own figure (Bau's round body; the children's hair and clothes), and
+the skin's colours paint it. A dog, standing up to dance, is planned on the same skeleton.
 
 ## Assumptions and decisions
 
@@ -166,7 +171,9 @@ crouches, stomps and jumps look right without extra data.
   start by surprise after a call. If the system's audio services restart, the next play uses a
   fresh audio engine.
 - **Spin** turns one full circle on the beat and back on the off-beat.
-- **Character art** is placeholder shapes; card pictures are emoji.
+- **Character art** is drawn from simple shapes (Bau, the boy, the girl); card pictures are emoji.
+- **One look per child.** The boy and the girl each have one skin tone and hair colour for now
+  (decision D8 in the plan).
 - **Not verified on physical devices.** Everything below still needs a real device.
 
 ## What to test on real devices (iPhone 12 Pro, 13, 17 Pro)
@@ -201,6 +208,8 @@ Drag and drop feel
 
 General
 12. Rotate between portrait and landscape in the studio and in Jetzt du! mode, also while playing.
-13. Kill the app and relaunch: cards, repeat and skin are restored.
+13. Kill the app and relaunch: cards, repeat and dancer (avatar and colour) are restored.
 14. Switch the device language between German and English.
 15. Jetzt du! from across the room in landscape: are the card and the counter readable from 2 to 3 m?
+16. Switch dancer and colour in the dancer picker while a routine plays: the stage changes
+    straight away and the dance keeps time. Are the faces in the picker big enough to choose by?
