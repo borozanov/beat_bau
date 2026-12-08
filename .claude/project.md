@@ -84,17 +84,13 @@ and the iPhone 18 Pro (iOS 27.2) simulator. When the local Xcode changes, update
 there in the same commit. Actions are pinned to commit SHAs; keep it that way.
 
 ## Roadmap (PoC → MVP)
-- **Phase 0 — Foundation:** project context ✅, bundle ID ✅, device validation of
-  audio-visual sync (`docs/device-check.md`, pending). Gates the Phase 1 sync tuning.
-- **Phase 1 — Hardening + avatar decoupling**, in this order:
-  AV-1 extract AvatarKit package (no behaviour change) ✅ → AV-2 + A (built together):
-  app-wide dancer, versioned save files, launch-time migration, unreadable files kept ✅ →
-  B cancelled-drag cleanup ✅ → C audio interruption/route handling ✅ → simplified controls (repeat + play,
-  count-in always on, routine format v2) ✅ → D endless loop.
-  Visual lead for the beat hit waits for device results.
-- **Phase 2 also gets:** sided move cards (for example wave left / wave right, built by
-  mirroring poses in AvatarKit), avatar behaviours (idle, count-in, celebrate), keyframe tracks
-  beyond A/B, a second avatar/skins as content.
-- **Phase 2 — MVP features:** scope pending (multiple routines, tracks, more moves, art).
-- **Phase 3 — Release:** privacy manifest, parental gate, accessibility, localization,
-  icon, UI smoke tests, TestFlight.
+**The plan is `docs/MVP_PLAN.md`** (a kept document): what's done, what's left in order (M1 device
+validation, M2 content and features, M3 release readiness), what's out of scope, and the open
+decisions D1–D7. Update its status in the same pull request as the work.
+
+In short:
+- **Done:** Phase 0, AvatarKit (AV-1), app-wide dancer + versioned saves (AV-2 + A), review fixes,
+  CI, B cancelled drags, C audio interruptions, simplified controls (routine v2), audio session off
+  the main thread (device confirmation pending), BeatBauCore split (#8).
+- **Skipped for now:** D endless loop.
+- **Next:** device validation; decisions D1–D7; release-readiness items that don't depend on scope.
