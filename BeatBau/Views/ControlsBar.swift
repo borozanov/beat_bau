@@ -1,16 +1,21 @@
 import BeatBauCore
 import SwiftUI
 
-/// Play/stop and how often to dance the routine. Icons only; nothing here can be "wrong".
+/// How often to dance the routine, play/stop, and clearing the train. Icons only; nothing here
+/// can be "wrong", and nothing loses the child's work for good.
 struct ControlsBar: View {
     let store: StudioStore
 
     private static let playSize: CGFloat = 76
+    private static let clearColor = Theme.ink.opacity(0.55)
+    /// The train is empty and there is nothing to bring back: the bin is shown, faded.
+    private static let unavailableOpacity = 0.35
 
     var body: some View {
         HStack(spacing: Theme.spacing * 2) {
             repeatButton
             playButton
+            clearButton
         }
         .frame(maxWidth: .infinity)
     }
@@ -48,5 +53,33 @@ struct ControlsBar: View {
         .accessibilityLabel("control.repeat")
         .accessibilityValue(Text(verbatim: "\(store.routine.repeatCount.rawValue)"))
         .accessibilityIdentifier("repeat")
+    }
+
+    /// A bin that takes every card off the train. Once it has, it turns into an arrow that
+    /// brings them all back, and stays one until the routine changes again, so a tap by
+    /// mistake costs nothing.
+    private var clearButton: some View {
+        let canUndo = store.canUndoClearAll
+        let isAvailable = canUndo || !store.routine.isEmpty
+        return Button {
+            if store.canUndoClearAll {
+                store.undoClearAll()
+            } else {
+                store.clearAll()
+            }
+        } label: {
+            Image(systemName: canUndo ? "arrow.uturn.backward" : "trash.fill")
+                .font(.system(size: 24, weight: .bold))
+                .foregroundStyle(canUndo ? Theme.ink : .white)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: Theme.minTouch, height: Theme.minTouch)
+                .background(canUndo ? Theme.highlight : Self.clearColor, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!isAvailable)
+        .opacity(isAvailable ? 1 : Self.unavailableOpacity)
+        .animation(.snappy(duration: 0.2), value: canUndo)
+        .accessibilityLabel(canUndo ? "control.undoClearAll" : "control.clearAll")
+        .accessibilityIdentifier("clearAll")
     }
 }

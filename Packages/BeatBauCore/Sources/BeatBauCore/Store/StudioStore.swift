@@ -25,6 +25,9 @@ public final class StudioStore {
     public private(set) var isPlaying = false
     /// The tray card picked with a tap, waiting to be stamped into slots.
     public private(set) var selectedMove: MoveID?
+    /// The routine as it was before the last "clear all", so one tap can bring the cards back.
+    /// Kept until the routine changes again, and only in memory: a relaunch forgets it.
+    private var routineBeforeClear: Routine?
 
     @ObservationIgnored private let transport: any Transport
     @ObservationIgnored private let repository: any RoutineRepository
@@ -110,6 +113,28 @@ public final class StudioStore {
         edit { $0.repeatCount = $0.repeatCount.next }
     }
 
+    /// Whether "clear all" can bring back the cards it took off: until the routine changes again.
+    public var canUndoClearAll: Bool {
+        routineBeforeClear != nil
+    }
+
+    /// Takes every card off the train; the repeat setting stays. Never loses work for good:
+    /// `undoClearAll()` brings the cards back until the routine changes again.
+    public func clearAll() {
+        let before = routine
+        edit { $0.clearAll() }
+        if routine != before {
+            routineBeforeClear = before
+        }
+    }
+
+    /// Puts back the cards the last "clear all" took off. Does nothing once the routine has
+    /// changed since.
+    public func undoClearAll() {
+        guard let routineBeforeClear else { return }
+        edit { $0 = routineBeforeClear }
+    }
+
     // MARK: - Playback
 
     public func prepareAudio() async {
@@ -189,6 +214,8 @@ public final class StudioStore {
         }
         guard updated != routine else { return }
         routine = updated
+        // Any change, including bringing the cards back, ends the chance to undo a clear.
+        routineBeforeClear = nil
         do {
             try repository.save(updated)
         } catch {

@@ -26,7 +26,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 | **Pure core, thin I/O edges** | Models, timing math, synthesis and choreography are pure value types. Audio, disk and display-link live behind protocols at the edge. |
 | **Composition root** | `BeatBauApp` is the only place concrete I/O types are created. Everything else receives them as protocols. |
 | **The app speaks music; the avatar speaks motion** | The app says *what* is happening musically ("move X on beat 3, off-beat"). The avatar module decides *how* it looks. 🟢 |
-| **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. 🟢 |
+| **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. "Clear all" can be undone until the next change. 🟢 |
 | **Unidirectional flow** | Views send intents to a store. The store changes value-type state. Views re-render from that state. |
 
 ## 3. Module map
@@ -391,6 +391,11 @@ Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
 - A rejected change leaves state untouched and is logged.
 - Changes made while playing (cards, dancer, colour) show up immediately; repeat applies at
   the next play. Every performance counts in (5-6-7-8); there is no switch for it.
+- **Clear all** (the bin in the controls) takes every card off the train in one edit; the repeat
+  setting stays. The store keeps the routine as it was, and the same button, now an arrow, puts
+  it back (`undoClearAll`). Any other change to the routine ends the undo; picking a tray card
+  doesn't. The undo lives in memory only, so a relaunch forgets it. Undo rather than a
+  confirmation question, because the children can't read one.
 
 ## 9. 🟢 Persistence
 
@@ -470,11 +475,11 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore and DancerStore (switching avatar and colour) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response rules, the UI tests' storage folder |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo) and DancerStore (switching avatar and colour) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response rules, the UI tests' storage folder |
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules (picker order, every look different, shared colours, stable IDs), full-body and portrait framing, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
-| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | build → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) |
+| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | build → clear all and bring the cards back → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
 | **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 1 `unit`: both packages with `swift test` on `xcode-27` (Xcode 27.2), no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed**. Stage 3 `ui`: the UI smoke tests after stage 2, on pushes to `main` and on demand only, not on pull requests; one simulator (no parallel clones), and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`) |
 
@@ -522,3 +527,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | Dancer picker: a sheet opened from the dancer's face on the stage; the colour swatches moved into it | 🟢 Built (F6) |
 | 2026-12-08 | The dog stands up to dance on the same skeleton (a new figure), not a four-legged rig, so it dances every core move | 🟢 Built (F6) |
 | 2026-12-08 | The dog's fur stays the same; its colours are a T-shirt and a neckerchief, so it offers the shared colours like everyone else | 🟢 Built (F6) |
+| 2026-12-08 | "Clear all": one tap empties the train and the button turns into an undo that lasts until the next change (in memory only); no confirmation, since children can't read one | 🟢 Built (F7) |

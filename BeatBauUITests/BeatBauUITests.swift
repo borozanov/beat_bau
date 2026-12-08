@@ -1,7 +1,7 @@
 import XCTest
 
-/// UI smoke tests (R6 in docs/MVP_PLAN.md): build a routine → play → Jetzt du! → choose a
-/// dancer → relaunch restores.
+/// UI smoke tests (R6 in docs/MVP_PLAN.md): build a routine → clear it and bring it back → play
+/// → Jetzt du! → choose a dancer → relaunch restores.
 ///
 /// Each test launches the app with an empty storage folder of its own (`-storageFolder`, see
 /// `StorageDirectory` in BeatBauCore), so tests never see each other's routines or the files of
@@ -36,6 +36,26 @@ final class BeatBauUITests: XCTestCase {
 
         // Assert
         XCTAssertEqual(slotValues(in: app), ["Clap", "", "Clap", "", "", "", "", ""])
+    }
+
+    @MainActor
+    func test_clearAll_thenTappedAgain_emptiesTrainThenBringsCardsBack() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        place("card-clap", onSlot: 2, in: app)
+        place("card-jump", onSlot: 5, in: app)
+        let clearAll = element("clearAll", in: app)
+
+        // Act
+        clearAll.tap()
+        let slotsAfterClear = slotValues(in: app)
+        let labelAfterClear = clearAll.label
+        clearAll.tap()
+
+        // Assert
+        XCTAssertEqual(slotsAfterClear, Array(repeating: "", count: 8))
+        XCTAssertEqual(labelAfterClear, "Bring the cards back")
+        XCTAssertEqual(slotValues(in: app), ["", "Clap", "", "", "Jump", "", "", ""])
     }
 
     // MARK: - Play

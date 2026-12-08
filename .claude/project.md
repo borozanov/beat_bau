@@ -50,7 +50,8 @@ BeatBauUITests/        UI smoke tests (XCTest) on the simulator, own storage fol
 4. **Nothing leaves the device.** No network, accounts, analytics or third-party SDKs.
    Kids Category rules apply.
 5. **Never lose a child's work.** Routine edits autosave; a card is never deleted as a side
-   effect (moving onto an occupied slot swaps). Persisted formats need a migration path
+   effect (moving onto an occupied slot swaps), and "clear all" can be undone until the next
+   change. Persisted formats need a migration path
    before they change; follow "Evolving a saved format" in `docs/ARCHITECTURE.md` §9
    (for example, new enum cases decode leniently).
 6. **Text is minimal.** Only move labels and "Jetzt du!" are visible text; everything else is
@@ -107,6 +108,7 @@ In short:
 - **Done:** Phase 0, AvatarKit (AV-1), app-wide dancer + versioned saves (AV-2 + A), review fixes,
   CI, B cancelled drags, C audio interruptions, simplified controls (routine v2), audio session off
   the main thread (device confirmation pending), BeatBauCore split (#8), UI smoke tests (#11).
-- **In review:** F6 avatars: a boy, a girl and a dog next to Bau, and a dancer picker.
+- **In review:** F6 avatars: a boy, a girl and a dog next to Bau, and a dancer picker;
+  F7 clear all (with undo).
 - **Skipped for now:** D endless loop.
 - **Next:** device validation; decisions D1–D8; release-readiness items that don't depend on scope.

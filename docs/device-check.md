@@ -29,6 +29,7 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 14 | German ↔ English                                   |        |    |        |       |
 | 15 | Jetzt du! readable from 2–3 m in landscape         |        |    |        |       |
 | 16 | Switch dancer + colour while playing; picker faces big enough |  |  |   |       |
+| 17 | Clear all, then the arrow brings every card back; understood without help? |  |  |  |       |
 
 ## Offsets measured (step 4)
 

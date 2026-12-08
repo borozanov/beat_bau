@@ -71,7 +71,9 @@ each step with its time.
   frame) and then tap as many counts as you like.
 - **Rearrange:** drag a card from one count to another; two cards swap places.
 - **Remove:** tap a filled count, or drag its card off the train.
-- **Controls:** repeat (×1, ×2, ×4) and play/stop. Every performance counts in (5-6-7-8).
+- **Clear all:** the bin next to play takes every card off the train. It then turns into an
+  arrow that brings them all back, until you change the routine again.
+- **Controls:** repeat (×1, ×2, ×4), play/stop and the bin. Every performance counts in (5-6-7-8).
 - **Dancer:** the round face at the top left of the stage opens the dancer picker: choose Bau,
   the boy, the girl or the dog, and yellow, pink or blue. The colour stays when you switch dancer.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
@@ -214,3 +216,5 @@ General
 15. Jetzt du! from across the room in landscape: are the card and the counter readable from 2 to 3 m?
 16. Switch dancer and colour in the dancer picker while a routine plays: the stage changes
     straight away and the dance keeps time. Are the faces in the picker big enough to choose by?
+17. Clear all, then tap the arrow: every card comes back. Does a child understand the bin and
+    the arrow without help, and is the bin far enough from play not to be hit by mistake?

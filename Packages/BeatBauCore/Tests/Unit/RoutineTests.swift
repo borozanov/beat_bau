@@ -37,6 +37,50 @@ struct RoutineTests {
         #expect(routine.move(at: 0) == nil)
     }
 
+    @Test func test_clearAll_whenCardsArePlaced_emptiesEverySlot() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.clap, at: 0)
+        try routine.place(.jump, at: 7)
+
+        // Act
+        routine.clearAll()
+
+        // Assert
+        #expect(routine.slots.allSatisfy { $0 == nil })
+    }
+
+    @Test func test_clearAll_whenRepeatIsSet_keepsRepeatCount() throws {
+        // Arrange
+        var routine = Routine(repeatCount: .fourTimes)
+        try routine.place(.clap, at: 0)
+
+        // Act
+        routine.clearAll()
+
+        // Assert
+        #expect(routine.repeatCount == .fourTimes)
+    }
+
+    @Test func test_isEmpty_whenNew_isTrue() {
+        // Arrange / Act
+        let routine = Routine()
+
+        // Assert
+        #expect(routine.isEmpty)
+    }
+
+    @Test func test_isEmpty_whenOneCardIsPlaced_isFalse() throws {
+        // Arrange
+        var routine = Routine()
+
+        // Act
+        try routine.place(.wave, at: 5)
+
+        // Assert
+        #expect(!routine.isEmpty)
+    }
+
     @Test func test_moveCard_whenDestinationIsEmpty_leavesSourceEmpty() throws {
         // Arrange
         var routine = Routine()

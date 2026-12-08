@@ -186,6 +186,160 @@ struct StudioStoreTests {
         #expect(store.routine.repeatCount == .twice)
     }
 
+    // MARK: - Clear all
+
+    /// A store whose train holds a clap on count 1 and a jump on count 5, repeated twice.
+    private func makeStoreWithCards() throws -> StudioStore {
+        var routine = Routine(repeatCount: .twice)
+        try routine.place(.clap, at: 0)
+        try routine.place(.jump, at: 4)
+        repository.stored = routine
+        return makeStore()
+    }
+
+    @Test func test_clearAll_whenCardsArePlaced_emptiesTrainAndKeepsRepeat() throws {
+        // Arrange
+        let store = try makeStoreWithCards()
+
+        // Act
+        store.clearAll()
+
+        // Assert
+        #expect(store.routine == Routine(repeatCount: .twice))
+    }
+
+    @Test func test_clearAll_whenCardsArePlaced_savesEmptyTrain() throws {
+        // Arrange
+        let store = try makeStoreWithCards()
+
+        // Act
+        store.clearAll()
+
+        // Assert
+        #expect(repository.saved.last?.isEmpty == true)
+    }
+
+    @Test func test_clearAll_whenCardsArePlaced_offersUndo() throws {
+        // Arrange
+        let store = try makeStoreWithCards()
+
+        // Act
+        store.clearAll()
+
+        // Assert
+        #expect(store.canUndoClearAll)
+    }
+
+    @Test func test_clearAll_whenTrainIsEmpty_offersNoUndo() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.clearAll()
+
+        // Assert
+        #expect(!store.canUndoClearAll)
+    }
+
+    @Test func test_clearAll_whenTrainIsEmpty_doesNotSave() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.clearAll()
+
+        // Assert
+        #expect(repository.saved.isEmpty)
+    }
+
+    @Test func test_undoClearAll_afterClearAll_bringsCardsBack() throws {
+        // Arrange
+        let store = try makeStoreWithCards()
+        let original = store.routine
+        store.clearAll()
+
+        // Act
+        store.undoClearAll()
+
+        // Assert
+        #expect(store.routine == original)
+    }
+
+    @Test func test_undoClearAll_afterClearAll_savesCardsAgain() throws {
+        // Arrange
+        let store = try makeStoreWithCards()
+        let original = store.routine
+        store.clearAll()
+
+        // Act
+        store.undoClearAll()
+
+        // Assert
+        #expect(repository.saved.last == original)
+    }
+
+    @Test func test_undoClearAll_whenDone_offersNoFurtherUndo() throws {
+        // Arrange
+        let store = try makeStoreWithCards()
+        store.clearAll()
+
+        // Act
+        store.undoClearAll()
+
+        // Assert
+        #expect(!store.canUndoClearAll)
+    }
+
+    @Test func test_undoClearAll_whenCardPlacedAfterClear_keepsNewCard() throws {
+        // Arrange
+        let store = try makeStoreWithCards()
+        store.clearAll()
+        store.drop(.wave, from: .tray, onSlot: 3)
+
+        // Act
+        store.undoClearAll()
+
+        // Assert
+        #expect(store.routine.slots == [nil, nil, nil, .wave, nil, nil, nil, nil])
+    }
+
+    @Test func test_cycleRepeat_afterClearAll_endsUndo() throws {
+        // Arrange
+        let store = try makeStoreWithCards()
+        store.clearAll()
+
+        // Act
+        store.cycleRepeat()
+
+        // Assert
+        #expect(!store.canUndoClearAll)
+    }
+
+    @Test func test_tapTrayCard_afterClearAll_keepsUndo() throws {
+        // Arrange
+        let store = try makeStoreWithCards()
+        store.clearAll()
+
+        // Act
+        store.tapTrayCard(.clap)
+
+        // Assert
+        #expect(store.canUndoClearAll)
+    }
+
+    @Test func test_undoClearAll_whenNothingWasCleared_leavesRoutineUnchanged() throws {
+        // Arrange
+        let store = try makeStoreWithCards()
+        let original = store.routine
+
+        // Act
+        store.undoClearAll()
+
+        // Assert
+        #expect(store.routine == original)
+        #expect(repository.saved.isEmpty)
+    }
+
     // MARK: - Playback
 
     @Test func test_prepareAudio_whenCalled_preparesTransport() async {
