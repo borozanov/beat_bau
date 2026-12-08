@@ -48,7 +48,8 @@ enum StorageAction: Equatable, Sendable {
 /// 2. If there is then no current file of a kind (missing, or just set aside), the newest
 ///    kept copy this version **can** read is restored. A current file is never replaced, so
 ///    whatever the child is working on stays.
-/// 3. A v0 routine is rewritten as v1; its colour becomes the dancer if there is no readable dancer.
+/// 3. An older routine (v0 or v1) is rewritten in the current format. A v0 routine's colour
+///    becomes the dancer if there is no readable dancer.
 ///
 /// Order matters: the dancer is written before the routine is rewritten, so if the app stops
 /// in between, the old routine (with its colour) is still there and the next launch finishes.

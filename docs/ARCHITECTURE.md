@@ -6,7 +6,8 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-07 (BeatBauCore package; two-stage CI)
+> Last updated: 2026-12-08 (documentation pass: §3.1 map, §4.1–4.2 contract, §9 file-format
+> errors brought in line with the code)
 
 ---
 
@@ -35,22 +36,22 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 ```
 ┌─ BeatBau app target (iOS only) ─────────────────────────────────────────────────┐
 │ BeatBauApp   composition root: creates AudioTransport, JSON repositories,       │
-│              DisplayLinkTicker, StorageBootstrap; hands them to the stores       │
-│ Views/       StudioView, StageView → AvatarView, BeatTrainView, MoveTrayView,    │
-│              ControlsBar, NowYouView, CardDrag (gesture)                         │
-│ Audio/       AudioTransport (AVAudioEngine), DisplayLinkTicker (CADisplayLink),  │
+│              DisplayLinkTicker, StorageBootstrap; hands them to the stores      │
+│ Views/       StudioView, StageView → AvatarView, BeatTrainView, MoveTrayView,   │
+│              MoveCardView, ControlsBar, NowYouView, CardDrag (gesture), Theme   │
+│ Audio/       AudioTransport (AVAudioEngine), DisplayLinkTicker (CADisplayLink), │
 │              AudioSessionEvent+Notification (reads iOS audio notifications)     │
 └───────────────┬────────────────────────────────────────────┬────────────────────┘
                 │ import                                      │ import
 ┌───────────────▼──────────────────────────────┐   ┌─────────▼────────────────────────┐
-│ BeatBauCore (local Swift package, iOS+macOS) │──►│ AvatarKit (local Swift package)   │
-│  Store/      StudioStore, DancerStore        │   │  Vocabulary: MoveID, MoveCatalog,  │
-│  Models/     Routine, DancerSelection,       │   │   StageCue                         │
-│              Choreography (playhead → cue)   │   │  Rig, Motion, Performer            │
-│  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins                 │
-│              FrameTicker ◇                   │   │  Avatars: Bau, AvatarCatalog       │
-│  Audio/      SoundSynth, AudioSessionEvent   │   │  Rendering: AvatarView             │
-│              (+ response rules)              │   └────────────────────────────────────┘
+│ BeatBauCore (local Swift package, iOS+macOS) │──►│ AvatarKit (local Swift package)  │
+│  Store/      StudioStore, DancerStore        │   │  Vocabulary: MoveID,             │
+│  Models/     Routine, DancerSelection,       │   │   MoveCatalog, StageCue          │
+│              Choreography (playhead → cue)   │   │  Rig, Motion, Performer          │
+│  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins               │
+│              FrameTicker ◇                   │   │  Avatars: Bau, AvatarCatalog     │
+│  Audio/      SoundSynth, AudioSessionEvent   │   │  Rendering: AvatarView           │
+│              (+ response rules)              │   └──────────────────────────────────┘
 │  Persistence/ codecs, repositories ◇,        │
 │              StorageBootstrap                │
 │  Studio/     CardDragState                   │
@@ -85,7 +86,7 @@ AvatarKit owns **everything about how the dancer looks and moves**:
 - **Move vocabulary:** which moves exist, plus the card metadata the app shows (emoji, label, tint).
   Moves are either **core** (every avatar dances them) or **special** (owned by one avatar,
   each with a core **fallback**). See §4.7.
-- **Rigs:** the body's joint model (`Pose`, `Limb`) and its geometry (skeleton proportions). Mirroring is a rig operation, used to define sided moves (for example wave right = wave left mirrored).
+- **Rigs:** the body's joint model (`Pose`, `Limb`) and its geometry (skeleton proportions). Mirroring is a rig operation (`Pose.mirrored()`, built and tested). Sided moves defined with it (for example wave right = wave left mirrored) arrive with F1 in `docs/MVP_PLAN.md` 🟡.
 - **Motion:** how each avatar performs each move (two keyframes today; longer keyframe
   tracks 🟡 Phase 2), and behaviors outside the dance 🟡 Phase 2: idle, count-in anticipation,
   finished/celebrate.
@@ -108,9 +109,11 @@ public struct MoveInfo: Identifiable {
     tint: Color
     owner: AvatarID?                 // nil = core move
     fallback: MoveID?                // special moves only; always a core move
+    isCore: Bool                     // owner == nil
 }
 public struct MoveCatalog {          // a value, so it can be injected; tests build their own
     static let standard: MoveCatalog
+    let moves: [MoveInfo]                                 // core and special, in tray order
     func info(_: MoveID) -> MoveInfo?                     // nil for an unknown move
     func card(for: MoveID) -> MoveInfo                    // "?" placeholder for an unknown move
     func trayMoves(for dancer: AvatarID) -> [MoveInfo]    // core + that dancer's specials
@@ -329,13 +332,15 @@ Skin tap   ─► DancerStore.setSkin ─► autosave via DancerRepository ─�
 
 Everything lives in `Application Support/` on the device. Every write is atomic.
 
-| File | Format (v1) | Codec |
+| File | Current format | Codec |
 |---|---|---|
 | `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "slots", "repeatCount" } }` | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
-| `dancer.json` | `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }` | `DancerFileCodec` |
+| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }` | `DancerFileCodec` |
 
-Both codecs are pure and reject a file from a newer app version
-(`FileFormatError.unsupportedVersion`). JSON is written with sorted keys, so files are stable.
+Both codecs are pure. They reject a file from a newer app version
+(`FileFormatError.newerVersion`) and a version no app version writes: missing where one is
+required, zero or negative (`FileFormatError.invalidVersion`). JSON is written with sorted keys,
+so files are stable.
 
 **Launch-time bootstrap.** `StorageBootstrap` runs in the composition root before any store
 reads a file. A pure `StoragePlanner` looks at both files' contents and returns the actions:
@@ -361,7 +366,7 @@ the child's cards (testers switch between TestFlight builds). So:
 |---|---|
 | New optional field | Decode with `decodeIfPresent` and a default. No version bump. |
 | New case in a saved enum | The enum decodes leniently: an unknown value becomes a documented default (`RepeatCount` → ×1). Identifiers (`MoveID`, `AvatarID`, `SkinID`) are string structs and already survive unknown values. |
-| Renamed, removed or re-meant field | Bump `schemaVersion`, and teach the codec to read the old version and the planner to migrate it (with tests, like v0 → v1). |
+| Renamed, removed or re-meant field | Bump `schemaVersion`, and teach the codec to read the old version and the planner to migrate it (with tests, like v0 → v1 and v1 → v2). |
 
 An older build that reads a lenient default and then saves loses only that one value
 (for example ∞ becomes ×1), never the routine. The same holds for the dancer: if an older

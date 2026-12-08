@@ -59,7 +59,8 @@ BeatBauTests/          iPhone simulator only
 9. Test names: `test_<method>_<condition>_<expectedOutcome>`.
 
 ## Commands
-Run from the repository root (`BeatBau/`).
+Run from the repository root (the folder that holds `BeatBau.xcodeproj`, not the `BeatBau/`
+app folder inside it).
 
 ```bash
 # Unit tests: fast loop, on the Mac, no simulator (~1 s)

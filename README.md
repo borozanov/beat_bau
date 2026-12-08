@@ -92,12 +92,13 @@ Packages/
     Tests/Unit/    all unit tests (swift test, no simulator)
 BeatBau/                                                                  (iOS app target)
   Audio/         AudioTransport (AVAudioEngine), DisplayLinkTicker, reading audio notifications
-  Views/         StudioView, StageView, BeatTrainView, MoveTrayView, ControlsBar, NowYouView,
-                 CardDrag (gesture)
+  Views/         StudioView, StageView, BeatTrainView, MoveTrayView, MoveCardView, ControlsBar,
+                 NowYouView, CardDrag (gesture), Theme
   BeatBauApp     composition root: the only place real audio/disk/display-link are created
 BeatBauTests/                                                             (iPhone simulator)
   Integration/   JSON repositories and launch migration on the real iOS file system
   Platform/      reading AVAudioSession notifications (iOS-only types)
+BeatBauUITests/  Xcode's template only; UI smoke tests are R6 in docs/MVP_PLAN.md
 ```
 
 ### How sound and picture stay together
@@ -156,7 +157,7 @@ crouches, stomps and jumps look right without extra data.
   constant offset (never as drift).
 - **Spring settle time.** The pose change starts on the beat and the spring needs roughly
   0.1 to 0.2 s to arrive, so the "hit" lands slightly after the click. Tunable in
-  `StageView.beatSpring`; a small visual lead could be added if it feels late on device.
+  `AvatarView.beatSpring` (AvatarKit); a small visual lead could be added if it feels late on device.
 - **No endless loop.** The longest performance is count-in plus four repeats (about 22 s).
   "No drift over two minutes" is covered by a unit test that checks an hour of beats
   frame by frame, not by a two-minute listening test.
@@ -170,17 +171,22 @@ crouches, stomps and jumps look right without extra data.
 
 ## What to test on real devices (iPhone 12 Pro, 13, 17 Pro)
 
+Record the results in [docs/device-check.md](docs/device-check.md), one column per device.
+
 Audio-visual sync
 1. Fill all eight counts, set x4, play through the built-in speaker. The lit slot and the
    character's hit should land with the kick drum on every count, first to last.
 2. Press play five times in a row. The first count-in click and the "5" should appear
    together each time (checks start-up latency, especially the very first play after launch).
+   With Xcode attached, the console should show neither AVAudioSession's main-thread warning
+   nor "Audio wasn't ready yet" (I-014).
 3. Repeat step 1 with wired headphones, AirPods and a Bluetooth speaker. Note any constant
    offset per output.
 4. Film the screen at 240 fps with the speaker audible and compare the frame where a slot
    lights with the kick. Do this on the iPhone 12 Pro (60 Hz) and the 17 Pro (120 Hz).
 5. During playback: lock the phone, take a call, pull the headphones out, switch apps.
-   Playback should stop cleanly and play should work again afterwards.
+   Playback should stop cleanly and play should work again afterwards, without the
+   main-thread warnings from step 2.
 6. Flip the silent switch: music should still play.
 
 Drag and drop feel
