@@ -552,3 +552,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | The dancer picker scrolls sideways (avatars and colours) instead of shrinking cards, so the catalog can grow | 🟢 Built (F6) |
 | 2026-12-08 | Picker feedback: 72 pt swatches; a hop, a pop and a selection haptic on pick, off with Reduce Motion; no sound for now | 🟢 Built (F6) |
 | 2026-12-08 | The same selection haptic when a move card is picked in the tray (liked on the 17 Pro) | 🟢 Built (F6) |
+| 2026-12-08 | TV casting (F9, after the alpha) uses AirPlay only, as a second stage-only window scene on the external display; no Chromecast, since its SDK is third-party code (D10) | 🟡 Proposed |

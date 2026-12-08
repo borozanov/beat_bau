@@ -9,7 +9,7 @@
 > these IDs (see `CLAUDE.md` §4).
 >
 > Last updated: 2026-12-08 (renamed from `MVP_PLAN.md`: the MVP is done, the alpha is next, D9;
-> F8 tap-to-fill planned)
+> F8 tap-to-fill planned; F9 TV over AirPlay added for after the alpha, D10)
 
 ## 1. Stages
 
@@ -127,6 +127,7 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 |---|---|---|
 | F4 routine gallery: several saved routines | App Store | New routine format (v3, a list); also the place to offer kept copies back |
 | F5 art: character and card art, or polished shapes | App Store | Needs D4 |
+| F9 **TV over AirPlay**: the dancer on the TV, the controls on the phone | App Store | See below. AirPlay only (D10) |
 | D8 skin tones and hair for the boy and the girl | App Store | Recommended before the App Store: children should find themselves |
 | R2 Kids Category: age band; parental gate only with purchases or links out | App Store | D2, D5 |
 | R7 (rest): Kids Category listing text and screenshots | App Store | D2 |
@@ -134,6 +135,29 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 | Earned unlocks, "super premium" purchase | After the App Store | Designed (`docs/ARCHITECTURE.md` §5); needs an ownership store, StoreKit and a parental gate |
 | Sharing dances | After the App Store | Designed (`docs/ARCHITECTURE.md` §6) |
 | Longer keyframe tracks, iCloud for earned progress | Polish | |
+
+### F9 — TV over AirPlay (after the alpha)
+
+**What.** The child picks an Apple TV or AirPlay TV in the system's AirPlay menu. The TV then shows
+a full-screen stage (the dancer, and the "Jetzt du!" card and counter), big enough to dance along
+from across the room. The phone keeps the studio: the train, the tray and the controls. The music
+plays on the TV.
+
+**How (proposed).** AirPlay's external-display mode: iOS gives the app a second, non-interactive
+window scene for the TV, and the app draws a stage-only view there from the same store and the
+same `StageCue`. No third-party code, nothing of our own leaves the device (D10). Without a TV
+nothing changes; plain screen mirroring keeps working as today.
+
+**Size:** M–L. **Risks to settle in a spike first:**
+- **Sync.** AirPlay audio runs about two seconds late, and the TV picture has its own delay.
+  The one-clock rule still holds (the playhead already subtracts the latency iOS reports), but the
+  phone, TV picture and TV sound must be measured together; the phone's stage may need to follow
+  the TV rather than its own speaker. A new device-check section.
+- **Interruptions.** A TV that disconnects mid-routine is a route change: playback stops, as for
+  unplugged headphones (`docs/ARCHITECTURE.md` §7).
+- **Kids Category.** The AirPlay picker is a system control; nothing links out, so no parental gate.
+- **Testing.** The simulator can show an external display; the real check needs an Apple TV and an
+  AirPlay TV.
 
 ## 6. Decisions
 
@@ -148,6 +172,7 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 | D7 | CI machines: GitHub-hosted only, or also a self-hosted Mac | GitHub-hosted for now; revisit if queues keep blocking merges | open | R10 |
 | D8 | Skin tones and hair: the boy and the girl have one each for now. Offer a choice? | Yes, a skin-tone row in the dancer picker, before the App Store. A new optional field in `dancer.json` (no version bump, §9) | open | — |
 | D9 | The MVP is done; the next stage is an **alpha on a public TestFlight link**, with F8, F1, F2, F3, M1 and the release items in §3 | Decided by you | **Decided** 2026-12-08 | §2 |
+| D10 | TV casting: AirPlay only, or also Chromecast | **AirPlay only**: built into iOS, no third-party code (Chromecast needs Google's Cast SDK, which breaks the "no third-party code" rule). After the alpha | **Decided** 2026-12-08 | F9 |
 
 ## 7. Order of work for the alpha
 
