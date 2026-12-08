@@ -32,7 +32,7 @@ No accounts, no network, no tracking, no scores or failure. Saved work is never 
 | C: calls, unplugged headphones and audio resets handled (I-013) | #5 |
 | Simplified controls: Repeat + Play, count-in always on, routine format v2 | #6 |
 | Audio session activated off the main thread (I-014, **device confirmation pending**) | #7 |
-| BeatBauCore package; unit tests on the Mac, simulator only for integration; two-stage CI | #8 (**open**) |
+| BeatBauCore package; unit tests on the Mac, simulator only for integration; two-stage CI | #8 |
 
 ## 3. Remaining work, in order
 
