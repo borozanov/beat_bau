@@ -10,7 +10,9 @@ struct DancerPickerView: View {
     @Environment(\.dismiss) private var dismiss
 
     private static let cardMaxWidth: CGFloat = 120
-    private static let cardHeight: CGFloat = 150
+    /// The cards shrink towards the minimum where the sheet is short (iPhone in landscape).
+    private static let cardMinHeight: CGFloat = 100
+    private static let cardMaxHeight: CGFloat = 150
     private static let swatchSize: CGFloat = Theme.minTouch
     private static let closeSize: CGFloat = 60
 
@@ -61,7 +63,7 @@ struct DancerPickerView: View {
                 .padding(.vertical, 10)
                 .padding(.horizontal, 4)
                 .frame(maxWidth: Self.cardMaxWidth)
-                .frame(height: Self.cardHeight)
+                .frame(minHeight: Self.cardMinHeight, maxHeight: Self.cardMaxHeight)
                 .background(isSelected ? Color.white : Theme.panel, in: shape)
                 .overlay {
                     shape.strokeBorder(isSelected ? Theme.accent : .white.opacity(0.7), lineWidth: isSelected ? 5 : 2)
