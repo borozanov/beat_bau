@@ -2,7 +2,8 @@ import AvatarKit
 import CoreGraphics
 import Observation
 
-/// View state for a card that is being dragged, plus where the slots are on screen.
+/// View state for a card that is being dragged or is flying to its count after a tap, plus
+/// where the slots are on screen.
 @MainActor
 @Observable
 public final class CardDragState {
@@ -15,8 +16,20 @@ public final class CardDragState {
         public var location: CGPoint
     }
 
+    /// A tapped tray card on its way to the count it was added to. Purely visual: the routine
+    /// already has the card; the slot hides it until the flight lands.
+    public struct Flight: Equatable, Identifiable {
+        public let id: Int
+        public let move: MoveID
+        public let slot: Int
+        public let start: CGPoint
+        public let destination: CGPoint
+    }
+
     public private(set) var session: Session?
+    public private(set) var flight: Flight?
     @ObservationIgnored private var slotFrames: [Int: CGRect] = [:]
+    @ObservationIgnored private var flightsStarted = 0
 
     public init() {}
 
@@ -45,6 +58,35 @@ public final class CardDragState {
     public func cancel(move: MoveID, origin: DragOrigin) {
         guard session?.move == move, session?.origin == origin else { return }
         session = nil
+    }
+
+    /// Starts a card flying from `start` to the centre of a slot. Returns `nil`, and nothing
+    /// flies, when the slot's place on screen isn't known yet. A new flight replaces one still
+    /// in the air; that card simply shows in its slot.
+    @discardableResult
+    public func startFlight(move: MoveID, from start: CGPoint, toSlot slot: Int) -> Flight? {
+        guard let frame = slotFrames[slot] else { return nil }
+        flightsStarted += 1
+        let flight = Flight(
+            id: flightsStarted,
+            move: move,
+            slot: slot,
+            start: start,
+            destination: CGPoint(x: frame.midX, y: frame.midY)
+        )
+        self.flight = flight
+        return flight
+    }
+
+    /// Ends a flight when it lands. A flight that was already replaced is ignored.
+    public func land(_ flight: Flight) {
+        guard self.flight?.id == flight.id else { return }
+        self.flight = nil
+    }
+
+    /// Whether a card is still on its way to this slot, so the slot holds back its card.
+    public func isFlying(toSlot index: Int) -> Bool {
+        flight?.slot == index
     }
 
     public func isDragging(fromSlot index: Int) -> Bool {

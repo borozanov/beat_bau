@@ -1,4 +1,4 @@
-# Device check — M1 in docs/MVP_PLAN.md
+# Device check — M1 in docs/ROADMAP.md
 
 The steps are the ones in README.md, under "What to test on real devices". Fill in one
 column per device. Use ✅ (good), ⚠️ (works but needs tuning: add a note) or ❌ (broken).
@@ -30,6 +30,8 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 15 | Jetzt du! readable from 2–3 m in landscape         |        |    |        |       |
 | 16 | Switch dancer + colour while playing; picker faces big enough; the hop, the pop and the haptic feel fun, not slow |  |  | ✅ | 17 Pro, 2026-12-08: the cat, the six colours and the scrolling picker work. Not yet noted: switching while a routine plays; the hop, pop and haptic (added after this check) |
 | 17 | Clear all, then the arrow brings every card back; understood without help? |  |  |  |       |
+| 18 | Tap cards to fill the train: understood without help? full-train shake clear? (F8) |  |  |  |       |
+| 19 | Wagons vs shelf: where cards go and which to take, clear without help? (I-015) |  |  |  |       |
 
 ## Offsets measured (step 4)
 

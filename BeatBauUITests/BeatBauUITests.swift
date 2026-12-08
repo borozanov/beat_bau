@@ -1,7 +1,7 @@
 import XCTest
 
-/// UI smoke tests (R6 in docs/MVP_PLAN.md): build a routine → clear it and bring it back → play
-/// → Jetzt du! → choose a dancer → relaunch restores.
+/// UI smoke tests (R6 in docs/ROADMAP.md): build a routine by tapping cards (F8) → clear it and
+/// bring it back → play → Jetzt du! → choose a dancer → relaunch restores.
 ///
 /// Each test launches the app with an empty storage folder of its own (`-storageFolder`, see
 /// `StorageDirectory` in BeatBauCore), so tests never see each other's routines or the files of
@@ -25,25 +25,40 @@ final class BeatBauUITests: XCTestCase {
     // MARK: - Build
 
     @MainActor
-    func test_tapSlots_afterPickingTrayCard_placesCardOnEachTappedSlot() {
+    func test_tapTrayCards_whenTrainHasRoom_fillsCountsInOrder() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
 
         // Act
-        element("card-clap", in: app).tap()
-        element("slot-1", in: app).tap()
-        element("slot-3", in: app).tap()
+        add("card-clap", in: app)
+        add("card-jump", in: app)
+        add("card-clap", in: app)
 
         // Assert
-        XCTAssertEqual(slotValues(in: app), ["Clap", "", "Clap", "", "", "", "", ""])
+        XCTAssertEqual(slotValues(in: app), ["Clap", "Jump", "Clap", "", "", "", "", ""])
+    }
+
+    @MainActor
+    func test_tapTrayCard_whenTrainIsFull_keepsItsCards() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        for _ in 1...8 {
+            add("card-clap", in: app)
+        }
+
+        // Act
+        add("card-jump", in: app)
+
+        // Assert
+        XCTAssertEqual(slotValues(in: app), Array(repeating: "Clap", count: 8))
     }
 
     @MainActor
     func test_clearAll_thenTappedAgain_emptiesTrainThenBringsCardsBack() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
-        place("card-clap", onSlot: 2, in: app)
-        place("card-jump", onSlot: 5, in: app)
+        add("card-clap", in: app)
+        add("card-jump", in: app)
         let clearAll = element("clearAll", in: app)
 
         // Act
@@ -55,7 +70,7 @@ final class BeatBauUITests: XCTestCase {
         // Assert
         XCTAssertEqual(slotsAfterClear, Array(repeating: "", count: 8))
         XCTAssertEqual(labelAfterClear, "Bring the cards back")
-        XCTAssertEqual(slotValues(in: app), ["", "Clap", "", "", "Jump", "", "", ""])
+        XCTAssertEqual(slotValues(in: app), ["Clap", "Jump", "", "", "", "", "", ""])
     }
 
     // MARK: - Play
@@ -64,7 +79,7 @@ final class BeatBauUITests: XCTestCase {
     func test_play_withCardOnTrain_countsInThenStopsAtTheEnd() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
-        place("card-jump", onSlot: 1, in: app)
+        add("card-jump", in: app)
         let play = element("play", in: app)
 
         // Act
@@ -87,7 +102,7 @@ final class BeatBauUITests: XCTestCase {
     func test_nowYou_whenOpened_dancesRoutineThenOffersPlay() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
-        place("card-clap", onSlot: 1, in: app)
+        add("card-clap", in: app)
 
         // Act
         element("nowYou", in: app).tap()
@@ -127,8 +142,9 @@ final class BeatBauUITests: XCTestCase {
     func test_relaunch_afterEditing_restoresCardsRepeatAndDancer() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
-        place("card-clap", onSlot: 2, in: app)
-        place("card-jump", onSlot: 5, in: app)
+        add("card-clap", in: app)
+        add("card-jump", in: app)
+        element("slot-1", in: app).tap()  // takes the clap off again, so count 1 is empty
         element("repeat", in: app).tap()
         chooseDancer("avatar-dog", color: "color-ocean", in: app)
 
@@ -140,7 +156,7 @@ final class BeatBauUITests: XCTestCase {
         // Assert
         XCTAssertEqual(
             studioState(in: app),
-            StudioState(slots: ["", "Clap", "", "", "Jump", "", "", ""], repeatCount: "2", dancer: "Dog, Blue")
+            StudioState(slots: ["", "Jump", "", "", "", "", "", ""], repeatCount: "2", dancer: "Dog, Blue")
         )
     }
 
@@ -184,11 +200,10 @@ final class BeatBauUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
-    /// Picks up a tray card with a tap and stamps it onto a slot (1...8).
+    /// Taps a tray card, which adds it to the first free count (F8).
     @MainActor
-    private func place(_ card: String, onSlot slot: Int, in app: XCUIApplication) {
+    private func add(_ card: String, in app: XCUIApplication) {
         element(card, in: app).tap()
-        element("slot-\(slot)", in: app).tap()
     }
 
     /// Opens the dancer picker from the stage, picks an avatar and a colour, and closes it.

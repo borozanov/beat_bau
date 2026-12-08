@@ -16,7 +16,7 @@ choreographer. The child puts picture cards on an 8-count "beat train", a dancer
 a girl, a dog or a cat) dances them to music, then "Jetzt du!" mode lets the child dance along.
 No scores, no levels, no failure state. German first, English second. Everything runs on the
 device: no network, no accounts, no analytics, no third-party code (Kids Category).
-Stage: moving from proof of concept to MVP.
+Stage: the MVP is done; building the alpha, a public TestFlight build (`docs/ROADMAP.md`).
 
 ## 2. Read before you start
 
@@ -27,7 +27,7 @@ must match them, and a change that makes one wrong updates it in the same commit
 |---|---|---|
 | `.claude/project.md` | Stack, iron rules, commands, CI, roadmap summary | Always (imported below) |
 | `docs/ARCHITECTURE.md` | Module map, AvatarKit contract, timing, persistence formats, dependency rules (§10), testing strategy (§11), decision log (§12) | Always before changing code. Read §10 before adding an `import` |
-| `docs/MVP_PLAN.md` | Feature IDs (F*), release items (R*), device work (M*), open decisions (D*), and their status | Before starting or finishing a feature |
+| `docs/ROADMAP.md` | Stages (MVP done, alpha now), feature IDs (F*), release items (R*), device work (M*), decisions (D*), and their status | Before starting or finishing a feature |
 | `issues/todo.md` | Bug and review-finding IDs (`I-0xx`) and their status | Before starting or finishing a fix |
 | `README.md` | How to run, how the app is used, known limitations | When touching behaviour a user sees |
 | `docs/device-check.md` | The on-device test list | When the change affects sync, audio, drag or layout |
@@ -91,10 +91,10 @@ Pattern: `<type>/<id>_<short_description>`
 
   | Type | For | ID comes from |
   |---|---|---|
-  | `feature` | New behaviour or content | `docs/MVP_PLAN.md`: `F*` (or `R*` when it is a release item that adds behaviour) |
+  | `feature` | New behaviour or content | `docs/ROADMAP.md`: `F*` (or `R*` when it is a release item that adds behaviour) |
   | `bugfix` | A defect or review finding, fixed in normal flow | `issues/todo.md`: `I-0xx` |
   | `hotfix` | An urgent fix to a build that testers or users already have | `issues/todo.md`: `I-0xx` |
-  | `chore` | CI, tooling, project settings, release work without new behaviour | `docs/MVP_PLAN.md`: `R*` or `M*` |
+  | `chore` | CI, tooling, project settings, release work without new behaviour | `docs/ROADMAP.md`: `R*` or `M*` |
   | `docs` | Documentation only | The item it documents (`F*`, `R*`, `I-0xx`, `D*`) |
   | `refactor` | Structure change without behaviour change | The `I-0xx` entry that records why |
 
@@ -113,7 +113,7 @@ docs/d8_skin_tone_decision
 ```
 
 **No ID, no branch.** If the work has no tracker entry yet, first add one (a new `I-0xx` in
-`issues/todo.md` for a bug or finding, a new `F*`/`R*` row in `docs/MVP_PLAN.md` for a feature,
+`issues/todo.md` for a bug or finding, a new `F*`/`R*` row in `docs/ROADMAP.md` for a feature,
 after the user agrees to it), then name the branch after it. Never invent an ID that isn't
 written down, and never reuse or renumber one. Ask the user if it is unclear which item a
 piece of work belongs to.
@@ -133,7 +133,7 @@ scarce `xcode-27` simulator machines, and each new push cancels the previous run
   2. `cd Packages/BeatBauCore && swift test`
   3. The app builds for the iPhone simulator (`xcodebuild build …`, see `.claude/project.md`).
   4. `BeatBauTests` on the simulator, if the change touched the app target, persistence or audio.
-  5. Kept documents updated (`ARCHITECTURE.md`, `MVP_PLAN.md` status, `issues/todo.md`, README).
+  5. Kept documents updated (`ARCHITECTURE.md`, `ROADMAP.md` status, `issues/todo.md`, README).
 - **Ask first.** Commits and the push need the user's go-ahead (global rules). Never push to
   `main` directly, never force-push a shared branch, never merge a pull request yourself.
 - Open the pull request only after the final push, with the tracker ID in the title

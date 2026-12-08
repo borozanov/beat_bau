@@ -7,7 +7,7 @@ A kids' dance studio where the child is the choreographer. Put picture cards on 
 "Jetzt du!" mode. No scores, no levels, no failure state. German first, English second.
 Everything runs on the device: no network, no accounts, no analytics, no third-party code.
 
-**Plan:** [docs/MVP_PLAN.md](docs/MVP_PLAN.md) · **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Issues:** [issues/todo.md](issues/todo.md)
+**Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Issues:** [issues/todo.md](issues/todo.md)
 
 ## Run it
 
@@ -67,8 +67,11 @@ each step with its time.
 
 ## How to use it
 
-- **Build:** drag a card from the tray onto a count. Or tap a card (it gets a purple
-  frame and the phone ticks) and then tap as many counts as you like.
+- **The train and the shelf:** the eight counts are wagons on a track (an empty wagon has a
+  dashed outline); the cards to choose from stand on the shelf below.
+- **Build:** tap a card on the shelf: it flies to the next free count and the phone ticks.
+  When all eight counts are taken, the train shakes and nothing changes. To put a card on a
+  particular count, drag it there.
 - **Rearrange:** drag a card from one count to another; two cards swap places.
 - **Remove:** tap a filled count, or drag its card off the train.
 - **Clear all:** the bin next to play takes every card off the train. It then turns into an
@@ -221,3 +224,7 @@ General
     Do the hop, the pop and the haptic on a pick feel fun rather than slow?
 17. Clear all, then tap the arrow: every card comes back. Does a child understand the bin and
     the arrow without help, and is the bin far enough from play not to be hit by mistake?
+18. Tap cards to fill the train: does a child understand where each card goes without help? Is
+    the shake of a full train clear?
+19. Train and shelf: can a child tell the wagons (where cards go) from the shelf (cards to take)
+    without help? Are the empty dashed wagons clear?

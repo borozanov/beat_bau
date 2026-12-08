@@ -84,4 +84,73 @@ struct CardDragStateTests {
         // Assert
         #expect(state.hoveredSlot == nil)
     }
+
+    // MARK: - Flights (F8: a tapped card flies to its count)
+
+    private static let tapLocation = CGPoint(x: 100, y: 400)
+
+    private func withSlotFrame() -> CardDragState {
+        let state = CardDragState()
+        state.setFrame(Self.slotFrame, forSlot: 2)
+        return state
+    }
+
+    @Test func test_startFlight_whenSlotFrameIsKnown_fliesToSlotCentre() throws {
+        // Arrange
+        let state = withSlotFrame()
+
+        // Act
+        let flight = try #require(state.startFlight(move: .clap, from: Self.tapLocation, toSlot: 2))
+
+        // Assert
+        #expect(flight.destination == CGPoint(x: 30, y: 30))
+    }
+
+    @Test func test_startFlight_whenSlotFrameIsUnknown_doesNotFly() {
+        // Arrange
+        let state = withSlotFrame()
+
+        // Act
+        state.startFlight(move: .clap, from: Self.tapLocation, toSlot: 5)
+
+        // Assert
+        #expect(state.flight == nil)
+    }
+
+    @Test func test_isFlying_whileCardIsOnItsWay_isTrueForThatSlot() {
+        // Arrange
+        let state = withSlotFrame()
+
+        // Act
+        state.startFlight(move: .clap, from: Self.tapLocation, toSlot: 2)
+
+        // Assert
+        #expect(state.isFlying(toSlot: 2))
+    }
+
+    @Test func test_land_whenFlightIsCurrent_endsIt() throws {
+        // Arrange
+        let state = withSlotFrame()
+        let flight = try #require(state.startFlight(move: .clap, from: Self.tapLocation, toSlot: 2))
+
+        // Act
+        state.land(flight)
+
+        // Assert
+        #expect(state.flight == nil)
+    }
+
+    @Test func test_land_whenFlightWasReplaced_keepsNewFlight() throws {
+        // Arrange
+        let state = withSlotFrame()
+        state.setFrame(Self.slotFrame.offsetBy(dx: 70, dy: 0), forSlot: 3)
+        let first = try #require(state.startFlight(move: .clap, from: Self.tapLocation, toSlot: 2))
+        state.startFlight(move: .jump, from: Self.tapLocation, toSlot: 3)
+
+        // Act
+        state.land(first)
+
+        // Assert
+        #expect(state.flight?.slot == 3)
+    }
 }

@@ -5,7 +5,6 @@ import SwiftUI
 struct MoveCardView: View {
     let move: MoveInfo
     var showsLabel = true
-    var isSelected = false
     var emojiSize: CGFloat = Theme.emojiSize
     var labelSize: CGFloat = Theme.labelSize
 
@@ -25,7 +24,7 @@ struct MoveCardView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(move.tint, in: shape)
         .overlay {
-            shape.strokeBorder(isSelected ? Theme.accent : .white.opacity(0.7), lineWidth: isSelected ? 5 : 2)
+            shape.strokeBorder(.white.opacity(0.7), lineWidth: 2)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(move.label))
@@ -47,10 +46,12 @@ extension View {
 struct CardGrid<Item: Identifiable, Cell: View>: View {
     let items: [Item]
     let columns: Int
+    /// Space between rows; the train needs more, for its wheels and track.
+    var rowSpacing: CGFloat = Theme.spacing
     @ViewBuilder let cell: (Item) -> Cell
 
     var body: some View {
-        VStack(spacing: Theme.spacing) {
+        VStack(spacing: rowSpacing) {
             ForEach(Array(stride(from: 0, to: items.count, by: columns)), id: \.self) { rowStart in
                 HStack(spacing: Theme.spacing) {
                     ForEach(items[rowStart..<min(rowStart + columns, items.count)]) { item in

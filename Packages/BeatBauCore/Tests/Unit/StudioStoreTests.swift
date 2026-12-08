@@ -44,53 +44,141 @@ struct StudioStoreTests {
 
     // MARK: - Building
 
-    @Test func test_tapSlot_whenCardIsSelected_placesCard() {
+    @Test func test_tapTrayCard_whenTrainIsEmpty_addsCardToFirstCount() {
         // Arrange
         let store = makeStore()
-        store.tapTrayCard(.clap)
 
         // Act
-        store.tapSlot(2)
+        store.tapTrayCard(.clap)
 
         // Assert
-        #expect(store.routine.move(at: 2) == .clap)
+        #expect(store.routine.move(at: 0) == .clap)
     }
 
-    @Test func test_tapSlot_whenNothingIsSelected_clearsSlot() {
+    @Test func test_tapTrayCard_whenCountsAreFree_returnsCountTheCardLandedOn() {
         // Arrange
         let store = makeStore()
-        store.drop(.clap, from: .tray, onSlot: 2)
+        store.tapTrayCard(.clap)
 
         // Act
-        store.tapSlot(2)
+        let slot = store.tapTrayCard(.jump)
 
         // Assert
-        #expect(store.routine.move(at: 2) == nil)
+        #expect(slot == 1)
     }
 
-    @Test func test_tapSlot_whenSlotAlreadyShowsSelectedCard_clearsSlot() {
+    @Test func test_tapTrayCard_whenGapInTheMiddle_fillsTheGap() {
         // Arrange
         let store = makeStore()
-        store.tapTrayCard(.clap)
-        store.tapSlot(2)
+        for _ in 0..<3 {
+            store.tapTrayCard(.clap)
+        }
+        store.tapSlot(1)
 
         // Act
-        store.tapSlot(2)
+        store.tapTrayCard(.jump)
 
         // Assert
-        #expect(store.routine.move(at: 2) == nil)
+        #expect(store.routine.slots == [.clap, .jump, .clap, nil, nil, nil, nil, nil])
     }
 
-    @Test func test_tapTrayCard_whenTappedTwice_deselects() {
+    @Test func test_tapTrayCard_whenCardIsAdded_savesRoutine() {
         // Arrange
         let store = makeStore()
-        store.tapTrayCard(.clap)
 
         // Act
         store.tapTrayCard(.clap)
 
         // Assert
-        #expect(store.selectedMove == nil)
+        #expect(repository.saved.last?.move(at: 0) == .clap)
+    }
+
+    @Test func test_tapTrayCard_whenTrainIsFull_keepsRoutine() throws {
+        // Arrange
+        let store = try makeFullStore()
+        let before = store.routine
+
+        // Act
+        store.tapTrayCard(.jump)
+
+        // Assert
+        #expect(store.routine == before)
+    }
+
+    @Test func test_tapTrayCard_whenTrainIsFull_doesNotSave() throws {
+        // Arrange
+        let store = try makeFullStore()
+
+        // Act
+        store.tapTrayCard(.jump)
+
+        // Assert
+        #expect(repository.saved.isEmpty)
+    }
+
+    @Test func test_tapTrayCard_whenTrainIsFull_returnsNil() throws {
+        // Arrange
+        let store = try makeFullStore()
+
+        // Act
+        let slot = store.tapTrayCard(.jump)
+
+        // Assert
+        #expect(slot == nil)
+    }
+
+    @Test func test_tapTrayCard_whenTrainIsFull_countsTheTapSoTheTrainCanShake() throws {
+        // Arrange
+        let store = try makeFullStore()
+
+        // Act
+        store.tapTrayCard(.jump)
+
+        // Assert
+        #expect(store.fullTrainTaps == 1)
+    }
+
+    @Test func test_tapTrayCard_whenCardIsAdded_doesNotCountAFullTrain() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.tapTrayCard(.clap)
+
+        // Assert
+        #expect(store.fullTrainTaps == 0)
+    }
+
+    @Test func test_tapSlot_whenSlotHasCard_clearsSlot() {
+        // Arrange
+        let store = makeStore()
+        store.tapTrayCard(.clap)
+
+        // Act
+        store.tapSlot(0)
+
+        // Assert
+        #expect(store.routine.move(at: 0) == nil)
+    }
+
+    @Test func test_tapSlot_whenSlotIsEmpty_doesNotSave() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.tapSlot(3)
+
+        // Assert
+        #expect(repository.saved.isEmpty)
+    }
+
+    private func makeFullStore() throws -> StudioStore {
+        var routine = Routine()
+        for index in 0..<Routine.slotCount {
+            try routine.place(.clap, at: index)
+        }
+        repository.stored = routine
+        return makeStore()
     }
 
     @Test func test_drop_whenTrayCardLandsOnSlot_placesCard() {
@@ -315,7 +403,8 @@ struct StudioStoreTests {
         #expect(!store.canUndoClearAll)
     }
 
-    @Test func test_tapTrayCard_afterClearAll_keepsUndo() throws {
+    /// Adding a card is a change to the routine, so it ends the chance to bring the old cards back.
+    @Test func test_tapTrayCard_afterClearAll_endsUndo() throws {
         // Arrange
         let store = try makeStoreWithCards()
         store.clearAll()
@@ -324,7 +413,7 @@ struct StudioStoreTests {
         store.tapTrayCard(.clap)
 
         // Assert
-        #expect(store.canUndoClearAll)
+        #expect(!store.canUndoClearAll)
     }
 
     @Test func test_undoClearAll_whenNothingWasCleared_leavesRoutineUnchanged() throws {

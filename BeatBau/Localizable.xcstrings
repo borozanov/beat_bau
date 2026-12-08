@@ -144,6 +144,22 @@
           }
         }
       }
+    },
+    "tray.addHint": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legt die Karte auf den nächsten freien Platz im Zug."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puts the card on the next free count of the train."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
