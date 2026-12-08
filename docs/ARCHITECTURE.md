@@ -181,7 +181,8 @@ Packages/AvatarKit/
     Avatars/      AvatarID/SkinID, AvatarDefinition + AvatarCatalog, Bau,        pure data
                   Children (the boy and the girl), Dog, Cat
     Rendering/    AvatarView + AvatarPortrait (public), CharacterFigure          SwiftUI
-                  (Canvas, places the figure, sway and the turn), FigureLayout (pure
+                  (Canvas, places the figure, sway and the turn), Swirl (the
+                  streaks round a spinning dancer, behind and in front), FigureLayout (pure
                   framing: full body or portrait), Sketch (shared shapes, face),
                   Garment (the T-shirt the boy and the dog share, the dress the
                   girl and the cat share), Bau's drawing, ChildDrawing,

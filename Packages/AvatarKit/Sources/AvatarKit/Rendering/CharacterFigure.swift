@@ -23,7 +23,8 @@ struct CharacterFigure: View, Animatable {
 }
 
 /// Places the figure in the canvas, applies sway and spin, and hands the drawing to the
-/// figure's own drawing.
+/// figure's own drawing. A spinning dancer is wrapped in its swirl: the streaks behind it first,
+/// the ones in front after it.
 private struct FigureRenderer: Sendable {
     let pose: Pose
     let figure: Figure
@@ -43,8 +44,20 @@ private struct FigureRenderer: Sendable {
             drawShadow(in: context)
         }
 
+        let swirl = SwirlDrawing(
+            geometry: SwirlGeometry(spin: pose.spin, hip: skeleton.hip),
+            strength: framing == .fullBody ? pose.swirl : 0,
+            tint: skin.primary
+        )
+        swirl.draw(inFront: false, in: context)
+        drawFigure(in: context, skeleton: skeleton)
+        swirl.draw(inFront: true, in: context)
+    }
+
+    private func drawFigure(in canvas: GraphicsContext, skeleton: HumanoidSkeleton) {
         // Turn the skeleton, not just the picture: the body keeps its depth, the limbs close in.
         let turn = Turn(spin: pose.spin)
+        var context = canvas
         context.scaleBy(x: turn.bodyScale, y: 1)
         let turned = skeleton.spread(by: turn.limbSpread)
 

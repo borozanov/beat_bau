@@ -58,13 +58,14 @@ private enum StandardMoves {
 
     /// One full turn per beat, always the same way: half a turn to face away on the beat,
     /// the other half to face the front again by the next beat. `Pose.continuingSpin(after:)`
-    /// keeps every turn going forward. Hand-tuned: the turn itself must stay whole.
+    /// keeps every turn going forward. Hand-tuned: the turn itself must stay whole. The swirl
+    /// stays on through both keyframes, so it fades in and out only at the move's edges.
     private static let spin: MoveAnimation = {
         let restingWideArm = Limb(upper: 95, lower: 25)
         let wideArm = Limb(upper: 120, lower: 30)
         return MoveAnimation(
-            offBeat: Pose(leftArm: restingWideArm, rightArm: restingWideArm, spin: 360),
-            onBeat: Pose(leftArm: wideArm, rightArm: wideArm, lift: 0.02, spin: 180),
+            offBeat: Pose(leftArm: restingWideArm, rightArm: restingWideArm, spin: 360, swirl: 1),
+            onBeat: Pose(leftArm: wideArm, rightArm: wideArm, lift: 0.02, spin: 180, swirl: 1),
             style: .flowing
         )
     }()

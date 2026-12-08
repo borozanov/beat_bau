@@ -106,4 +106,26 @@ struct PoseTests {
         // Assert
         #expect(pose.leftArm == lopsided.leftArm && pose.tilt == lopsided.tilt && pose.lift == lopsided.lift)
     }
+
+    // MARK: - swirl
+
+    @Test func test_mirrored_whenSwirling_keepsTheSwirl() {
+        // Arrange / Act
+        let mirrored = Pose(swirl: 0.7).mirrored()
+
+        // Assert
+        #expect(mirrored.swirl == 0.7)
+    }
+
+    @Test func test_scaled_whenHalfwayIntoASpin_swirlsHalfAsMuch() {
+        // Arrange
+        let start = Pose(swirl: 0)
+        let end = Pose(swirl: 1)
+
+        // Act
+        let midpoint = start + (end - start).scaled(by: 0.5)
+
+        // Assert
+        #expect(abs(midpoint.swirl - 0.5) < 1e-9)
+    }
 }

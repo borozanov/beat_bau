@@ -10,6 +10,7 @@ public struct AvatarView: View {
     /// The pose the body is moving into. Kept here, not derived per render, so each new pose
     /// can continue the previous spin forward.
     @State private var targetPose = Pose.neutral
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// An unknown avatar dances as the starter avatar; an unknown skin shows the avatar's default skin.
     public init(avatar: AvatarID, skin: SkinID, cue: StageCue) {
@@ -24,7 +25,11 @@ public struct AvatarView: View {
         CharacterFigure(pose: targetPose, figure: dancer.figure, skin: dancer.skin(skin))
             .onChange(of: transition, initial: true) { _, next in
                 withAnimation(Self.animation(for: next)) {
-                    targetPose = next.pose.continuingSpin(after: targetPose.spin)
+                    var pose = next.pose.continuingSpin(after: targetPose.spin)
+                    if reduceMotion {
+                        pose.swirl = 0
+                    }
+                    targetPose = pose
                 }
             }
     }

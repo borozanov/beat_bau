@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-08 (I-018 added; I-016 and I-017 added; I-015 added; before that I-014 records its code fix `982018a`; note on paths moved by #8)
+> Last updated: 2026-12-08 (I-019 added; I-018 added; I-016 and I-017 added; I-015 added; before that I-014 records its code fix `982018a`; note on paths moved by #8)
 
 ## Overview
 
@@ -157,6 +157,12 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Seen as:** on the iPhone 18 Pro (recording 2026-12-08), the girl's hands disappear on every off-beat of the clap; the spin squashes the whole dancer to a sliver and flips it.
 - **Cause:** the off-beat clap pose (45% back towards "open") folds the forearm up along the upper arm, and each arm's sleeve is drawn last, over its own hand. The spin scales the whole picture by cos(spin), down to 8% wide.
 - **Fix:** a clap "open" pose with the hands apart and clear of the sleeves; the sleeve is drawn before the forearm and hand. The spin turns the skeleton instead of the picture: the body keeps at least 65% of its width (it has depth), the limbs close in towards the middle, and the far arm is drawn behind the body (`Turn`).
+
+### I-019 · low · done — The spin doesn't look fun yet
+- **Status (done, the commit is recorded here after the merge):** on `bugfix/i018_clap_hands_and_spin_depth`, after I-018; ships in the same pull request as I-016 to I-018. Unit-tested; checked in renders on the Mac and on the phone.
+- **Where:** `Packages/AvatarKit/Sources/AvatarKit/Rig/Pose.swift`, `Motion/StandardMotion.swift` (`spin`), `Rendering/CharacterFigure.swift`.
+- **Seen as:** with I-018 the spin reads as a turn, but nothing says "whee!": it looks like a slow rotation, not a twirl.
+- **Fix:** a swirl of soft streaks circles the dancer at the waist and the knees while it spins, passing behind the body and in front of it. It is a pose value (`Pose.swirl`, 0–1) that only the spin sets, so it fades in and out with the move and stays on through back-to-back spins. Hidden with Reduce Motion.
 
 ## Alpha
 

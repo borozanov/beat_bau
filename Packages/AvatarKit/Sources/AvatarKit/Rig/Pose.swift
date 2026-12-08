@@ -33,6 +33,8 @@ struct Pose: Equatable, Sendable {
     var lift: Double
     /// Rotation about the vertical axis in degrees.
     var spin: Double
+    /// How strongly the swirl of streaks circles the dancer, 0 (none) to 1: a spin's "whee!".
+    var swirl: Double
 
     init(
         leftArm: Limb = .restingArm,
@@ -42,7 +44,8 @@ struct Pose: Equatable, Sendable {
         tilt: Double = 0,
         sway: Double = 0,
         lift: Double = 0,
-        spin: Double = 0
+        spin: Double = 0,
+        swirl: Double = 0
     ) {
         self.leftArm = leftArm
         self.rightArm = rightArm
@@ -52,6 +55,7 @@ struct Pose: Equatable, Sendable {
         self.sway = sway
         self.lift = lift
         self.spin = spin
+        self.swirl = swirl
     }
 
     static let neutral = Pose()
@@ -77,7 +81,8 @@ struct Pose: Equatable, Sendable {
             tilt: -tilt,
             sway: -sway,
             lift: lift,
-            spin: -spin
+            spin: -spin,
+            swirl: swirl
         )
     }
 }
@@ -116,7 +121,8 @@ extension Pose: AdditiveArithmetic {
             tilt: lhs.tilt + rhs.tilt,
             sway: lhs.sway + rhs.sway,
             lift: lhs.lift + rhs.lift,
-            spin: lhs.spin + rhs.spin
+            spin: lhs.spin + rhs.spin,
+            swirl: lhs.swirl + rhs.swirl
         )
     }
 
@@ -133,13 +139,14 @@ extension Pose: AdditiveArithmetic {
             tilt: tilt * factor,
             sway: sway * factor,
             lift: lift * factor,
-            spin: spin * factor
+            spin: spin * factor,
+            swirl: swirl * factor
         )
     }
 
     var magnitudeSquared: Double {
         leftArm.magnitudeSquared + rightArm.magnitudeSquared
             + leftLeg.magnitudeSquared + rightLeg.magnitudeSquared
-            + tilt * tilt + sway * sway + lift * lift + spin * spin
+            + tilt * tilt + sway * sway + lift * lift + spin * spin + swirl * swirl
     }
 }

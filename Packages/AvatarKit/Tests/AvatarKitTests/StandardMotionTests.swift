@@ -50,4 +50,21 @@ struct StandardMotionTests {
         // Assert: open hands sit out past the elbow, not folded back over the shoulder.
         #expect(arm.tip.x > arm.joint.x && arm.tip.y < arm.joint.y)
     }
+
+    @Test func test_standardSpin_onBothKeyframes_swirlsFully() throws {
+        // Arrange / Act
+        let spin = try #require(MotionSet.standard.animation(for: .spin))
+
+        // Assert
+        #expect(spin.onBeat.swirl == 1 && spin.offBeat.swirl == 1)
+    }
+
+    @Test(arguments: coreMoves.filter { $0 != .spin })
+    func test_standardMove_whenNotASpin_hasNoSwirl(move: MoveID) throws {
+        // Arrange / Act
+        let animation = try #require(MotionSet.standard.animation(for: move))
+
+        // Assert
+        #expect(animation.onBeat.swirl == 0 && animation.offBeat.swirl == 0)
+    }
 }
