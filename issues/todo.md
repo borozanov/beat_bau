@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-08 (I-019 added; I-018 added; I-016 and I-017 added; I-015 added; before that I-014 records its code fix `982018a`; note on paths moved by #8)
+> Last updated: 2026-12-08 (I-020 added; I-019 added; I-018 added; I-016 and I-017 added; I-015 added; before that I-014 records its code fix `982018a`; note on paths moved by #8)
 
 ## Overview
 
@@ -163,6 +163,12 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Where:** `Packages/AvatarKit/Sources/AvatarKit/Rig/Pose.swift`, `Motion/StandardMotion.swift` (`spin`), `Rendering/CharacterFigure.swift`.
 - **Seen as:** with I-018 the spin reads as a turn, but nothing says "whee!": it looks like a slow rotation, not a twirl.
 - **Fix:** a swirl of soft streaks circles the dancer at the waist and the knees while it spins, passing behind the body and in front of it. It is a pose value (`Pose.swirl`, 0–1) that only the spin sets, so it fades in and out with the move and stays on through back-to-back spins. Hidden with Reduce Motion.
+
+### I-020 · low · done — The face squashes flat as the dancer turns
+- **Status (done, the commit is recorded here after the merge):** on `bugfix/i018_clap_hands_and_spin_depth`, after I-019; ships in pull request #15 with I-016 to I-019. Unit-tested; checked in renders of all five dancers from 0° to 180°.
+- **Where:** `Packages/AvatarKit/Sources/AvatarKit/Rig/Turn.swift`, `Rendering/CharacterFigure.swift` (Bau), `ChildDrawing.swift`, `DogDrawing.swift`, `CatDrawing.swift`.
+- **Seen as:** after I-018 the body turns with depth, but the head is squashed into an oval with the eyes and smile squeezed together, then the face pops off at 90°.
+- **Fix:** the head stays round from every side. The face slides across it and narrows as it turns away (`Turn.face(on:radius:)`), like a face on a ball, and is cut off at the hair line for the children; the dog's and cat's snouts stick out side on. Ears, pigtails, ties and the cat's bow move in towards the middle as the head turns, the far one behind the head; the children's ears and pigtails and the dog's ears keep their size, so side on the near one is seen whole.
 
 ## Alpha
 

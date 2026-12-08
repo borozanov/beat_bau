@@ -89,4 +89,80 @@ struct TurnTests {
         // Assert
         #expect(abs(tip.x - skeleton.leftArm.tip.x / 2) < Self.tolerance && tip.y == skeleton.leftArm.tip.y)
     }
+
+    // MARK: - The head (I-020)
+
+    @Test func test_faceShift_whenFacingTheViewer_keepsTheFaceCentred() {
+        // Arrange / Act
+        let shift = Turn(spin: 0).faceShift(radius: 0.1)
+
+        // Assert
+        #expect(abs(shift) < Self.tolerance)
+    }
+
+    @Test func test_faceShift_whenTurningLeftSideForward_slidesTheFaceToTheOtherSide() {
+        // Arrange / Act
+        let shift = Turn(spin: 30).faceShift(radius: 0.1)
+
+        // Assert: the left arm comes forward, so the face moves away from it, by r·sin 30°.
+        #expect(abs(shift + 0.05) < Self.tolerance)
+    }
+
+    @Test(arguments: [0.0, 45, 89])
+    func test_faceWidth_whileFacingTheViewer_narrowsWithTheTurn(spin: Double) {
+        // Arrange / Act
+        let width = Turn(spin: spin).faceWidth
+
+        // Assert
+        #expect(abs(width - cos(spin * .pi / 180)) < Self.tolerance)
+    }
+
+    @Test func test_faceWidth_whenFacingAway_isZero() {
+        // Arrange / Act
+        let width = Turn(spin: 135).faceWidth
+
+        // Assert
+        #expect(width == 0)
+    }
+
+    @Test func test_headSideScale_whenSideOn_isTinyButNeverZero() {
+        // Arrange / Act
+        let scale = Turn(spin: 90).headSideScale
+
+        // Assert
+        #expect(scale > 0 && scale < 0.01)
+    }
+
+    @Test func test_headSideScale_whenFacingAway_swapsTheSides() {
+        // Arrange / Act
+        let scale = Turn(spin: 180).headSideScale
+
+        // Assert
+        #expect(abs(scale + 1) < Self.tolerance)
+    }
+
+    @Test(arguments: [0.0, 180])
+    func test_isInFront_whenLevelWithTheFaceAndNotTurned_keepsBothSidesInFront(spin: Double) {
+        // Arrange
+        let turn = Turn(spin: spin)
+
+        // Act / Assert: sin 180° is 1e-16, not 0; neither side may drop behind because of it.
+        #expect(turn.isInFront(side: 1, depth: 0) && turn.isInFront(side: -1, depth: 0))
+    }
+
+    @Test func test_isInFront_whenBehindTheFaceAndFacingTheViewer_isBehind() {
+        // Arrange
+        let turn = Turn(spin: 0)
+
+        // Act / Assert
+        #expect(!turn.isInFront(side: 1, depth: -0.3) && !turn.isInFront(side: -1, depth: -0.3))
+    }
+
+    @Test func test_isInFront_whenSideOn_onlyTheNearSideIsInFront() {
+        // Arrange
+        let turn = Turn(spin: 90)
+
+        // Act / Assert
+        #expect(turn.isInFront(side: 1, depth: -0.3) && !turn.isInFront(side: -1, depth: -0.3))
+    }
 }

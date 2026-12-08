@@ -25,7 +25,7 @@ struct CatDrawing {
         if !isFacingFront {
             drawTail(in: body)
         }
-        drawHead(in: Sketch.frame(context, at: skeleton.head, tilt: tilt), isFacingFront: isFacingFront)
+        drawHead(in: Sketch.frame(context, at: skeleton.head, tilt: tilt), turn: turn)
         drawArms(turn.arms(of: skeleton, inFront: true), in: context)
     }
 
@@ -127,6 +127,11 @@ struct CatDrawing {
         static let bowWingSpan = 0.048
         static let bowWingHalfHeight = 0.03
         static let bowKnotRadius = 0.016
+        /// The bow is on the cat's right.
+        static let bowSide = -1.0
+        /// Ears and bow sit on top of the head, level with the face: in front from the front
+        /// and from behind.
+        static let topDepth = 0.0
 
         /// A line down from the nose that splits into a small smile on each side.
         static var mouth: Path {
@@ -140,19 +145,35 @@ struct CatDrawing {
         }
     }
 
-    private func drawHead(in head: GraphicsContext, isFacingFront: Bool) {
-        let sides = [-1.0, 1.0]
+    /// The head stays round as the cat turns; the face slides across it, muzzle and whiskers
+    /// sticking out side on (I-020). The far ear, and the bow when it's on the far side, go
+    /// behind the head.
+    private func drawHead(in frame: GraphicsContext, turn: Turn) {
+        let head = turn.roundHead(frame)
+        let sides = turn.headSides(head)
+        let allSides = [-1.0, 1.0]
+        let bowInFront = turn.isInFront(side: Head.bowSide, depth: Head.topDepth)
+        drawEars(on: allSides.filter { !turn.isInFront(side: $0, depth: Head.topDepth) }, turn: turn, in: sides)
+        if !bowInFront {
+            drawBow(in: sides)
+        }
         Sketch.circle(at: .zero, radius: Head.radius, color: look.fur, in: head)
+        drawEars(on: allSides.filter { turn.isInFront(side: $0, depth: Head.topDepth) }, turn: turn, in: sides)
+        if let face = turn.face(on: head, radius: Head.radius) {
+            drawFace(in: face, sides: allSides)
+        }
+        if bowInFront {
+            drawBow(in: sides)
+        }
+    }
+
+    private func drawEars(on sides: [Double], turn: Turn, in head: GraphicsContext) {
         for side in sides {
             head.fill(Self.polygon(Head.ear, side: side), with: .color(look.fur))
-            if isFacingFront {
+            if turn.isFacingFront {
                 head.fill(Self.polygon(Head.innerEar, side: side), with: .color(look.nose))
             }
         }
-        if isFacingFront {
-            drawFace(in: head, sides: sides)
-        }
-        drawBow(in: head)
     }
 
     private func drawFace(in head: GraphicsContext, sides: [Double]) {

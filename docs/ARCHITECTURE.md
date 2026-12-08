@@ -172,7 +172,8 @@ Packages/AvatarKit/
   Sources/AvatarKit/
     Vocabulary/   MoveID, MoveCatalog + MoveInfo, StageCue + DanceBeat          pure
     Rig/          Limb, Pose (+ VectorArithmetic), HumanoidSkeleton, Turn        pure
-                  (how a spin looks: body keeps depth, limbs close in, far arm behind)
+                  (how a spin looks: body keeps depth, limbs close in, far arm behind;
+                  the head stays round and the face slides across it)
     Motion/       MoveAnimation (2 keyframes), MotionSet, Performer,             pure
                   StandardMotion (the moves every avatar dances for now)
     Appearance/   Skin (2 colours + ink) and the shared colours, SkinInfo,       pure data

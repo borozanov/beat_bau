@@ -16,7 +16,7 @@ struct ChildDrawing {
         drawArms(turn.arms(of: skeleton, inFront: false), in: context)
         drawLegs(in: context)
         drawBody(in: Sketch.frame(context, at: skeleton.hip, tilt: tilt))
-        drawHead(in: Sketch.frame(context, at: skeleton.head, tilt: tilt), isFacingFront: turn.isFacingFront)
+        drawHead(in: Sketch.frame(context, at: skeleton.head, tilt: tilt), turn: turn)
         drawArms(turn.arms(of: skeleton, inFront: true), in: context)
     }
 
@@ -91,6 +91,12 @@ struct ChildDrawing {
         static let radius = HumanoidSkeleton.Proportion.headRadius
         /// From behind, the hair covers the whole head and a little more.
         static let backOfHeadRadius = radius + 0.008
+        /// The face is cut off at the hair's outline as it slides round the head.
+        static let faceClipRadius = 0.125
+        /// Ears and pigtails sit behind the face: hidden behind the head from the front.
+        static let sideFeatureDepth = -0.3
+        /// The pigtails' ties sit level with the face: on top of the head from the front.
+        static let tieDepth = 0.0
         static let earOffset = CGPoint(x: 0.112, y: 0.01)
         static let earRadius = 0.027
         static let cheekOffset = CGPoint(x: 0.068, y: 0.028)
@@ -125,44 +131,63 @@ struct ChildDrawing {
         }
     }
 
-    private func drawHead(in head: GraphicsContext, isFacingFront: Bool) {
-        let sides = [-1.0, 1.0]
-        switch look.hair {
-        case .short:
-            for side in sides {
-                let ear = CGPoint(x: Head.earOffset.x * side, y: Head.earOffset.y)
-                Sketch.circle(at: ear, radius: Head.earRadius, color: look.skinTone, in: head)
+    /// The head stays round as the dancer turns; the face slides across it (I-020). Ears and
+    /// pigtails turn with it: behind the head facing the viewer, the near one in front side on.
+    private func drawHead(in frame: GraphicsContext, turn: Turn) {
+        let head = turn.roundHead(frame)
+        let allSides = [-1.0, 1.0]
+        let behind = allSides.filter { !turn.isInFront(side: $0, depth: Head.sideFeatureDepth) }
+        let inFront = allSides.filter { turn.isInFront(side: $0, depth: Head.sideFeatureDepth) }
+
+        drawSideFeatures(on: behind, turn: turn, in: head)
+        let hairRadius = turn.isFacingFront ? Head.radius : Head.backOfHeadRadius
+        Sketch.circle(at: .zero, radius: hairRadius, color: look.hairColor, in: head)
+        var clipped = head
+        clipped.clip(to: Path(ellipseIn: CGRect(
+            x: -Head.faceClipRadius, y: -Head.faceClipRadius, width: Head.faceClipRadius * 2, height: Head.faceClipRadius * 2
+        )))
+        if let face = turn.face(on: clipped, radius: Head.radius) {
+            drawFace(in: face)
+        }
+        drawSideFeatures(on: inFront, turn: turn, in: head)
+        if look.hair == .pigtails {
+            for side in allSides where turn.isInFront(side: side, depth: Head.tieDepth) {
+                let tie = CGPoint(x: Head.tieOffset.x * side * turn.headSideScale, y: Head.tieOffset.y)
+                Sketch.circle(at: tie, radius: Head.tieRadius, color: skin.secondary, in: head)
             }
-        case .pigtails:
-            for side in sides {
-                let pigtail = CGPoint(x: Head.pigtailOffset.x * side, y: Head.pigtailOffset.y)
+        }
+    }
+
+    /// Skin, hair cap, eyes and smile, cheeks: everything that turns away with the face.
+    private func drawFace(in face: GraphicsContext) {
+        Sketch.circle(at: .zero, radius: Head.radius, color: look.skinTone, in: face)
+        let hair = look.hair == .short ? Head.shortHair : Head.partedHair
+        face.fill(hair, with: .color(look.hairColor))
+        Sketch.face(ink: skin.ink, in: face)
+        for side in [-1.0, 1.0] {
+            let cheek = CGPoint(x: Head.cheekOffset.x * side, y: Head.cheekOffset.y)
+            Sketch.circle(at: cheek, radius: Head.cheekRadius, color: Head.cheekColor, in: face)
+        }
+    }
+
+    /// The ears (short hair) or the pigtails on the given sides. They move in towards the
+    /// middle as the head turns but keep their size: side on, the near one is seen whole.
+    private func drawSideFeatures(on sides: [Double], turn: Turn, in context: GraphicsContext) {
+        for side in sides {
+            let placement = side * turn.headSideScale
+            switch look.hair {
+            case .short:
+                let ear = CGPoint(x: Head.earOffset.x * placement, y: Head.earOffset.y)
+                Sketch.circle(at: ear, radius: Head.earRadius, color: look.skinTone, in: context)
+            case .pigtails:
+                let pigtail = CGPoint(x: Head.pigtailOffset.x * placement, y: Head.pigtailOffset.y)
                 Sketch.ellipse(
                     at: pigtail,
                     radiusX: Head.pigtailHalfWidth,
                     radiusY: Head.pigtailHalfHeight,
                     color: look.hairColor,
-                    in: head
+                    in: context
                 )
-            }
-        }
-
-        if isFacingFront {
-            Sketch.circle(at: .zero, radius: Head.radius, color: look.skinTone, in: head)
-            let hair = look.hair == .short ? Head.shortHair : Head.partedHair
-            head.fill(hair, with: .color(look.hairColor))
-            Sketch.face(ink: skin.ink, in: head)
-            for side in sides {
-                let cheek = CGPoint(x: Head.cheekOffset.x * side, y: Head.cheekOffset.y)
-                Sketch.circle(at: cheek, radius: Head.cheekRadius, color: Head.cheekColor, in: head)
-            }
-        } else {
-            Sketch.circle(at: .zero, radius: Head.backOfHeadRadius, color: look.hairColor, in: head)
-        }
-
-        if look.hair == .pigtails {
-            for side in sides {
-                let tie = CGPoint(x: Head.tieOffset.x * side, y: Head.tieOffset.y)
-                Sketch.circle(at: tie, radius: Head.tieRadius, color: skin.secondary, in: head)
             }
         }
     }

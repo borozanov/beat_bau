@@ -107,9 +107,10 @@ private struct BauDrawing {
 
         Sketch.stroke([skeleton.torsoBottom, skeleton.torsoTop], width: Proportion.torsoWidth, color: skin.primary, in: context)
 
-        Sketch.circle(at: skeleton.head, radius: Proportion.headRadius, color: skin.primary, in: context)
-        if turn.isFacingFront {
-            Sketch.face(ink: skin.ink, in: Sketch.frame(context, at: skeleton.head, tilt: tilt))
+        let head = turn.roundHead(Sketch.frame(context, at: skeleton.head, tilt: tilt))
+        Sketch.circle(at: .zero, radius: Proportion.headRadius, color: skin.primary, in: head)
+        if let face = turn.face(on: head, radius: Proportion.headRadius) {
+            Sketch.face(ink: skin.ink, in: face)
         }
 
         drawArms(turn.arms(of: skeleton, inFront: true), in: context)
