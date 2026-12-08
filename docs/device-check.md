@@ -24,7 +24,7 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 9  | Swap between counts; drag off train removes        |        |    |        |       |
 | 10 | Child test: drag or tap? targets big enough?       |        |    |        |       |
 | 11 | Drag near home indicator / screen edges            |        |    |        |       |
-| 12 | Rotation in studio + Jetzt du!, also while playing |        |    |        |       |
+| 12 | Rotation in studio + Jetzt du!, also while playing |        |    | ✅     | 17 Pro, 2026-12-08: portrait and landscape work. Not yet noted: rotating while playing and in Jetzt du! |
 | 13 | Kill + relaunch restores everything (incl. dancer) |        |    |        |       |
 | 14 | German ↔ English                                   |        |    |        |       |
 | 15 | Jetzt du! readable from 2–3 m in landscape         |        |    |        |       |
