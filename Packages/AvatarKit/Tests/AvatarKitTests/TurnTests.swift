@@ -1,0 +1,92 @@
+import Foundation
+import Testing
+@testable import AvatarKit
+
+/// The 2.5D turn: the body keeps its depth, the limbs close in, the far arm goes behind (I-018).
+struct TurnTests {
+    private static let tolerance = 1e-9
+
+    @Test func test_bodyScale_whenFacingTheViewer_isFullWidth() {
+        // Arrange / Act
+        let scale = Turn(spin: 0).bodyScale
+
+        // Assert
+        #expect(abs(scale - 1) < Self.tolerance)
+    }
+
+    @Test func test_bodyScale_whenSideOn_neverGetsThinnerThanMinimum() {
+        // Arrange / Act
+        let scale = Turn(spin: 90).bodyScale
+
+        // Assert
+        #expect(abs(scale - Turn.minimumBodyWidth) < Self.tolerance)
+    }
+
+    @Test func test_bodyScale_whenFacingAway_isMirrored() {
+        // Arrange / Act
+        let scale = Turn(spin: 180).bodyScale
+
+        // Assert
+        #expect(abs(scale + 1) < Self.tolerance)
+    }
+
+    @Test(arguments: [0.0, 30, 60, 90, 120, 150, 180, 270, 540])
+    func test_limbSpread_atAnyAngle_placesJointsWhereARealTurnWould(spin: Double) {
+        // Arrange
+        let turn = Turn(spin: spin)
+
+        // Act
+        let projected = turn.limbSpread * turn.bodyScale
+
+        // Assert: on screen a joint sits at x·cos(spin), whatever the body's own width.
+        #expect(abs(projected - cos(spin * .pi / 180)) < Self.tolerance)
+    }
+
+    @Test func test_isArmInFront_whenFacingTheViewer_bothArmsAreInFront() {
+        // Arrange
+        let turn = Turn(spin: 0)
+
+        // Act / Assert
+        #expect(turn.isArmInFront(side: 1) && turn.isArmInFront(side: -1))
+    }
+
+    @Test func test_isArmInFront_whenFacingAway_bothArmsAreBehind() {
+        // Arrange
+        let turn = Turn(spin: 180)
+
+        // Act / Assert
+        #expect(!turn.isArmInFront(side: 1) && !turn.isArmInFront(side: -1))
+    }
+
+    @Test func test_isArmInFront_whenSideOn_onlyTheNearArmIsInFront() {
+        // Arrange
+        let turn = Turn(spin: 90)
+
+        // Act / Assert
+        #expect(turn.isArmInFront(side: 1) && !turn.isArmInFront(side: -1))
+    }
+
+    @Test func test_arms_whenSideOn_splitsTheArmsBetweenFrontAndBack() {
+        // Arrange
+        let skeleton = HumanoidSkeleton(pose: .neutral)
+        let turn = Turn(spin: 90)
+
+        // Act
+        let front = turn.arms(of: skeleton, inFront: true)
+        let behind = turn.arms(of: skeleton, inFront: false)
+
+        // Assert
+        #expect(front == [skeleton.leftArm] && behind == [skeleton.rightArm])
+    }
+
+    @Test func test_spread_whenHalved_movesJointsHalfwayToTheMiddleAndKeepsHeights() {
+        // Arrange
+        let skeleton = HumanoidSkeleton(pose: .neutral)
+
+        // Act
+        let tip = skeleton.spread(by: 0.5).leftArm.tip
+
+        // Assert
+        #expect(abs(tip.x - skeleton.leftArm.tip.x / 2) < Self.tolerance && tip.y == skeleton.leftArm.tip.y)
+    }
+}

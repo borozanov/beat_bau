@@ -30,13 +30,15 @@ private enum StandardMoves {
         onBeat + (away - onBeat).scaled(by: offBeatReturn)
     }
 
+    /// Hand-tuned rather than `partlyBack`: halfway between "together" and wide open, the
+    /// forearm folds up along the upper arm and the hand hides at the shoulder (I-018). Open,
+    /// the hands are up and out to the sides, clear of the body.
     private static let clap: MoveAnimation = {
-        let open = Limb(upper: 70, lower: 60)
+        let open = Limb(upper: 30, lower: 110)
         let together = Limb(upper: 20, lower: 230)
-        let onBeat = Pose(leftArm: together, rightArm: together)
         return MoveAnimation(
-            offBeat: partlyBack(from: onBeat, toward: Pose(leftArm: open, rightArm: open)),
-            onBeat: onBeat,
+            offBeat: Pose(leftArm: open, rightArm: open),
+            onBeat: Pose(leftArm: together, rightArm: together),
             style: .accent
         )
     }()

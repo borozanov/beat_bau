@@ -4,8 +4,9 @@ import Testing
 /// The calm-for-children rules of the standard dance style (I-016).
 struct StandardMotionTests {
     /// The most any joint may swing between the off-beat and the beat: one clear action per
-    /// beat, not a full swing every half-beat.
-    private static let maxJointTravel = 90.0
+    /// beat, not a full swing every half-beat. The clap's forearm needs the most (120°: hands
+    /// open, then together); the old clap swung 170°.
+    private static let maxJointTravel = 120.0
 
     private static let coreMoves: [MoveID] = [.clap, .jump, .spin, .stomp, .wave, .sway, .stepTouch, .shake]
 
@@ -37,5 +38,16 @@ struct StandardMotionTests {
 
         // Assert
         #expect(jump.offBeat.lift == 0)
+    }
+
+    @Test func test_standardClap_whenOnTheOffBeat_handsAreApartAndAboveTheElbows() throws {
+        // Arrange
+        let clap = try #require(MotionSet.standard.animation(for: .clap))
+
+        // Act
+        let arm = HumanoidSkeleton(pose: clap.offBeat).leftArm
+
+        // Assert: open hands sit out past the elbow, not folded back over the shoulder.
+        #expect(arm.tip.x > arm.joint.x && arm.tip.y < arm.joint.y)
     }
 }

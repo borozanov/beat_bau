@@ -171,7 +171,8 @@ Packages/AvatarKit/
   Package.swift   iOS 17 (+ macOS 14 so `swift test` runs fast on the Mac), no dependencies
   Sources/AvatarKit/
     Vocabulary/   MoveID, MoveCatalog + MoveInfo, StageCue + DanceBeat          pure
-    Rig/          Limb, Pose (+ VectorArithmetic), HumanoidSkeleton              pure
+    Rig/          Limb, Pose (+ VectorArithmetic), HumanoidSkeleton, Turn        pure
+                  (how a spin looks: body keeps depth, limbs close in, far arm behind)
     Motion/       MoveAnimation (2 keyframes), MotionSet, Performer,             pure
                   StandardMotion (the moves every avatar dances for now)
     Appearance/   Skin (2 colours + ink) and the shared colours, SkinInfo,       pure data
@@ -180,7 +181,7 @@ Packages/AvatarKit/
     Avatars/      AvatarID/SkinID, AvatarDefinition + AvatarCatalog, Bau,        pure data
                   Children (the boy and the girl), Dog, Cat
     Rendering/    AvatarView + AvatarPortrait (public), CharacterFigure          SwiftUI
-                  (Canvas, places the figure, sway and spin), FigureLayout (pure
+                  (Canvas, places the figure, sway and the turn), FigureLayout (pure
                   framing: full body or portrait), Sketch (shared shapes, face),
                   Garment (the T-shirt the boy and the dog share, the dress the
                   girl and the cat share), Bau's drawing, ChildDrawing,

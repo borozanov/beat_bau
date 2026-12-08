@@ -12,11 +12,12 @@ struct ChildDrawing {
     let look: ChildLook
     let skin: Skin
 
-    func draw(in context: GraphicsContext, isFacingFront: Bool) {
+    func draw(in context: GraphicsContext, turn: Turn) {
+        drawArms(turn.arms(of: skeleton, inFront: false), in: context)
         drawLegs(in: context)
         drawBody(in: Sketch.frame(context, at: skeleton.hip, tilt: tilt))
-        drawHead(in: Sketch.frame(context, at: skeleton.head, tilt: tilt), isFacingFront: isFacingFront)
-        drawArms(in: context)
+        drawHead(in: Sketch.frame(context, at: skeleton.head, tilt: tilt), isFacingFront: turn.isFacingFront)
+        drawArms(turn.arms(of: skeleton, inFront: true), in: context)
     }
 
     // MARK: - Limbs
@@ -51,12 +52,15 @@ struct ChildDrawing {
         }
     }
 
-    private func drawArms(in context: GraphicsContext) {
+    /// Upper arm and sleeve first, then forearm and hand, so a hand in front of the shoulder
+    /// stays visible.
+    private func drawArms(_ arms: [HumanoidSkeleton.LimbPoints], in context: GraphicsContext) {
         let sleeveWidth = look.clothes == .dress ? Garment.puffedSleeveWidth : Garment.sleeveWidth
-        for arm in [skeleton.leftArm, skeleton.rightArm] {
-            Sketch.limb(arm, width: Limbs.armWidth, color: look.skinTone, in: context)
-            Sketch.circle(at: arm.tip, radius: Limbs.handRadius, color: look.skinTone, in: context)
+        for arm in arms {
+            Sketch.stroke([arm.root, arm.joint], width: Limbs.armWidth, color: look.skinTone, in: context)
             Garment.sleeve(on: arm, width: sleeveWidth, color: skin.primary, in: context)
+            Sketch.stroke([arm.joint, arm.tip], width: Limbs.armWidth, color: look.skinTone, in: context)
+            Sketch.circle(at: arm.tip, radius: Limbs.handRadius, color: look.skinTone, in: context)
         }
     }
 

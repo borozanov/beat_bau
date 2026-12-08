@@ -82,6 +82,33 @@ struct HumanoidSkeleton: Equatable {
         )
     }
 
+    private init(
+        leftArm: LimbPoints, rightArm: LimbPoints, leftLeg: LimbPoints, rightLeg: LimbPoints,
+        hip: CGPoint, torsoBottom: CGPoint, torsoTop: CGPoint, head: CGPoint
+    ) {
+        self.leftArm = leftArm
+        self.rightArm = rightArm
+        self.leftLeg = leftLeg
+        self.rightLeg = rightLeg
+        self.hip = hip
+        self.torsoBottom = torsoBottom
+        self.torsoTop = torsoTop
+        self.head = head
+    }
+
+    /// The same skeleton with every joint's distance from the vertical middle line multiplied by
+    /// `spread`: what a turn about the vertical axis does to it, seen from the front (see `Turn`).
+    func spread(by spread: Double) -> HumanoidSkeleton {
+        func move(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x * spread, y: point.y) }
+        func move(_ limb: LimbPoints) -> LimbPoints {
+            LimbPoints(root: move(limb.root), joint: move(limb.joint), tip: move(limb.tip))
+        }
+        return HumanoidSkeleton(
+            leftArm: move(leftArm), rightArm: move(rightArm), leftLeg: move(leftLeg), rightLeg: move(rightLeg),
+            hip: move(hip), torsoBottom: move(torsoBottom), torsoTop: move(torsoTop), head: move(head)
+        )
+    }
+
     private static func limb(_ limb: Limb, side: Double, root: CGPoint, segment: Double, tilt: Double) -> LimbPoints {
         let upperAngle = limb.upper * .pi / 180
         let lowerAngle = (limb.upper + limb.lower) * .pi / 180

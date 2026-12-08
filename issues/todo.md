@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-08 (I-016 and I-017 added; I-015 added; before that I-014 records its code fix `982018a`; note on paths moved by #8)
+> Last updated: 2026-12-08 (I-018 added; I-016 and I-017 added; I-015 added; before that I-014 records its code fix `982018a`; note on paths moved by #8)
 
 ## Overview
 
@@ -150,6 +150,13 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Seen as:** `Capture of non-Sendable type 'Self.Type' in an isolated closure [#SendableMetatypes]`.
 - **Cause:** both were generic `extension View` helpers; their `keyframeAnimator` closures captured the generic view type.
 - **Fix:** each is now a concrete private `ViewModifier`; the extension methods only apply it, so call sites and behaviour are unchanged.
+
+### I-018 · low · done — Clapping hands vanish behind the sleeves; the spin looks like a flat card
+- **Status (done, the commit is recorded here after the merge):** on `bugfix/i018_clap_hands_and_spin_depth`, stacked on `bugfix/i016_dance_timing_and_spin` (the clap bug comes from I-016's calmer off-beat). Unit-tested; checked in renders of all five dancers on the Mac and on the phone.
+- **Where:** `Packages/AvatarKit/Sources/AvatarKit/Motion/StandardMotion.swift` (`clap`), `Rendering/ChildDrawing.swift`, `DogDrawing.swift`, `CatDrawing.swift` (sleeve drawn over the hand), `Rendering/CharacterFigure.swift` (spin).
+- **Seen as:** on the iPhone 18 Pro (recording 2026-12-08), the girl's hands disappear on every off-beat of the clap; the spin squashes the whole dancer to a sliver and flips it.
+- **Cause:** the off-beat clap pose (45% back towards "open") folds the forearm up along the upper arm, and each arm's sleeve is drawn last, over its own hand. The spin scales the whole picture by cos(spin), down to 8% wide.
+- **Fix:** a clap "open" pose with the hands apart and clear of the sleeves; the sleeve is drawn before the forearm and hand. The spin turns the skeleton instead of the picture: the body keeps at least 65% of its width (it has depth), the limbs close in towards the middle, and the far arm is drawn behind the body (`Turn`).
 
 ## Alpha
 

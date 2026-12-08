@@ -13,8 +13,10 @@ struct DogDrawing {
     let look: DogLook
     let skin: Skin
 
-    func draw(in context: GraphicsContext, isFacingFront: Bool) {
+    func draw(in context: GraphicsContext, turn: Turn) {
+        let isFacingFront = turn.isFacingFront
         let body = Sketch.frame(context, at: skeleton.hip, tilt: tilt)
+        drawArms(turn.arms(of: skeleton, inFront: false), in: context)
         if isFacingFront {
             drawTail(in: body)
         }
@@ -24,7 +26,7 @@ struct DogDrawing {
             drawTail(in: body)
         }
         drawHead(in: Sketch.frame(context, at: skeleton.head, tilt: tilt), isFacingFront: isFacingFront)
-        drawArms(in: context)
+        drawArms(turn.arms(of: skeleton, inFront: true), in: context)
     }
 
     // MARK: - Limbs
@@ -52,11 +54,14 @@ struct DogDrawing {
         }
     }
 
-    private func drawArms(in context: GraphicsContext) {
-        for arm in [skeleton.leftArm, skeleton.rightArm] {
-            Sketch.limb(arm, width: Limbs.armWidth, color: look.fur, in: context)
-            Sketch.circle(at: arm.tip, radius: Limbs.pawRadius, color: look.muzzle, in: context)
+    /// Upper arm and sleeve first, then forearm and paw, so a paw in front of the shoulder
+    /// stays visible.
+    private func drawArms(_ arms: [HumanoidSkeleton.LimbPoints], in context: GraphicsContext) {
+        for arm in arms {
+            Sketch.stroke([arm.root, arm.joint], width: Limbs.armWidth, color: look.fur, in: context)
             Garment.sleeve(on: arm, width: Garment.sleeveWidth, color: skin.primary, in: context)
+            Sketch.stroke([arm.joint, arm.tip], width: Limbs.armWidth, color: look.fur, in: context)
+            Sketch.circle(at: arm.tip, radius: Limbs.pawRadius, color: look.muzzle, in: context)
         }
     }
 
