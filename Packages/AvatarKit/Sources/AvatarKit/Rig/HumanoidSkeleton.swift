@@ -35,6 +35,8 @@ struct HumanoidSkeleton: Equatable {
     let rightArm: LimbPoints
     let leftLeg: LimbPoints
     let rightLeg: LimbPoints
+    /// Where the legs meet the body. The upper body leans (tilts) around this point.
+    let hip: CGPoint
     let torsoBottom: CGPoint
     let torsoTop: CGPoint
     let head: CGPoint
@@ -57,6 +59,7 @@ struct HumanoidSkeleton: Equatable {
         )
         let lowestFoot = max(leftLegLocal.tip.y, rightLegLocal.tip.y)
         let hip = CGPoint(x: 0, y: -lowestFoot - Proportion.footRadius - pose.lift)
+        self.hip = hip
 
         func upperBody(_ local: CGPoint) -> CGPoint {
             Self.rotate(local, by: tilt).offset(by: hip)

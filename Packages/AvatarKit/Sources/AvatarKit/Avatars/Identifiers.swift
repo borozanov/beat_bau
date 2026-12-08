@@ -9,8 +9,10 @@ public struct AvatarID: RawRepresentable, Hashable, Sendable, Codable {
         self.rawValue = rawValue
     }
 
-    /// The avatar every child owns from the first launch.
+    /// The starter avatar every child owns from the first launch.
     public static let bau = AvatarID(rawValue: "bau")
+    public static let boy = AvatarID(rawValue: "boy")
+    public static let girl = AvatarID(rawValue: "girl")
 
     public init(from decoder: any Decoder) throws {
         rawValue = try decoder.singleValueContainer().decode(String.self)

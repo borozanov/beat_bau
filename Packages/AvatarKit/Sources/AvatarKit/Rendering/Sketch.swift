@@ -1,0 +1,81 @@
+import SwiftUI
+
+/// Drawing helpers shared by every figure. Coordinates are figure units; y points down.
+enum Sketch {
+    private enum Face {
+        static let eyeOffset = CGPoint(x: 0.042, y: -0.012)
+        static let eyeRadius = 0.028
+        static let pupilRadius = 0.014
+        static let smileHalfWidth = 0.045
+        static let smileTop = 0.035
+        static let smileDepth = 0.085
+        static let smileWidth = 0.014
+    }
+
+    /// A context whose origin is `origin`, turned with the body's lean (`tilt`, in degrees),
+    /// the same way the skeleton turns the upper body. Draw a head or torso in it as if upright.
+    static func frame(_ context: GraphicsContext, at origin: CGPoint, tilt: Double) -> GraphicsContext {
+        var frame = context
+        frame.translateBy(x: origin.x, y: origin.y)
+        frame.rotate(by: .degrees(tilt))
+        return frame
+    }
+
+    /// A line through `points` with round ends and joins.
+    static func stroke(_ points: [CGPoint], width: Double, color: Color, in context: GraphicsContext) {
+        guard let first = points.first else { return }
+        var path = Path()
+        path.move(to: first)
+        for point in points.dropFirst() {
+            path.addLine(to: point)
+        }
+        context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+    }
+
+    /// Both segments of an arm or a leg.
+    static func limb(_ limb: HumanoidSkeleton.LimbPoints, width: Double, color: Color, in context: GraphicsContext) {
+        stroke([limb.root, limb.joint, limb.tip], width: width, color: color, in: context)
+    }
+
+    static func circle(at center: CGPoint, radius: Double, color: Color, in context: GraphicsContext) {
+        ellipse(at: center, radiusX: radius, radiusY: radius, color: color, in: context)
+    }
+
+    static func ellipse(at center: CGPoint, radiusX: Double, radiusY: Double, color: Color, in context: GraphicsContext) {
+        let rect = CGRect(x: center.x - radiusX, y: center.y - radiusY, width: radiusX * 2, height: radiusY * 2)
+        context.fill(Path(ellipseIn: rect), with: .color(color))
+    }
+
+    /// The point `fraction` of the way from `start` to `end`.
+    static func point(_ fraction: Double, from start: CGPoint, to end: CGPoint) -> CGPoint {
+        CGPoint(x: start.x + (end.x - start.x) * fraction, y: start.y + (end.y - start.y) * fraction)
+    }
+
+    /// Points on a circle from one angle to another, in degrees. Angles grow clockwise on the
+    /// screen, starting from the right, so 270 is the top.
+    static func arc(center: CGPoint, radius: Double, from start: Double, to end: Double) -> [CGPoint] {
+        let stepDegrees = 6.0
+        let steps = max(Int((abs(end - start) / stepDegrees).rounded(.up)), 1)
+        return (0...steps).map { step in
+            let angle = (start + (end - start) * Double(step) / Double(steps)) * .pi / 180
+            return CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
+        }
+    }
+
+    /// Eyes and a smile, in a context centred on the head (see `frame(_:at:tilt:)`).
+    static func face(ink: Color, in head: GraphicsContext) {
+        for side in [-1.0, 1.0] {
+            let eye = CGPoint(x: Face.eyeOffset.x * side, y: Face.eyeOffset.y)
+            circle(at: eye, radius: Face.eyeRadius, color: .white, in: head)
+            circle(at: eye, radius: Face.pupilRadius, color: ink, in: head)
+        }
+
+        var smile = Path()
+        smile.move(to: CGPoint(x: -Face.smileHalfWidth, y: Face.smileTop))
+        smile.addQuadCurve(
+            to: CGPoint(x: Face.smileHalfWidth, y: Face.smileTop),
+            control: CGPoint(x: 0, y: Face.smileDepth)
+        )
+        head.stroke(smile, with: .color(ink), style: StrokeStyle(lineWidth: Face.smileWidth, lineCap: .round))
+    }
+}

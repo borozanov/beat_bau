@@ -1,8 +1,12 @@
 import Foundation
 
-/// Everything that makes one avatar: who it is, how it dances and how it can be painted.
+/// Everything that makes one avatar: who it is, what it looks like, how it dances and how it
+/// can be painted.
 struct AvatarDefinition: Sendable {
     let id: AvatarID
+    /// The avatar's name, for VoiceOver.
+    let label: LocalizedStringResource
+    let figure: Figure
     let motion: MotionSet
     /// The skin used when none is chosen, or the chosen one doesn't exist. Always first in a picker.
     let defaultSkin: Skin
@@ -19,7 +23,8 @@ struct AvatarDefinition: Sendable {
     var info: AvatarInfo {
         AvatarInfo(
             id: id,
-            skins: skins.map { SkinInfo(id: $0.id, label: $0.label, swatch: $0.body) },
+            label: label,
+            skins: skins.map { SkinInfo(id: $0.id, label: $0.label, swatch: $0.primary) },
             defaultSkin: defaultSkin.id
         )
     }
@@ -27,7 +32,13 @@ struct AvatarDefinition: Sendable {
 
 /// All avatars that ship with the app. Owning one is app state; this only says what exists.
 public enum AvatarCatalog {
-    static let definitions: [AvatarDefinition] = [.bau]
+    /// In picker order, the starter avatar first.
+    static let definitions: [AvatarDefinition] = [.bau, .boy, .girl]
+
+    /// Every avatar that ships with the app, in picker order, the starter avatar first.
+    public static var all: [AvatarInfo] {
+        definitions.map(\.info)
+    }
 
     /// The avatar, or `nil` if this app version doesn't know it.
     public static func info(for id: AvatarID) -> AvatarInfo? {
