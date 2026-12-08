@@ -17,18 +17,21 @@ public final class CardDragState {
     }
 
     /// A tapped tray card on its way to the count it was added to. Purely visual: the routine
-    /// already has the card; the slot hides it until the flight lands.
+    /// already has the card; the slot hides it until the flight lands. It starts exactly over
+    /// the tapped tray card and ends exactly where the slot shows its card, so there is no jump
+    /// when it takes off or lands (I-021).
     public struct Flight: Equatable, Identifiable {
         public let id: Int
         public let move: MoveID
         public let slot: Int
-        public let start: CGPoint
-        public let destination: CGPoint
+        public let start: CGRect
+        public let destination: CGRect
     }
 
     public private(set) var session: Session?
     public private(set) var flight: Flight?
     @ObservationIgnored private var slotFrames: [Int: CGRect] = [:]
+    @ObservationIgnored private var trayCardFrames: [MoveID: CGRect] = [:]
     @ObservationIgnored private var flightsStarted = 0
 
     public init() {}
@@ -41,6 +44,10 @@ public final class CardDragState {
 
     public func setFrame(_ frame: CGRect, forSlot index: Int) {
         slotFrames[index] = frame
+    }
+
+    public func setFrame(_ frame: CGRect, forTrayCard move: MoveID) {
+        trayCardFrames[move] = frame
     }
 
     public func update(move: MoveID, origin: DragOrigin, location: CGPoint) {
@@ -60,19 +67,20 @@ public final class CardDragState {
         session = nil
     }
 
-    /// Starts a card flying from `start` to the centre of a slot. Returns `nil`, and nothing
-    /// flies, when the slot's place on screen isn't known yet. A new flight replaces one still
-    /// in the air; that card simply shows in its slot.
+    /// Starts the tapped tray card flying to a slot. It lands on the slot's frame shrunk by
+    /// `cardInset` on every side, where the slot draws its card. Returns `nil`, and nothing
+    /// flies, when the tray card's or the slot's place on screen isn't known yet. A new flight
+    /// replaces one still in the air; that card simply shows in its slot.
     @discardableResult
-    public func startFlight(move: MoveID, from start: CGPoint, toSlot slot: Int) -> Flight? {
-        guard let frame = slotFrames[slot] else { return nil }
+    public func startFlight(move: MoveID, toSlot slot: Int, cardInset: CGFloat) -> Flight? {
+        guard let start = trayCardFrames[move], let slotFrame = slotFrames[slot] else { return nil }
         flightsStarted += 1
         let flight = Flight(
             id: flightsStarted,
             move: move,
             slot: slot,
             start: start,
-            destination: CGPoint(x: frame.midX, y: frame.midY)
+            destination: slotFrame.insetBy(dx: cardInset, dy: cardInset)
         )
         self.flight = flight
         return flight

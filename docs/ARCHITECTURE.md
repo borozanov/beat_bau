@@ -420,9 +420,9 @@ Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
 - A rejected change leaves state untouched and is logged.
 - **Tap fills, drag places (F8).** Tapping a tray card adds it to the first empty count
   (`Routine.firstEmptySlot`, so a gap left by a removed card fills first). There is no picked
-  card and no mode to remember. A copy of the card flies from the finger to its count
-  (`CardDragState.startFlight`; the slot holds its card back until the flight lands), and the
-  phone ticks. A full train changes nothing: the store counts the tap (`fullTrainTaps`), the
+  card and no mode to remember. A copy of the card glides from the tapped card to its count,
+  frame to frame, ending exactly where the slot draws the card (`CardDragState.startFlight`;
+  the slot holds its card back until the flight lands, I-021), and the phone ticks. A full train changes nothing: the store counts the tap (`fullTrainTaps`), the
   train shakes and the phone gives a soft bump. With Reduce Motion on there is no flight and no
   shake. Tapping a filled count takes its card off. Dragging is unchanged: put a card on any
   count, swap two cards, drag a card off the train to remove it.

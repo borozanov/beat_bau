@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-09 (I-015 to I-020 record their fix commits, merged in #14 and #15)
+> Last updated: 2026-12-09 (I-021: the tap-to-fill flight, fixed on `bugfix/i021_smoother_tap_flight`)
 
 ## Overview
 
@@ -37,6 +37,7 @@
 | I-013 | medium | done | Audio | Unplugging headphones moves the music to the loudspeaker; an audio reset leaves the app silent | Phase 1 C |
 | I-014 | medium | in progress | Audio | The audio session is activated on the main thread (device warning; can freeze the UI and delay the first play) | Device run, 2026-12-07 |
 | I-015 | low | done | Studio | The train's counts and the tray's cards look the same, so a child can't tell where cards go from cards to take | Device run, 2026-12-08 |
+| I-021 | low | done | Studio | The tap-to-fill flight jumps on take-off and pops on landing, and feels slow | User feedback, 2026-12-09 |
 
 ---
 
@@ -178,3 +179,9 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Seen as:** on the iPhone 17 Pro, a filled count and a tray card are the same coloured rounded card with the same emoji; only a faint white panel sits behind the train. A child can't tell "cards I can take" from "places where cards go".
 - **Fix (proposed 2026-12-08, from research on ScratchJr and kids' UX):** make the two areas look like different things instead of adding a divider line. The train becomes wagons with wheels on a track (a card sits flat inside its wagon; an empty wagon has a dashed outline and a faint count number). The tray becomes a warm toy shelf whose cards are raised with a soft shadow. Views and theme only; no store change.
 
+### I-021 · low · done — The tap-to-fill flight jumps on take-off and pops on landing
+- **Status (done, on `bugfix/i021_smoother_tap_flight`; the commit is recorded once merged):** unit-tested in `CardDragStateTests`; checked frame by frame in a simulator recording on the iPhone 18 Pro.
+- **Where:** `BeatBau/Views/StudioView.swift` (`FlyingCard`), `BeatBau/Views/MoveTrayView.swift`, `Packages/BeatBauCore/Sources/BeatBauCore/Studio/CardDragState.swift`.
+- **Seen as:** a tapped card snaps to the finger, flies for 0.3 s, then changes size when the card in the wagon takes over.
+- **Cause:** the flying copy started centred on the finger, not over the tapped card, and was a fixed 92 pt square shrunk to 80%, which never matched the card in the wagon.
+- **Fix:** a flight goes frame to frame: it starts on the tapped tray card's frame and ends on the slot's frame inset by the wagon's card inset, exactly where the slot draws the card, so the handover is seamless. `.smooth(duration: 0.24)` (no overshoot) instead of `.snappy(duration: 0.3)`; the label fades on the way, since cards ride in the train without one.
