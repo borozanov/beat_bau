@@ -25,6 +25,101 @@ struct RoutineTests {
         }
     }
 
+    // MARK: - Adding to the first empty count (F8)
+
+    @Test func test_firstEmptySlot_whenNew_isFirstCount() {
+        // Arrange
+        let routine = Routine()
+
+        // Act
+        let slot = routine.firstEmptySlot
+
+        // Assert
+        #expect(slot == 0)
+    }
+
+    @Test func test_firstEmptySlot_whenGapInTheMiddle_isTheGap() throws {
+        // Arrange
+        var routine = Routine()
+        for index in 0..<4 {
+            try routine.place(.clap, at: index)
+        }
+        try routine.clear(at: 2)
+
+        // Act
+        let slot = routine.firstEmptySlot
+
+        // Assert
+        #expect(slot == 2)
+    }
+
+    @Test func test_firstEmptySlot_whenFull_isNil() throws {
+        // Arrange
+        let routine = try Self.fullRoutine()
+
+        // Act
+        let slot = routine.firstEmptySlot
+
+        // Assert
+        #expect(slot == nil)
+    }
+
+    @Test func test_add_whenCountsAreFree_placesMoveOnFirstEmptyCount() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.clap, at: 0)
+
+        // Act
+        try routine.add(.jump)
+
+        // Assert
+        #expect(routine.move(at: 1) == .jump)
+    }
+
+    @Test func test_add_whenCountsAreFree_returnsCountItPlacedOn() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.clap, at: 0)
+
+        // Act
+        let slot = try routine.add(.jump)
+
+        // Assert
+        #expect(slot == 1)
+    }
+
+    @Test func test_add_whenFull_throws() throws {
+        // Arrange
+        var routine = try Self.fullRoutine()
+
+        // Act / Assert
+        #expect(throws: RoutineError.full) {
+            try routine.add(.jump)
+        }
+    }
+
+    @Test func test_add_whenFull_leavesRoutineUnchanged() throws {
+        // Arrange
+        var routine = try Self.fullRoutine()
+        let before = routine
+
+        // Act
+        _ = try? routine.add(.jump)
+
+        // Assert
+        #expect(routine == before)
+    }
+
+    private static func fullRoutine() throws -> Routine {
+        var routine = Routine()
+        for index in 0..<Routine.slotCount {
+            try routine.place(.clap, at: index)
+        }
+        return routine
+    }
+
+    // MARK: - Clearing
+
     @Test func test_clear_whenSlotIsOccupied_emptiesSlot() throws {
         // Arrange
         var routine = Routine()

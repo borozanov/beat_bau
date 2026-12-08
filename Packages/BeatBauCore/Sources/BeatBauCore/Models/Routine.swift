@@ -3,6 +3,8 @@ import Foundation
 
 public enum RoutineError: Error, Equatable {
     case slotOutOfRange(Int)
+    /// Every count already has a card, so there is no room to add one.
+    case full
 }
 
 /// How many times the full 8-count is danced.
@@ -71,6 +73,23 @@ public struct Routine: Equatable, Codable, Sendable {
     public mutating func place(_ move: MoveID, at index: Int) throws {
         try validate(index)
         slots[index] = move
+    }
+
+    /// The lowest count without a card, or `nil` when every count has one. A gap left by a
+    /// removed card is filled before the counts after it.
+    public var firstEmptySlot: Int? {
+        slots.firstIndex { $0 == nil }
+    }
+
+    /// Puts a move on the first empty count and returns that count. Throws `RoutineError.full`
+    /// and leaves the routine as it was when every count already has a card.
+    @discardableResult
+    public mutating func add(_ move: MoveID) throws -> Int {
+        guard let index = firstEmptySlot else {
+            throw RoutineError.full
+        }
+        slots[index] = move
+        return index
     }
 
     public mutating func clear(at index: Int) throws {
