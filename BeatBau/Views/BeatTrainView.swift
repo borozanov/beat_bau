@@ -101,7 +101,18 @@ private extension View {
     /// A short side-to-side shake when a tapped card finds no free count. Nothing moves with
     /// Reduce Motion on; the soft haptic still says "no room".
     func fullTrainShake(trigger: Int, reduceMotion: Bool) -> some View {
-        keyframeAnimator(initialValue: CGFloat.zero, trigger: trigger) { content, offset in
+        modifier(FullTrainShakeModifier(trigger: trigger, reduceMotion: reduceMotion))
+    }
+}
+
+/// A concrete modifier rather than a generic `View` extension, so the keyframe closures don't
+/// capture the generic view type (Swift 6 `SendableMetatypes` warning).
+private struct FullTrainShakeModifier: ViewModifier {
+    let trigger: Int
+    let reduceMotion: Bool
+
+    func body(content: Content) -> some View {
+        content.keyframeAnimator(initialValue: CGFloat.zero, trigger: trigger) { [reduceMotion] content, offset in
             content.offset(x: reduceMotion ? 0 : offset)
         } keyframes: { _ in
             KeyframeTrack {

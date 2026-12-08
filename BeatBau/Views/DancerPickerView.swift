@@ -220,15 +220,28 @@ private struct PickedBounceValues {
 
 private extension View {
     func pickedBounce(isPicked: Bool, style: PickedBounceStyle, reduceMotion: Bool) -> some View {
+        modifier(PickedBounceModifier(isPicked: isPicked, style: style, reduceMotion: reduceMotion))
+    }
+}
+
+/// A concrete modifier rather than a generic `View` extension, so the keyframe closures don't
+/// capture the generic view type (Swift 6 `SendableMetatypes` warning).
+private struct PickedBounceModifier: ViewModifier {
+    let isPicked: Bool
+    let style: PickedBounceStyle
+    let reduceMotion: Bool
+
+    func body(content: Content) -> some View {
         let scale = style.scale
-        return keyframeAnimator(initialValue: PickedBounceValues(), trigger: isPicked) { content, values in
-            let isMoving = isPicked && !reduceMotion
+        let lift = style.lift
+        let isMoving = isPicked && !reduceMotion
+        return content.keyframeAnimator(initialValue: PickedBounceValues(), trigger: isPicked) { content, values in
             content
                 .scaleEffect(isMoving ? values.scale : 1, anchor: .bottom)
                 .offset(y: isMoving ? values.lift : 0)
         } keyframes: { _ in
             KeyframeTrack(\.lift) {
-                SpringKeyframe(style.lift, duration: 0.16, spring: .snappy)
+                SpringKeyframe(lift, duration: 0.16, spring: .snappy)
                 SpringKeyframe(0, duration: 0.3, spring: .bouncy)
             }
             KeyframeTrack(\.scale) {
