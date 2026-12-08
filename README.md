@@ -68,7 +68,7 @@ each step with its time.
 ## How to use it
 
 - **Build:** drag a card from the tray onto a count. Or tap a card (it gets a purple
-  frame) and then tap as many counts as you like.
+  frame and the phone ticks) and then tap as many counts as you like.
 - **Rearrange:** drag a card from one count to another; two cards swap places.
 - **Remove:** tap a filled count, or drag its card off the train.
 - **Clear all:** the bin next to play takes every card off the train. It then turns into an

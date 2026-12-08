@@ -23,5 +23,8 @@ struct MoveTrayView: View {
                 .accessibilityAddTraits(store.selectedMove == move.id ? [.isButton, .isSelected] : .isButton)
                 .accessibilityIdentifier("card-\(move.id.rawValue)")
         }
+        // The same light tick as picking a dancer or a colour: when a card is picked up with a
+        // tap, or another one is picked instead. Putting a card back down stays quiet.
+        .sensoryFeedback(.selection, trigger: store.selectedMove) { _, picked in picked != nil }
     }
 }

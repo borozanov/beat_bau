@@ -300,7 +300,8 @@ the current choice. Cards are a fixed size (smaller where the height is compact,
 landscape). The rows are plain `HStack`s, not lazy ones, so every item stays reachable for
 VoiceOver and the UI tests. Colour swatches are 72 pt, above the 60 pt minimum, because young
 children aim less precisely. A pick is fun to make: the dancer's card hops and lands with a
-squash, a colour pops, and the phone gives a light selection haptic. These are SwiftUI keyframe
+squash, a colour pops, and the phone gives a light selection haptic. The tray gives the same
+haptic when a move card is picked with a tap (not when it is put back). These are SwiftUI keyframe
 animations triggered by the selection, not timed by a clock; nothing here follows the music, so
 the one-clock rule (§7) is untouched. With Reduce Motion on, nothing moves; the selection frame
 still shows the choice. A pick sound is not built (it would need a second player node in the
@@ -550,3 +551,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | Six shared colours: `leaf`, `grape` and `pebble` (green, purple, grey) join `sunny`, `berry`, `ocean`, in that order, for every avatar | 🟢 Built (F6) |
 | 2026-12-08 | The dancer picker scrolls sideways (avatars and colours) instead of shrinking cards, so the catalog can grow | 🟢 Built (F6) |
 | 2026-12-08 | Picker feedback: 72 pt swatches; a hop, a pop and a selection haptic on pick, off with Reduce Motion; no sound for now | 🟢 Built (F6) |
+| 2026-12-08 | The same selection haptic when a move card is picked in the tray (liked on the 17 Pro) | 🟢 Built (F6) |
