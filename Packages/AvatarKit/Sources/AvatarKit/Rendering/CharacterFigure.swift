@@ -59,6 +59,9 @@ private struct FigureRenderer: Sendable {
         case let .dog(look):
             DogDrawing(skeleton: skeleton, tilt: pose.tilt, look: look, skin: skin)
                 .draw(in: context, isFacingFront: isFacingFront)
+        case let .cat(look):
+            CatDrawing(skeleton: skeleton, tilt: pose.tilt, look: look, skin: skin)
+                .draw(in: context, isFacingFront: isFacingFront)
         }
     }
 

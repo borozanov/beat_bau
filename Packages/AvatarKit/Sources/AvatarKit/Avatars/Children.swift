@@ -16,7 +16,13 @@ extension AvatarDefinition {
         )),
         motion: .standard,
         defaultSkin: Skin.sunny.with(secondary: Shorts.denim),
-        otherSkins: [Skin.berry.with(secondary: Shorts.denim), Skin.ocean.with(secondary: Shorts.navy)]
+        otherSkins: [
+            Skin.berry.with(secondary: Shorts.denim),
+            Skin.ocean.with(secondary: Shorts.navy),
+            Skin.leaf.with(secondary: Shorts.denim),
+            Skin.grape.with(secondary: Shorts.denim),
+            Skin.pebble.with(secondary: Shorts.denim),
+        ]
     )
 
     static let girl = AvatarDefinition(
@@ -31,7 +37,7 @@ extension AvatarDefinition {
         )),
         motion: .standard,
         defaultSkin: .sunny,
-        otherSkins: [.berry, .ocean]
+        otherSkins: Skin.sharedOthers
     )
 }
 

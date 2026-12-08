@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The dog, standing up to dance on the shared humanoid skeleton, so it dances every move.
 /// Its fur stays as it is; the colours the child picks are its T-shirt and neckerchief, the same
-/// three as everyone's in the same order, so the colour stays when the child switches dancer.
+/// colours as everyone's in the same order, so the colour stays when the child switches dancer.
 extension AvatarDefinition {
     static let dog = AvatarDefinition(
         id: .dog,
@@ -14,6 +14,6 @@ extension AvatarDefinition {
         )),
         motion: .standard,
         defaultSkin: .sunny,
-        otherSkins: [.berry, .ocean]
+        otherSkins: Skin.sharedOthers
     )
 }

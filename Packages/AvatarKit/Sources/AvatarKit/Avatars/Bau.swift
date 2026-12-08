@@ -9,6 +9,6 @@ extension AvatarDefinition {
         figure: .bau,
         motion: .standard,
         defaultSkin: .sunny,
-        otherSkins: [.berry, .ocean]
+        otherSkins: Skin.sharedOthers
     )
 }

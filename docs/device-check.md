@@ -24,11 +24,11 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 9  | Swap between counts; drag off train removes        |        |    |        |       |
 | 10 | Child test: drag or tap? targets big enough?       |        |    |        |       |
 | 11 | Drag near home indicator / screen edges            |        |    |        |       |
-| 12 | Rotation in studio + Jetzt du!, also while playing |        |    |        |       |
+| 12 | Rotation in studio + Jetzt du!, also while playing |        |    | ✅     | 17 Pro, 2026-12-08: portrait and landscape work. Not yet noted: rotating while playing and in Jetzt du! |
 | 13 | Kill + relaunch restores everything (incl. dancer) |        |    |        |       |
 | 14 | German ↔ English                                   |        |    |        |       |
 | 15 | Jetzt du! readable from 2–3 m in landscape         |        |    |        |       |
-| 16 | Switch dancer + colour while playing; picker faces big enough |  |  |   |       |
+| 16 | Switch dancer + colour while playing; picker faces big enough; the hop, the pop and the haptic feel fun, not slow |  |  | ✅ | 17 Pro, 2026-12-08: the cat, the six colours and the scrolling picker work. Not yet noted: switching while a routine plays; the hop, pop and haptic (added after this check) |
 | 17 | Clear all, then the arrow brings every card back; understood without help? |  |  |  |       |
 
 ## Offsets measured (step 4)

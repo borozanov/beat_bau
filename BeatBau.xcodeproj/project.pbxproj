@@ -575,13 +575,13 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		923C6F935B5941F38D13BD2E /* AvatarKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = AvatarKit;
-		};
 		55998AF3D72C4E949FF4205C /* BeatBauCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = BeatBauCore;
+		};
+		923C6F935B5941F38D13BD2E /* AvatarKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AvatarKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
