@@ -68,7 +68,7 @@ Proposed lean set, in this order:
 | R3 | Accessibility: VoiceOver walk-through, Reduce Motion (the full spin), contrast | M | — |
 | R4 | Localization: German and English completeness check | S | — |
 | R5 | App icon and launch screen | S | D4 (art) |
-| R6 | UI smoke tests (XCUITest): build → play → Jetzt du! → relaunch restores | M | — |
+| R6 | UI smoke tests (XCUITest): build → play → Jetzt du! → relaunch restores. **Built, in review** (branch `mvp/r6-ui-smoke-tests`); CI runs them after integration on `main` and on demand | M | — |
 | R7 | App Store Connect: reserve the name, listing text, screenshots | S–M | D2, your accounts |
 | R8 | TestFlight build and a round of testing with children (device check 10) | M | M1, M2 |
 | R9 | Repository visibility settled before more work goes public | decision | D6 |

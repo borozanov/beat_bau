@@ -39,6 +39,14 @@ session notifications):
 xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests
 ```
 
+**UI smoke tests** drive the real app on the simulator: build a routine, play it, Jetzt du!,
+relaunch and find everything restored. They take a few minutes and need the simulator's audio
+output. Each test uses its own empty storage folder, so they never touch your own routine:
+
+```bash
+xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauUITests
+```
+
 To see the English version on a German device (or the reverse), add the launch argument
 `-AppleLanguages "(en)"` in the scheme, or change the simulator language.
 
@@ -51,6 +59,10 @@ Every pull request (and every push to `main`) runs `.github/workflows/ci.yml` in
 2. **Integration:** the app's tests on the iPhone 18 Pro (iOS 27.2) simulator on GitHub's
    `xcode-27` runner with Xcode 27.2. It starts only after the unit stage passed. A failed
    run keeps its `.xcresult` as a downloadable artifact.
+
+A third stage, **UI smoke**, runs after integration on every push to `main` and on demand
+(Actions → CI → Run workflow, on any branch), but not on pull requests: it needs another
+simulator machine for several minutes.
 
 ## How to use it
 

@@ -1,43 +1,204 @@
-//
-//  BeatBauUITests.swift
-//  BeatBauUITests
-//
-//  Created by Vasil Borozanov on 14.11.26.
-//
-
 import XCTest
 
+/// UI smoke tests (R6 in docs/MVP_PLAN.md): build a routine → play → Jetzt du! → relaunch
+/// restores.
+///
+/// Each test launches the app with an empty storage folder of its own (`-storageFolder`, see
+/// `StorageDirectory` in BeatBauCore), so tests never see each other's routines or the files of
+/// anyone using the simulator. The app runs in English so the checks can read the move labels.
+///
+/// Playback is real: the audio clock is what moves the playhead, so these tests need the
+/// simulator's audio output.
 final class BeatBauUITests: XCTestCase {
+    /// How long the studio may take to appear after a launch.
+    private static let launchTimeout: TimeInterval = 15
+    /// How long after pressing play the count-in may take to start.
+    private static let startTimeout: TimeInterval = 5
+    /// A count-in (4 beats) and one pass of the 8-count at 100 BPM last 7.2 s; the rest is slack
+    /// for a busy CI machine.
+    private static let performanceTimeout: TimeInterval = 7.2 + 15
 
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
     }
 
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    // MARK: - Build
+
+    @MainActor
+    func test_tapSlots_afterPickingTrayCard_placesCardOnEachTappedSlot() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+
+        // Act
+        element("card-clap", in: app).tap()
+        element("slot-1", in: app).tap()
+        element("slot-3", in: app).tap()
+
+        // Assert
+        XCTAssertEqual(slotValues(in: app), ["Clap", "", "Clap", "", "", "", "", ""])
+    }
+
+    // MARK: - Play
+
+    @MainActor
+    func test_play_withCardOnTrain_countsInThenStopsAtTheEnd() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        place("card-jump", onSlot: 1, in: app)
+        let play = element("play", in: app)
+
+        // Act
+        play.tap()
+
+        // Assert
+        XCTAssertTrue(
+            element("countInNumber", in: app).waitForExistence(timeout: Self.startTimeout),
+            "The count-in never appeared, so the audio clock didn't start"
+        )
+        XCTAssertTrue(
+            waitUntil(play, matches: "label == %@", "Play", timeout: Self.performanceTimeout),
+            "Playback didn't stop at the end of the routine"
+        )
+    }
+
+    // MARK: - Jetzt du!
+
+    @MainActor
+    func test_nowYou_whenOpened_dancesRoutineThenOffersPlay() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        place("card-clap", onSlot: 1, in: app)
+
+        // Act
+        element("nowYou", in: app).tap()
+
+        // Assert
+        XCTAssertTrue(
+            waitUntil(element("beatCounter", in: app), matches: "label MATCHES %@", "[1-8]", timeout: Self.startTimeout),
+            "The beat counter never counted"
+        )
+        XCTAssertTrue(
+            element("nowYouPlay", in: app).waitForExistence(timeout: Self.performanceTimeout),
+            "The play button never came back after the routine"
+        )
     }
 
     @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
-        let app = XCUIApplication()
+    func test_close_inNowYou_returnsToStudio() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        element("nowYou", in: app).tap()
+        let close = element("nowYouClose", in: app)
+        XCTAssertTrue(close.waitForExistence(timeout: Self.launchTimeout), "Jetzt du! didn't open")
+
+        // Act
+        close.tap()
+
+        // Assert
+        XCTAssertTrue(
+            waitUntil(close, matches: "exists == false", timeout: Self.launchTimeout),
+            "Jetzt du! didn't close"
+        )
+    }
+
+    // MARK: - Relaunch
+
+    @MainActor
+    func test_relaunch_afterEditing_restoresCardsRepeatAndSkin() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        place("card-clap", onSlot: 2, in: app)
+        place("card-jump", onSlot: 5, in: app)
+        element("repeat", in: app).tap()
+        element("color-berry", in: app).tap()
+
+        // Act
+        app.terminate()
         app.launch()
+        waitForStudio(app)
 
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // XCUIAutomation Documentation
-        // https://developer.apple.com/documentation/xcuiautomation
+        // Assert
+        XCTAssertEqual(
+            studioState(in: app),
+            StudioState(slots: ["", "Clap", "", "", "Jump", "", "", ""], repeatCount: "2", berryIsSelected: true)
+        )
+    }
+
+    // MARK: - Helpers
+
+    private struct StudioState: Equatable {
+        let slots: [String]
+        let repeatCount: String
+        let berryIsSelected: Bool
+    }
+
+    /// A folder name the app accepts: letters, digits and `-` only.
+    private func newStorageFolder() -> String {
+        "smoke-\(UUID().uuidString)"
     }
 
     @MainActor
-    func testLaunchPerformance() throws {
-        // This measures how long it takes to launch your application.
-        measure(metrics: [XCTApplicationLaunchMetric()]) {
-            XCUIApplication().launch()
+    private func launchApp(storageFolder: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-storageFolder", storageFolder,
+            "-AppleLanguages", "(en)",
+            "-AppleLocale", "en_US",
+        ]
+        app.launch()
+        waitForStudio(app)
+        return app
+    }
+
+    @MainActor
+    private func waitForStudio(_ app: XCUIApplication) {
+        XCTAssertTrue(
+            element("card-clap", in: app).waitForExistence(timeout: Self.launchTimeout),
+            "The studio didn't appear"
+        )
+    }
+
+    @MainActor
+    private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    /// Picks up a tray card with a tap and stamps it onto a slot (1...8).
+    @MainActor
+    private func place(_ card: String, onSlot slot: Int, in app: XCUIApplication) {
+        element(card, in: app).tap()
+        element("slot-\(slot)", in: app).tap()
+    }
+
+    /// Each slot's accessibility value: the move's label, or "" for an empty slot.
+    @MainActor
+    private func slotValues(in app: XCUIApplication) -> [String] {
+        (1...8).map { slot in
+            element("slot-\(slot)", in: app).value as? String ?? ""
         }
+    }
+
+    @MainActor
+    private func studioState(in app: XCUIApplication) -> StudioState {
+        StudioState(
+            slots: slotValues(in: app),
+            repeatCount: element("repeat", in: app).value as? String ?? "",
+            berryIsSelected: element("color-berry", in: app).isSelected
+        )
+    }
+
+    /// Waits until `element` matches the predicate, for at most `timeout` seconds.
+    @MainActor
+    private func waitUntil(
+        _ element: XCUIElement,
+        matches format: String,
+        _ arguments: Any...,
+        timeout: TimeInterval
+    ) -> Bool {
+        let expectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: format, argumentArray: arguments),
+            object: element
+        )
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 }

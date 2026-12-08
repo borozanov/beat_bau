@@ -11,8 +11,13 @@ struct BeatBauApp: App {
     @State private var dancerStore: DancerStore
 
     init() {
-        let routineURL = JSONRoutineRepository.defaultFileURL
-        let dancerURL = JSONDancerRepository.defaultFileURL
+        // `Application Support/`, or an empty folder of its own for each UI test.
+        let directory = StorageDirectory.resolve(
+            base: .applicationSupportDirectory,
+            arguments: ProcessInfo.processInfo.arguments
+        )
+        let routineURL = directory.appending(path: JSONRoutineRepository.fileName)
+        let dancerURL = directory.appending(path: JSONDancerRepository.fileName)
         do {
             try StorageBootstrap(routineURL: routineURL, dancerURL: dancerURL).run()
         } catch {

@@ -9,7 +9,8 @@ public protocol RoutineRepository {
 
 /// Keeps the routine as a JSON file on the device. Nothing leaves the device.
 public struct JSONRoutineRepository: RoutineRepository {
-    public static let defaultFileURL = URL.applicationSupportDirectory.appending(path: "routine.json")
+    public static let fileName = "routine.json"
+    public static let defaultFileURL = URL.applicationSupportDirectory.appending(path: fileName)
 
     public let fileURL: URL
     public let now: @Sendable () -> Date

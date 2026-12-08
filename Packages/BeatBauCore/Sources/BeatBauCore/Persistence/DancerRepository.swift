@@ -39,7 +39,8 @@ enum DancerFileCodec {
 
 /// Keeps the dancer as a JSON file on the device. Nothing leaves the device.
 public struct JSONDancerRepository: DancerRepository {
-    public static let defaultFileURL = URL.applicationSupportDirectory.appending(path: "dancer.json")
+    public static let fileName = "dancer.json"
+    public static let defaultFileURL = URL.applicationSupportDirectory.appending(path: fileName)
 
     public let fileURL: URL
     public let now: @Sendable () -> Date
