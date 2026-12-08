@@ -3,6 +3,8 @@
 #   2. integration - the app's tests on the iPhone simulator (real iOS file system, iOS-only APIs).
 #                    Starts only after every unit job passed, so scarce Xcode 27 machines
 #                    aren't spent on code that is already broken.
+#   3. ui          - the UI smoke tests on the iPhone simulator, after integration. Only on
+#                    main and on demand, not on pull requests (see the job).
 name: CI
 
 on:
@@ -83,5 +85,53 @@ jobs:
         with:
           name: TestResults-run-${{ github.run_number }}
           path: TestResults.xcresult
+          retention-days: 14
+          if-no-files-found: ignore
+
+  ui:
+    name: UI smoke (iPhone simulator)
+    needs: integration
+    # Not on pull requests: it needs another scarce Xcode 27 machine for several minutes.
+    # Runs after every merge to main, and on demand (Actions → CI → Run workflow, any branch).
+    # One simulator, not parallel clones: a second clone failed to connect on the runner, and
+    # the tests play real audio.
+    if: github.event_name != 'pull_request'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      XCODE_APP: /Applications/Xcode_27.2.app
+      SIMULATOR: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: sudo xcode-select --switch "$XCODE_APP"
+
+      - name: Show toolchain
+        run: xcodebuild -version
+
+      - name: UI smoke tests on the simulator
+        run: >
+          xcodebuild test
+          -project BeatBau.xcodeproj
+          -scheme BeatBau
+          -destination "$SIMULATOR"
+          -only-testing:BeatBauUITests
+          -parallel-testing-enabled NO
+          -resultBundlePath UITestResults.xcresult
+          CODE_SIGNING_ALLOWED=NO
+
+      # The messages and timed steps of failed tests, readable in this log without downloading
+      # the result bundle.
+      - name: Show why tests failed
+        if: failure() && hashFiles('UITestResults.xcresult/**') != ''
+        run: python3 .github/scripts/print_test_failures.py UITestResults.xcresult
+
+      - name: Keep test results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: UITestResults-run-${{ github.run_number }}
+          path: UITestResults.xcresult
           retention-days: 14
           if-no-files-found: ignore

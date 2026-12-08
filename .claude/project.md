@@ -36,6 +36,7 @@ BeatBau/               iOS app target
 BeatBauTests/          iPhone simulator only
   Integration/         JSON repositories + launch migration on the real iOS file system
   Platform/            iOS-only API tests (AVAudioSession notifications)
+BeatBauUITests/        UI smoke tests (XCTest) on the simulator, own storage folder per test
 ```
 
 ## Iron rules
@@ -72,7 +73,13 @@ xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfo
 
 # Integration + iOS-only tests on the simulator
 xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests
+
+# UI smoke tests on the simulator (minutes; real audio; each test has its own storage folder)
+xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauUITests
 ```
+
+UI tests launch the app with `-storageFolder <name>` (letters, digits, `-`, `_`) so they never
+touch real files. A new UI test does the same, and finds elements by accessibility identifier.
 
 **Where code goes:** anything that doesn't need iOS (models, timing, persistence, stores, pure
 rules) goes into `Packages/BeatBauCore` with its unit tests in `Tests/Unit`. Only iOS-only code
@@ -84,6 +91,8 @@ that need the simulator go into `BeatBauTests` (`Integration/`, `Platform/`).
 1. `unit`: `swift test` for both packages on `xcode-27` (Xcode 27.2), with no simulator.
 2. `integration`: `BeatBauTests` on the `xcode-27` runner (Xcode 27.2, iPhone 18 Pro iOS 27.2),
    only after `unit` passed.
+3. `ui`: `BeatBauUITests` after `integration`, only on pushes to `main` and on demand (not on
+   pull requests, to spare the simulator machines).
 
 When the local Xcode changes, update `XCODE_APP` there in the same commit. Actions are pinned
 to commit SHAs; keep it that way. Both stages use the same Xcode on purpose: `macos-26`'s Xcode 26

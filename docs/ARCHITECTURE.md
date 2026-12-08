@@ -6,8 +6,8 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-08 (documentation pass: §3.1 map, §4.1–4.2 contract, §9 file-format
-> errors brought in line with the code)
+> Last updated: 2026-12-08 (UI smoke tests: §9 storage folder for UI tests, §11, §12; before
+> that the documentation pass: §3.1 map, §4.1–4.2 contract, §9 file-format errors)
 
 ---
 
@@ -379,6 +379,12 @@ loads it is set aside first (`UnreadableFileKept` is thrown, the store logs it a
 so a later autosave never overwrites it. The only remaining risk is the rename itself failing
 (an I/O error), which is logged.
 
+**UI tests keep their own files.** Launched with `-storageFolder <name>`, the app keeps its
+files in `Application Support/UITests/<name>/` instead (`StorageDirectory`, chosen once in the
+composition root). Each UI test starts empty and never touches a child's routine; relaunching
+with the same name finds the files again. A name with anything but letters, digits, `-` and `_`
+is ignored, so it can't point outside `Application Support/`.
+
 🟡 **Ownership** (Phase 2): earned progress in its own local file; purchases from StoreKit (§5).
 
 ## 10. Dependency rules
@@ -400,13 +406,13 @@ so a later autosave never overwrites it. The only remaining risk is the rename i
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore and DancerStore with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response rules |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore and DancerStore with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response rules, the UI tests' storage folder |
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
-| UI smoke 🟡 | `BeatBauUITests` | before release | build → play → Jetzt du! → relaunch restores |
+| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | build → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → relaunch restores cards, repeat and skin. Real audio; each test has its own storage folder (§9) |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
-| **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 1 `unit`: both packages with `swift test` on `xcode-27` (Xcode 27.2), no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed** |
+| **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 1 `unit`: both packages with `swift test` on `xcode-27` (Xcode 27.2), no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed**. Stage 3 `ui`: the UI smoke tests after stage 2, on pushes to `main` and on demand only, not on pull requests; one simulator (no parallel clones), and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`) |
 
 **Where a new test goes:** pure logic → the package's `Tests/Unit` (runs on the Mac). Only a
 test that needs the iOS file system, an iOS-only API or the running app goes into
@@ -441,3 +447,4 @@ stubs for input and mocks for side effects, never mock value types.
 | 2026-12-07 | Controls simplified to repeat + play: count-in always on, no mirror switch (sides become move cards); routine format v2 | 🟢 Built |
 | 2026-12-07 | Platform-neutral app code moved into the BeatBauCore package; unit tests run on a plain Mac, only integration and iOS-only tests on the simulator; CI runs unit first, simulator after | 🟢 Built |
 | 2026-12-08 | Unit CI stage on `xcode-27`, not `macos-26`: Xcode 26's SwiftPM doesn't compile String Catalogs, so AvatarKit's label tests failed; same toolchain as local now | 🟢 Built |
+| 2026-12-08 | UI smoke tests (R6) with real audio and a storage folder per test (`-storageFolder`); in CI after integration on `main` and on demand, not on pull requests, to spare the scarce simulator machines | 🟢 Built |
