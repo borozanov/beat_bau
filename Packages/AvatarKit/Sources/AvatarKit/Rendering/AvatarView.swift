@@ -7,8 +7,10 @@ public struct AvatarView: View {
     private let skin: SkinID
     private let cue: StageCue
 
-    /// The spring that carries the body from pose to pose on each beat.
-    private static let beatSpring = Animation.spring(response: 0.2, dampingFraction: 0.55)
+    /// The pose the body is moving into. Kept here, not derived per render, so each new pose
+    /// can continue the previous spin forward.
+    @State private var targetPose = Pose.neutral
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// An unknown avatar dances as the starter avatar; an unknown skin shows the avatar's default skin.
     public init(avatar: AvatarID, skin: SkinID, cue: StageCue) {
@@ -19,9 +21,25 @@ public struct AvatarView: View {
 
     public var body: some View {
         let dancer = AvatarCatalog.definition(for: avatar) ?? .bau
-        let pose = Performer(catalog: .standard).pose(for: cue, by: dancer)
-        CharacterFigure(pose: pose, figure: dancer.figure, skin: dancer.skin(skin))
-            .animation(Self.beatSpring, value: pose)
+        let transition = Performer(catalog: .standard).transition(for: cue, by: dancer)
+        CharacterFigure(pose: targetPose, figure: dancer.figure, skin: dancer.skin(skin))
+            .onChange(of: transition, initial: true) { _, next in
+                withAnimation(Self.animation(for: next)) {
+                    var pose = next.pose.continuingSpin(after: targetPose.spin)
+                    if reduceMotion {
+                        pose.swirl = 0
+                    }
+                    targetPose = pose
+                }
+            }
+    }
+
+    private static func animation(for transition: PoseTransition) -> Animation {
+        let seconds = transition.duration / .seconds(1)
+        switch transition.curve {
+        case .easeOut: return .easeOut(duration: seconds)
+        case .easeInOut: return .easeInOut(duration: seconds)
+        }
     }
 }
 

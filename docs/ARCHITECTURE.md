@@ -171,7 +171,9 @@ Packages/AvatarKit/
   Package.swift   iOS 17 (+ macOS 14 so `swift test` runs fast on the Mac), no dependencies
   Sources/AvatarKit/
     Vocabulary/   MoveID, MoveCatalog + MoveInfo, StageCue + DanceBeat          pure
-    Rig/          Limb, Pose (+ VectorArithmetic), HumanoidSkeleton              pure
+    Rig/          Limb, Pose (+ VectorArithmetic), HumanoidSkeleton, Turn        pure
+                  (how a spin looks: body keeps depth, limbs close in, far arm behind;
+                  the head stays round and the face slides across it)
     Motion/       MoveAnimation (2 keyframes), MotionSet, Performer,             pure
                   StandardMotion (the moves every avatar dances for now)
     Appearance/   Skin (2 colours + ink) and the shared colours, SkinInfo,       pure data
@@ -180,7 +182,8 @@ Packages/AvatarKit/
     Avatars/      AvatarID/SkinID, AvatarDefinition + AvatarCatalog, Bau,        pure data
                   Children (the boy and the girl), Dog, Cat
     Rendering/    AvatarView + AvatarPortrait (public), CharacterFigure          SwiftUI
-                  (Canvas, places the figure, sway and spin), FigureLayout (pure
+                  (Canvas, places the figure, sway and the turn), Swirl (the
+                  streaks round a spinning dancer, behind and in front), FigureLayout (pure
                   framing: full body or portrait), Sketch (shared shapes, face),
                   Garment (the T-shirt the boy and the dog share, the dress the
                   girl and the cat share), Bau's drawing, ChildDrawing,
@@ -196,10 +199,12 @@ Packages/AvatarKit/
 audio frame ─► BeatClock ─► PlayheadPosition ─► Routine.cue(at: playhead, beatDuration:)   [app, pure]
                                                        │  StageCue
                                                        ▼
-                                   Performer.pose(for: cue, by: dancer)                   [AvatarKit, pure]
-                                                       │  Pose (own animation → special's fallback → neutral)
+                                   Performer.transition(for: cue, by: dancer)             [AvatarKit, pure]
+                                                       │  PoseTransition: Pose (own animation → special's fallback
+                                                       │  → neutral), curve, duration = half a beat
                                                        ▼
-                                   AvatarView animates to it with the beat spring          [AvatarKit, SwiftUI]
+                                   AvatarView animates to it over that half-beat,          [AvatarKit, SwiftUI]
+                                   spin always continuing forward
                                                        │
                                                        ▼
                                    CharacterFigure draws HumanoidSkeleton + Figure + Skin  [AvatarKit, SwiftUI]
@@ -208,7 +213,9 @@ audio frame ─► BeatClock ─► PlayheadPosition ─► Routine.cue(at: play
 **Timing rule for avatars:** an avatar may animate *within* a beat, using the
 `beatDuration` in the cue to scale its keyframes. It must re-anchor on every new cue and
 must never run its own long-lived clock. Drift is therefore impossible: the worst case is
-one beat of animation, which is corrected by the next cue.
+one beat of animation, which is corrected by the next cue. Each transition lasts exactly
+the half-beat until the next cue, so the body is always moving and never freezes between
+keyframes (I-016). Accent moves ease out of the beat; flowing moves ease in and out.
 
 ### 4.5 Extension points (what "a new avatar" or "a new skin" costs)
 

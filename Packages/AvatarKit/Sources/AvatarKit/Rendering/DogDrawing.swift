@@ -13,8 +13,10 @@ struct DogDrawing {
     let look: DogLook
     let skin: Skin
 
-    func draw(in context: GraphicsContext, isFacingFront: Bool) {
+    func draw(in context: GraphicsContext, turn: Turn) {
+        let isFacingFront = turn.isFacingFront
         let body = Sketch.frame(context, at: skeleton.hip, tilt: tilt)
+        drawArms(turn.arms(of: skeleton, inFront: false), in: context)
         if isFacingFront {
             drawTail(in: body)
         }
@@ -23,8 +25,8 @@ struct DogDrawing {
         if !isFacingFront {
             drawTail(in: body)
         }
-        drawHead(in: Sketch.frame(context, at: skeleton.head, tilt: tilt), isFacingFront: isFacingFront)
-        drawArms(in: context)
+        drawHead(in: Sketch.frame(context, at: skeleton.head, tilt: tilt), turn: turn)
+        drawArms(turn.arms(of: skeleton, inFront: true), in: context)
     }
 
     // MARK: - Limbs
@@ -52,11 +54,14 @@ struct DogDrawing {
         }
     }
 
-    private func drawArms(in context: GraphicsContext) {
-        for arm in [skeleton.leftArm, skeleton.rightArm] {
-            Sketch.limb(arm, width: Limbs.armWidth, color: look.fur, in: context)
-            Sketch.circle(at: arm.tip, radius: Limbs.pawRadius, color: look.muzzle, in: context)
+    /// Upper arm and sleeve first, then forearm and paw, so a paw in front of the shoulder
+    /// stays visible.
+    private func drawArms(_ arms: [HumanoidSkeleton.LimbPoints], in context: GraphicsContext) {
+        for arm in arms {
+            Sketch.stroke([arm.root, arm.joint], width: Limbs.armWidth, color: look.fur, in: context)
             Garment.sleeve(on: arm, width: Garment.sleeveWidth, color: skin.primary, in: context)
+            Sketch.stroke([arm.joint, arm.tip], width: Limbs.armWidth, color: look.fur, in: context)
+            Sketch.circle(at: arm.tip, radius: Limbs.pawRadius, color: look.muzzle, in: context)
         }
     }
 
@@ -125,6 +130,8 @@ struct DogDrawing {
         static let earCenter = CGPoint(x: 0, y: 0.07)
         static let earHalfWidth = 0.042
         static let earHalfHeight = 0.085
+        /// The ears hang level with the face: on top of the head from the front and from behind.
+        static let earDepth = 0.0
 
         /// A line down from the nose that splits into a smile on each side.
         static var mouth: Path {
@@ -138,24 +145,36 @@ struct DogDrawing {
         }
     }
 
-    private func drawHead(in head: GraphicsContext, isFacingFront: Bool) {
+    /// The head stays round as the dog turns; the face slides across it, the snout sticking out
+    /// side on (I-020). The far ear goes behind the head.
+    private func drawHead(in frame: GraphicsContext, turn: Turn) {
+        let head = turn.roundHead(frame)
+        let allSides = [-1.0, 1.0]
+        drawEars(on: allSides.filter { !turn.isInFront(side: $0, depth: Head.earDepth) }, turn: turn, in: head)
         Sketch.circle(at: .zero, radius: Head.radius, color: look.fur, in: head)
-        if isFacingFront {
-            Sketch.ellipse(at: Head.patch, radiusX: Head.patchHalfWidth, radiusY: Head.patchHalfHeight, color: look.markings, in: head)
-            Sketch.ellipse(at: Head.muzzle, radiusX: Head.muzzleHalfWidth, radiusY: Head.muzzleHalfHeight, color: look.muzzle, in: head)
-            Sketch.ellipse(at: Head.tongue, radiusX: Head.tongueHalfWidth, radiusY: Head.tongueHalfHeight, color: Head.tongueColor, in: head)
-            Sketch.eyes(ink: skin.ink, in: head)
-            Sketch.ellipse(at: Head.nose, radiusX: Head.noseHalfWidth, radiusY: Head.noseHalfHeight, color: skin.ink, in: head)
-            head.stroke(
+        if let face = turn.face(on: head, radius: Head.radius) {
+            Sketch.ellipse(at: Head.patch, radiusX: Head.patchHalfWidth, radiusY: Head.patchHalfHeight, color: look.markings, in: face)
+            Sketch.ellipse(at: Head.muzzle, radiusX: Head.muzzleHalfWidth, radiusY: Head.muzzleHalfHeight, color: look.muzzle, in: face)
+            Sketch.ellipse(at: Head.tongue, radiusX: Head.tongueHalfWidth, radiusY: Head.tongueHalfHeight, color: Head.tongueColor, in: face)
+            Sketch.eyes(ink: skin.ink, in: face)
+            Sketch.ellipse(at: Head.nose, radiusX: Head.noseHalfWidth, radiusY: Head.noseHalfHeight, color: skin.ink, in: face)
+            face.stroke(
                 Head.mouth,
                 with: .color(skin.ink),
                 style: StrokeStyle(lineWidth: Head.mouthWidth, lineCap: .round, lineJoin: .round)
             )
         }
-        // The ears hang over the sides of the head, from the front and from behind.
-        for side in [-1.0, 1.0] {
-            let root = CGPoint(x: Head.earRoot.x * side, y: Head.earRoot.y)
-            let ear = Sketch.frame(head, at: root, tilt: -Head.earSwing * side)
+        drawEars(on: allSides.filter { turn.isInFront(side: $0, depth: Head.earDepth) }, turn: turn, in: head)
+    }
+
+    /// The ears hang over the sides of the head, from the front and from behind. They move in
+    /// towards the middle as the head turns but keep their size: side on, the near one is seen
+    /// whole, over the side of the head.
+    private func drawEars(on sides: [Double], turn: Turn, in head: GraphicsContext) {
+        for side in sides {
+            let placement = side * turn.headSideScale
+            let root = CGPoint(x: Head.earRoot.x * placement, y: Head.earRoot.y)
+            let ear = Sketch.frame(head, at: root, tilt: -Head.earSwing * placement)
             Sketch.ellipse(at: Head.earCenter, radiusX: Head.earHalfWidth, radiusY: Head.earHalfHeight, color: look.markings, in: ear)
         }
     }

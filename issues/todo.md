@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-08 (I-015 added; before that I-014 records its code fix `982018a`; note on paths moved by #8)
+> Last updated: 2026-12-08 (I-020 added; I-019 added; I-018 added; I-016 and I-017 added; I-015 added; before that I-014 records its code fix `982018a`; note on paths moved by #8)
 
 ## Overview
 
@@ -135,6 +135,40 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Effect:** activation blocks while the system routes audio (longer with Bluetooth), which can freeze the UI briefly and delay the first count-in click (device check 2).
 - **Fix:** `prepare()` is async and activates off the main actor (`activate(options:)` on iOS 27, a background thread before that). After an interruption ends, a configuration change or an audio reset, the transport gets ready again in the background. `start(clock:)` keeps a logged main-thread fallback.
 - **Still to verify:** on the device, the warning no longer appears at launch or after a call (README device checks 2 and 5).
+
+### I-016 · low · done — Dances feel rushed and the spin is unreadable
+- **Status (done, on `bugfix/i016_dance_timing_and_spin`; the commit is recorded here after the merge):** unit-tested in AvatarKit and BeatBauCore; checked by eye on the simulator at 84, 90 and 100 BPM.
+- **Where:** `Packages/AvatarKit/Sources/AvatarKit/Rendering/AvatarView.swift` (`beatSpring`), `Motion/StandardMotion.swift` (`spin`).
+- **Seen as:** every move snaps and then stands still; the spin is a fast flicker and it isn't clear what the dancer does.
+- **Cause:** a fixed spring (`response 0.2, damping 0.55`) reached each pose in about 120 ms and then held still for the rest of the 300 ms half-beat (at 100 BPM), whatever the tempo. The spin went 0° → 360° on the beat and 360° → 0° on the off-beat: two full turns per beat (about 8 turns a second), the second one backwards.
+- **Fix:** `Performer.transition(for:by:)` gives each pose a half-beat duration (from `beatDuration`) and a curve: an accent move (clap, jump, stomp, shake) eases out of the beat, everything else eases in and out. The spin faces away on the beat (180°) and front on the off-beat (360°); `Pose.continuingSpin(after:)` keeps every turn going forward, so it is one full turn per beat in one direction.
+- **Fix, part 2 (calmer for children):** each move goes all the way out on the beat but only 45% of the way back on the off-beat (`offBeatReturn` in `StandardMotion.swift`), so a card reads as one action per beat. The studio tempo also went from 100 to 90 BPM (D11 in `docs/ROADMAP.md`). Jump and spin are hand-tuned: the jump still lands between jumps, the spin keeps its whole turn with calmer arms. A test keeps every joint's swing per half-beat at 90° or less (the old clap swung 170°).
+
+### I-017 · low · done — Two Swift 6 warnings: keyframe closures capture a non-Sendable `Self.Type`
+- **Status (done, on `bugfix/i016_dance_timing_and_spin`; the commit is recorded here after the merge):** clean build without warnings.
+- **Where:** `BeatBau/Views/BeatTrainView.swift` (`fullTrainShake`), `BeatBau/Views/DancerPickerView.swift` (`pickedBounce`).
+- **Seen as:** `Capture of non-Sendable type 'Self.Type' in an isolated closure [#SendableMetatypes]`.
+- **Cause:** both were generic `extension View` helpers; their `keyframeAnimator` closures captured the generic view type.
+- **Fix:** each is now a concrete private `ViewModifier`; the extension methods only apply it, so call sites and behaviour are unchanged.
+
+### I-018 · low · done — Clapping hands vanish behind the sleeves; the spin looks like a flat card
+- **Status (done, the commit is recorded here after the merge):** on `bugfix/i018_clap_hands_and_spin_depth`, stacked on `bugfix/i016_dance_timing_and_spin` (the clap bug comes from I-016's calmer off-beat). Unit-tested; checked in renders of all five dancers on the Mac and on the phone.
+- **Where:** `Packages/AvatarKit/Sources/AvatarKit/Motion/StandardMotion.swift` (`clap`), `Rendering/ChildDrawing.swift`, `DogDrawing.swift`, `CatDrawing.swift` (sleeve drawn over the hand), `Rendering/CharacterFigure.swift` (spin).
+- **Seen as:** on the iPhone 18 Pro (recording 2026-12-08), the girl's hands disappear on every off-beat of the clap; the spin squashes the whole dancer to a sliver and flips it.
+- **Cause:** the off-beat clap pose (45% back towards "open") folds the forearm up along the upper arm, and each arm's sleeve is drawn last, over its own hand. The spin scales the whole picture by cos(spin), down to 8% wide.
+- **Fix:** a clap "open" pose with the hands apart and clear of the sleeves; the sleeve is drawn before the forearm and hand. The spin turns the skeleton instead of the picture: the body keeps at least 65% of its width (it has depth), the limbs close in towards the middle, and the far arm is drawn behind the body (`Turn`).
+
+### I-019 · low · done — The spin doesn't look fun yet
+- **Status (done, the commit is recorded here after the merge):** on `bugfix/i018_clap_hands_and_spin_depth`, after I-018; ships in the same pull request as I-016 to I-018. Unit-tested; checked in renders on the Mac and on the phone.
+- **Where:** `Packages/AvatarKit/Sources/AvatarKit/Rig/Pose.swift`, `Motion/StandardMotion.swift` (`spin`), `Rendering/CharacterFigure.swift`.
+- **Seen as:** with I-018 the spin reads as a turn, but nothing says "whee!": it looks like a slow rotation, not a twirl.
+- **Fix:** a swirl of soft streaks circles the dancer at the waist and the knees while it spins, passing behind the body and in front of it. It is a pose value (`Pose.swirl`, 0–1) that only the spin sets, so it fades in and out with the move and stays on through back-to-back spins. Hidden with Reduce Motion.
+
+### I-020 · low · done — The face squashes flat as the dancer turns
+- **Status (done, the commit is recorded here after the merge):** on `bugfix/i018_clap_hands_and_spin_depth`, after I-019; ships in pull request #15 with I-016 to I-019. Unit-tested; checked in renders of all five dancers from 0° to 180°.
+- **Where:** `Packages/AvatarKit/Sources/AvatarKit/Rig/Turn.swift`, `Rendering/CharacterFigure.swift` (Bau), `ChildDrawing.swift`, `DogDrawing.swift`, `CatDrawing.swift`.
+- **Seen as:** after I-018 the body turns with depth, but the head is squashed into an oval with the eyes and smile squeezed together, then the face pops off at 90°.
+- **Fix:** the head stays round from every side. The face slides across it and narrows as it turns away (`Turn.face(on:radius:)`), like a face on a ball, and is cut off at the hair line for the children; the dog's and cat's snouts stick out side on. Ears, pigtails, ties and the cat's bow move in towards the middle as the head turns, the far one behind the head; the children's ears and pigtails and the dog's ears keep their size, so side on the near one is seen whole.
 
 ## Alpha
 

@@ -114,7 +114,7 @@ BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relau
 - `SoundSynth` renders one 8-count bar and one 4-beat count-in into sample arrays.
 - `AudioTransport` queues them back to back on an `AVAudioPlayerNode` (count-in, then the
   bar once per repeat). Buffers follow each other on exact sample boundaries.
-- At 100 BPM and 44.1 kHz one beat is exactly 26,460 frames, so there is no rounding.
+- At 90 BPM and 44.1 kHz one beat is exactly 29,400 frames, so there is no rounding.
 - Every display frame, `DisplayLinkTicker` asks the store to `tick()`. The store reads the
   player node's sample position (advanced by the host time since the last render and
   moved back by the output latency) and hands it to `BeatClock`.

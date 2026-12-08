@@ -14,9 +14,9 @@ final class BeatBauUITests: XCTestCase {
     private static let launchTimeout: TimeInterval = 15
     /// How long after pressing play the count-in may take to start.
     private static let startTimeout: TimeInterval = 5
-    /// A count-in (4 beats) and one pass of the 8-count at 100 BPM last 7.2 s; the rest is slack
+    /// A count-in (4 beats) and one pass of the 8-count at 90 BPM last 8 s; the rest is slack
     /// for a busy CI machine.
-    private static let performanceTimeout: TimeInterval = 7.2 + 15
+    private static let performanceTimeout: TimeInterval = 8 + 15
 
     override func setUpWithError() throws {
         continueAfterFailure = false
