@@ -5,7 +5,6 @@ import SwiftUI
 struct MoveCardView: View {
     let move: MoveInfo
     var showsLabel = true
-    var isSelected = false
     var emojiSize: CGFloat = Theme.emojiSize
     var labelSize: CGFloat = Theme.labelSize
 
@@ -25,7 +24,7 @@ struct MoveCardView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(move.tint, in: shape)
         .overlay {
-            shape.strokeBorder(isSelected ? Theme.accent : .white.opacity(0.7), lineWidth: isSelected ? 5 : 2)
+            shape.strokeBorder(.white.opacity(0.7), lineWidth: 2)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(move.label))

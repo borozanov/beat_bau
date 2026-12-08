@@ -23,8 +23,8 @@ public final class StudioStore {
     /// The musical position that is audible right now; `nil` while stopped.
     public private(set) var playhead: PlayheadPosition?
     public private(set) var isPlaying = false
-    /// The tray card picked with a tap, waiting to be stamped into slots.
-    public private(set) var selectedMove: MoveID?
+    /// How many tray taps found every count taken. The view shakes the train when it changes.
+    public private(set) var fullTrainTaps = 0
     /// The routine as it was before the last "clear all", so one tap can bring the cards back.
     /// Kept until the routine changes again, and only in memory: a relaunch forgets it.
     private var routineBeforeClear: Routine?
@@ -79,19 +79,23 @@ public final class StudioStore {
 
     // MARK: - Building the routine
 
-    /// Tapping a tray card picks it up; tapping it again puts it back.
-    public func tapTrayCard(_ move: MoveID) {
-        selectedMove = selectedMove == move ? nil : move
+    /// Tapping a tray card adds it to the first empty count and returns that count, so the
+    /// view can show the card landing there. When every count has a card, nothing changes,
+    /// `fullTrainTaps` goes up and it returns `nil`. Drag a card to put it on a chosen count.
+    @discardableResult
+    public func tapTrayCard(_ move: MoveID) -> Int? {
+        guard routine.firstEmptySlot != nil else {
+            fullTrainTaps += 1
+            return nil
+        }
+        var landedOn: Int?
+        edit { landedOn = try $0.add(move) }
+        return landedOn
     }
 
-    /// Tapping a slot stamps the picked card into it. Without a picked card,
-    /// or when the slot already shows that card, the slot is cleared.
+    /// Tapping a filled count takes its card off the train; an empty count does nothing.
     public func tapSlot(_ index: Int) {
-        if let selectedMove, routine.move(at: index) != selectedMove {
-            edit { try $0.place(selectedMove, at: index) }
-        } else {
-            edit { try $0.clear(at: index) }
-        }
+        edit { try $0.clear(at: index) }
     }
 
     /// Finishes a drag. Dropping a slot card outside the train removes it;

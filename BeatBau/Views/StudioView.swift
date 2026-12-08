@@ -46,6 +46,7 @@ struct StudioView: View {
             .frame(width: proxy.size.width, height: proxy.size.height)
             .coordinateSpace(name: CardDragState.coordinateSpace)
             .overlay(alignment: .topLeading) { floatingCard }
+            .overlay(alignment: .topLeading) { flyingCard }
         }
         .background(Theme.background.ignoresSafeArea())
         .fullScreenCover(isPresented: $isNowYouPresented) {
@@ -76,6 +77,17 @@ struct StudioView: View {
         }
     }
 
+    /// A tapped tray card on its way to the count it was added to.
+    @ViewBuilder
+    private var flyingCard: some View {
+        if let flight = dragState.flight {
+            FlyingCard(flight: flight, card: store.card(for: flight.move), size: Self.floatingCardSize) {
+                dragState.land(flight)
+            }
+            .id(flight.id)
+        }
+    }
+
     /// The card under the finger while dragging.
     @ViewBuilder
     private var floatingCard: some View {
@@ -88,6 +100,37 @@ struct StudioView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
+    }
+}
+
+/// Flies from where the finger tapped to the middle of its count, shrinking a little to
+/// land, then hands over to the card in the slot.
+private struct FlyingCard: View {
+    let flight: CardDragState.Flight
+    let card: MoveInfo
+    let size: CGFloat
+    let onLand: () -> Void
+
+    @State private var hasLanded = false
+
+    private static let flightAnimation = Animation.snappy(duration: 0.3)
+    private static let landingScale = 0.8
+
+    var body: some View {
+        MoveCardView(move: card, showsLabel: false, emojiSize: 44)
+            .frame(width: size, height: size)
+            .scaleEffect(hasLanded ? Self.landingScale : 1)
+            .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+            .position(hasLanded ? flight.destination : flight.start)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear {
+                withAnimation(Self.flightAnimation) {
+                    hasLanded = true
+                } completion: {
+                    onLand()
+                }
+            }
     }
 }
 
