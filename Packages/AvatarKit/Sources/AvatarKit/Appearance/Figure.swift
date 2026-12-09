@@ -14,6 +14,9 @@ enum Figure: Hashable, Sendable {
     case dog(DogLook)
     /// The cat, standing up to dance. The skin's colours are its dress and the bow on its head.
     case cat(CatLook)
+    /// The robot. The skin's colours are its body and its lights (a heart on its chest and the
+    /// bulb on its antenna).
+    case robot(RobotLook)
 }
 
 /// What makes one child figure: hair and clothes, plus the colours a skin doesn't change.
@@ -56,4 +59,17 @@ struct CatLook: Hashable, Sendable {
     let white: Color
     /// The nose and the inside of the ears.
     let nose: Color
+}
+
+/// What makes the robot: its metal and its screen face, which a skin doesn't change.
+struct RobotLook: Hashable, Sendable {
+    /// The head, arms and legs, and the panel round the heart on its chest.
+    let metal: Color
+    /// The darker parts: the bolts at its shoulders, elbows and knees, its hands, feet, hips,
+    /// neck, antenna and the discs on the sides of its head.
+    let bolts: Color
+    /// The screen across its face.
+    let screen: Color
+    /// Its eyes and smile, glowing on the screen.
+    let glow: Color
 }

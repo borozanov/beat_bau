@@ -6,11 +6,11 @@ struct StandardMotionTests {
     /// The most any joint may swing between the off-beat and the beat: one clear action per
     /// beat, not a full swing every half-beat. The clap's forearm needs the most (120°: hands
     /// open, then together); the old clap swung 170°.
-    private static let maxJointTravel = 120.0
+    static let maxJointTravel = 120.0
 
     private static let coreMoves: [MoveID] = [.clap, .jump, .spin, .stomp, .wave, .sway, .stepTouch, .shake]
 
-    private static func largestJointTravel(_ animation: MoveAnimation) -> Double {
+    static func largestJointTravel(_ animation: MoveAnimation) -> Double {
         let limbs = [
             (animation.offBeat.leftArm, animation.onBeat.leftArm),
             (animation.offBeat.rightArm, animation.onBeat.rightArm),

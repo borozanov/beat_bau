@@ -81,6 +81,22 @@
         }
       }
     },
+    "avatar.robot": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roboter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Robot"
+          }
+        }
+      }
+    },
     "move.clap": {
       "localizations": {
         "de": {
@@ -109,6 +125,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jump"
+          }
+        }
+      }
+    },
+    "move.robotDance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roboter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Robot"
           }
         }
       }

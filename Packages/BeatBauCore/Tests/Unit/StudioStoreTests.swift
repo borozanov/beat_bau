@@ -661,6 +661,17 @@ struct StudioStoreTests {
         #expect(tray.map(\.id) == MoveCatalog.standard.moves.filter(\.isCore).map(\.id))
     }
 
+    @Test func test_trayMoves_whenRobotDances_addsRobotDanceAfterCoreMoves() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let tray = store.trayMoves(for: .robot)
+
+        // Assert
+        #expect(tray.map(\.id) == MoveCatalog.standard.moves.filter(\.isCore).map(\.id) + [.robotDance])
+    }
+
     @Test func test_upcomingPosition_whenCountingInOnEight_isFirstRoutineCount() {
         // Arrange
         let store = makeStore()

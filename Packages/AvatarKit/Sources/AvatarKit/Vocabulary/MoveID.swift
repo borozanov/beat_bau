@@ -34,3 +34,10 @@ extension MoveID {
     public static let stepTouch = MoveID(rawValue: "stepTouch")
     public static let shake = MoveID(rawValue: "shake")
 }
+
+// MARK: - Special moves (each belongs to one avatar; the others dance its core fallback)
+
+extension MoveID {
+    /// The robot's own move: stiff arms at right angles, in sharp steps.
+    public static let robotDance = MoveID(rawValue: "robotDance")
+}

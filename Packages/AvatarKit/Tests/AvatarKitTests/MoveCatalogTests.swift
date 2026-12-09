@@ -36,6 +36,106 @@ struct MoveCatalogTests {
         #expect(text == "Clap")
     }
 
+    @Test(arguments: MoveCatalog.standard.moves.map(\.id), ["de", "en"])
+    func test_label_whenStandardMove_isTranslated(move: MoveID, language: String) throws {
+        // Arrange
+        var label = try #require(MoveCatalog.standard.info(move)).label
+        label.locale = Locale(identifier: language)
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text != label.key)
+    }
+
+    // MARK: - The robot dance, the first special move
+
+    @Test func test_info_whenRobotDance_belongsToRobotWithShakeAsFallback() throws {
+        // Arrange / Act
+        let info = try #require(MoveCatalog.standard.info(.robotDance))
+
+        // Assert
+        #expect(info.owner == AvatarID.robot && info.fallback == MoveID.shake)
+    }
+
+    @Test func test_trayMoves_whenRobotDances_addsRobotDanceAfterCoreMoves() {
+        // Arrange
+        let coreMoves = MoveCatalog.standard.moves.filter(\.isCore).map(\.id)
+
+        // Act
+        let tray = MoveCatalog.standard.trayMoves(for: .robot)
+
+        // Assert
+        #expect(tray.map(\.id) == coreMoves + [.robotDance])
+    }
+
+    @Test func test_trayMoves_whenOtherAvatarDances_leavesRobotDanceOut() {
+        // Arrange / Act
+        let tray = MoveCatalog.standard.trayMoves(for: .cat)
+
+        // Assert
+        #expect(!tray.map(\.id).contains(.robotDance))
+    }
+
+    @Test func test_label_whenGermanRobotDance_resolvesFromPackageCatalog() throws {
+        // Arrange
+        var label = try #require(MoveCatalog.standard.info(.robotDance)).label
+        label.locale = Locale(identifier: "de")
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text == "Roboter")
+    }
+
+    // MARK: - Badge
+
+    @Test func test_badge_whenAnotherAvatarDancesSpecialMove_returnsOwner() {
+        // Arrange
+        let roar = Self.move(Self.roar, owner: Self.dino, fallback: .clap)
+
+        // Act
+        let badge = roar.badge(for: .bau)
+
+        // Assert
+        #expect(badge == Self.dino)
+    }
+
+    @Test func test_badge_whenOwnerDancesSpecialMove_returnsNil() {
+        // Arrange
+        let roar = Self.move(Self.roar, owner: Self.dino, fallback: .clap)
+
+        // Act
+        let badge = roar.badge(for: Self.dino)
+
+        // Assert
+        #expect(badge == nil)
+    }
+
+    @Test func test_badge_whenCoreMove_returnsNil() {
+        // Arrange
+        let clap = Self.move(.clap)
+
+        // Act
+        let badge = clap.badge(for: Self.dino)
+
+        // Assert
+        #expect(badge == nil)
+    }
+
+    @Test func test_badge_whenMoveIsUnknown_returnsNil() {
+        // Arrange
+        let placeholder = MoveCatalog.standard.card(for: MoveID(rawValue: "moonwalk"))
+
+        // Act
+        let badge = placeholder.badge(for: .bau)
+
+        // Assert
+        #expect(badge == nil)
+    }
+
     // MARK: - Lookup
 
     @Test func test_info_whenMoveIsUnknown_returnsNil() {
@@ -168,5 +268,16 @@ struct MoveIDTests {
 
         // Assert
         #expect(json == "\"stepTouch\"")
+    }
+
+    @Test func test_encode_whenRobotDance_writesStableString() throws {
+        // Arrange
+        let id = MoveID.robotDance
+
+        // Act
+        let json = String(decoding: try JSONEncoder().encode(id), as: UTF8.self)
+
+        // Assert
+        #expect(json == "\"robotDance\"")
     }
 }

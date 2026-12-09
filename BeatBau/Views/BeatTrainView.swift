@@ -7,6 +7,8 @@ import SwiftUI
 /// tray below looks like a shelf of raised cards instead (I-015).
 struct BeatTrainView: View {
     let store: StudioStore
+    /// Who dances: a special card of another avatar shows that avatar's badge.
+    let dancer: DancerSelection
     let dragState: CardDragState
     let columns: Int
 
@@ -46,7 +48,7 @@ struct BeatTrainView: View {
             }
             if let move {
                 // Sits inside the wagon, flat: carried, not something to pick up.
-                MoveCardView(move: move, showsLabel: false)
+                MoveCardView(move: move, showsLabel: false, badge: move.badge(for: dancer.avatar), badgeSkin: dancer.skin)
                     .padding(Wagon.cardInset)
                     .opacity(cardOpacity(at: index))
                     .transition(.scale.combined(with: .opacity))
@@ -81,13 +83,22 @@ struct BeatTrainView: View {
         .modifier(SlotDrag(move: move?.id, index: index, dragState: dragState, store: store))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("slot.count \(index + 1)"))
-        .accessibilityValue(move.map { Text($0.label) } ?? Text(verbatim: ""))
+        .accessibilityValue(spokenValue(for: move))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("slot-\(index + 1)")
     }
 }
 
 extension BeatTrainView {
+    /// The card's name for VoiceOver, and whose own move it is when another dancer dances it.
+    private func spokenValue(for move: MoveInfo?) -> Text {
+        guard let move else { return Text(verbatim: "") }
+        guard let owner = move.badge(for: dancer.avatar).flatMap(AvatarCatalog.info(for:)) else {
+            return Text(move.label)
+        }
+        return Text("slot.otherDancersMove \(Text(move.label)) \(Text(owner.label))")
+    }
+
     /// How far a card sits inside its wagon on every side. A tapped tray card flies to exactly
     /// that spot (I-021).
     nonisolated static let cardInset: CGFloat = 5
