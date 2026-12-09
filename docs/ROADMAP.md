@@ -9,7 +9,8 @@
 > these IDs (see `CLAUDE.md` §4).
 >
 > Last updated: 2026-12-09 (R10: a started run on `main` always finishes, and only the newest
-> waiting merge runs next; "CI passed" to be required on `main` for everyone but the owner.
+> waiting merge runs next; "CI passed" is required on `main` for everyone but the owner, and
+> outside contributors' CI runs wait for the owner's approval.
 > Before that, R10: docs-only pull requests skip the Mac stages; "CI passed" is the
 > check to require on `main`. The robot and its dance renumbered F12 and F13, the dino, penguin and
 > unicorn F14–F16, because F10 and F11 went to the splash screen and the empty train on `main`.
@@ -108,7 +109,7 @@ Open question for the build: does the stage dancer show the new card's move once
 | R7 | App Store Connect: the app record, name, age rating, export compliance (no encryption), TestFlight test information (beta description, feedback email, privacy policy) | S–M | open | Your accounts. Kids Category listing text and screenshots wait for the App Store stage |
 | R8 | **Public TestFlight**: upload, Beta App Review, public link, a round with families (device check 10) | M | open | Waits for M1, F8, F1–F3, R1, R5, R7 |
 | R9 | Repository visibility settled before more work goes public | decision | open | D6. The repository is public today |
-| R10 | CI reliability: require the checks on `main`; self-hosted runner if queues keep blocking | S | in progress: docs-only skip **built** on `chore/r10_skip_ci_for_docs`; queue on `main` **built** on `chore/r10_ci_queue_on_main` | D7. A pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips the Mac stages; pushes to `main` still run everything. On `main` a started run always finishes and only the newest waiting merge runs next (before, every merge cancelled the run before it, and on 2026-12-09 no run on `main` finished). One check, **CI passed**, sums up the stages: that is the one to require on `main`, for everyone but the owner, who can still merge without it to test locally (repository settings, still to do). A self-hosted runner only if queues keep blocking |
+| R10 | CI reliability: require the checks on `main`; self-hosted runner if queues keep blocking | S | in progress: docs-only skip **built** on `chore/r10_skip_ci_for_docs`; queue on `main` **built** on `chore/r10_ci_queue_on_main`; required check **set** (2026-12-09) | D7. A pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips the Mac stages; pushes to `main` still run everything. On `main` a started run always finishes and only the newest waiting merge runs next (before, every merge cancelled the run before it, and on 2026-12-09 no run on `main` finished). One check, **CI passed**, sums up the stages: it is required on `main` for everyone but the owner, who can still merge without it to test locally (ruleset "main: CI passed": only GitHub Actions' check counts, branches need not be up to date, the repository admin role may always bypass). Workflow runs of pull requests from outside contributors wait for the owner's approval (fork setting "all external contributors"). A self-hosted runner only if queues keep blocking |
 
 ## 4. MVP (done)
 
