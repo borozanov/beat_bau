@@ -1,0 +1,75 @@
+# When GitHub has no Xcode 27 machine for CI's Mac job within 15 minutes, it cancels the job
+# with "The job was not acquired by Runner of type hosted even after multiple attempts", and
+# "CI passed" turns red although nothing was tested. This re-runs such a job once (R10).
+#
+# It runs on Linux after each CI run that failed, reads the run through the API, and never
+# checks out or runs the repository's code: nothing from a pull request can reach the write
+# permission below. GitHub takes the `workflow_run` trigger only from this file on main, so a
+# change here works only after it is merged.
+name: Retry CI without a Mac
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write # re-run the job
+  checks: read # read the job's annotations
+
+jobs:
+  retry:
+    name: Retry a Mac job that got no machine
+    # Once only (the first attempt), only failed runs, only this repository's own branches:
+    # a pull request from a fork waits for the owner's approval, and a retry must not skip it.
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-run a job GitHub found no machine for
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+
+          # A newer run of the same branch has replaced this one. Re-running this one would
+          # test old code, and on a pull request it would cancel the newer run (same
+          # concurrency group in ci.yml).
+          newest=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?branch=$BRANCH&per_page=1" \
+            --jq '.workflow_runs[0].id')
+          if [ "$newest" != "$RUN_ID" ]; then
+            echo "Run $RUN_ID is not the newest on $BRANCH (that is $newest): no retry."
+            exit 0
+          fi
+
+          # A job that never got a machine ends cancelled, with GitHub's message as an annotation.
+          # Each answer is stored first, so a failed API call fails this job (set -e) instead of
+          # passing for "no retry needed".
+          cancelled=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "cancelled") | .id')
+          job=""
+          for id in $cancelled; do
+            messages=$(gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message')
+            if grep -q 'was not acquired by Runner' <<< "$messages"; then
+              job=$id
+              break
+            fi
+          done
+          if [ -z "$job" ]; then
+            echo "Run $RUN_ID failed for another reason: no retry."
+            exit 0
+          fi
+
+          # At most one job is left without a machine: the Mac job, or `changes` (then the Mac
+          # job never ran). Re-running a job also re-runs the jobs that need it: the Mac job if
+          # it was `changes`, and "CI passed".
+          echo "No machine for job $job in run $RUN_ID: re-running it once."
+          gh api --method POST "repos/$REPO/actions/jobs/$job/rerun" --silent

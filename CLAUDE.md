@@ -125,9 +125,10 @@ Commit messages reference the item (`Fixes I-015`, `F1: …`), as the trackers a
 ## 5. Commits, pushing and CI
 
 CI (`.github/workflows/ci.yml`) runs on every push to an open pull request and on `main`, on
-scarce `xcode-27` simulator machines. A new push to a pull request cancels its previous run; on
+one scarce `xcode-27` simulator machine per run. A new push to a pull request cancels its previous run; on
 `main` a started run always finishes, and of the merges that come meanwhile only the newest runs
-next. A pull request that changes only docs skips the Mac stages.
+next. A pull request that changes only docs skips the Mac job. When GitHub finds no Mac for a
+run, `retry-no-mac.yml` re-runs it once.
 
 - **Push once, at the very end.** Work, commit and verify locally first; push only when the
   whole task is finished. Never push work in progress, between steps, or "to see what CI says".
