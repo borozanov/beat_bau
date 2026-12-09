@@ -1,10 +1,14 @@
-# Two stages (docs/ARCHITECTURE.md §11):
+# Stages (docs/ARCHITECTURE.md §11):
+#   0. changes     - on Linux: does a pull request change anything but docs? If not, the Mac
+#                    stages are skipped (R10).
 #   1. unit        - AvatarKit and BeatBauCore with `swift test` on the Mac. No simulator.
 #   2. integration - the app's tests on the iPhone simulator (real iOS file system, iOS-only APIs).
 #                    Starts only after every unit job passed, so scarce Xcode 27 machines
 #                    aren't spent on code that is already broken.
 #   3. ui          - the UI smoke tests on the iPhone simulator, after integration. Only on
 #                    main and on demand, not on pull requests (see the job).
+#   passed         - on Linux: one check, "CI passed", that sums up the stages. It is the check
+#                    to require on main (R10).
 name: CI
 
 on:
@@ -23,8 +27,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Changes
+    # A pull request that changes only docs (Markdown files, docs/, issues/) skips the Mac
+    # stages, so it takes no Xcode 27 machine. Pushes to main and runs on demand always test
+    # everything: a merge to main cancels the run of the merge before it, so a docs-only merge
+    # must still test the code that came in just before it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull request runs on its merge commit; depth 2 brings both parents with it.
+          fetch-depth: 2
+
+      - name: Code or only docs?
+        id: diff
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            # The merge commit against its first parent, the base branch: everything the pull
+            # request changes, from all its pushes, not just the last one. If git fails, the
+            # job fails and so does "CI passed"; nothing is skipped by mistake.
+            changed=$(git diff --name-only HEAD^1 HEAD)
+            code=false
+            while IFS= read -r path; do
+              case "$path" in
+                *.md|docs/*|issues/*) echo "docs: $path" ;;
+                *) echo "code: $path"; code=true ;;
+              esac
+            done <<< "$changed"
+          fi
+          echo "Mac stages run: $code"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   unit:
     name: Unit (${{ matrix.package }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     # Same Xcode as local builds and the integration stage. `macos-26` (Xcode 26) was tried
     # first: its SwiftPM doesn't compile AvatarKit's String Catalog, so labels fell back to
     # their keys and the label tests failed. Still no simulator here.
@@ -135,3 +180,29 @@ jobs:
           path: UITestResults.xcresult
           retention-days: 14
           if-no-files-found: ignore
+
+  passed:
+    name: CI passed
+    # The one check to require on main (R10). It passes when every stage passed or was skipped
+    # on purpose: the Mac stages on a docs-only pull request, the UI stage on every pull request.
+    # Requiring the stages one by one would not work: a skipped matrix job doesn't report under
+    # its per-package names, so a docs-only pull request would wait for them forever.
+    # `!cancelled()`, not `always()`: a run replaced by a newer push stays cancelled, not red.
+    # A new stage goes into `needs` here, or a failure in it won't turn this check red.
+    needs: [changes, unit, integration, ui]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every stage passed or was skipped on purpose
+        shell: bash
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Stage results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "A stage ended with: $result"; exit 1 ;;
+            esac
+          done

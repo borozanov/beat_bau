@@ -8,7 +8,9 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-08 (renamed from `MVP_PLAN.md`: the MVP is done, the alpha is next, D9;
+> Last updated: 2026-12-09 (R10: docs-only pull requests skip the Mac stages; "CI passed" is the
+> check to require on `main`).
+> Before that, 2026-12-08 (renamed from `MVP_PLAN.md`: the MVP is done, the alpha is next, D9;
 > F8 tap-to-fill built; F9 TV over AirPlay added for after the alpha, D10; studio tempo 90 BPM, D11)
 
 ## 1. Stages
@@ -98,7 +100,7 @@ Open question for the build: does the stage dancer show the new card's move once
 | R7 | App Store Connect: the app record, name, age rating, export compliance (no encryption), TestFlight test information (beta description, feedback email, privacy policy) | S–M | open | Your accounts. Kids Category listing text and screenshots wait for the App Store stage |
 | R8 | **Public TestFlight**: upload, Beta App Review, public link, a round with families (device check 10) | M | open | Waits for M1, F8, F1–F3, R1, R5, R7 |
 | R9 | Repository visibility settled before more work goes public | decision | open | D6. The repository is public today |
-| R10 | CI reliability: require the checks on `main`; self-hosted runner if queues keep blocking | S | open | D7 |
+| R10 | CI reliability: require the checks on `main`; self-hosted runner if queues keep blocking | S | in progress: docs-only skip **built** on `chore/r10_skip_ci_for_docs` | D7. A pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips the Mac stages; pushes to `main` still run everything. One check, **CI passed**, sums up the stages: that is the one to require on `main` (repository settings, still to do). A self-hosted runner only if queues keep blocking |
 
 ## 4. MVP (done)
 
