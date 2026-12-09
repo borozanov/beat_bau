@@ -6,7 +6,9 @@ import SwiftUI
 /// The figure is drawn in a context scaled horizontally by `bodyScale`: a body has depth, so it
 /// never gets thinner than `minimumBodyWidth`. The skeleton's joints are pulled towards the middle
 /// by `limbSpread` on top of that, so arms and legs end up where a turning body would put them
-/// (`limbSpread × bodyScale = cos(spin)`). The arm on the far side is drawn behind the body.
+/// (`limbSpread × bodyScale = cos(spin)`); a joint in front of the body (an arm reaching forward)
+/// also moves sideways by its depth times `depthShift` (`depthShift × bodyScale = −sin(spin)`).
+/// The arm on the far side is drawn behind the body.
 struct Turn: Equatable, Sendable {
     /// The narrowest the body gets, side on, as a fraction of its width facing the viewer.
     static let minimumBodyWidth = 0.65
@@ -39,6 +41,13 @@ struct Turn: Equatable, Sendable {
     /// or facing away, 0 side on.
     var limbSpread: Double {
         cosine / bodyScale
+    }
+
+    /// How far a point in front of the body moves sideways per unit of depth, within the scaled
+    /// figure: 0 facing the viewer, the most side on. Negative: as `spin` grows the front of the
+    /// body turns towards the screen's left, like the face (`faceShift(radius:)`).
+    var depthShift: Double {
+        -sine / bodyScale
     }
 
     /// Whether an arm on `side` (+1 the character's left, -1 its right) is in front of the body.

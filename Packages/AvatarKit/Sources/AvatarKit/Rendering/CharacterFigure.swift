@@ -59,7 +59,7 @@ private struct FigureRenderer: Sendable {
         let turn = Turn(spin: pose.spin)
         var context = canvas
         context.scaleBy(x: turn.bodyScale, y: 1)
-        let turned = skeleton.spread(by: turn.limbSpread)
+        let turned = skeleton.turned(by: turn)
 
         switch figure {
         case .bau:

@@ -271,6 +271,20 @@ struct PerformerTests {
         #expect(transition == PoseTransition(pose: robotDance.onBeat.mirrored(), curve: .linear, duration: .milliseconds(150)))
     }
 
+    /// The robot dances its own move turned to the side; the other side swaps its arms but it
+    /// keeps facing the same way, so it doesn't swing round every beat (F13).
+    @Test func test_pose_whenRobotDanceOnAnOddBeat_keepsFacingTheSameWay() throws {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+        let robotDance = try #require(MotionSet.robot.animation(for: .robotDance))
+
+        // Act
+        let pose = standard.pose(for: Self.dance(.robotDance, beat: 1), by: .robot)
+
+        // Assert
+        #expect(pose.spin == robotDance.onBeat.spin)
+    }
+
     /// A move that is the same on both sides looks the same on every beat.
     @Test(arguments: [MoveID.clap, .jump])
     func test_pose_whenSymmetricStandardMoveOnAnOddBeat_returnsPoseAsAuthored(move: MoveID) throws {
@@ -285,8 +299,8 @@ struct PerformerTests {
         #expect(pose == animation.onBeat)
     }
 
-    /// Mirrored, the spin's angles are negative, but `continuingSpin` still turns it forward:
-    /// half a turn every half-beat, beat after beat.
+    /// Danced on both sides, the spin still turns forward: half a turn every half-beat, beat after
+    /// beat (`shortestTurn` sends exactly half a turn forward).
     @Test func test_transition_whenStandardSpinDancedOnTwoBeats_keepsTurningForwardHalfATurn() {
         // Arrange
         let standard = Performer(catalog: .standard)
@@ -298,7 +312,7 @@ struct PerformerTests {
         var spin = 0.0
         var turns: [Double] = []
         for cue in cues {
-            let next = standard.pose(for: cue, by: .bau).continuingSpin(after: spin).spin
+            let next = standard.pose(for: cue, by: .bau).shortestTurn(after: spin).spin
             turns.append(next - spin)
             spin = next
         }
@@ -312,7 +326,7 @@ struct PerformerTests {
         let spin = try #require(MotionSet.standard.animation(for: .spin))
 
         // Act
-        let turn = spin.offBeat.continuingSpin(after: spin.onBeat.spin).spin - spin.onBeat.spin
+        let turn = spin.offBeat.shortestTurn(after: spin.onBeat.spin).spin - spin.onBeat.spin
 
         // Assert
         #expect(turn == 180)

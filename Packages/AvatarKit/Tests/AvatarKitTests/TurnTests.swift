@@ -79,15 +79,16 @@ struct TurnTests {
         #expect(front == [skeleton.leftArm] && behind == [skeleton.rightArm])
     }
 
-    @Test func test_spread_whenHalved_movesJointsHalfwayToTheMiddleAndKeepsHeights() {
+    @Test(arguments: [0.0, 30, 60, 90, 120, 150, 180, 270, 540])
+    func test_depthShift_atAnyAngle_movesForwardPointsWhereARealTurnWould(spin: Double) {
         // Arrange
-        let skeleton = HumanoidSkeleton(pose: .neutral)
+        let turn = Turn(spin: spin)
 
         // Act
-        let tip = skeleton.spread(by: 0.5).leftArm.tip
+        let projected = turn.depthShift * turn.bodyScale
 
-        // Assert
-        #expect(abs(tip.x - skeleton.leftArm.tip.x / 2) < Self.tolerance && tip.y == skeleton.leftArm.tip.y)
+        // Assert: on screen a point in front of the body sits at -depth·sin(spin), like the face.
+        #expect(abs(projected + sin(spin * .pi / 180)) < Self.tolerance)
     }
 
     // MARK: - The head (I-020)
