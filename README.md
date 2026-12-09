@@ -143,7 +143,7 @@ clothes; the dog and the cat, standing up to dance, with ears, muzzle and tail; 
 with a screen face and an antenna), and the skin's colours paint it. The children's skin and hair, the
 dog's and the cat's fur and the robot's metal stay the same in every colour.
 
-The robot also has a move of its own, the robot dance (F11), the first **special move**: it
+The robot also has a move of its own, the robot dance (F13), the first **special move**: it
 belongs to one dancer, and every other dancer dances a core move instead (shake). A special
 card in the train shows its owner's face while someone else dances.
 
@@ -246,11 +246,11 @@ Audio warm-up (I-022)
 21. End a call and tap play straight away; plug AirPods in while a routine plays, then tap play
     again. The music starts once the audio is ready, and never starts by itself after the call.
 
-The robot (F10, F11)
-22. The robot (F10): pick it in every colour and play a routine with a spin. Does it look right
+The robot (F12, F13)
+22. The robot (F12): pick it in every colour and play a routine with a spin. Does it look right
     on the stage, in the picker and in the round face at the top left (antenna and side discs
     inside the circle)? Does its screen face slide round its head as it spins?
-23. The robot dance (F11): with the robot, does the 🤖 card look and feel robotic (sharp steps
+23. The robot dance (F13): with the robot, does the 🤖 card look and feel robotic (sharp steps
     that hold, on the beat)? Is the shelf with its fifth column still easy to tap and drag from
     on the 12 Pro and 13? Switch to another dancer: is the robot face on the train card clear,
     and does the shake look right in its place?

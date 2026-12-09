@@ -1,7 +1,7 @@
 /// How many columns the tray's cards stand in. Pure, so the rule is unit-tested.
 ///
 /// The tray shares the train's columns: four on a narrow board (an iPhone), eight on a wide one.
-/// A dancer with a move of its own (F11) has one more card than two rows of four hold. A third
+/// A dancer with a move of its own (F13) has one more card than two rows of four hold. A third
 /// row would squeeze the cards below the 60 pt touch target on the smallest iPhone, so a narrow
 /// tray takes a fifth column instead, with room for ten cards; the view sets its cards a little
 /// closer together then. A wide board has the height for a second row and keeps its columns.

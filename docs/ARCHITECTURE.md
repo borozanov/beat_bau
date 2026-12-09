@@ -6,9 +6,9 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-09 (F11: the robot dance, the first special move; the owner's badge; mechanical
+> Last updated: 2026-12-09 (F13: the robot dance, the first special move; the owner's badge; mechanical
 > moves; the tray's fifth column: §3.1, §4.2, §4.3, §4.4, §4.7, §4.8, §8, §9, §12.
-> F10: the robot, a sixth dancer: §3.1, §4.2, §4.3, §4.5, §4.8, §5, §9, §12.
+> F12: the robot, a sixth dancer: §3.1, §4.2, §4.3, §4.5, §4.8, §5, §9, §12.
 > Before that, 2026-12-08: I-015 train and shelf look: §12; F8 tap to fill: §5, §8, §11, §12; the plan is now `docs/ROADMAP.md`; F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
 > §4.2, §4.3, §4.5, §4.8, §5, §9, §12; before that the boy, the girl and the dog, figures, the
 > picker, and the UI smoke tests)
@@ -222,7 +222,7 @@ must never run its own long-lived clock. Drift is therefore impossible: the wors
 one beat of animation, which is corrected by the next cue. Each transition lasts exactly
 the half-beat until the next cue, so the body is always moving and never freezes between
 keyframes (I-016). Accent moves ease out of the beat; flowing moves ease in and out.
-**Mechanical** moves (the robot dance, F11) are the one exception: they snap into each keyframe
+**Mechanical** moves (the robot dance, F13) are the one exception: they snap into each keyframe
 at an even speed in half of the half-beat (`Performer.mechanicalSnapDivisor`) and hold still for
 the rest, on the beat and off it, like a robot. The duration still comes from the cue's
 `beatDuration`, so the one-clock rule holds.
@@ -264,7 +264,7 @@ move is danced (pure, unit-tested):
 | Move on the card | Dancer is the move's owner | Dancer is another avatar |
 |---|---|---|
 | Core move | its animation | its animation |
-| Special move | **the special animation** | the **fallback** core move's animation; the card shows a small badge of the owning avatar (🟢 F11: `MoveInfo.badge(for:)`, the owner's face in the dancer's colour, on the card in the train) |
+| Special move | **the special animation** | the **fallback** core move's animation; the card shows a small badge of the owning avatar (🟢 F13: `MoveInfo.badge(for:)`, the owner's face in the dancer's colour, on the card in the train) |
 | Unknown move (newer app) | idle | idle; the card shows "?" and is kept on save |
 
 **Tray rule:** the tray shows `MoveCatalog.trayMoves(for: dancer)`: all core moves plus
@@ -272,7 +272,7 @@ the **current dancer's** special moves. Special cards already in a routine from 
 stay; they can be moved or removed, but not added from the tray. Switching dancers never
 changes a routine; only how its cards are danced changes.
 
-🟢 **The first special move (F11)** is the robot's `robotDance` ("Roboter" / "Robot", 🤖): on
+🟢 **The first special move (F13)** is the robot's `robotDance` ("Roboter" / "Robot", 🤖): on
 the beat one forearm points up and the other down, bent at right angles, with a small lean; off
 the beat both arms stick straight out. It is mechanical (§4.4). Every other dancer dances
 `shake`, its fallback, in the shake's own style. The robot's motion set is the standard one plus
@@ -302,9 +302,9 @@ rule (pure, unit-tested). More cards than two rows of five is F1's bigger tray.
 | Robot | `robot` | Silver head (a short upright cylinder) with a dark screen face, glowing eyes and smile, an antenna with a bulb and a disc on each side; boxy body with a silver panel on the chest; silver arms and legs, dark bolts at shoulders, elbows and knees, round hands, boxy feet; the metal and the screen stay | Body / the heart on its chest and the antenna bulb |
 
 - **All six dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
-  routine looks right with every dancer. The robot also dances its own robot dance (F11, the
+  routine looks right with every dancer. The robot also dances its own robot dance (F13, the
   first special move, §4.7). 🟡 Planned after the alpha (D12): a dino, a penguin and a
-  unicorn, each with a move of its own (F12–F14); the dog's could be a tail wag. Each special
+  unicorn, each with a move of its own (F14–F16); the dog's could be a tail wag. Each special
   move has a core fallback.
 - **Every avatar offers the same colours in the same order** (`sunny`, `berry`, `ocean`, `leaf`,
   `grape`, `pebble`: yellow, pink, blue, green, purple, grey; the swatch is the main colour), so
@@ -533,7 +533,7 @@ so the next edit replaces the last session's routine. `JSONRoutineRepository.loa
 the routine gallery (F4).
 
 **Unknown move IDs** are kept as-is and round-tripped (§4.6). A new move is a new value, not a
-format change: `"robotDance"` (F11) reads in this version, and an older one shows it as a "?"
+format change: `"robotDance"` (F13) reads in this version, and an older one shows it as a "?"
 card and keeps it.
 
 **Evolving a saved format.** A file written by a newer build must never cost an older build
@@ -646,5 +646,5 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-09 | A launch splash (F10): Bau and the name for at least 3 s, a SwiftUI view over the studio (the system launch screen can't be held); the wait is on an injected clock, not `asyncAfter` | 🟢 Built (F10) |
 | 2026-12-09 | Every launch starts with an empty train; the last session's routine is not restored and the first edit saves over it (F11). The dancer is still restored | 🟢 Built (F11) |
 | 2026-12-08 | TV casting (F9, after the alpha) uses AirPlay only, as a second stage-only window scene on the external display; no Chromecast, since its SDK is third-party code (D10) | 🟡 Proposed |
-| 2026-12-09 | The robot (F10) stands on the same skeleton and dances the standard moves; its metal and screen face stay, its body, chest heart and antenna bulb take the chosen colours. Its head is a cylinder, so it keeps its outline as it turns | 🟢 Built (F10) |
-| 2026-12-09 | The first special move (F11): the robot dance, falling back to shake. Mechanical moves snap into each keyframe in half the half-beat and hold, at an even speed; the owner's badge shows on special cards in the train while another avatar dances; a narrow tray takes a fifth column for a dancer's own card instead of a third row | 🟢 Built (F11) |
+| 2026-12-09 | The robot (F12) stands on the same skeleton and dances the standard moves; its metal and screen face stay, its body, chest heart and antenna bulb take the chosen colours. Its head is a cylinder, so it keeps its outline as it turns | 🟢 Built (F12) |
+| 2026-12-09 | The first special move (F13): the robot dance, falling back to shake. Mechanical moves snap into each keyframe in half the half-beat and hold, at an even speed; the owner's badge shows on special cards in the train while another avatar dances; a narrow tray takes a fifth column for a dancer's own card instead of a third row | 🟢 Built (F13) |

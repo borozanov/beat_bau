@@ -39,8 +39,8 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 19 | Wagons vs shelf: where cards go and which to take, clear without help? (I-015) |  |  |  |       |
 | 20 | AirPods or BT speaker on, launch, play at once: UI responsive, button turns to stop, count-in starts when audio is ready, no main-thread warning (I-022) |  |  |  |       |
 | 21 | Play right after a call / after plugging AirPods in mid-routine: starts once audio is ready; never starts by itself after a call (I-022) |  |  |  |       |
-| 22 | The robot in every colour: stage, picker, round face; screen slides round its head in a spin (F10) |  |  |  |       |
-| 23 | Robot dance feels robotic; five-column shelf easy to tap and drag; robot face on the train card clear with another dancer (F11) |  |  |  |       |
+| 22 | The robot in every colour: stage, picker, round face; screen slides round its head in a spin (F12) |  |  |  |       |
+| 23 | Robot dance feels robotic; five-column shelf easy to tap and drag; robot face on the train card clear with another dancer (F13) |  |  |  |       |
 
 ## Offsets measured (step 4)
 
