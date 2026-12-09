@@ -1,14 +1,16 @@
-# Stages (docs/ARCHITECTURE.md §11):
-#   0. changes     - on Linux: does a pull request change anything but docs? If not, the Mac
-#                    stages are skipped (R10).
-#   1. unit        - AvatarKit and BeatBauCore with `swift test` on the Mac. No simulator.
-#   2. integration - the app's tests on the iPhone simulator (real iOS file system, iOS-only APIs).
-#                    Starts only after every unit job passed, so scarce Xcode 27 machines
-#                    aren't spent on code that is already broken.
-#   3. ui          - the UI smoke tests on the iPhone simulator, after integration. Only on
-#                    main and on demand, not on pull requests (see the job).
-#   passed         - on Linux: one check, "CI passed", that sums up the stages. It is the check
-#                    to require on main (R10).
+# Stages (docs/ARCHITECTURE.md §11), on two kinds of machine:
+#   changes - on Linux: does a pull request change anything but docs? If not, the Mac job is
+#             skipped (R10).
+#   mac     - one Xcode 27 machine runs the stages in order, as steps (R10, see the job):
+#             1. unit        - AvatarKit and BeatBauCore with `swift test`. No simulator.
+#             2. integration - the app's tests on the iPhone simulator (real iOS file system,
+#                              iOS-only APIs). Only after both unit steps passed, so the
+#                              simulator isn't started for code that is already broken.
+#             3. ui          - the UI smoke tests on the same machine. Only on main and on
+#                              demand, not on pull requests.
+#   passed  - on Linux: one check, "CI passed", that sums up the jobs. It is required on main
+#             (R10).
+# When GitHub finds no Mac for the mac job, retry-no-mac.yml runs it once more.
 name: CI
 
 on:
@@ -36,7 +38,7 @@ jobs:
   changes:
     name: Changes
     # A pull request that changes only docs (Markdown files, docs/, issues/) skips the Mac
-    # stages, so it takes no Xcode 27 machine. Pushes to main and runs on demand always test
+    # job, so it takes no Xcode 27 machine. Pushes to main and runs on demand always test
     # everything: a merge to main can drop the waiting run of the merge before it (see
     # `concurrency`), so a docs-only merge must still test the code that came in just before it.
     runs-on: ubuntu-latest
@@ -69,46 +71,26 @@ jobs:
               esac
             done <<< "$changed"
           fi
-          echo "Mac stages run: $code"
+          echo "Mac job runs: $code"
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
-  unit:
-    name: Unit (${{ matrix.package }})
+  mac:
+    name: Tests on the Mac
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    # Same Xcode as local builds and the integration stage. `macos-26` (Xcode 26) was tried
-    # first: its SwiftPM doesn't compile AvatarKit's String Catalog, so labels fell back to
-    # their keys and the label tests failed. Still no simulator here.
+    # One machine for all Mac stages, not one per stage (R10). GitHub's pool of Xcode 27
+    # machines often runs dry: a job that gets none within 15 minutes is cancelled ("The job was
+    # not acquired by Runner of type hosted even after multiple attempts"). From 2026-12-07 to
+    # 12-09, 11 of 139 requests ended like that, while at most one of our machines was busy.
+    # Every separate job is one more request that can fail and one more machine to start, so
+    # the stages are steps. A failed unit step stops the job before the simulator starts.
     runs-on: xcode-27
-    timeout-minutes: 15
+    # A backstop; each stage has its own limit below.
+    timeout-minutes: 90
     env:
-      XCODE_APP: /Applications/Xcode_27.2.app
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [AvatarKit, BeatBauCore]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Select Xcode
-        run: sudo xcode-select --switch "$XCODE_APP"
-
-      - name: Show toolchain
-        run: |
-          xcodebuild -version
-          swift --version
-
-      - name: Test ${{ matrix.package }}
-        working-directory: Packages/${{ matrix.package }}
-        run: swift test
-
-  integration:
-    name: Integration (iPhone simulator)
-    needs: unit
-    runs-on: xcode-27
-    timeout-minutes: 30
-    env:
-      # Keep in step with the Xcode used locally (README, .claude/project.md).
+      # Keep in step with the Xcode used locally (README, .claude/project.md). `macos-26`
+      # (Xcode 26) was tried first for the unit stage: its SwiftPM doesn't compile AvatarKit's
+      # String Catalog, so labels fell back to their keys and the label tests failed.
       XCODE_APP: /Applications/Xcode_27.2.app
       SIMULATOR: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
     steps:
@@ -118,9 +100,28 @@ jobs:
         run: sudo xcode-select --switch "$XCODE_APP"
 
       - name: Show toolchain
-        run: xcodebuild -version
+        id: toolchain
+        run: |
+          xcodebuild -version
+          swift --version
 
-      - name: Test BeatBau on the simulator
+      # Stage 1: unit tests, no simulator.
+      - name: Unit tests (AvatarKit)
+        working-directory: Packages/AvatarKit
+        timeout-minutes: 10
+        run: swift test
+
+      # Runs even when AvatarKit's tests failed, so one run reports both packages.
+      - name: Unit tests (BeatBauCore)
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        working-directory: Packages/BeatBauCore
+        timeout-minutes: 10
+        run: swift test
+
+      # Stage 2: only when both unit steps passed (a step runs only after every earlier one
+      # succeeded, unless its `if` says otherwise).
+      - name: Integration tests on the simulator
+        timeout-minutes: 30
         run: >
           xcodebuild test
           -project BeatBau.xcodeproj
@@ -130,38 +131,14 @@ jobs:
           -resultBundlePath TestResults.xcresult
           CODE_SIGNING_ALLOWED=NO
 
-      - name: Keep test results of a failed run
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: TestResults-run-${{ github.run_number }}
-          path: TestResults.xcresult
-          retention-days: 14
-          if-no-files-found: ignore
-
-  ui:
-    name: UI smoke (iPhone simulator)
-    needs: integration
-    # Not on pull requests: it needs another scarce Xcode 27 machine for several minutes.
-    # Runs after every merge to main, and on demand (Actions → CI → Run workflow, any branch).
-    # One simulator, not parallel clones: a second clone failed to connect on the runner, and
-    # the tests play real audio.
-    if: github.event_name != 'pull_request'
-    runs-on: xcode-27
-    timeout-minutes: 30
-    env:
-      XCODE_APP: /Applications/Xcode_27.2.app
-      SIMULATOR: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Select Xcode
-        run: sudo xcode-select --switch "$XCODE_APP"
-
-      - name: Show toolchain
-        run: xcodebuild -version
-
+      # Stage 3: on the same machine, with the app already built. Not on
+      # pull requests: it keeps the scarce machine several more minutes. After every merge to
+      # main, and on demand (Actions → CI → Run workflow, any branch). One simulator, not
+      # parallel clones: a second clone failed to connect on the runner, and the tests play
+      # real audio.
       - name: UI smoke tests on the simulator
+        if: github.event_name != 'pull_request'
+        timeout-minutes: 30
         run: >
           xcodebuild test
           -project BeatBau.xcodeproj
@@ -172,43 +149,48 @@ jobs:
           -resultBundlePath UITestResults.xcresult
           CODE_SIGNING_ALLOWED=NO
 
-      # The messages and timed steps of failed tests, readable in this log without downloading
-      # the result bundle.
-      - name: Show why tests failed
+      # The messages and timed steps of failed UI tests, readable in this log without
+      # downloading the result bundle.
+      - name: Show why UI tests failed
         if: failure() && hashFiles('UITestResults.xcresult/**') != ''
         run: python3 .github/scripts/print_test_failures.py UITestResults.xcresult
 
+      # The attempt is in the name: a re-run (retry-no-mac.yml, or by hand) may upload again.
       - name: Keep test results of a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: UITestResults-run-${{ github.run_number }}
-          path: UITestResults.xcresult
+          name: TestResults-run-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          path: |
+            TestResults.xcresult
+            UITestResults.xcresult
           retention-days: 14
           if-no-files-found: ignore
 
   passed:
     name: CI passed
-    # The one check to require on main (R10). It passes when every stage passed or was skipped
-    # on purpose: the Mac stages on a docs-only pull request, the UI stage on every pull request.
-    # Requiring the stages one by one would not work: a skipped matrix job doesn't report under
-    # its per-package names, so a docs-only pull request would wait for them forever.
+    # The one check required on main (R10). It passes when every job passed or was skipped on
+    # purpose: the Mac job on a docs-only pull request (the UI step, skipped on every pull
+    # request, is inside the Mac job). Requiring the Mac job itself would not work: a skipped
+    # job doesn't report, so a docs-only pull request would wait for it forever.
     # `!cancelled()`, not `always()`: a run replaced by a newer push stays cancelled, not red.
-    # A new stage goes into `needs` here, or a failure in it won't turn this check red.
-    needs: [changes, unit, integration, ui]
+    # A Mac job that got no machine counts as cancelled here and turns this check red;
+    # retry-no-mac.yml then re-runs it once. A new job goes into `needs` here, or a failure in
+    # it won't turn this check red.
+    needs: [changes, mac]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every stage passed or was skipped on purpose
+      - name: Every job passed or was skipped on purpose
         shell: bash
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "Stage results: $RESULTS"
+          echo "Job results: $RESULTS"
           for result in $RESULTS; do
             case "$result" in
               success|skipped) ;;
-              *) echo "A stage ended with: $result"; exit 1 ;;
+              *) echo "A job ended with: $result"; exit 1 ;;
             esac
           done

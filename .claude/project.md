@@ -89,17 +89,21 @@ rules) goes into `Packages/BeatBauCore` with its unit tests in `Tests/Unit`. Onl
 that need the simulator go into `BeatBauTests` (`Integration/`, `Platform/`).
 
 ## CI
-`.github/workflows/ci.yml`, on every pull request and push to `main`, in stages:
-0. `changes` (Linux): a pull request that changes only docs (`*.md`, `docs/`, `issues/`) skips
-   the Mac stages below; pushes to `main` and runs on demand always run them.
-1. `unit`: `swift test` for both packages on `xcode-27` (Xcode 27.2), with no simulator.
-2. `integration`: `BeatBauTests` on the `xcode-27` runner (Xcode 27.2, iPhone 18 Pro iOS 27.2),
-   only after `unit` passed.
-3. `ui`: `BeatBauUITests` after `integration`, only on pushes to `main` and on demand (not on
-   pull requests, to spare the simulator machines).
-4. `passed` (Linux): **CI passed**, green when every stage passed or was skipped on purpose. It's
-   required on `main` (R10, ruleset "main: CI passed"; the owner, as repository admin, may
-   bypass it); a new stage goes into its `needs`. Outside contributors' runs wait for approval.
+`.github/workflows/ci.yml`, on every pull request and push to `main`, in three jobs:
+- `changes` (Linux): a pull request that changes only docs (`*.md`, `docs/`, `issues/`) skips
+  the Mac job; pushes to `main` and runs on demand always run it.
+- `mac`: **one** `xcode-27` machine (Xcode 27.2, iPhone 18 Pro iOS 27.2) runs the stages as steps,
+  in order: 1. `swift test` for both packages (no simulator); 2. `BeatBauTests`, only after both
+  unit steps passed; 3. `BeatBauUITests` on the same machine, only on pushes to `main` and on
+  demand (not on pull requests). One machine, not one per stage: GitHub's Xcode 27 pool often
+  runs dry, and each extra job is one more request that can wait 15 minutes and fail (R10).
+- `passed` (Linux): **CI passed**, green when every job passed or was skipped on purpose. It's
+  required on `main` (R10, ruleset "main: CI passed"; the owner, as repository admin, may
+  bypass it); a new job goes into its `needs`. Outside contributors' runs wait for approval.
+
+`.github/workflows/retry-no-mac.yml` (Linux, from `main` only): when GitHub found no machine for a
+job ("not acquired by Runner of type hosted"), it re-runs that job once, on this repository's own
+branches, and only if no newer run of the branch exists.
 
 One run at a time per pull request and one on `main`. A new push to a pull request cancels its
 older run. On `main` a started run always finishes (cancelling it let a stream of merges cancel
@@ -107,7 +111,7 @@ every run, so `main` went untested); merges that come meanwhile wait, and only t
 runs next.
 
 When the local Xcode changes, update `XCODE_APP` there in the same commit. Actions are pinned
-to commit SHAs; keep it that way. Both stages use the same Xcode on purpose: `macos-26`'s Xcode 26
+to commit SHAs; keep it that way. Every stage uses the same Xcode on purpose: `macos-26`'s Xcode 26
 doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests failed there.
 
 ## Roadmap (MVP → alpha → App Store)

@@ -52,22 +52,25 @@ To see the English version on a German device (or the reverse), add the launch a
 
 ### Continuous integration
 
-Every pull request (and every push to `main`) runs `.github/workflows/ci.yml` in two stages:
+Every pull request (and every push to `main`) runs `.github/workflows/ci.yml`. One Mac, GitHub's
+`xcode-27` runner with Xcode 27.2, runs the stages one after the other:
 
-1. **Unit:** `swift test` for AvatarKit and BeatBauCore on the `xcode-27` runner (Xcode 27.2),
-   with no simulator.
-2. **Integration:** the app's tests on the iPhone 18 Pro (iOS 27.2) simulator on GitHub's
-   `xcode-27` runner with Xcode 27.2. It starts only after the unit stage passed. A failed
-   run keeps its `.xcresult` as a downloadable artifact.
+1. **Unit:** `swift test` for AvatarKit and BeatBauCore, with no simulator.
+2. **Integration:** the app's tests on the iPhone 18 Pro (iOS 27.2) simulator. It starts only
+   after both unit stages passed.
+3. **UI smoke:** on the same Mac, after integration, on every push to `main` and on demand
+   (Actions → CI → Run workflow, on any branch), but not on pull requests: it keeps the Mac
+   several more minutes. When a UI test fails, the job log shows its message and each step
+   with its time.
 
-A third stage, **UI smoke**, runs after integration on every push to `main` and on demand
-(Actions → CI → Run workflow, on any branch), but not on pull requests: it needs another
-simulator machine for several minutes. When a UI test fails, the job log shows its message and
-each step with its time.
+A failed run keeps its `.xcresult` bundles as a downloadable artifact. The stages share one
+Mac because GitHub's Xcode 27 machines are scarce: a job that gets none within 15 minutes is
+cancelled ("not acquired"). A small Linux workflow, `retry-no-mac.yml`, then re-runs that job
+once.
 
-A pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips all three: a
-small Linux job checks the changed files first, so no Mac is used. Pushes to `main` always run
-everything. A last Linux job, **CI passed**, is green when every stage passed or was skipped on
+A pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips the Mac: a
+small Linux job checks the changed files first. Pushes to `main` always run
+everything. A last Linux job, **CI passed**, is green when every job passed or was skipped on
 purpose; it is required to merge into `main`. CI runs of pull requests from outside contributors
 wait for the owner's approval.
 
