@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-09 (I-021: the tap-to-fill flight, fixed on `bugfix/i021_smoother_tap_flight`; I-022: building the audio engine at launch blocks the main thread)
+> Last updated: 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
 
 ## Overview
 
@@ -39,6 +39,7 @@
 | I-015 | low | done | Studio | The train's counts and the tray's cards look the same, so a child can't tell where cards go from cards to take | Device run, 2026-12-08 |
 | I-021 | low | done | Studio | The tap-to-fill flight jumps on take-off and pops on landing, and feels slow | User feedback, 2026-12-09 |
 | I-022 | medium | in progress | Audio | The audio engine is built on the main thread at launch; a stalled audio server freezes the UI, then the app aborts | Simulator run, 2026-12-09 |
+| I-023 | test | in progress | UI tests | UI smoke tests tap under the launch splash, and can miss the count-in on a busy CI machine | CI runs 48382152084 and 48385177751, local runs, 2026-12-09 |
 
 ---
 
@@ -197,3 +198,13 @@ today's behaviour. Security, memory and performance: nothing found.
 - **What no app fix can change:** the abort itself. It happens inside AudioToolbox on whichever thread is waiting, and a waiting call can't be cancelled, so neither a background thread nor a time limit prevents it when the server never answers. The fix makes a slow audio server harmless; a dead one still ends the app.
 - **Fix (approved 2026-12-09):** the session, the engine's output, connecting, preparing and starting all run in one warm-up off the main actor (`AudioTransport.warmUp`). `AVAudioEngine` and `AVAudioPlayerNode` are `Sendable` in the iOS 27 SDK; the transport hands them to the warm-up and takes them back when it's done, and never touches them while one runs. A pure rule in BeatBauCore, `Audio/AudioWarmUp.swift`, decides: a prepare joins the warm-up that is already running and leaves a running engine alone; a play during a warm-up waits for it and starts as soon as the audio is ready (`isPlaying` is true and `currentFrame` is `nil` meanwhile, so the store waits for the first frame); a stop, interruption or lost output cancels that waiting play, so music never starts by surprise; a failed warm-up drops it and is logged, and the next play tries again; a warm-up that finishes after a media services reset is thrown away. Engines the transport lets go are stopped and released in the background. `start(clock:)` no longer has a main-thread fallback. No time limit: it couldn't cancel the call and would add a second time source. `docs/ARCHITECTURE.md` §7 describes the rules.
 - **Still to verify on a device:** `docs/device-check.md` steps 20 and 21 (README "Audio warm-up").
+
+### I-023 · test · in progress — UI smoke tests tap under the launch splash, and can miss the count-in on a busy CI machine
+- **Status (in progress, on `bugfix/i023_ui_smoke_timing`; the commit is recorded once merged):** all 7 UI smoke tests pass on the iPhone 18 Pro Max simulator (iOS 27.2) in two runs in a row, where 6 failed before; no tap lost its hit point. The count-in race only shows on a busy CI machine, so this stays `in progress` until UI smoke passes there (on demand on the branch, or on `main` after the merge).
+- **Where:** `BeatBauUITests/BeatBauUITests.swift`: `waitForStudio` and the play test (was `test_play_withCardOnTrain_countsInThenStopsAtTheEnd`).
+- **Seen as (splash):** locally, on a fast Mac, 6 of 7 UI tests fail (4 of 7 in a full run): taps on `card-clap`, `card-jump`, `play` or `nowYou` do nothing and log "Computed hit point {-1, -1} after scrolling to visible", so the train holds fewer cards than tapped, or Jetzt du! never opens.
+- **Cause (splash):** `waitForStudio` waited for `card-clap` to *exist*. The studio is built under the F10 splash, and `.accessibilityHidden(splash.isShowing)` doesn't hide it from XCUITest, so the card exists about 2 s before the splash goes. Taps in that time have no hit point and are lost. A probe on the Pro Max: from 5.2 s after launch the card exists and isn't hittable, it is hittable at 6.95 s, and the splash is gone at 7.05 s. On CI, launching takes 12–15 s, so the splash is usually gone before the first tap, but not always: run 48385177751 (2026-12-09) failed `test_close_inNowYou_returnsToStudio` with a lost `nowYou` tap ("Jetzt du! didn't open").
+- **Seen as (count-in):** on CI, "The count-in never appeared, so the audio clock didn't start" in 2 of 7 finished runs (48130421049 on 2026-12-08, before the splash existed, and 48382152084).
+- **Cause (count-in):** the count-in (4 beats at 90 BPM) shows for under 3 s. After the play tap, XCUITest waits for the app to go idle, which it never does while the dancer moves (1.8 s on CI), and its first look at the screen takes another 1.1 s, so it first looks after the count-in is gone. The audio clock did run: in the recording the count-in reaches "8", then the dance starts, and `play` still reads "Stop" when the test fails.
+- **Fix:** `waitForStudio` waits until `card-clap` is hittable. The play test, renamed `test_play_withCardOnTrain_playsWholeRoutineThenStops`, checks signals that last instead of the count-in: `play` reads "Stop", then "Play" again, and at least the routine's 8 s (count-in plus one pass, less one audio buffer) went by since the tap. That fails when playback never starts, when the audio stops early, and when the clock never moves. `BeatClockTests` cover the count-in itself. Test code only; no app or CI change.
+- **Not checked:** whether VoiceOver, like XCUITest, can reach the studio under the splash. XCUITest's element tree isn't VoiceOver's; a quick VoiceOver check on a device would settle it.
