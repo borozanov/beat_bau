@@ -1,7 +1,7 @@
 import XCTest
 
 /// UI smoke tests (R6 in docs/ROADMAP.md): build a routine by tapping cards (F8) → clear it and
-/// bring it back → play → Jetzt du! → choose a dancer → relaunch restores.
+/// bring it back → play → Jetzt du! → choose a dancer → relaunch starts an empty train, keeps the dancer.
 ///
 /// Each test launches the app with an empty storage folder of its own (`-storageFolder`, see
 /// `StorageDirectory` in BeatBauCore), so tests never see each other's routines or the files of
@@ -139,7 +139,7 @@ final class BeatBauUITests: XCTestCase {
     // MARK: - Relaunch
 
     @MainActor
-    func test_relaunch_afterEditing_restoresCardsRepeatAndDancer() {
+    func test_relaunch_afterEditing_startsEmptyTrainAndKeepsDancer() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
         add("card-clap", in: app)
@@ -156,7 +156,7 @@ final class BeatBauUITests: XCTestCase {
         // Assert
         XCTAssertEqual(
             studioState(in: app),
-            StudioState(slots: ["", "Jump", "", "", "", "", "", ""], repeatCount: "2", dancer: "Dog, Blue")
+            StudioState(slots: ["", "", "", "", "", "", "", ""], repeatCount: "1", dancer: "Dog, Blue")
         )
     }
 

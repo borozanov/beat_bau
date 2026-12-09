@@ -99,6 +99,10 @@ extension BeatTrainView {
         return Text("slot.otherDancersMove \(Text(move.label)) \(Text(owner.label))")
     }
 
+    /// How far a card sits inside its wagon on every side. A tapped tray card flies to exactly
+    /// that spot (I-021).
+    nonisolated static let cardInset: CGFloat = 5
+
     /// A card being dragged away shows faintly; a card still flying here is hidden until it lands.
     private func cardOpacity(at index: Int) -> Double {
         if dragState.isFlying(toSlot: index) { return 0 }
@@ -144,7 +148,7 @@ private enum FullTrainShake {
 
 /// The sizes that make a count look like a wagon.
 private enum Wagon {
-    static let cardInset: CGFloat = 5
+    static let cardInset = BeatTrainView.cardInset
     static let outlineWidth: CGFloat = 3
     static let outlineDash: [CGFloat] = [9, 6]
     static let wheelRadius: CGFloat = 7

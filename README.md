@@ -40,7 +40,7 @@ xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfor
 ```
 
 **UI smoke tests** drive the real app on the simulator: build a routine, play it, Jetzt du!,
-relaunch and find everything restored. They take a few minutes and need the simulator's audio
+relaunch and find the dancer restored and the train empty. They take a few minutes and need the simulator's audio
 output. Each test uses its own empty storage folder, so they never touch your own routine:
 
 ```bash
@@ -67,6 +67,7 @@ each step with its time.
 
 ## How to use it
 
+- **Start:** Bau hops above the app's name for about 3 seconds, then the studio appears.
 - **The train and the shelf:** the eight counts are wagons on a track (an empty wagon has a
   dashed outline); the cards to choose from stand on the shelf below.
 - **Build:** tap a card on the shelf: it flies to the next free count and the phone ticks.
@@ -98,7 +99,7 @@ Packages/
     Timing/        BeatClock, PlayheadPosition, Transport + FrameTicker protocols
     Audio/         SoundSynth, AudioSessionEvent + response rules
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
-    Store/         StudioStore, DancerStore (@Observable, all collaborators injected)
+    Store/         StudioStore, DancerStore, SplashStore (@Observable, all collaborators injected)
     Studio/        CardDragState
     Tests/Unit/    all unit tests (swift test, no simulator)
 BeatBau/                                                                  (iOS app target)
@@ -109,7 +110,7 @@ BeatBau/                                                                  (iOS a
 BeatBauTests/                                                             (iPhone simulator)
   Integration/   JSON repositories and launch migration on the real iOS file system
   Platform/      reading AVAudioSession notifications (iOS-only types)
-BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch restores
+BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept)
 ```
 
 ### How sound and picture stay together
@@ -202,7 +203,7 @@ Audio-visual sync
 2. Press play five times in a row. The first count-in click and the "5" should appear
    together each time (checks start-up latency, especially the very first play after launch).
    With Xcode attached, the console should show neither AVAudioSession's main-thread warning
-   nor "Audio wasn't ready yet" (I-014).
+   nor "Audio wasn't ready" or "Audio is still warming up" (I-014, I-022).
 3. Repeat step 1 with wired headphones, AirPods and a Bluetooth speaker. Note any constant
    offset per output.
 4. Film the screen at 240 fps with the speaker audible and compare the frame where a slot
@@ -224,7 +225,8 @@ Drag and drop feel
 
 General
 12. Rotate between portrait and landscape in the studio and in Jetzt du! mode, also while playing.
-13. Kill the app and relaunch: cards, repeat and dancer (avatar and colour) are restored.
+13. Kill the app and relaunch: the train is empty with repeat ×1 (F11); the dancer (avatar and
+    colour) is restored.
 14. Switch the device language between German and English.
 15. Jetzt du! from across the room in landscape: are the card and the counter readable from 2 to 3 m?
 16. Switch dancer and colour in the dancer picker while a routine plays: the stage changes
@@ -236,10 +238,19 @@ General
     the shake of a full train clear?
 19. Train and shelf: can a child tell the wagons (where cards go) from the shelf (cards to take)
     without help? Are the empty dashed wagons clear?
-20. The robot (F10): pick it in every colour and play a routine with a spin. Does it look right
+
+Audio warm-up (I-022)
+20. Connect AirPods or a Bluetooth speaker, launch, and tap play as soon as the studio appears.
+    The screen answers touches straight away, the play button turns to stop at once, and the
+    count-in starts as soon as the audio is ready. No main-thread warning in the console.
+21. End a call and tap play straight away; plug AirPods in while a routine plays, then tap play
+    again. The music starts once the audio is ready, and never starts by itself after the call.
+
+The robot (F10, F11)
+22. The robot (F10): pick it in every colour and play a routine with a spin. Does it look right
     on the stage, in the picker and in the round face at the top left (antenna and side discs
     inside the circle)? Does its screen face slide round its head as it spins?
-21. The robot dance (F11): with the robot, does the 🤖 card look and feel robotic (sharp steps
+23. The robot dance (F11): with the robot, does the 🤖 card look and feel robotic (sharp steps
     that hold, on the beat)? Is the shelf with its fifth column still easy to tap and drag from
     on the 12 Pro and 13? Switch to another dancer: is the robot face on the train card clear,
     and does the shake look right in its place?

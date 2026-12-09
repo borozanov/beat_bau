@@ -46,7 +46,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | ID | Item | Who | Size | Status |
 |---|---|---|---|---|
 | M1.1 | Run `docs/device-check.md` on iPhone 12 Pro, 13 and 17 Pro | you | — | in progress: 17 Pro checks 12 and 16 done |
-| M1.2 | Confirm I-014 on the device: no main-thread warning at launch or after a call | me, with the phone unlocked | S | open |
+| M1.2 | Confirm I-014 and I-022 on the device: no main-thread warning at launch or after a call; a play that comes before the audio is ready waits for it (checks 2, 5, 20, 21) | me, with the phone unlocked | S | open |
 | M1.3 | Visual lead for the beat "hit", if check step 4 shows it lands late | me | S | waits for M1.1 |
 | M1.4 | Fix whatever M1.1 finds | me | ? | waits for M1.1 |
 
@@ -58,6 +58,8 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | F1 | **Sided moves and more cards** (about 12–16): wave left / wave right, … | M | open | AvatarKit defines the right side as the left side mirrored; replaces the old mirror switch. More cards make the tray scroll or grow: decide with F8's tray. Since F11 a narrow tray already takes a fifth column for a dancer's own card (`TrayLayout`); a scrolling tray must not fight the card drag (device check 7) |
 | F2 | **Dancer behaviours**: idle bounce, getting ready during the count-in, celebrating at the end | M | open | Adds `.finished` to `StageCue` |
 | F3 | **Music**: 2–3 tracks or tempos | M | open | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …) |
+| F10 | **Splash screen**: Bau hopping above the app's name for at least 3 s at launch | S | **built** on `feature/f10_splash_screen` | A SwiftUI view over the studio, which gets ready underneath; still with Reduce Motion; once per launch. R5 still needs the system launch screen and the icon |
+| F11 | **Every launch starts with an empty train** | S | **built** on `feature/f11_empty_train_at_launch` | The last session's routine is not restored (repeat back to ×1) and the first edit saves over it; the dancer and colour are still restored. Coming back from the background keeps the train. Keeping dances is F4 |
 | F10 | **The robot**, a sixth dancer | S | **built**, waits for the Mac checks | Added 2026-12-09. On the shared skeleton, so it dances every move; silver metal and a screen face that stay; the chosen colour is its body, the heart on its chest and its antenna bulb. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 20 are still to run. A stiff "robot dance" special move could follow (`docs/ARCHITECTURE.md` §4.7) |
 | F11 | **The robot's dance**, the first special move, and the owner's badge | M | **built**, waits for the Mac checks | Card 🤖 "Roboter" / "Robot" (`robotDance`): on the beat one forearm up and one down at right angles, with a lean; off the beat both arms straight out. A new **mechanical** style: it snaps into each pose at an even speed in a quarter beat and holds. Every other dancer dances shake, its fallback. The **badge**: the owner's face in a small circle on the card in the train while another avatar dances, also read out by VoiceOver. The robot's **tray** gets a fifth column instead of a third row (`TrayLayout`), so every card stays 60 pt wide on a 375 pt iPhone; the bigger tray is still F1's. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 21 are still to run |
 
@@ -108,6 +110,7 @@ Open question for the build: does the stage dancer show the new card's move once
 The MVP was a complete app on our own devices: a child builds an 8-count dance from picture
 cards, watches their dancer perform it in sync with the music, and dances along in "Jetzt du!".
 No accounts, no network, no tracking, no scores or failure; saved work is never lost.
+(Since F11 every launch starts with an empty train; keeping dances is F4.)
 
 | Item | Pull request |
 |---|---|
@@ -131,7 +134,7 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 
 | Item | Stage | Why later |
 |---|---|---|
-| F4 routine gallery: several saved routines | App Store | New routine format (v3, a list); also the place to offer kept copies back |
+| F4 routine gallery: save and load dances locally on the phone (several saved routines) | App Store | New routine format (v3, a list); also the place to offer kept copies back. Asked for on 2026-12-09; matters more since F11, because every launch starts with an empty train |
 | F5 art: character and card art, or polished shapes | App Store | Needs D4 |
 | F9 **TV over AirPlay**: the dancer on the TV, the controls on the phone | App Store | See below. AirPlay only (D10) |
 | F12–F14 **avatars with special moves**: a dino, a penguin and a unicorn, each with a move of its own | After the alpha, one at a time | See below. D12: the alpha ships with the robot's move only; the order is taken from what families ask for |

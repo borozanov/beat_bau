@@ -86,3 +86,34 @@ final class DancerRepositoryDouble: DancerRepository {
         saved.append(dancer)
     }
 }
+
+/// A clock that never really waits: `sleep` moves its time to the deadline at once and records
+/// how long it was asked to wait, or throws `sleepError`.
+final class ClockDouble: Clock, @unchecked Sendable {
+    struct Instant: InstantProtocol {
+        var offset: Duration
+
+        func advanced(by duration: Duration) -> Instant {
+            Instant(offset: offset + duration)
+        }
+
+        func duration(to other: Instant) -> Duration {
+            other.offset - offset
+        }
+
+        static func < (lhs: Instant, rhs: Instant) -> Bool {
+            lhs.offset < rhs.offset
+        }
+    }
+
+    private(set) var now = Instant(offset: .zero)
+    let minimumResolution = Duration.zero
+    var sleepError: (any Error)?
+    private(set) var sleeps: [Duration] = []
+
+    func sleep(until deadline: Instant, tolerance: Duration?) async throws {
+        if let sleepError { throw sleepError }
+        sleeps.append(now.duration(to: deadline))
+        now = deadline
+    }
+}

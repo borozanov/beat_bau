@@ -27,7 +27,7 @@ Layered, with one composition root and a single `@Observable` store per screen.
 ```
 Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
-  Models/ Timing/ Audio/ (SoundSynth, audio response rules) Persistence/ Store/ Studio/
+  Models/ Timing/ Audio/ (SoundSynth, audio response and warm-up rules) Persistence/ Store/ Studio/
   Tests/Unit/          all unit tests, test doubles in Support/
 BeatBau/               iOS app target
   Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications
@@ -51,10 +51,11 @@ BeatBauUITests/        UI smoke tests (XCTest) on the simulator, own storage fol
    Kids Category rules apply.
 5. **Never lose a child's work.** Routine edits autosave; a card is never deleted as a side
    effect (moving onto an occupied slot swaps), and "clear all" can be undone until the next
-   change. Persisted formats need a migration path
+   change. Within a session only: every launch starts with an empty train (F11) until the
+   routine gallery (F4) keeps dances. Persisted formats need a migration path
    before they change; follow "Evolving a saved format" in `docs/ARCHITECTURE.md` §9
    (for example, new enum cases decode leniently).
-6. **Text is minimal.** Only move labels and "Jetzt du!" are visible text; everything else is
+6. **Text is minimal.** Only move labels, "Jetzt du!" and the app's name on the splash are visible text; everything else is
    an icon with a localized VoiceOver label in `Localizable.xcstrings` (de + en).
 7. **Touch targets ≥ 60 pt.**
 8. **No force unwraps** outside tests. All error paths log via `os.Logger` and leave state valid.

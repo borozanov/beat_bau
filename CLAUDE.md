@@ -77,8 +77,9 @@ Audio sample clock ─► Transport ─► BeatClock (pure) ─► PlayheadPosit
 - **Size:** if a store grows past ~250 lines or picks up a second responsibility, propose
   extracting a focused collaborator (with tests) instead of growing it further.
 - **iPhone first:** touch targets ≥ 60 pt, works in portrait and landscape on the smallest
-  supported iPhone, visible text only for move labels and "Jetzt du!" (everything else is an
-  icon with a localized VoiceOver label in `Localizable.xcstrings`, de + en).
+  supported iPhone, visible text only for move labels, "Jetzt du!" and the app's name on the
+  splash (everything else is an icon with a localized VoiceOver label in
+  `Localizable.xcstrings`, de + en).
 - **Every change ships with tests** (happy path, edge case, failure path), Swift Testing,
   `test_<method>_<condition>_<expectedOutcome>`. Prefer a pure unit test in a package over a
   simulator test.

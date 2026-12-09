@@ -30,7 +30,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 | **Pure core, thin I/O edges** | Models, timing math, synthesis and choreography are pure value types. Audio, disk and display-link live behind protocols at the edge. |
 | **Composition root** | `BeatBauApp` is the only place concrete I/O types are created. Everything else receives them as protocols. |
 | **The app speaks music; the avatar speaks motion** | The app says *what* is happening musically ("move X on beat 3, off-beat"). The avatar module decides *how* it looks. 🟢 |
-| **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. "Clear all" can be undone until the next change. 🟢 |
+| **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. "Clear all" can be undone until the next change. Within a session; every launch starts with an empty train (F11), until the routine gallery (F4) keeps dances. 🟢 |
 | **Unidirectional flow** | Views send intents to a store. The store changes value-type state. Views re-render from that state. |
 
 ## 3. Module map
@@ -50,7 +50,8 @@ Everything runs on the device: no network, accounts, analytics or third-party co
                 │ import                                      │ import
 ┌───────────────▼──────────────────────────────┐   ┌─────────▼────────────────────────┐
 │ BeatBauCore (local Swift package, iOS+macOS) │──►│ AvatarKit (local Swift package)  │
-│  Store/      StudioStore, DancerStore        │   │  Vocabulary: MoveID,             │
+│  Store/      StudioStore, DancerStore,       │
+│              SplashStore                     │   │  Vocabulary: MoveID,             │
 │  Models/     Routine, DancerSelection,       │   │   MoveCatalog, StageCue          │
 │              Choreography (playhead → cue)   │   │  Rig, Motion, Performer          │
 │  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins, figures      │
@@ -427,11 +428,28 @@ notifications. A pure `AudioSessionEvent` reads each one, and its `response` dec
 | Engine configuration change | Stop playback, then get ready again in the background |
 | Media services reset | Stop, replace the engine and player, then get ready again in the background |
 
-**The session is never activated on the main thread in normal use.** Activation blocks while
-the system routes audio (longer with Bluetooth), so `prepare()` (at launch and after the events
-above) runs it off the main actor: the asynchronous `activate(options:)` on iOS 27, a background
-thread before that. Only if play is tapped before that finished does `start(clock:)` activate
-on the main thread, and it logs that so device tests can spot it.
+**Audio is never warmed up on the main thread.** Activating the session blocks while the system
+routes audio (longer with Bluetooth), and building the engine's output (`mainMixerNode`),
+preparing and starting it all wait for the audio server too: for seconds when it stalls (I-014,
+I-022). So a warm-up does all of it off the main actor: at launch (`prepare()`), after the
+events above, and when play finds the engine stopped. The transport hands its engine and player
+(`Sendable` in the iOS 27 SDK) to the warm-up and doesn't touch them until it hands them back.
+A pure `AudioWarmUp` in BeatBauCore decides (unit-tested):
+
+- A prepare joins a warm-up that is already running, and leaves a running engine alone.
+- A play during a warm-up waits for it and starts as soon as the audio is ready. Meanwhile
+  `isPlaying` is true and `currentFrame` is `nil`, so the store simply waits for the first frame.
+  The log says when a play had to wait, so device tests can spot it.
+- A stop, interruption or lost output cancels a waiting play: music never starts by surprise.
+- A failed warm-up is logged and drops a waiting play (the store sees `isPlaying` false and
+  stops); the next play or prepare tries again.
+- A warm-up that finishes after a media services reset is thrown away; its engine is stopped
+  and released in the background, like the one the reset replaced.
+
+There is no time limit on a warm-up: it couldn't cancel a call that waits for the audio server,
+and it would add a second time source. If the server never answers, AudioToolbox ends the app on
+purpose (`_ReportRPCTimeout`); no app code can prevent that. Off the main thread, a slow server
+only delays the first count-in instead of freezing the UI or tripping the launch watchdog.
 
 Stopping the player is all the store needs: `isPlaying` turns false and its next frame stops
 playback, exactly as at the end of a routine.
@@ -446,6 +464,8 @@ View intent ─► StudioStore.edit { Routine mutation (pure, throws on invalid)
 Tray card tap ─► StudioStore.tapTrayCard ─► Routine.add (first empty count) ─► the count it landed on
                          └─ train full: nothing changes, fullTrainTaps goes up ─► the train shakes
 
+Launch: SplashStore.run ─► waits 3 s on the injected clock ─► isShowing = false ─► the splash fades
+
 Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
                colour tap ─► DancerStore.setSkin   ─┴► autosave via DancerRepository ─► stage re-renders
 ```
@@ -454,12 +474,18 @@ Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
 - A rejected change leaves state untouched and is logged.
 - **Tap fills, drag places (F8).** Tapping a tray card adds it to the first empty count
   (`Routine.firstEmptySlot`, so a gap left by a removed card fills first). There is no picked
-  card and no mode to remember. A copy of the card flies from the finger to its count
-  (`CardDragState.startFlight`; the slot holds its card back until the flight lands), and the
-  phone ticks. A full train changes nothing: the store counts the tap (`fullTrainTaps`), the
+  card and no mode to remember. A copy of the card glides from the tapped card to its count,
+  frame to frame, ending exactly where the slot draws the card (`CardDragState.startFlight`;
+  the slot holds its card back until the flight lands, I-021), and the phone ticks. A full train changes nothing: the store counts the tap (`fullTrainTaps`), the
   train shakes and the phone gives a soft bump. With Reduce Motion on there is no flight and no
   shake. Tapping a filled count takes its card off. Dragging is unchanged: put a card on any
   count, swap two cards, drag a card off the train to remove it.
+- **Splash (F10).** At launch Bau hops above the app's name for at least 3 s
+  (`SplashStore.minimumDuration`, waited on a `Clock` the composition root passes in, so tests
+  don't wait). The studio is built underneath at once, so the audio gets ready meanwhile, and
+  is hidden from VoiceOver until the splash fades. A cancelled wait still hides the splash. It
+  only shows once per launch; coming back from the background doesn't show it. Bau stands still
+  with Reduce Motion. The name is the one visible text besides move labels and "Jetzt du!".
 - Changes made while playing (cards, dancer, colour) show up immediately; repeat applies at
   the next play. Every performance counts in (5-6-7-8); there is no switch for it.
 - **Clear all** (the bin in the controls) takes every card off the train in one edit; the repeat
@@ -467,6 +493,10 @@ Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
   it back (`undoClearAll`). Any other change to the routine ends the undo, adding a card with a
   tap included. The undo lives in memory only, so a relaunch forgets it. Undo rather than a
   confirmation question, because the children can't read one.
+- **Every launch starts with an empty train (F11).** `StudioStore` doesn't read the saved
+  routine back (repeat ×1 too); the first edit autosaves over it. The dancer and its colour are
+  still restored. Coming back from the background keeps the train as it was. Keeping dances
+  is the routine gallery's job (F4).
 
 ## 9. 🟢 Persistence
 
@@ -496,6 +526,11 @@ reads a file. A pure `StoragePlanner` looks at both files' contents and returns 
 
 The dancer is written before the routine, so a stop in between is finished by the next
 launch; planning again after applying yields nothing (both are tested).
+
+**The routine file is written, not read back (F11).** Every edit still autosaves `routine.json`
+and the bootstrap still migrates it, but `StudioStore` starts each launch with an empty train,
+so the next edit replaces the last session's routine. `JSONRoutineRepository.load()` stays for
+the routine gallery (F4).
 
 **Unknown move IDs** are kept as-is and round-tripped (§4.6). A new move is a new value, not a
 format change: `"robotDance"` (F11) reads in this version, and an older one shows it as a "?"
@@ -538,7 +573,7 @@ is ignored, so it can't point outside `Application Support/`.
 | … Models (Routine, DancerSelection) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups | Store |
 | … Timing | Foundation | everything else |
 | … Persistence | Models, AvatarKit IDs | Store |
-| … Stores (`StudioStore`, `DancerStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol 🟡 | concrete audio/persistence types, each other |
+| … Stores (`StudioStore`, `DancerStore`, `SplashStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol 🟡 | concrete audio/persistence types, each other |
 | Ownership 🟡 | AvatarKit IDs, StoreKit (purchase source only), Persistence | Store, Views |
 | App: Audio | BeatBauCore protocols and rules, AVFoundation, QuartzCore | Store internals, Views |
 | App: Views | BeatBauCore public API, AvatarKit public API | concrete I/O types |
@@ -548,7 +583,7 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo) and DancerStore (switching avatar and colour) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response rules, the UI tests' storage folder |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder |
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold), catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's motion set), full-body and portrait framing, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
@@ -608,6 +643,8 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | The same selection haptic when a move card is picked in the tray (liked on the 17 Pro) | 🟢 Built (F6); since F8 it ticks when a tap adds a card |
 | 2026-12-08 | The train and the tray look like different things, not one grid with a divider: wagons with wheels on a track (cards ride flat; empty wagons dashed) and a warm shelf of raised cards (I-015) | 🟢 Built |
 | 2026-12-08 | "Tap fills, drag places" (F8): a tray tap adds the card to the first empty count; the picked-card mode (tap a card, then tap counts) is gone; a full train shakes and keeps its cards | 🟢 Built (F8) |
+| 2026-12-09 | A launch splash (F10): Bau and the name for at least 3 s, a SwiftUI view over the studio (the system launch screen can't be held); the wait is on an injected clock, not `asyncAfter` | 🟢 Built (F10) |
+| 2026-12-09 | Every launch starts with an empty train; the last session's routine is not restored and the first edit saves over it (F11). The dancer is still restored | 🟢 Built (F11) |
 | 2026-12-08 | TV casting (F9, after the alpha) uses AirPlay only, as a second stage-only window scene on the external display; no Chromecast, since its SDK is third-party code (D10) | 🟡 Proposed |
 | 2026-12-09 | The robot (F10) stands on the same skeleton and dances the standard moves; its metal and screen face stay, its body, chest heart and antenna bulb take the chosen colours. Its head is a cylinder, so it keeps its outline as it turns | 🟢 Built (F10) |
 | 2026-12-09 | The first special move (F11): the robot dance, falling back to shake. Mechanical moves snap into each keyframe in half the half-beat and hold, at an even speed; the owner's badge shows on special cards in the train while another avatar dances; a narrow tray takes a fifth column for a dancer's own card instead of a third row | 🟢 Built (F11) |
