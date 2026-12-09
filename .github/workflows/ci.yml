@@ -21,18 +21,24 @@ on:
 permissions:
   contents: read
 
-# A new push to the same pull request cancels its older run.
+# One run at a time per pull request, and one on main (R10).
+# - Pull request: a new push cancels the older run; only the newest push counts.
+# - main and runs on demand: a run that has started always finishes. Cancelling it would let
+#   merges that come faster than one run (about 20 minutes with the UI smoke tests) cancel
+#   every run, so main would never be tested. Merges that come meanwhile wait: GitHub keeps
+#   only the newest waiting run in the group and drops the older ones, so a burst of merges
+#   gives at most two runs, the one already going and the newest.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
     name: Changes
     # A pull request that changes only docs (Markdown files, docs/, issues/) skips the Mac
     # stages, so it takes no Xcode 27 machine. Pushes to main and runs on demand always test
-    # everything: a merge to main cancels the run of the merge before it, so a docs-only merge
-    # must still test the code that came in just before it.
+    # everything: a merge to main can drop the waiting run of the merge before it (see
+    # `concurrency`), so a docs-only merge must still test the code that came in just before it.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
