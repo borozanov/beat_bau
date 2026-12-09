@@ -43,7 +43,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | ID | Item | Who | Size | Status |
 |---|---|---|---|---|
 | M1.1 | Run `docs/device-check.md` on iPhone 12 Pro, 13 and 17 Pro | you | — | in progress: 17 Pro checks 12 and 16 done |
-| M1.2 | Confirm I-014 on the device: no main-thread warning at launch or after a call | me, with the phone unlocked | S | open |
+| M1.2 | Confirm I-014 and I-022 on the device: no main-thread warning at launch or after a call; a play that comes before the audio is ready waits for it (checks 2, 5, 20, 21) | me, with the phone unlocked | S | open |
 | M1.3 | Visual lead for the beat "hit", if check step 4 shows it lands late | me | S | waits for M1.1 |
 | M1.4 | Fix whatever M1.1 finds | me | ? | waits for M1.1 |
 

@@ -195,7 +195,7 @@ Audio-visual sync
 2. Press play five times in a row. The first count-in click and the "5" should appear
    together each time (checks start-up latency, especially the very first play after launch).
    With Xcode attached, the console should show neither AVAudioSession's main-thread warning
-   nor "Audio wasn't ready yet" (I-014).
+   nor "Audio wasn't ready" or "Audio is still warming up" (I-014, I-022).
 3. Repeat step 1 with wired headphones, AirPods and a Bluetooth speaker. Note any constant
    offset per output.
 4. Film the screen at 240 fps with the speaker audible and compare the frame where a slot
@@ -230,3 +230,10 @@ General
     the shake of a full train clear?
 19. Train and shelf: can a child tell the wagons (where cards go) from the shelf (cards to take)
     without help? Are the empty dashed wagons clear?
+
+Audio warm-up (I-022)
+20. Connect AirPods or a Bluetooth speaker, launch, and tap play as soon as the studio appears.
+    The screen answers touches straight away, the play button turns to stop at once, and the
+    count-in starts as soon as the audio is ready. No main-thread warning in the console.
+21. End a call and tap play straight away; plug AirPods in while a routine plays, then tap play
+    again. The music starts once the audio is ready, and never starts by itself after the call.

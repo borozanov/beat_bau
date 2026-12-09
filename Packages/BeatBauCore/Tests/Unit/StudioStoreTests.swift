@@ -544,6 +544,19 @@ struct StudioStoreTests {
         #expect(store.playhead == nil)
     }
 
+    @Test func test_tick_whenTransportWaitsForAudioToBeReady_staysPlaying() {
+        // Arrange: a play that waits for the warm-up reports playing, with no frame yet (I-022).
+        let store = makeStore()
+        store.play()
+        transport.currentFrame = nil
+
+        // Act
+        store.tick()
+
+        // Assert
+        #expect(store.isPlaying)
+    }
+
     @Test func test_tick_whenPerformanceIsOver_stopsPlayback() {
         // Arrange
         let store = makeStore()
