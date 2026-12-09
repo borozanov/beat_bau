@@ -5,13 +5,18 @@ import Foundation
 /// `upper` is measured from "hanging straight down": 0 points down, 90 points
 /// sideways away from the body, 180 points straight up.
 /// `lower` is the bend of the second segment relative to the first, in the same direction.
+/// `forward` turns the whole limb's swing towards the front of the body: 0 swings it out to the
+/// side (as above), 90 swings it forward, so `upper: 90` points straight ahead (F13). Facing the
+/// viewer, a forward reach is hidden; a turn shows it (`HumanoidSkeleton.turned(by:)`).
 struct Limb: Equatable, Sendable {
     var upper: Double
     var lower: Double
+    var forward: Double
 
-    init(upper: Double, lower: Double) {
+    init(upper: Double, lower: Double, forward: Double = 0) {
         self.upper = upper
         self.lower = lower
+        self.forward = forward
     }
 
     static let restingArm = Limb(upper: 18, lower: 12)
@@ -60,18 +65,26 @@ struct Pose: Equatable, Sendable {
 
     static let neutral = Pose()
 
-    /// This pose, with its spin moved to the equivalent angle (mod 360°) that lies at or just
-    /// ahead of `previousSpin`, so moving into it turns forward by less than a full turn
-    /// instead of unwinding backwards. Equal angles give no turn at all.
-    func continuingSpin(after previousSpin: Double) -> Pose {
+    /// This pose, with its spin moved to the equivalent angle (mod 360°) nearest `previousSpin`,
+    /// so moving into it turns the short way and never unwinds a whole turn: a dancer turned to
+    /// the side turns straight back. Exactly half a turn goes forward, so the spin move (half a
+    /// turn every half-beat) keeps turning the same way. Equal angles give no turn at all.
+    func shortestTurn(after previousSpin: Double) -> Pose {
         let fullTurn = 360.0
+        let halfTurn = fullTurn / 2
+        let tolerance = 1e-9
+        var ahead = (spin - previousSpin).truncatingRemainder(dividingBy: fullTurn)
+        if ahead < 0 {
+            ahead += fullTurn
+        }
         var copy = self
-        let ahead = (spin - previousSpin).truncatingRemainder(dividingBy: fullTurn)
-        copy.spin = previousSpin + (ahead < 0 ? ahead + fullTurn : ahead)
+        copy.spin = previousSpin + (ahead > halfTurn + tolerance ? ahead - fullTurn : ahead)
         return copy
     }
 
-    /// The same pose performed to the other side: limbs swap and every sideways value flips.
+    /// The same pose performed to the other side: limbs swap and the lean and sway flip. The
+    /// way the dancer faces stays, so a dancer turned to the side swaps its arms without swinging
+    /// round (F13); the spin move turns forward either way (`shortestTurn(after:)`).
     func mirrored() -> Pose {
         Pose(
             leftArm: rightArm,
@@ -81,7 +94,7 @@ struct Pose: Equatable, Sendable {
             tilt: -tilt,
             sway: -sway,
             lift: lift,
-            spin: -spin,
+            spin: spin,
             swirl: swirl
         )
     }
@@ -90,22 +103,22 @@ struct Pose: Equatable, Sendable {
 // MARK: - Arithmetic used to interpolate between poses
 
 extension Limb: AdditiveArithmetic {
-    static let zero = Limb(upper: 0, lower: 0)
+    static let zero = Limb(upper: 0, lower: 0, forward: 0)
 
     static func + (lhs: Limb, rhs: Limb) -> Limb {
-        Limb(upper: lhs.upper + rhs.upper, lower: lhs.lower + rhs.lower)
+        Limb(upper: lhs.upper + rhs.upper, lower: lhs.lower + rhs.lower, forward: lhs.forward + rhs.forward)
     }
 
     static func - (lhs: Limb, rhs: Limb) -> Limb {
-        Limb(upper: lhs.upper - rhs.upper, lower: lhs.lower - rhs.lower)
+        Limb(upper: lhs.upper - rhs.upper, lower: lhs.lower - rhs.lower, forward: lhs.forward - rhs.forward)
     }
 
     func scaled(by factor: Double) -> Limb {
-        Limb(upper: upper * factor, lower: lower * factor)
+        Limb(upper: upper * factor, lower: lower * factor, forward: forward * factor)
     }
 
     var magnitudeSquared: Double {
-        upper * upper + lower * lower
+        upper * upper + lower * lower + forward * forward
     }
 }
 

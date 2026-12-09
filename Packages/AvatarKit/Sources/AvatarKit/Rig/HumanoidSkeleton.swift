@@ -4,12 +4,16 @@ import Foundation
 /// Joint positions for a pose, in "figure units" (1 = the figure's nominal height).
 /// The origin is the spot on the ground under the body; x grows to the right of the screen
 /// and y grows downwards, so everything above the ground has a negative y.
-/// Sideways sway and spin are left to the renderer.
+/// Sideways sway is left to the renderer; a turn about the vertical axis is `turned(by:)`.
 struct HumanoidSkeleton: Equatable {
+    /// One limb, facing the viewer. A limb that reaches forward (`Limb.forward`) also has depth:
+    /// how far its joint and tip are in front of the body's plane. Its root is on that plane.
     struct LimbPoints: Equatable {
         let root: CGPoint
         let joint: CGPoint
         let tip: CGPoint
+        var jointDepth = 0.0
+        var tipDepth = 0.0
     }
 
     enum Proportion {
@@ -96,12 +100,23 @@ struct HumanoidSkeleton: Equatable {
         self.head = head
     }
 
-    /// The same skeleton with every joint's distance from the vertical middle line multiplied by
-    /// `spread`: what a turn about the vertical axis does to it, seen from the front (see `Turn`).
-    func spread(by spread: Double) -> HumanoidSkeleton {
-        func move(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x * spread, y: point.y) }
+    /// The skeleton as a turn about the vertical axis shows it, in the figure's horizontally
+    /// scaled drawing (see `Turn`): every joint's distance from the middle line closes in by
+    /// `limbSpread`, and a joint in front of the body moves sideways by its depth times
+    /// `depthShift`, so an arm reaching forward points across the screen once the dancer turns.
+    /// Heights stay.
+    func turned(by turn: Turn) -> HumanoidSkeleton {
+        func move(_ point: CGPoint, depth: Double = 0) -> CGPoint {
+            CGPoint(x: point.x * turn.limbSpread + depth * turn.depthShift, y: point.y)
+        }
         func move(_ limb: LimbPoints) -> LimbPoints {
-            LimbPoints(root: move(limb.root), joint: move(limb.joint), tip: move(limb.tip))
+            LimbPoints(
+                root: move(limb.root),
+                joint: move(limb.joint, depth: limb.jointDepth),
+                tip: move(limb.tip, depth: limb.tipDepth),
+                jointDepth: limb.jointDepth,
+                tipDepth: limb.tipDepth
+            )
         }
         return HumanoidSkeleton(
             leftArm: move(leftArm), rightArm: move(rightArm), leftLeg: move(leftLeg), rightLeg: move(rightLeg),
@@ -112,14 +127,25 @@ struct HumanoidSkeleton: Equatable {
     private static func limb(_ limb: Limb, side: Double, root: CGPoint, segment: Double, tilt: Double) -> LimbPoints {
         let upperAngle = limb.upper * .pi / 180
         let lowerAngle = (limb.upper + limb.lower) * .pi / 180
-        let joint = root.offset(by: rotate(direction(upperAngle, side: side), by: tilt).scaled(by: segment))
-        let tip = joint.offset(by: rotate(direction(lowerAngle, side: side), by: tilt).scaled(by: segment))
-        return LimbPoints(root: root, joint: joint, tip: tip)
+        let forward = limb.forward * .pi / 180
+        let joint = root.offset(by: rotate(direction(upperAngle, side: side, forward: forward), by: tilt).scaled(by: segment))
+        let tip = joint.offset(by: rotate(direction(lowerAngle, side: side, forward: forward), by: tilt).scaled(by: segment))
+        let jointDepth = depth(upperAngle, forward: forward) * segment
+        let tipDepth = jointDepth + depth(lowerAngle, forward: forward) * segment
+        return LimbPoints(root: root, joint: joint, tip: tip, jointDepth: jointDepth, tipDepth: tipDepth)
     }
 
-    /// Unit vector for a limb angle: 0 points down, 90 points away from the body, 180 points up.
-    private static func direction(_ angle: Double, side: Double) -> CGPoint {
-        CGPoint(x: side * sin(angle), y: cos(angle))
+    /// Unit vector for a limb angle, as the viewer sees it facing the dancer: 0 points down, 90
+    /// points away from the body, 180 points up. The part of a forward swing that points at the
+    /// viewer is `depth`, not seen here.
+    private static func direction(_ angle: Double, side: Double, forward: Double) -> CGPoint {
+        CGPoint(x: side * sin(angle) * cos(forward), y: cos(angle))
+    }
+
+    /// How far a limb angle points in front of the body's plane, for a unit length; the same for
+    /// both sides.
+    private static func depth(_ angle: Double, forward: Double) -> Double {
+        sin(angle) * sin(forward)
     }
 
     /// Rotates clockwise on screen, so a positive angle leans the top to the right.

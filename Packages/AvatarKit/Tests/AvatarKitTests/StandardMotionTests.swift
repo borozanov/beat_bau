@@ -25,7 +25,9 @@ struct StandardMotionTests {
             (from.leftLeg, to.leftLeg),
             (from.rightLeg, to.rightLeg),
         ]
-        return limbs.flatMap { from, to in [abs(to.upper - from.upper), abs(to.lower - from.lower)] }.max() ?? 0
+        return limbs.flatMap { from, to in
+            [abs(to.upper - from.upper), abs(to.lower - from.lower), abs(to.forward - from.forward)]
+        }.max() ?? 0
     }
 
     @Test(arguments: coreMoves)

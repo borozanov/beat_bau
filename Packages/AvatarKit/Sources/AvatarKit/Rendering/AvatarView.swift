@@ -8,7 +8,7 @@ public struct AvatarView: View {
     private let cue: StageCue
 
     /// The pose the body is moving into. Kept here, not derived per render, so each new pose
-    /// can continue the previous spin forward.
+    /// can turn on from the previous one the short way (the spin always forward).
     @State private var targetPose = Pose.neutral
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -25,7 +25,7 @@ public struct AvatarView: View {
         CharacterFigure(pose: targetPose, figure: dancer.figure, skin: dancer.skin(skin))
             .onChange(of: transition, initial: true) { _, next in
                 withAnimation(Self.animation(for: next)) {
-                    var pose = next.pose.continuingSpin(after: targetPose.spin)
+                    var pose = next.pose.shortestTurn(after: targetPose.spin)
                     if reduceMotion {
                         pose.swirl = 0
                     }
