@@ -6,7 +6,8 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-08 (I-015 train and shelf look: §12; F8 tap to fill: §5, §8, §11, §12; the plan is now `docs/ROADMAP.md`; F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
+> Last updated: 2026-12-09 (F10: the robot, a sixth dancer: §3.1, §4.2, §4.3, §4.5, §4.8, §5, §9, §12.
+> Before that, 2026-12-08: I-015 train and shelf look: §12; F8 tap to fill: §5, §8, §11, §12; the plan is now `docs/ROADMAP.md`; F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
 > §4.2, §4.3, §4.5, §4.8, §5, §9, §12; before that the boy, the girl and the dog, figures, the
 > picker, and the UI smoke tests)
 
@@ -52,7 +53,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 │              Choreography (playhead → cue)   │   │  Rig, Motion, Performer          │
 │  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins, figures      │
 │              FrameTicker ◇                   │   │  Avatars: Bau, boy, girl, dog,   │
-│                                              │   │   cat,                           │
+│                                              │   │   cat, robot,                    │
 │  Audio/      SoundSynth, AudioSessionEvent   │   │   AvatarCatalog                  │
 │              (+ response rules)              │   │  Rendering: AvatarView,          │
 │                                              │   │   AvatarPortrait                 │
@@ -151,7 +152,7 @@ public enum AvatarCatalog {
     static var all: [AvatarInfo]                       // picker order, the starter first
     static func info(for: AvatarID) -> AvatarInfo?     // nil = unknown avatar
 }
-// AvatarID.bau (the starter avatar), .boy, .girl, .dog, .cat
+// AvatarID.bau (the starter avatar), .boy, .girl, .dog, .cat, .robot
 // SkinID.sunny / .berry / .ocean / .leaf / .grape / .pebble: yellow, pink, blue, green, purple,
 // grey; every avatar offers all six, in that order
 
@@ -177,17 +178,17 @@ Packages/AvatarKit/
     Motion/       MoveAnimation (2 keyframes), MotionSet, Performer,             pure
                   StandardMotion (the moves every avatar dances for now)
     Appearance/   Skin (2 colours + ink) and the shared colours, SkinInfo,       pure data
-                  AvatarInfo, skin IDs; Figure + ChildLook + DogLook + CatLook (what an
-                  avatar looks like)
+                  AvatarInfo, skin IDs; Figure + ChildLook + DogLook + CatLook +
+                  RobotLook (what an avatar looks like)
     Avatars/      AvatarID/SkinID, AvatarDefinition + AvatarCatalog, Bau,        pure data
-                  Children (the boy and the girl), Dog, Cat
+                  Children (the boy and the girl), Dog, Cat, Robot
     Rendering/    AvatarView + AvatarPortrait (public), CharacterFigure          SwiftUI
                   (Canvas, places the figure, sway and the turn), Swirl (the
                   streaks round a spinning dancer, behind and in front), FigureLayout (pure
                   framing: full body or portrait), Sketch (shared shapes, face),
                   Garment (the T-shirt the boy and the dog share, the dress the
                   girl and the cat share), Bau's drawing, ChildDrawing,
-                  DogDrawing, CatDrawing
+                  DogDrawing, CatDrawing, RobotDrawing
     Resources/    Localizable.xcstrings (move, skin and avatar labels, de/en)
   Tests/AvatarKitTests/   catalog rules, Performer, avatar rules (every look different),
                           pose maths, framing, IDs, labels
@@ -223,7 +224,7 @@ keyframes (I-016). Accent moves ease out of the beat; flowing moves ease in and 
 |---|---|---|
 | A new skin for an existing avatar | One `Skin` value (two colours + label) in the avatar's definition | No (the picker reads `AvatarInfo.skins`) |
 | A new avatar with an existing look (another child) | An `AvatarDefinition`: an `AvatarID`, a label, a `ChildLook`, `MotionSet.standard`, skins | No (the picker reads `AvatarCatalog.all`) |
-| A new look on the humanoid skeleton (like the dog and the cat, standing up to dance) | A `Figure` case and its drawing in `Rendering/` (like `DogDrawing`, `CatDrawing`), then the avatar's definition | No (the picker scrolls, so it has room) |
+| A new look on the humanoid skeleton (like the dog and the cat, standing up to dance, or the robot) | A `Figure` case and its drawing in `Rendering/` (like `DogDrawing`, `CatDrawing`, `RobotDrawing`), then the avatar's definition | No (the picker scrolls, so it has room) |
 | Its own dance style or other proportions | A `MotionSet` of its own (keyframes per move); proportions per avatar need the skeleton to take them as a value (today they are shared constants) | No |
 | A new core move | A `MoveInfo` in the catalog, plus a `MoveAnimation` in **every** motion set (a test enforces this) | No (the tray reads the catalog) |
 | A new special move | A `MoveInfo` with `owner` and a core `fallback`, plus a `MoveAnimation` in the owner's motion set only | No |
@@ -271,17 +272,20 @@ changes a routine; only how its cards are danced changes.
 | Girl | `girl` | Centre parting and pigtails; dress with a sash, plum shoes | Dress / sash and hair ties |
 | Dog | `dog` | Standing up to dance: golden fur, floppy ears, a patch round one eye, muzzle and tongue, a tail; the fur stays | T-shirt / neckerchief |
 | Cat | `cat` | Standing up to dance: black and white ("tuxedo") fur, pointy ears, white muzzle and blaze, whiskers, white paws, a long tail with a white tip; the fur stays | Dress (puffed sleeves, the girl's cut) / bow on its head |
+| Robot | `robot` | Silver head (a short upright cylinder) with a dark screen face, glowing eyes and smile, an antenna with a bulb and a disc on each side; boxy body with a silver panel on the chest; silver arms and legs, dark bolts at shoulders, elbows and knees, round hands, boxy feet; the metal and the screen stay | Body / the heart on its chest and the antenna bulb |
 
-- **All five dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
+- **All six dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
   routine looks right with every dancer. An avatar can get its own style or special moves later
-  (§4.7); the dog's first special move would be a tail wag, with a core fallback.
+  (§4.7); the dog's first special move would be a tail wag, the robot's a stiff "robot dance",
+  each with a core fallback.
 - **Every avatar offers the same colours in the same order** (`sunny`, `berry`, `ocean`, `leaf`,
   `grape`, `pebble`: yellow, pink, blue, green, purple, grey; the swatch is the main colour), so
   the chosen colour stays when the child switches dancer. `Skin.sharedOthers` lists them after
   the default; the boy swaps in his own second colours (the shorts).
   A future avatar may offer others; switching to it then shows its default skin (§5).
 - **A figure is not a skin.** Skin tone and hair colour belong to the child's look, and the
-  dog's and the cat's fur to their looks; none of them changes with the colour. One per child for now; a skin-tone choice is decision D8 in
+  dog's and the cat's fur and the robot's metal and screen to their looks; none of them changes
+  with the colour. One per child for now; a skin-tone choice is decision D8 in
   `docs/ROADMAP.md`.
 - **Drawing order** is back to front: legs and shoes, the clothed body (tilted with the body),
   the head with hair and face (tilted), then the arms. Shoes are drawn so their soles sit where
@@ -289,6 +293,9 @@ changes a routine; only how its cards are danced changes.
   Seen from behind (mid-spin), a child's head is all hair, the dog shows only fur and ears, and
   the cat its fur, ears and bow. The dog's and the cat's tails are drawn behind the body, and in
   front of it when seen from behind. The cat's tail curls out wide, clear of its black arm.
+  The robot's head keeps its outline from every side; its screen slides across it like a face
+  and is cut off at the head's edge (I-020), and from behind it shows plain metal, the antenna
+  and the discs. Its chest panel and heart only show from the front.
 
 ## 5. Dancer, ownership and unlocks (app side)
 
@@ -319,7 +326,7 @@ is no text: avatar and colour names are VoiceOver labels.
 
 🟡 **Ownership** decides which avatars (and skins) a child can pick. It is app state, not
 AvatarKit state. AvatarKit only describes what exists. Not built yet: every shipped avatar
-(Bau, the boy, the girl, the dog) is a starter avatar, so "known" still means "owned". It arrives with
+(Bau, the boy, the girl, the dog, the cat, the robot) is a starter avatar, so "known" still means "owned". It arrives with
 the first avatar to earn or buy; until then the picker offers every avatar.
 
 ```
@@ -441,7 +448,7 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 | File | Current format | Codec |
 |---|---|---|
 | `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "slots", "repeatCount" } }` | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
-| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"` and `"cat"`, the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
+| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"`, `"cat"` and `"robot"`, the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
 
 Both codecs are pure. They reject a file from a newer app version
 (`FileFormatError.newerVersion`) and a version no app version writes: missing where one is
@@ -573,3 +580,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | The train and the tray look like different things, not one grid with a divider: wagons with wheels on a track (cards ride flat; empty wagons dashed) and a warm shelf of raised cards (I-015) | 🟢 Built |
 | 2026-12-08 | "Tap fills, drag places" (F8): a tray tap adds the card to the first empty count; the picked-card mode (tap a card, then tap counts) is gone; a full train shakes and keeps its cards | 🟢 Built (F8) |
 | 2026-12-08 | TV casting (F9, after the alpha) uses AirPlay only, as a second stage-only window scene on the external display; no Chromecast, since its SDK is third-party code (D10) | 🟡 Proposed |
+| 2026-12-09 | The robot (F10) stands on the same skeleton and dances the standard moves; its metal and screen face stay, its body, chest heart and antenna bulb take the chosen colours. Its head is a cylinder, so it keeps its outline as it turns | 🟢 Built (F10) |

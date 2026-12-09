@@ -22,7 +22,7 @@ struct PerformerTests {
         otherSkins: []
     )
     private static let otherDancer = AvatarDefinition(
-        id: AvatarID(rawValue: "robot"),
+        id: AvatarID(rawValue: "otherDancer"),
         label: "x",
         figure: .bau,
         motion: MotionSet(animations: [.clap: clapAnimation]),

@@ -78,7 +78,7 @@ each step with its time.
   arrow that brings them all back, until you change the routine again.
 - **Controls:** repeat (×1, ×2, ×4), play/stop and the bin. Every performance counts in (5-6-7-8).
 - **Dancer:** the round face at the top left of the stage opens the dancer picker: choose Bau,
-  the boy, the girl, the dog or the cat, and yellow, pink, blue, green, purple or grey. Both rows
+  the boy, the girl, the dog, the cat or the robot, and yellow, pink, blue, green, purple or grey. Both rows
   scroll sideways. A picked dancer hops and a picked colour pops (not with Reduce Motion). The
   colour stays when you switch dancer.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
@@ -133,10 +133,11 @@ off-beat pose. The pose is the view's animatable data, so one SwiftUI spring per
 interpolates every joint. The lower foot is always placed on the ground, which makes
 crouches, stomps and jumps look right without extra data.
 
-There are five dancers: Bau (the starter), a boy, a girl, a dog and a cat. They share one skeleton and
-one set of moves; each has its own figure (Bau's round body; the children's hair and clothes; the
-dog and the cat, standing up to dance, with ears, muzzle and tail), and the skin's colours paint it. The
-children's skin and hair and the dog's and the cat's fur stay the same in every colour.
+There are six dancers: Bau (the starter), a boy, a girl, a dog, a cat and a robot. They share one
+skeleton and one set of moves; each has its own figure (Bau's round body; the children's hair and
+clothes; the dog and the cat, standing up to dance, with ears, muzzle and tail; the robot's metal head
+with a screen face and an antenna), and the skin's colours paint it. The children's skin and hair, the
+dog's and the cat's fur and the robot's metal stay the same in every colour.
 
 ## Assumptions and decisions
 
@@ -179,7 +180,7 @@ children's skin and hair and the dog's and the cat's fur stay the same in every 
   start by surprise after a call. If the system's audio services restart, the next play uses a
   fresh audio engine.
 - **Spin** turns one full circle on the beat and back on the off-beat.
-- **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat); card pictures are emoji.
+- **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot); card pictures are emoji.
 - **One look per child.** The boy and the girl each have one skin tone and hair colour for now
   (decision D8 in the plan).
 - **Not verified on physical devices.** Everything below still needs a real device.
@@ -228,3 +229,6 @@ General
     the shake of a full train clear?
 19. Train and shelf: can a child tell the wagons (where cards go) from the shelf (cards to take)
     without help? Are the empty dashed wagons clear?
+20. The robot (F10): pick it in every colour and play a routine with a spin. Does it look right
+    on the stage, in the picker and in the round face at the top left (antenna and side discs
+    inside the circle)? Does its screen face slide round its head as it spins?

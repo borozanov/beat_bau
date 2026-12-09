@@ -33,7 +33,7 @@ struct AvatarDefinition: Sendable {
 /// All avatars that ship with the app. Owning one is app state; this only says what exists.
 public enum AvatarCatalog {
     /// In picker order, the starter avatar first.
-    static let definitions: [AvatarDefinition] = [.bau, .boy, .girl, .dog, .cat]
+    static let definitions: [AvatarDefinition] = [.bau, .boy, .girl, .dog, .cat, .robot]
 
     /// Every avatar that ships with the app, in picker order, the starter avatar first.
     public static var all: [AvatarInfo] {

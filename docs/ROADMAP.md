@@ -8,7 +8,8 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-08 (renamed from `MVP_PLAN.md`: the MVP is done, the alpha is next, D9;
+> Last updated: 2026-12-09 (F10 the robot, a sixth dancer, built; added to the alpha).
+> Before that, 2026-12-08 (renamed from `MVP_PLAN.md`: the MVP is done, the alpha is next, D9;
 > F8 tap-to-fill built; F9 TV over AirPlay added for after the alpha, D10; studio tempo 90 BPM, D11)
 
 ## 1. Stages
@@ -25,7 +26,7 @@
 use BeatBau (do they drag or tap, do they find the dancers, do they dance along) before the App
 Store.
 
-**Scope (decision D9).** Features F8, F1, F2 and F3; the device checks M1; and the release items a
+**Scope (decision D9).** Features F8, F1, F2 and F3 (and F10, the robot, added on 2026-12-09); the device checks M1; and the release items a
 public TestFlight build needs: R1, R3, R4, R5, R7, R8, R9 and R10. Everything else is later (§5).
 
 **Exit criteria.** The alpha is done when:
@@ -55,6 +56,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | F1 | **Sided moves and more cards** (about 12–16): wave left / wave right, … | M | open | AvatarKit defines the right side as the left side mirrored; replaces the old mirror switch. More cards make the tray scroll or grow: decide with F8's tray |
 | F2 | **Dancer behaviours**: idle bounce, getting ready during the count-in, celebrating at the end | M | open | Adds `.finished` to `StageCue` |
 | F3 | **Music**: 2–3 tracks or tempos | M | open | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …) |
+| F10 | **The robot**, a sixth dancer | S | **built**, waits for the Mac checks | Added 2026-12-09. On the shared skeleton, so it dances every move; silver metal and a screen face that stay; the chosen colour is its body, the heart on its chest and its antenna bulb. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 20 are still to run. A stiff "robot dance" special move could follow (`docs/ARCHITECTURE.md` §4.7) |
 
 #### 3.1 F8 plan: tap to fill
 

@@ -79,4 +79,28 @@ struct FigureLayoutTests {
         // Assert
         #expect(earTip.y > 0)
     }
+
+    /// The robot's antenna bulb, the highest point of any head, stays in the frame.
+    @Test func test_portrait_whenNeutralPose_keepsRobotAntennaInside() {
+        // Arrange
+        let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead)
+
+        // Act
+        let bulbTop = layout.place(CGPoint(x: Self.neutralHead.x, y: Self.neutralHead.y - RobotDrawing.antennaReach))
+
+        // Assert
+        #expect(bulbTop.y > 0)
+    }
+
+    /// The discs on the sides of the robot's head stay in the frame.
+    @Test func test_portrait_whenNeutralPose_keepsRobotHeadDiscsInside() {
+        // Arrange
+        let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead)
+
+        // Act
+        let discEdge = layout.place(CGPoint(x: Self.neutralHead.x + RobotDrawing.discReach, y: Self.neutralHead.y))
+
+        // Assert
+        #expect(discEdge.x < Self.portraitSize.width)
+    }
 }

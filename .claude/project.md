@@ -25,7 +25,7 @@ added there, and fixing one marks it `done` with its commit.
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
-Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
+Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ Audio/ (SoundSynth, audio response rules) Persistence/ Store/ Studio/
   Tests/Unit/          all unit tests, test doubles in Support/
@@ -107,6 +107,6 @@ every tracked ID (`F*`, `M*`, `R*`, `D*`). Update its status in the same pull re
 In short:
 - **Done (the MVP, through #13):** the studio, sync, Jetzt du!, AvatarKit, versioned saves, CI,
   UI smoke tests, five dancers in a scrolling picker with six colours (F6), clear all (F7).
-- **Alpha (now, D9):** F8 tap to fill (next), F1 sided moves, F2 dancer behaviours, F3 music; device
+- **Alpha (now, D9):** F8 tap to fill (next), F1 sided moves, F2 dancer behaviours, F3 music, F10 the robot; device
   checks M1; release items R1, R3, R4, R5, R7, R8 (public TestFlight), R9, R10.
 - **Later:** F4 gallery, F5 art, D8 skin tones, Kids Category listing; D endless loop skipped.
