@@ -97,7 +97,7 @@ AvatarKit owns **everything about how the dancer looks and moves**:
 - **Move vocabulary:** which moves exist, plus the card metadata the app shows (emoji, label, tint).
   Moves are either **core** (every avatar dances them) or **special** (owned by one avatar,
   each with a core **fallback**). See §4.7.
-- **Rigs:** the body's joint model (`Pose`, `Limb`) and its geometry (skeleton proportions). Mirroring is a rig operation (`Pose.mirrored()`, built and tested). Sided moves defined with it (for example wave right = wave left mirrored) arrive with F1 in `docs/ROADMAP.md` 🟡.
+- **Rigs:** the body's joint model (`Pose`, `Limb`) and its geometry (skeleton proportions). Mirroring is a rig operation (`Pose.mirrored()`, built and tested). 🟢 F1: one-sided moves switch sides every count with it (§4.4); a move is defined once, on one side.
 - **Motion:** how each avatar performs each move (two keyframes today; longer keyframe
   tracks 🟡 Phase 2), and behaviors outside the dance 🟡 Phase 2: idle, count-in anticipation,
   finished/celebrate.
@@ -229,6 +229,16 @@ at an even speed in half of the half-beat (`Performer.mechanicalSnapDivisor`) an
 the rest, on the beat and off it, like a robot. The duration still comes from the cue's
 `beatDuration`, so the one-clock rule holds.
 
+**Moves switch sides every beat (F1).** `Performer` dances a move as authored on even beats and
+mirrored (`MoveAnimation.mirrored()`, both keyframes through `Pose.mirrored()`) on odd ones,
+using the cue's `beat`. The count-in has an even number of beats (4), so counts 1, 3, 5, 7 lead
+with the authored side and 2, 4, 6, 8 with the other: two stomps in a row stamp one foot, then
+the other; a sway goes left, then right. A symmetric move (clap, jump) is its own mirror image;
+the spin's mirrored angles still turn forward through `Pose.continuingSpin(after:)`. No new
+field in the cue and nothing in the app: a routine stays a list of move IDs. A move's keyframes
+are tuned for this: from one beat's off-beat into the next beat's mirrored pose stays within the
+calm limit (I-016), and the stomp lifts on the off-beat the foot that lands on the next count.
+
 ### 4.5 Extension points (what "a new avatar" or "a new skin" costs)
 
 | You want… | You add… | The app changes? |
@@ -276,7 +286,7 @@ changes a routine; only how its cards are danced changes.
 
 🟢 **The first special move (F13)** is the robot's `robotDance` ("Roboter" / "Robot", 🤖): on
 the beat one forearm points up and the other down, bent at right angles, with a small lean; off
-the beat both arms stick straight out. It is mechanical (§4.4). Every other dancer dances
+the beat both arms stick straight out. Like every one-sided move, the arms swap every count (F1, §4.4). It is mechanical (§4.4). Every other dancer dances
 `shake`, its fallback, in the shake's own style. The robot's motion set is the standard one plus
 this move (`MotionSet.robot`).
 
@@ -586,7 +596,7 @@ is ignored, so it can't point outside `Application Support/`.
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
 | **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder |
-| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold), catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's motion set), full-body and portrait framing, labels from the package catalog |
+| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's motion set), full-body and portrait framing, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
 | **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) |
@@ -650,5 +660,6 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-09 | Docs-only pull requests skip the Mac stages: a Linux job compares the pull request's merge commit with its base. Pushes to `main` always run everything, because a merge cancels the run of the merge before it. One summing-up check, **CI passed**, is the one to require: a skipped matrix job doesn't report under its per-package names (R10) | 🟢 Built (R10) |
 | 2026-12-08 | TV casting (F9, after the alpha) uses AirPlay only, as a second stage-only window scene on the external display; no Chromecast, since its SDK is third-party code (D10) | 🟡 Proposed |
 | 2026-12-09 | The robot (F12) stands on the same skeleton and dances the standard moves; its metal and screen face stay, its body, chest heart and antenna bulb take the chosen colours. Its head is a cylinder, so it keeps its outline as it turns | 🟢 Built (F12) |
+| 2026-12-09 | One-sided moves switch sides every count (F1): `Performer` mirrors a move on odd beats, from the cue's beat; no cue or app change. No left/right cards for now (the tray has no room; children of 6–8 often don't know left from right). Replaces the 2026-12-07 plan to make sides into cards | 🟢 Built (F1) |
 | 2026-12-09 | The first special move (F13): the robot dance, falling back to shake. Mechanical moves snap into each keyframe in half the half-beat and hold, at an even speed; the owner's badge shows on special cards in the train while another avatar dances; a narrow tray takes a fifth column for a dancer's own card instead of a third row | 🟢 Built (F13) |
 | 2026-12-09 | On `main` a started CI run always finishes; merges that come meanwhile wait, and GitHub keeps only the newest waiting run. Before, every merge cancelled the run before it, so a stream of merges cancelled every run: on 2026-12-09 seven runs on `main` started and none finished, and a cancelled UI run kept its machine about 5 more minutes. Pull requests still cancel their older runs (R10) | 🟢 Built (R10) |
