@@ -47,7 +47,8 @@ Everything runs on the device: no network, accounts, analytics or third-party co
                 │ import                                      │ import
 ┌───────────────▼──────────────────────────────┐   ┌─────────▼────────────────────────┐
 │ BeatBauCore (local Swift package, iOS+macOS) │──►│ AvatarKit (local Swift package)  │
-│  Store/      StudioStore, DancerStore        │   │  Vocabulary: MoveID,             │
+│  Store/      StudioStore, DancerStore,       │
+│              SplashStore                     │   │  Vocabulary: MoveID,             │
 │  Models/     Routine, DancerSelection,       │   │   MoveCatalog, StageCue          │
 │              Choreography (playhead → cue)   │   │  Rig, Motion, Performer          │
 │  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins, figures      │
@@ -412,6 +413,8 @@ View intent ─► StudioStore.edit { Routine mutation (pure, throws on invalid)
 Tray card tap ─► StudioStore.tapTrayCard ─► Routine.add (first empty count) ─► the count it landed on
                          └─ train full: nothing changes, fullTrainTaps goes up ─► the train shakes
 
+Launch: SplashStore.run ─► waits 3 s on the injected clock ─► isShowing = false ─► the splash fades
+
 Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
                colour tap ─► DancerStore.setSkin   ─┴► autosave via DancerRepository ─► stage re-renders
 ```
@@ -426,6 +429,12 @@ Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
   train shakes and the phone gives a soft bump. With Reduce Motion on there is no flight and no
   shake. Tapping a filled count takes its card off. Dragging is unchanged: put a card on any
   count, swap two cards, drag a card off the train to remove it.
+- **Splash (F10).** At launch Bau hops above the app's name for at least 3 s
+  (`SplashStore.minimumDuration`, waited on a `Clock` the composition root passes in, so tests
+  don't wait). The studio is built underneath at once, so the audio gets ready meanwhile, and
+  is hidden from VoiceOver until the splash fades. A cancelled wait still hides the splash. It
+  only shows once per launch; coming back from the background doesn't show it. Bau stands still
+  with Reduce Motion. The name is the one visible text besides move labels and "Jetzt du!".
 - Changes made while playing (cards, dancer, colour) show up immediately; repeat applies at
   the next play. Every performance counts in (5-6-7-8); there is no switch for it.
 - **Clear all** (the bin in the controls) takes every card off the train in one edit; the repeat
@@ -502,7 +511,7 @@ is ignored, so it can't point outside `Application Support/`.
 | … Models (Routine, DancerSelection) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups | Store |
 | … Timing | Foundation | everything else |
 | … Persistence | Models, AvatarKit IDs | Store |
-| … Stores (`StudioStore`, `DancerStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol 🟡 | concrete audio/persistence types, each other |
+| … Stores (`StudioStore`, `DancerStore`, `SplashStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol 🟡 | concrete audio/persistence types, each other |
 | Ownership 🟡 | AvatarKit IDs, StoreKit (purchase source only), Persistence | Store, Views |
 | App: Audio | BeatBauCore protocols and rules, AVFoundation, QuartzCore | Store internals, Views |
 | App: Views | BeatBauCore public API, AvatarKit public API | concrete I/O types |
@@ -512,7 +521,7 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo) and DancerStore (switching avatar and colour) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response rules, the UI tests' storage folder |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response rules, the UI tests' storage folder |
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules (picker order, every look different, shared colours, stable IDs), full-body and portrait framing, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
@@ -572,4 +581,5 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | The same selection haptic when a move card is picked in the tray (liked on the 17 Pro) | 🟢 Built (F6); since F8 it ticks when a tap adds a card |
 | 2026-12-08 | The train and the tray look like different things, not one grid with a divider: wagons with wheels on a track (cards ride flat; empty wagons dashed) and a warm shelf of raised cards (I-015) | 🟢 Built |
 | 2026-12-08 | "Tap fills, drag places" (F8): a tray tap adds the card to the first empty count; the picked-card mode (tap a card, then tap counts) is gone; a full train shakes and keeps its cards | 🟢 Built (F8) |
+| 2026-12-09 | A launch splash (F10): Bau and the name for at least 3 s, a SwiftUI view over the studio (the system launch screen can't be held); the wait is on an injected clock, not `asyncAfter` | 🟢 Built (F10) |
 | 2026-12-08 | TV casting (F9, after the alpha) uses AirPlay only, as a second stage-only window scene on the external display; no Chromecast, since its SDK is third-party code (D10) | 🟡 Proposed |
