@@ -127,7 +127,7 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 
 | Item | Stage | Why later |
 |---|---|---|
-| F4 routine gallery: several saved routines | App Store | New routine format (v3, a list); also the place to offer kept copies back |
+| F4 routine gallery: save and load dances locally on the phone (several saved routines) | App Store | New routine format (v3, a list); also the place to offer kept copies back. Asked for on 2026-12-09; matters more since F11, because every launch starts with an empty train |
 | F5 art: character and card art, or polished shapes | App Store | Needs D4 |
 | F9 **TV over AirPlay**: the dancer on the TV, the controls on the phone | App Store | See below. AirPlay only (D10) |
 | D8 skin tones and hair for the boy and the girl | App Store | Recommended before the App Store: children should find themselves |
