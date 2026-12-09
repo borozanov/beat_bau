@@ -37,6 +37,39 @@ struct PoseTests {
         #expect(mirrored.tilt == -6)
     }
 
+    /// The other side of a move is danced facing the same way: a dancer turned to the side stays
+    /// turned, and only its limbs and lean swap (F13).
+    @Test func test_mirrored_whenTurnedToTheSide_keepsFacingTheSameWay() {
+        // Arrange / Act
+        let mirrored = lopsided.mirrored()
+
+        // Assert
+        #expect(mirrored.spin == 90)
+    }
+
+    @Test func test_mirrored_whenArmReachesForward_keepsTheReachOnTheOtherArm() {
+        // Arrange
+        let reaching = Pose(leftArm: Limb(upper: 90, lower: 90, forward: 90))
+
+        // Act
+        let mirrored = reaching.mirrored()
+
+        // Assert
+        #expect(mirrored.rightArm.forward == 90)
+    }
+
+    @Test func test_scaled_whenHalfwayBetweenSidewaysAndForward_reachesHalfwayForward() {
+        // Arrange
+        let start = Pose(leftArm: Limb(upper: 90, lower: 0, forward: 0))
+        let end = Pose(leftArm: Limb(upper: 90, lower: 0, forward: 90))
+
+        // Act
+        let midpoint = start + (end - start).scaled(by: 0.5)
+
+        // Assert
+        #expect(abs(midpoint.leftArm.forward - 45) < 1e-9)
+    }
+
     @Test func test_mirrored_whenLifted_keepsLift() {
         // Arrange / Act
         let mirrored = lopsided.mirrored()
@@ -65,43 +98,59 @@ struct PoseTests {
         #expect(abs(midpoint.lift - 0.1) < 1e-9)
     }
 
-    // MARK: - continuingSpin
+    // MARK: - shortestTurn
 
-    @Test func test_continuingSpin_whenTargetIsAhead_turnsForwardToIt() {
+    @Test func test_shortestTurn_whenHalfATurnAhead_turnsForward() {
         // Arrange / Act
-        let pose = Pose(spin: 180).continuingSpin(after: 0)
+        let pose = Pose(spin: 180).shortestTurn(after: 0)
 
         // Assert
         #expect(pose.spin == 180)
     }
 
-    @Test func test_continuingSpin_whenTargetIsBehind_wrapsForwardInsteadOfUnwinding() {
+    @Test func test_shortestTurn_whenHalfATurnBehind_stillTurnsForward() {
         // Arrange / Act
-        let pose = Pose(spin: 0).continuingSpin(after: 180)
+        let pose = Pose(spin: 0).shortestTurn(after: 180)
 
-        // Assert
+        // Assert: the spin move goes half a turn each half-beat, always the same way.
         #expect(pose.spin == 360)
     }
 
-    @Test func test_continuingSpin_whenTargetIsSameAngle_doesNotTurn() {
+    @Test func test_shortestTurn_whenTargetIsJustBehind_turnsBackTheShortWay() {
         // Arrange / Act
-        let pose = Pose(spin: 0).continuingSpin(after: 720)
+        let pose = Pose(spin: 0).shortestTurn(after: 60)
+
+        // Assert: a dancer turned to the side turns back to the front, not all the way round.
+        #expect(pose.spin == 0)
+    }
+
+    @Test func test_shortestTurn_whenTargetIsJustAhead_turnsForwardTheShortWay() {
+        // Arrange / Act
+        let pose = Pose(spin: 60).shortestTurn(after: 360)
+
+        // Assert
+        #expect(pose.spin == 420)
+    }
+
+    @Test func test_shortestTurn_whenTargetIsSameAngle_doesNotTurn() {
+        // Arrange / Act
+        let pose = Pose(spin: 0).shortestTurn(after: 720)
 
         // Assert
         #expect(pose.spin == 720)
     }
 
-    @Test func test_continuingSpin_whenTargetIsMoreThanAFullTurnAhead_turnsLessThanAFullTurn() {
+    @Test func test_shortestTurn_whenTargetIsMoreThanAFullTurnAhead_turnsLessThanAFullTurn() {
         // Arrange / Act
-        let pose = Pose(spin: 900).continuingSpin(after: 0)
+        let pose = Pose(spin: 900).shortestTurn(after: 0)
 
         // Assert
         #expect(pose.spin == 180)
     }
 
-    @Test func test_continuingSpin_whenSpinChanges_keepsTheRestOfThePose() {
+    @Test func test_shortestTurn_whenSpinChanges_keepsTheRestOfThePose() {
         // Arrange / Act
-        let pose = lopsided.continuingSpin(after: 300)
+        let pose = lopsided.shortestTurn(after: 300)
 
         // Assert
         #expect(pose.leftArm == lopsided.leftArm && pose.tilt == lopsided.tilt && pose.lift == lopsided.lift)

@@ -83,7 +83,7 @@ purpose; it is the one check to require on `main`.
   with one foot, then the other; a wave with one hand, then the other.
 - **Remove:** tap a filled count, or drag its card off the train.
 - **The robot's own move:** with the robot as the dancer, the shelf has one more card, 🤖, the
-  robot dance: stiff arms that snap from pose to pose. Choose another dancer and the card stays
+  robot dance: it turns to the side and its stiff arms snap from pose to pose. Choose another dancer and the card stays
   on the train with a small robot face in its corner; the other dancer shakes instead.
 - **Clear all:** the bin next to play takes every card off the train. It then turns into an
   arrow that brings them all back, until you change the routine again.
@@ -138,7 +138,8 @@ BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relau
 
 The dancer lives in AvatarKit. The app only sends a `StageCue` (which move, which beat,
 on- or off-beat); AvatarKit's `Performer` picks the pose and `AvatarView` draws
-it. `Pose` holds joint angles for two arms and two legs plus tilt, sway, lift and spin. Each
+it. `Pose` holds joint angles for two arms and two legs (which can also swing forward, out of the
+body's plane) plus tilt, sway, lift and spin. Each
 move has two keyframes: the character hits the on-beat pose on the beat and relaxes to the
 off-beat pose. The pose is the view's animatable data, so one SwiftUI spring per change
 interpolates every joint. The lower foot is always placed on the ground, which makes
@@ -168,8 +169,8 @@ card in the train shows its owner's face while someone else dances.
   UI and audio types are marked `@MainActor` explicitly.
 - **No mirror switch, no left/right cards: sides switch by themselves.** A one-sided move
   changes sides every count (F1), so a row of the same card alternates. Inside AvatarKit a
-  sided move is defined once and mirrored as a pose transform (limbs swap sides; tilt, sway
-  and spin change sign), so there is no second set of poses to maintain. Left/right cards were
+  sided move is defined once and mirrored as a pose transform (limbs swap sides; tilt and sway
+  change sign; the way the dancer faces stays), so there is no second set of poses to maintain. Left/right cards were
   left out: the tray has no room for about six more, and young children often don't know left
   from right yet.
 - **Count-in** is always on: four clicks shown as 5-6-7-8, the character stands still during it.
@@ -263,7 +264,8 @@ The robot (F12, F13)
 22. The robot (F12): pick it in every colour and play a routine with a spin. Does it look right
     on the stage, in the picker and in the round face at the top left (antenna and side discs
     inside the circle)? Does its screen face slide round its head as it spins?
-23. The robot dance (F13): with the robot, does the 🤖 card look and feel robotic (sharp steps
-    that hold, on the beat)? Is the shelf with its fifth column still easy to tap and drag from
+23. The robot dance (F13): with the robot, does the 🤖 card look and feel robotic (turned to the
+    side, sharp steps that hold, on the beat, forearms swapping every count)? Does it turn back to
+    the front the short way when the next card is another move? Is the shelf with its fifth column still easy to tap and drag from
     on the 12 Pro and 13? Switch to another dancer: is the robot face on the train card clear,
     and does the shake look right in its place?
