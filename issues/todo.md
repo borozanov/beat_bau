@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-09 (I-015 to I-020 record their fix commits, merged in #14 and #15)
+> Last updated: 2026-12-09 (I-022: building the audio engine at launch blocks the main thread)
 
 ## Overview
 
@@ -37,6 +37,7 @@
 | I-013 | medium | done | Audio | Unplugging headphones moves the music to the loudspeaker; an audio reset leaves the app silent | Phase 1 C |
 | I-014 | medium | in progress | Audio | The audio session is activated on the main thread (device warning; can freeze the UI and delay the first play) | Device run, 2026-12-07 |
 | I-015 | low | done | Studio | The train's counts and the tray's cards look the same, so a child can't tell where cards go from cards to take | Device run, 2026-12-08 |
+| I-022 | medium | in progress | Audio | The audio engine is built on the main thread at launch; a stalled audio server freezes the UI, then the app aborts | Simulator run, 2026-12-09 |
 
 ---
 
@@ -135,6 +136,7 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Effect:** activation blocks while the system routes audio (longer with Bluetooth), which can freeze the UI briefly and delay the first count-in click (device check 2).
 - **Fix:** `prepare()` is async and activates off the main actor (`activate(options:)` on iOS 27, a background thread before that). After an interruption ends, a configuration change or an audio reset, the transport gets ready again in the background. `start(clock:)` keeps a logged main-thread fallback.
 - **Still to verify:** on the device, the warning no longer appears at launch or after a call (README device checks 2 and 5).
+- **Update (I-022):** building and starting the engine blocked the main thread too, so the whole warm-up now runs off the main actor, and `start(clock:)` no longer has the main-thread fallback: a play that comes early waits for the warm-up.
 
 ### I-016 · low · done — Dances feel rushed and the spin is unreadable
 - **Status (done, `d8e91df`, merged in #15):** unit-tested in AvatarKit and BeatBauCore; checked by eye on the simulator at 84, 90 and 100 BPM.
@@ -178,3 +180,13 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Seen as:** on the iPhone 17 Pro, a filled count and a tray card are the same coloured rounded card with the same emoji; only a faint white panel sits behind the train. A child can't tell "cards I can take" from "places where cards go".
 - **Fix (proposed 2026-12-08, from research on ScratchJr and kids' UX):** make the two areas look like different things instead of adding a divider line. The train becomes wagons with wheels on a track (a card sits flat inside its wagon; an empty wagon has a dashed outline and a faint count number). The tray becomes a warm toy shelf whose cards are raised with a soft shadow. Views and theme only; no store change.
 
+
+### I-022 · medium · in progress — The audio engine is built on the main thread at launch; a stalled audio server freezes the UI, then the app aborts
+- **Status (in progress, on `bugfix/i022_audio_warmup_off_main`; the commit is recorded once merged):** built; the warm-up rules (21 tests in `AudioWarmUpTests`) and the store waiting for a play's first frame are unit-tested. Running the warm-up off the main thread can only be checked on a device (`docs/device-check.md` steps 20 and 21, M1.2 in `docs/ROADMAP.md`), so it stays `in progress` until then. Follows on from I-014, which moved session activation off the main thread but still built and started the engine graph on the main actor.
+- **Where:** `BeatBau/Audio/AudioTransport.swift`: `prepare()` → `startEngineIfNeeded()` → `engine.mainMixerNode`, then `connect`, `prepare` and `start`, all on the main actor. Reached at launch from `StudioView`'s `.task` → `StudioStore.prepareAudio()`, and again after the audio events of I-013. `start(clock:)` also builds the graph on the main thread when play comes before the warm-up finished.
+- **Seen as:** on the iPhone 18 Pro simulator (iOS 27.2), 2026-12-09, eight launches between 00:41 and 01:07, also on unchanged `main`: the UI froze for about 9 s after launch, then the app aborted (SIGABRT). Stack: `-[AVAudioEngine mainMixerNode]` → `AVAudioIONodeImpl::GetOutputFormat` → `AUInterfaceBaseV3::Uninitialize` → `AURemoteIO::Cleanup` → `_ReportRPCTimeout` → `abort`. Crash reports: `~/Library/Logs/DiagnosticReports/BeatBau-2026-12-09-*.ips`. A simulator restart didn't help.
+- **Cause, outside the app:** the IO unit's call to the audio server got no answer, and when that call times out AudioToolbox aborts the process on purpose. The Mac's `coreaudiod` was serving the simulator's audio device normally during the last crash, which points at the simulator's audio bridge (`SimAudioProcessorService`, a CoreSimulator service that had been running since the evening before and outlives a simulator restart). Not proven.
+- **Cause, in the app:** the first use of `mainMixerNode` creates the output node and asks the audio server for the hardware format; `engine.prepare()` and `start()` talk to it too. I-014 only moved session activation, so these calls still block the main thread. A slow answer freezes the UI, and on a device a long enough freeze at launch gets the app killed by the system watchdog, even if the audio server answers in the end.
+- **What no app fix can change:** the abort itself. It happens inside AudioToolbox on whichever thread is waiting, and a waiting call can't be cancelled, so neither a background thread nor a time limit prevents it when the server never answers. The fix makes a slow audio server harmless; a dead one still ends the app.
+- **Fix (approved 2026-12-09):** the session, the engine's output, connecting, preparing and starting all run in one warm-up off the main actor (`AudioTransport.warmUp`). `AVAudioEngine` and `AVAudioPlayerNode` are `Sendable` in the iOS 27 SDK; the transport hands them to the warm-up and takes them back when it's done, and never touches them while one runs. A pure rule in BeatBauCore, `Audio/AudioWarmUp.swift`, decides: a prepare joins the warm-up that is already running and leaves a running engine alone; a play during a warm-up waits for it and starts as soon as the audio is ready (`isPlaying` is true and `currentFrame` is `nil` meanwhile, so the store waits for the first frame); a stop, interruption or lost output cancels that waiting play, so music never starts by surprise; a failed warm-up drops it and is logged, and the next play tries again; a warm-up that finishes after a media services reset is thrown away. Engines the transport lets go are stopped and released in the background. `start(clock:)` no longer has a main-thread fallback. No time limit: it couldn't cancel the call and would add a second time source. `docs/ARCHITECTURE.md` §7 describes the rules.
+- **Still to verify on a device:** `docs/device-check.md` steps 20 and 21 (README "Audio warm-up").

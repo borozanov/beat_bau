@@ -393,11 +393,28 @@ notifications. A pure `AudioSessionEvent` reads each one, and its `response` dec
 | Engine configuration change | Stop playback, then get ready again in the background |
 | Media services reset | Stop, replace the engine and player, then get ready again in the background |
 
-**The session is never activated on the main thread in normal use.** Activation blocks while
-the system routes audio (longer with Bluetooth), so `prepare()` (at launch and after the events
-above) runs it off the main actor: the asynchronous `activate(options:)` on iOS 27, a background
-thread before that. Only if play is tapped before that finished does `start(clock:)` activate
-on the main thread, and it logs that so device tests can spot it.
+**Audio is never warmed up on the main thread.** Activating the session blocks while the system
+routes audio (longer with Bluetooth), and building the engine's output (`mainMixerNode`),
+preparing and starting it all wait for the audio server too: for seconds when it stalls (I-014,
+I-022). So a warm-up does all of it off the main actor: at launch (`prepare()`), after the
+events above, and when play finds the engine stopped. The transport hands its engine and player
+(`Sendable` in the iOS 27 SDK) to the warm-up and doesn't touch them until it hands them back.
+A pure `AudioWarmUp` in BeatBauCore decides (unit-tested):
+
+- A prepare joins a warm-up that is already running, and leaves a running engine alone.
+- A play during a warm-up waits for it and starts as soon as the audio is ready. Meanwhile
+  `isPlaying` is true and `currentFrame` is `nil`, so the store simply waits for the first frame.
+  The log says when a play had to wait, so device tests can spot it.
+- A stop, interruption or lost output cancels a waiting play: music never starts by surprise.
+- A failed warm-up is logged and drops a waiting play (the store sees `isPlaying` false and
+  stops); the next play or prepare tries again.
+- A warm-up that finishes after a media services reset is thrown away; its engine is stopped
+  and released in the background, like the one the reset replaced.
+
+There is no time limit on a warm-up: it couldn't cancel a call that waits for the audio server,
+and it would add a second time source. If the server never answers, AudioToolbox ends the app on
+purpose (`_ReportRPCTimeout`); no app code can prevent that. Off the main thread, a slow server
+only delays the first count-in instead of freezing the UI or tripping the launch watchdog.
 
 Stopping the player is all the store needs: `isPlaying` turns false and its next frame stops
 playback, exactly as at the end of a routine.
@@ -512,7 +529,7 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo) and DancerStore (switching avatar and colour) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response rules, the UI tests' storage folder |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo) and DancerStore (switching avatar and colour) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response and warm-up rules, the UI tests' storage folder |
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules (picker order, every look different, shared colours, stable IDs), full-body and portrait framing, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
