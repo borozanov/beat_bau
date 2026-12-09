@@ -6,7 +6,8 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-08 (I-015 train and shelf look: §12; F8 tap to fill: §5, §8, §11, §12; the plan is now `docs/ROADMAP.md`; F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
+> Last updated: 2026-12-09 (R10: docs-only pull requests skip the Mac stages, the "CI passed" check: §11, §12).
+> Before that, 2026-12-08 (I-015 train and shelf look: §12; F8 tap to fill: §5, §8, §11, §12; the plan is now `docs/ROADMAP.md`; F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
 > §4.2, §4.3, §4.5, §4.8, §5, §9, §12; before that the boy, the girl and the dog, figures, the
 > picker, and the UI smoke tests)
 
@@ -553,7 +554,7 @@ is ignored, so it can't point outside `Application Support/`.
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
 | **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
-| **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 1 `unit`: both packages with `swift test` on `xcode-27` (Xcode 27.2), no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed**. Stage 3 `ui`: the UI smoke tests after stage 2, on pushes to `main` and on demand only, not on pull requests; one simulator (no parallel clones), and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`) |
+| **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 0 `changes` (Linux): a pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips stages 1 to 3; pushes to `main` and runs on demand always run them. Stage 1 `unit`: both packages with `swift test` on `xcode-27` (Xcode 27.2), no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed**. Stage 3 `ui`: the UI smoke tests after stage 2, on pushes to `main` and on demand only, not on pull requests; one simulator (no parallel clones), and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`). `passed` (Linux): one check, **CI passed**, green when every stage passed or was skipped on purpose; the check to require on `main` (R10) |
 
 **Where a new test goes:** pure logic → the package's `Tests/Unit` (runs on the Mac). Only a
 test that needs the iOS file system, an iOS-only API or the running app goes into
@@ -609,4 +610,5 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | "Tap fills, drag places" (F8): a tray tap adds the card to the first empty count; the picked-card mode (tap a card, then tap counts) is gone; a full train shakes and keeps its cards | 🟢 Built (F8) |
 | 2026-12-09 | A launch splash (F10): Bau and the name for at least 3 s, a SwiftUI view over the studio (the system launch screen can't be held); the wait is on an injected clock, not `asyncAfter` | 🟢 Built (F10) |
 | 2026-12-09 | Every launch starts with an empty train; the last session's routine is not restored and the first edit saves over it (F11). The dancer is still restored | 🟢 Built (F11) |
+| 2026-12-09 | Docs-only pull requests skip the Mac stages: a Linux job compares the pull request's merge commit with its base. Pushes to `main` always run everything, because a merge cancels the run of the merge before it. One summing-up check, **CI passed**, is the one to require: a skipped matrix job doesn't report under its per-package names (R10) | 🟢 Built (R10) |
 | 2026-12-08 | TV casting (F9, after the alpha) uses AirPlay only, as a second stage-only window scene on the external display; no Chromecast, since its SDK is third-party code (D10) | 🟡 Proposed |
