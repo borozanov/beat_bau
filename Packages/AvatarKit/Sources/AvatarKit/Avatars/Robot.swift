@@ -14,7 +14,7 @@ extension AvatarDefinition {
             screen: Color(red: 0.14, green: 0.17, blue: 0.27),
             glow: Color(red: 0.47, green: 0.91, blue: 1.00)
         )),
-        motion: .standard,
+        motion: .robot,
         defaultSkin: .sunny,
         otherSkins: Skin.sharedOthers
     )

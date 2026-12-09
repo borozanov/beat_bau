@@ -6,7 +6,9 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-09 (F10: the robot, a sixth dancer: §3.1, §4.2, §4.3, §4.5, §4.8, §5, §9, §12.
+> Last updated: 2026-12-09 (F11: the robot dance, the first special move; the owner's badge; mechanical
+> moves; the tray's fifth column: §3.1, §4.2, §4.3, §4.4, §4.7, §4.8, §8, §9, §12.
+> F10: the robot, a sixth dancer: §3.1, §4.2, §4.3, §4.5, §4.8, §5, §9, §12.
 > Before that, 2026-12-08: I-015 train and shelf look: §12; F8 tap to fill: §5, §8, §11, §12; the plan is now `docs/ROADMAP.md`; F6: the cat, six shared colours, a scrolling dancer picker: §3.1,
 > §4.2, §4.3, §4.5, §4.8, §5, §9, §12; before that the boy, the girl and the dog, figures, the
 > picker, and the UI smoke tests)
@@ -60,7 +62,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 │                                              │   └──────────────────────────────────┘
 │  Persistence/ codecs, repositories ◇,        │
 │              StorageBootstrap                │
-│  Studio/     CardDragState                   │
+│  Studio/     CardDragState, TrayLayout       │
 └──────────────────────────────────────────────┘
 ◇ protocol (implemented in the app target)
 ```
@@ -121,6 +123,7 @@ public struct MoveInfo: Identifiable {
     owner: AvatarID?                 // nil = core move
     fallback: MoveID?                // special moves only; always a core move
     isCore: Bool                     // owner == nil
+    func badge(for dancer: AvatarID) -> AvatarID?   // the owner, when another avatar dances it (§4.7)
 }
 public struct MoveCatalog {          // a value, so it can be injected; tests build their own
     static let standard: MoveCatalog
@@ -175,7 +178,7 @@ Packages/AvatarKit/
     Rig/          Limb, Pose (+ VectorArithmetic), HumanoidSkeleton, Turn        pure
                   (how a spin looks: body keeps depth, limbs close in, far arm behind;
                   the head stays round and the face slides across it)
-    Motion/       MoveAnimation (2 keyframes), MotionSet, Performer,             pure
+    Motion/       MoveAnimation (2 keyframes, a style), MotionSet, Performer,    pure
                   StandardMotion (the moves every avatar dances for now)
     Appearance/   Skin (2 colours + ink) and the shared colours, SkinInfo,       pure data
                   AvatarInfo, skin IDs; Figure + ChildLook + DogLook + CatLook +
@@ -203,6 +206,7 @@ audio frame ─► BeatClock ─► PlayheadPosition ─► Routine.cue(at: play
                                    Performer.transition(for: cue, by: dancer)             [AvatarKit, pure]
                                                        │  PoseTransition: Pose (own animation → special's fallback
                                                        │  → neutral), curve, duration = half a beat
+                                                       │  (a mechanical move: a quarter beat, then it holds)
                                                        ▼
                                    AvatarView animates to it over that half-beat,          [AvatarKit, SwiftUI]
                                    spin always continuing forward
@@ -217,6 +221,10 @@ must never run its own long-lived clock. Drift is therefore impossible: the wors
 one beat of animation, which is corrected by the next cue. Each transition lasts exactly
 the half-beat until the next cue, so the body is always moving and never freezes between
 keyframes (I-016). Accent moves ease out of the beat; flowing moves ease in and out.
+**Mechanical** moves (the robot dance, F11) are the one exception: they snap into each keyframe
+at an even speed in half of the half-beat (`Performer.mechanicalSnapDivisor`) and hold still for
+the rest, on the beat and off it, like a robot. The duration still comes from the cue's
+`beatDuration`, so the one-clock rule holds.
 
 ### 4.5 Extension points (what "a new avatar" or "a new skin" costs)
 
@@ -255,13 +263,31 @@ move is danced (pure, unit-tested):
 | Move on the card | Dancer is the move's owner | Dancer is another avatar |
 |---|---|---|
 | Core move | its animation | its animation |
-| Special move | **the special animation** | the **fallback** core move's animation; the card shows a small badge of the owning avatar (🟡 badge arrives with the first special move, F11 in `docs/ROADMAP.md`) |
+| Special move | **the special animation** | the **fallback** core move's animation; the card shows a small badge of the owning avatar (🟢 F11: `MoveInfo.badge(for:)`, the owner's face in the dancer's colour, on the card in the train) |
 | Unknown move (newer app) | idle | idle; the card shows "?" and is kept on save |
 
 **Tray rule:** the tray shows `MoveCatalog.trayMoves(for: dancer)`: all core moves plus
 the **current dancer's** special moves. Special cards already in a routine from other avatars
 stay; they can be moved or removed, but not added from the tray. Switching dancers never
 changes a routine; only how its cards are danced changes.
+
+🟢 **The first special move (F11)** is the robot's `robotDance` ("Roboter" / "Robot", 🤖): on
+the beat one forearm points up and the other down, bent at right angles, with a small lean; off
+the beat both arms stick straight out. It is mechanical (§4.4). Every other dancer dances
+`shake`, its fallback, in the shake's own style. The robot's motion set is the standard one plus
+this move (`MotionSet.robot`).
+
+**Where the badge shows:** only on cards in the train, the one place a special card can sit
+while another avatar dances (the tray offers only the dancer's own). The face is
+`AvatarPortrait` in a small white circle in the card's top corner, in the dancer's colour, as
+the picker shows avatars. VoiceOver reads the count, the move and whose own move it is
+("Robot, Robot's own move"). The floating and flying copies of a card carry no badge.
+
+**A dancer's own cards in the tray:** they come after the core cards. On a narrow board (four
+columns) the tray then takes a fifth column, with its cards a little closer together, so it
+keeps two rows and every card stays at least 60 pt wide on a 375 pt-wide iPhone; a third row
+would not fit there. A wide board keeps eight columns and grows a row. `TrayLayout` holds the
+rule (pure, unit-tested). More cards than two rows of five is F1's bigger tray.
 
 ### 4.8 The avatars
 
@@ -275,10 +301,9 @@ changes a routine; only how its cards are danced changes.
 | Robot | `robot` | Silver head (a short upright cylinder) with a dark screen face, glowing eyes and smile, an antenna with a bulb and a disc on each side; boxy body with a silver panel on the chest; silver arms and legs, dark bolts at shoulders, elbows and knees, round hands, boxy feet; the metal and the screen stay | Body / the heart on its chest and the antenna bulb |
 
 - **All six dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
-  routine looks right with every dancer. An avatar can get its own style or special moves later
-  (§4.7). 🟡 Planned: the robot's "robot dance" (F11, the first special move), then a dino, a
-  penguin and a unicorn, each with a move of its own (F12–F14); the dog's could be a tail wag.
-  Each special move has a core fallback.
+  routine looks right with every dancer. The robot also dances its own robot dance (F11, the
+  first special move, §4.7). 🟡 Planned: a dino, a penguin and a unicorn, each with a move of its
+  own (F12–F14); the dog's could be a tail wag. Each special move has a core fallback.
 - **Every avatar offers the same colours in the same order** (`sunny`, `berry`, `ocean`, `leaf`,
   `grape`, `pebble`: yellow, pink, blue, green, purple, grey; the swatch is the main colour), so
   the chosen colour stays when the child switches dancer. `Skin.sharedOthers` lists them after
@@ -471,7 +496,9 @@ reads a file. A pure `StoragePlanner` looks at both files' contents and returns 
 The dancer is written before the routine, so a stop in between is finished by the next
 launch; planning again after applying yields nothing (both are tested).
 
-**Unknown move IDs** are kept as-is and round-tripped (§4.6).
+**Unknown move IDs** are kept as-is and round-tripped (§4.6). A new move is a new value, not a
+format change: `"robotDance"` (F11) reads in this version, and an older one shows it as a "?"
+card and keeps it.
 
 **Evolving a saved format.** A file written by a newer build must never cost an older build
 the child's cards (testers switch between TestFlight builds). So:
@@ -520,8 +547,8 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo) and DancerStore (switching avatar and colour) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, audio response rules, the UI tests' storage folder |
-| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback, catalog and avatar rules (picker order, every look different, shared colours, stable IDs), full-body and portrait framing, labels from the package catalog |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo) and DancerStore (switching avatar and colour) with test doubles, StageCue mapping, DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response rules, the UI tests' storage folder |
+| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold), catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's motion set), full-body and portrait framing, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
 | **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) |
@@ -582,3 +609,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | "Tap fills, drag places" (F8): a tray tap adds the card to the first empty count; the picked-card mode (tap a card, then tap counts) is gone; a full train shakes and keeps its cards | 🟢 Built (F8) |
 | 2026-12-08 | TV casting (F9, after the alpha) uses AirPlay only, as a second stage-only window scene on the external display; no Chromecast, since its SDK is third-party code (D10) | 🟡 Proposed |
 | 2026-12-09 | The robot (F10) stands on the same skeleton and dances the standard moves; its metal and screen face stay, its body, chest heart and antenna bulb take the chosen colours. Its head is a cylinder, so it keeps its outline as it turns | 🟢 Built (F10) |
+| 2026-12-09 | The first special move (F11): the robot dance, falling back to shake. Mechanical moves snap into each keyframe in half the half-beat and hold, at an even speed; the owner's badge shows on special cards in the train while another avatar dances; a narrow tray takes a fifth column for a dancer's own card instead of a third row | 🟢 Built (F11) |

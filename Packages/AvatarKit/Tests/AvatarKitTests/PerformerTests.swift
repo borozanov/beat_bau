@@ -156,6 +156,67 @@ struct PerformerTests {
         #expect(transition.duration == Performer.idleDuration)
     }
 
+    // MARK: - The robot dance (the standard catalog and the shipped dancers)
+
+    @Test func test_pose_whenRobotDancesRobotDance_returnsItsOwnPose() throws {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+        let robotDance = try #require(MotionSet.robot.animation(for: .robotDance))
+
+        // Act
+        let pose = standard.pose(for: Self.dance(.robotDance), by: .robot)
+
+        // Assert
+        #expect(pose == robotDance.onBeat)
+    }
+
+    @Test func test_pose_whenAnotherDancerHasRobotDance_returnsShakePose() throws {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+        let shake = try #require(MotionSet.standard.animation(for: .shake))
+
+        // Act
+        let pose = standard.pose(for: Self.dance(.robotDance), by: .bau)
+
+        // Assert
+        #expect(pose == shake.onBeat)
+    }
+
+    @Test func test_transition_whenMechanicalMoveOnTheBeat_snapsLinearlyInHalfTheHalfBeat() {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+
+        // Act
+        let transition = standard.transition(for: Self.dance(.robotDance), by: .robot)
+
+        // Assert
+        #expect(transition.curve == .linear && transition.duration == .milliseconds(150))
+    }
+
+    @Test func test_transition_whenMechanicalMoveOnTheOffBeat_snapsLinearlyToOffBeatPose() throws {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+        let robotDance = try #require(MotionSet.robot.animation(for: .robotDance))
+
+        // Act
+        let transition = standard.transition(for: Self.dance(.robotDance, isOffBeat: true), by: .robot)
+
+        // Assert
+        #expect(transition == PoseTransition(pose: robotDance.offBeat, curve: .linear, duration: .milliseconds(150)))
+    }
+
+    /// Another dancer dances the fallback in the fallback's own style, not the robot's.
+    @Test func test_transition_whenAnotherDancerHasRobotDance_usesShakeStyle() {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+
+        // Act
+        let transition = standard.transition(for: Self.dance(.robotDance), by: .girl)
+
+        // Assert
+        #expect(transition.curve == .easeOut && transition.duration == .milliseconds(300))
+    }
+
     @Test func test_transition_whenStandardSpinGoesFromBeatToOffBeat_turnsHalfAFullTurn() throws {
         // Arrange
         let spin = try #require(MotionSet.standard.animation(for: .spin))

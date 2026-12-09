@@ -39,6 +39,7 @@ public struct AvatarView: View {
         switch transition.curve {
         case .easeOut: return .easeOut(duration: seconds)
         case .easeInOut: return .easeInOut(duration: seconds)
+        case .linear: return .linear(duration: seconds)
         }
     }
 }

@@ -13,6 +13,14 @@ public struct MoveInfo: Identifiable, Equatable, Sendable {
     public let fallback: MoveID?
 
     public var isCore: Bool { owner == nil }
+
+    /// The avatar whose small badge a card for this move shows while `dancer` dances it: the
+    /// move's owner when it is a special move of another avatar, so the child sees whose move it
+    /// is; `nil` for a core move or the dancer's own move (docs/ARCHITECTURE.md §4.7).
+    public func badge(for dancer: AvatarID) -> AvatarID? {
+        guard let owner, owner != dancer else { return nil }
+        return owner
+    }
 }
 
 /// A problem that makes a catalog inconsistent. The standard catalog must have none.
@@ -92,10 +100,26 @@ extension MoveCatalog {
         core(.sway, "🌴", localized("move.sway"), Color(red: 0.56, green: 0.88, blue: 0.80)),
         core(.stepTouch, "👟", localized("move.stepTouch"), Color(red: 0.78, green: 0.72, blue: 0.98)),
         core(.shake, "🫨", localized("move.shake"), Color(red: 1.00, green: 0.88, blue: 0.45)),
+        special(
+            .robotDance, "🤖", localized("move.robotDance"), Color(red: 0.74, green: 0.82, blue: 0.92),
+            owner: .robot, fallback: .shake
+        ),
     ])
 
     private static func core(_ id: MoveID, _ emoji: String, _ label: LocalizedStringResource, _ tint: Color) -> MoveInfo {
         MoveInfo(id: id, emoji: emoji, label: label, tint: tint, owner: nil, fallback: nil)
+    }
+
+    /// A move of one avatar's own; every other avatar dances `fallback`, a core move, instead.
+    private static func special(
+        _ id: MoveID,
+        _ emoji: String,
+        _ label: LocalizedStringResource,
+        _ tint: Color,
+        owner: AvatarID,
+        fallback: MoveID
+    ) -> MoveInfo {
+        MoveInfo(id: id, emoji: emoji, label: label, tint: tint, owner: owner, fallback: fallback)
     }
 }
 

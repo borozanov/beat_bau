@@ -6,6 +6,9 @@ enum MotionStyle: Equatable, Sendable {
     case accent
     /// A continuous motion (sway, spin): eases in and out, always moving.
     case flowing
+    /// A robot's stiff steps (the robot dance): snaps into each keyframe at an even speed and
+    /// holds it, on the beat and off it.
+    case mechanical
 }
 
 /// How one avatar dances one move: it hits `onBeat` on the beat and relaxes to `offBeat`

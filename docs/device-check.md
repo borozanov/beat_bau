@@ -33,6 +33,7 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 18 | Tap cards to fill the train: understood without help? full-train shake clear? (F8) |  |  |  |       |
 | 19 | Wagons vs shelf: where cards go and which to take, clear without help? (I-015) |  |  |  |       |
 | 20 | The robot in every colour: stage, picker, round face; screen slides round its head in a spin (F10) |  |  |  |       |
+| 21 | Robot dance feels robotic; five-column shelf easy to tap and drag; robot face on the train card clear with another dancer (F11) |  |  |  |       |
 
 ## Offsets measured (step 4)
 

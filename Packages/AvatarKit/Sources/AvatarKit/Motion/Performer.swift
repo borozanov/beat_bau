@@ -6,6 +6,8 @@ enum MotionCurve: Equatable, Sendable {
     case easeOut
     /// Slow at both ends: a continuous, flowing motion.
     case easeInOut
+    /// An even speed that stops dead: a machine's step.
+    case linear
 }
 
 /// The pose to move into for a cue, and how: over `duration`, along `curve`.
@@ -22,10 +24,14 @@ struct PoseTransition: Equatable, Sendable {
 /// counting in, stopped) is the neutral pose. See docs/ARCHITECTURE.md §4.7.
 ///
 /// Each transition lasts the whole half-beat, so the body is always on its way to the next
-/// keyframe and never freezes in between, at any tempo.
+/// keyframe and never freezes in between, at any tempo. A mechanical move is the exception: it
+/// snaps into the keyframe in part of the half-beat and holds still for the rest, like a robot.
 struct Performer: Sendable {
     /// How long settling into the neutral pose takes when there is no tempo (stopped).
     static let idleDuration = Duration.milliseconds(300)
+    /// A mechanical move snaps into its keyframe in this part of the half-beat (1 / divisor)
+    /// and holds still for the rest. A whole number, so the duration stays exact.
+    static let mechanicalSnapDivisor = 2
 
     let catalog: MoveCatalog
 
@@ -44,6 +50,10 @@ struct Performer: Sendable {
             guard let move = beat.move, let animation = animation(for: move, by: dancer) else {
                 return PoseTransition(pose: .neutral, curve: .easeInOut, duration: halfBeat)
             }
+            if animation.style == .mechanical {
+                let pose = beat.isOffBeat ? animation.offBeat : animation.onBeat
+                return PoseTransition(pose: pose, curve: .linear, duration: halfBeat / Self.mechanicalSnapDivisor)
+            }
             if beat.isOffBeat {
                 return PoseTransition(pose: animation.offBeat, curve: .easeInOut, duration: halfBeat)
             }
@@ -51,11 +61,13 @@ struct Performer: Sendable {
         }
     }
 
-    /// An accent bursts out on the beat; the relax on the off-beat is always smooth.
+    /// An accent bursts out on the beat; the relax on the off-beat is smooth, except for a
+    /// mechanical move, which steps both ways.
     private static func onBeatCurve(_ style: MotionStyle) -> MotionCurve {
         switch style {
         case .accent: .easeOut
         case .flowing: .easeInOut
+        case .mechanical: .linear
         }
     }
 

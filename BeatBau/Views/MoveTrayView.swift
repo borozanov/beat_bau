@@ -10,6 +10,8 @@ struct MoveTrayView: View {
     /// The tray offers this avatar's special moves next to the core moves.
     let dancer: AvatarID
     let dragState: CardDragState
+    /// The board's columns, the train's. A dancer with a move of its own may get one more
+    /// (`TrayLayout`).
     let columns: Int
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,7 +19,13 @@ struct MoveTrayView: View {
     @State private var cardsAdded = 0
 
     var body: some View {
-        CardGrid(items: store.trayMoves(for: dancer), columns: columns) { move in
+        let moves = store.trayMoves(for: dancer)
+        let trayColumns = TrayLayout.columns(forCards: moves.count, boardColumns: columns)
+        CardGrid(
+            items: moves,
+            columns: trayColumns,
+            columnSpacing: trayColumns > columns ? Shelf.crowdedSpacing : Theme.spacing
+        ) { move in
             MoveCardView(move: move)
                 .cardCell()
                 .shadow(color: Theme.raisedCardShadow, radius: Shelf.shadowRadius, y: Shelf.shadowDrop)
@@ -56,6 +64,9 @@ struct MoveTrayView: View {
 }
 
 private enum Shelf {
+    /// Between the cards of a tray with an extra column, so five still clear the 60 pt touch
+    /// target on a 375 pt-wide iPhone.
+    static let crowdedSpacing: CGFloat = 6
     static let shadowRadius: CGFloat = 3
     static let shadowDrop: CGFloat = 3
     static let edgeHeight: CGFloat = 6

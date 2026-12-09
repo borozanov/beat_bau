@@ -107,8 +107,8 @@ every tracked ID (`F*`, `M*`, `R*`, `D*`). Update its status in the same pull re
 In short:
 - **Done (the MVP, through #13):** the studio, sync, Jetzt du!, AvatarKit, versioned saves, CI,
   UI smoke tests, five dancers in a scrolling picker with six colours (F6), clear all (F7).
-- **Alpha (now, D9):** F8 tap to fill (next), F1 sided moves, F2 dancer behaviours, F3 music, F10 the robot; device
+- **Alpha (now, D9):** F8 tap to fill (next), F1 sided moves, F2 dancer behaviours, F3 music, F10 the robot, F11 its robot dance; device
   checks M1; release items R1, R3, R4, R5, R7, R8 (public TestFlight), R9, R10.
-- **Avatars with special moves (stage open, D12):** F11 the robot's dance and the owner's badge,
-  then F12 dino, F13 penguin, F14 unicorn, each with a move of its own.
+- **Avatars with special moves (D12):** F11 the robot's dance and the owner's badge (built, in the
+  alpha), then F12 dino, F13 penguin, F14 unicorn, each with a move of its own (stage open).
 - **Later:** F4 gallery, F5 art, D8 skin tones, Kids Category listing; D endless loop skipped.

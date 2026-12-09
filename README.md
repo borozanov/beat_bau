@@ -74,6 +74,9 @@ each step with its time.
   particular count, drag it there.
 - **Rearrange:** drag a card from one count to another; two cards swap places.
 - **Remove:** tap a filled count, or drag its card off the train.
+- **The robot's own move:** with the robot as the dancer, the shelf has one more card, 🤖, the
+  robot dance: stiff arms that snap from pose to pose. Choose another dancer and the card stays
+  on the train with a small robot face in its corner; the other dancer shakes instead.
 - **Clear all:** the bin next to play takes every card off the train. It then turns into an
   arrow that brings them all back, until you change the routine again.
 - **Controls:** repeat (×1, ×2, ×4), play/stop and the bin. Every performance counts in (5-6-7-8).
@@ -138,6 +141,10 @@ skeleton and one set of moves; each has its own figure (Bau's round body; the ch
 clothes; the dog and the cat, standing up to dance, with ears, muzzle and tail; the robot's metal head
 with a screen face and an antenna), and the skin's colours paint it. The children's skin and hair, the
 dog's and the cat's fur and the robot's metal stay the same in every colour.
+
+The robot also has a move of its own, the robot dance (F11), the first **special move**: it
+belongs to one dancer, and every other dancer dances a core move instead (shake). A special
+card in the train shows its owner's face while someone else dances.
 
 ## Assumptions and decisions
 
@@ -232,3 +239,7 @@ General
 20. The robot (F10): pick it in every colour and play a routine with a spin. Does it look right
     on the stage, in the picker and in the round face at the top left (antenna and side discs
     inside the circle)? Does its screen face slide round its head as it spins?
+21. The robot dance (F11): with the robot, does the 🤖 card look and feel robotic (sharp steps
+    that hold, on the beat)? Is the shelf with its fifth column still easy to tap and drag from
+    on the 12 Pro and 13? Switch to another dancer: is the robot face on the train card clear,
+    and does the shake look right in its place?

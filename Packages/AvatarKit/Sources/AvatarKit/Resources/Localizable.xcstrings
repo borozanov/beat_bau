@@ -129,6 +129,22 @@
         }
       }
     },
+    "move.robotDance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roboter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Robot"
+          }
+        }
+      }
+    },
     "move.shake": {
       "localizations": {
         "de": {
