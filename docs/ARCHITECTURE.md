@@ -255,7 +255,7 @@ move is danced (pure, unit-tested):
 | Move on the card | Dancer is the move's owner | Dancer is another avatar |
 |---|---|---|
 | Core move | its animation | its animation |
-| Special move | **the special animation** | the **fallback** core move's animation; the card shows a small badge of the owning avatar (🟡 badge arrives with the first special move) |
+| Special move | **the special animation** | the **fallback** core move's animation; the card shows a small badge of the owning avatar (🟡 badge arrives with the first special move, F11 in `docs/ROADMAP.md`) |
 | Unknown move (newer app) | idle | idle; the card shows "?" and is kept on save |
 
 **Tray rule:** the tray shows `MoveCatalog.trayMoves(for: dancer)`: all core moves plus
@@ -276,8 +276,9 @@ changes a routine; only how its cards are danced changes.
 
 - **All six dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
   routine looks right with every dancer. An avatar can get its own style or special moves later
-  (§4.7); the dog's first special move would be a tail wag, the robot's a stiff "robot dance",
-  each with a core fallback.
+  (§4.7). 🟡 Planned: the robot's "robot dance" (F11, the first special move), then a dino, a
+  penguin and a unicorn, each with a move of its own (F12–F14); the dog's could be a tail wag.
+  Each special move has a core fallback.
 - **Every avatar offers the same colours in the same order** (`sunny`, `berry`, `ocean`, `leaf`,
   `grape`, `pebble`: yellow, pink, blue, green, purple, grey; the swatch is the main colour), so
   the chosen colour stays when the child switches dancer. `Skin.sharedOthers` lists them after

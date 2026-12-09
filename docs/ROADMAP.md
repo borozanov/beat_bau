@@ -8,7 +8,9 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-09 (F10 the robot, a sixth dancer, built; added to the alpha).
+> Last updated: 2026-12-09 (F10 the robot, a sixth dancer, built; added to the alpha. F11–F14
+> avatars with special moves planned: the robot's dance, a dino, a penguin and a unicorn; stage
+> open, D12).
 > Before that, 2026-12-08 (renamed from `MVP_PLAN.md`: the MVP is done, the alpha is next, D9;
 > F8 tap-to-fill built; F9 TV over AirPlay added for after the alpha, D10; studio tempo 90 BPM, D11)
 
@@ -86,6 +88,21 @@ Branch `feature/f8_tap_to_fill`. Built test-first, in this order, one commit per
 
 Open question for the build: does the stage dancer show the new card's move once as it lands
 (a small preview)? Proposed: no for now; F2 adds dancer behaviours.
+
+### Avatars with special moves (stage: D12)
+
+From here on, a new avatar comes with a **special move** of its own, and the robot gets one too.
+How special moves work is already designed and in AvatarKit (`docs/ARCHITECTURE.md` §4.7): the
+move belongs to one avatar and names a core **fallback**; the tray shows the current dancer's
+special cards next to the core ones (already built); any other dancer dances the fallback. A
+routine never changes when the child switches dancer.
+
+| ID | Item | Size | Status | Notes |
+|---|---|---|---|---|
+| F11 | **The robot's dance**, the first special move, and the owner's badge | M | open | Proposed card: 🤖 "Roboter-Tanz" / "Robot dance": stiff arms bent at right angles, moving in sharp steps. Fallback: a core move close to it (proposed: shake). Builds what every special move needs: the small badge of the owning avatar on a special card while another avatar dances (§4.7); a stiff motion style for sharp steps (today only `accent` and `flowing`); one more card in the tray for that dancer, decided together with F1's bigger tray. Rules already tested: fallback is a core move, each avatar's motion covers only its own specials |
+| F12 | **The dino**, with its own move | M | open | Standing up on the shared skeleton like the dog and the cat, with a tail and spikes down its back. Proposed card: 🦖 "Brüllen" / "Roar": leans forward, claws up, a big stomp. Fallback: stomp. Which parts take the chosen colours is settled when it's built (§4.8: a figure is not a skin). Waits for F11 |
+| F13 | **The penguin**, with its own move | M | open | A round body close to Bau's, flippers for arms, a beak and orange feet. Proposed card: 🐧 "Watscheln" / "Waddle": flippers stiff at the sides, rocking from foot to foot. Fallback: sway. Waits for F11 |
+| F14 | **The unicorn**, with its own move | M | open | Standing up on the shared skeleton, with a horn, a mane and a tail. Proposed card: 🦄 "Galopp" / "Gallop": skipping hops with one knee high. Fallback: jump. `AvatarCatalogTests` uses `"unicorn"` as its example of an unknown avatar: give that test another made-up ID first. Waits for F11 |
 
 ### Release items the alpha needs
 
@@ -177,6 +194,7 @@ nothing changes; plain screen mirroring keeps working as today.
 | D9 | The MVP is done; the next stage is an **alpha on a public TestFlight link**, with F8, F1, F2, F3, M1 and the release items in §3 | Decided by you | **Decided** 2026-12-08 | §2 |
 | D10 | TV casting: AirPlay only, or also Chromecast | **AirPlay only**: built into iOS, no third-party code (Chromecast needs Google's Cast SDK, which breaks the "no third-party code" rule). After the alpha | **Decided** 2026-12-08 | F9 |
 | D11 | Studio tempo: 100 BPM felt rushed for children | **90 BPM** (29,400 frames per beat at 44.1 kHz, so the whole-frames rule holds), tried on the simulator against 84 and 100; together with calmer moves (I-016) | **Decided** 2026-12-08 | F3, I-016 |
+| D12 | Avatars with special moves (F11–F14): in the alpha, or after it | F11 in the alpha: the robot is already in it, and families show whether children find a dancer's own card and understand the badge. F12–F14 after the alpha, one at a time, the order taken from what families ask for | open | F11–F14 |
 
 ## 7. Order of work for the alpha
 

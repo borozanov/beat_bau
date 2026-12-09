@@ -101,7 +101,7 @@ doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests fail
 
 ## Roadmap (MVP → alpha → App Store)
 **The plan is `docs/ROADMAP.md`** (a kept document, renamed from `MVP_PLAN.md`): the stages, the
-alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D9. It holds
+alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D12. It holds
 every tracked ID (`F*`, `M*`, `R*`, `D*`). Update its status in the same pull request as the work.
 
 In short:
@@ -109,4 +109,6 @@ In short:
   UI smoke tests, five dancers in a scrolling picker with six colours (F6), clear all (F7).
 - **Alpha (now, D9):** F8 tap to fill (next), F1 sided moves, F2 dancer behaviours, F3 music, F10 the robot; device
   checks M1; release items R1, R3, R4, R5, R7, R8 (public TestFlight), R9, R10.
+- **Avatars with special moves (stage open, D12):** F11 the robot's dance and the owner's badge,
+  then F12 dino, F13 penguin, F14 unicorn, each with a move of its own.
 - **Later:** F4 gallery, F5 art, D8 skin tones, Kids Category listing; D endless loop skipped.
