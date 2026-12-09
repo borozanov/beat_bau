@@ -56,6 +56,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | F2 | **Dancer behaviours**: idle bounce, getting ready during the count-in, celebrating at the end | M | open | Adds `.finished` to `StageCue` |
 | F3 | **Music**: 2–3 tracks or tempos | M | open | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …) |
 | F10 | **Splash screen**: Bau hopping above the app's name for at least 3 s at launch | S | **built** on `feature/f10_splash_screen` | A SwiftUI view over the studio, which gets ready underneath; still with Reduce Motion; once per launch. R5 still needs the system launch screen and the icon |
+| F11 | **Every launch starts with an empty train** | S | **built** on `feature/f11_empty_train_at_launch` | The last session's routine is not restored (repeat back to ×1) and the first edit saves over it; the dancer and colour are still restored. Coming back from the background keeps the train. Keeping dances is F4 |
 
 #### 3.1 F8 plan: tap to fill
 
@@ -104,6 +105,7 @@ Open question for the build: does the stage dancer show the new card's move once
 The MVP was a complete app on our own devices: a child builds an 8-count dance from picture
 cards, watches their dancer perform it in sync with the music, and dances along in "Jetzt du!".
 No accounts, no network, no tracking, no scores or failure; saved work is never lost.
+(Since F11 every launch starts with an empty train; keeping dances is F4.)
 
 | Item | Pull request |
 |---|---|

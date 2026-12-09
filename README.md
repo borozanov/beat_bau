@@ -40,7 +40,7 @@ xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfor
 ```
 
 **UI smoke tests** drive the real app on the simulator: build a routine, play it, Jetzt du!,
-relaunch and find everything restored. They take a few minutes and need the simulator's audio
+relaunch and find the dancer restored and the train empty. They take a few minutes and need the simulator's audio
 output. Each test uses its own empty storage folder, so they never touch your own routine:
 
 ```bash
@@ -107,7 +107,7 @@ BeatBau/                                                                  (iOS a
 BeatBauTests/                                                             (iPhone simulator)
   Integration/   JSON repositories and launch migration on the real iOS file system
   Platform/      reading AVAudioSession notifications (iOS-only types)
-BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch restores
+BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept)
 ```
 
 ### How sound and picture stay together
@@ -217,7 +217,8 @@ Drag and drop feel
 
 General
 12. Rotate between portrait and landscape in the studio and in Jetzt du! mode, also while playing.
-13. Kill the app and relaunch: cards, repeat and dancer (avatar and colour) are restored.
+13. Kill the app and relaunch: the train is empty with repeat ×1 (F11); the dancer (avatar and
+    colour) is restored.
 14. Switch the device language between German and English.
 15. Jetzt du! from across the room in landscape: are the card and the counter readable from 2 to 3 m?
 16. Switch dancer and colour in the dancer picker while a routine plays: the stage changes

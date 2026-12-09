@@ -36,22 +36,21 @@ public final class StudioStore {
     @ObservationIgnored private var activeClock: BeatClock?
     @ObservationIgnored private let logger = Logger(subsystem: "BeatBau", category: "StudioStore")
 
+    /// Every launch starts with an empty train (F11): the routine saved last time is not read
+    /// back, and the first edit autosaves over it. `routine` is the train to start with; only
+    /// tests pass one.
     public init(
         transport: any Transport,
         repository: any RoutineRepository,
         ticker: any FrameTicker,
-        catalog: MoveCatalog = .standard
+        catalog: MoveCatalog = .standard,
+        routine: Routine = Routine()
     ) {
         self.transport = transport
         self.repository = repository
         self.ticker = ticker
         self.catalog = catalog
-        do {
-            self.routine = try repository.load() ?? Routine()
-        } catch {
-            logger.error("Could not restore the saved routine, starting fresh: \(error)")
-            self.routine = Routine()
-        }
+        self.routine = routine
     }
 
     // MARK: - Derived state

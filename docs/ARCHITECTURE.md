@@ -27,7 +27,7 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 | **Pure core, thin I/O edges** | Models, timing math, synthesis and choreography are pure value types. Audio, disk and display-link live behind protocols at the edge. |
 | **Composition root** | `BeatBauApp` is the only place concrete I/O types are created. Everything else receives them as protocols. |
 | **The app speaks music; the avatar speaks motion** | The app says *what* is happening musically ("move X on beat 3, off-beat"). The avatar module decides *how* it looks. 🟢 |
-| **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. "Clear all" can be undone until the next change. 🟢 |
+| **Never lose a child's work** | Autosave every edit. Persisted formats are versioned and migrated, and an unreadable file is kept, not overwritten. "Clear all" can be undone until the next change. Within a session; every launch starts with an empty train (F11), until the routine gallery (F4) keeps dances. 🟢 |
 | **Unidirectional flow** | Views send intents to a store. The store changes value-type state. Views re-render from that state. |
 
 ## 3. Module map
@@ -442,6 +442,10 @@ Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
   it back (`undoClearAll`). Any other change to the routine ends the undo, adding a card with a
   tap included. The undo lives in memory only, so a relaunch forgets it. Undo rather than a
   confirmation question, because the children can't read one.
+- **Every launch starts with an empty train (F11).** `StudioStore` doesn't read the saved
+  routine back (repeat ×1 too); the first edit autosaves over it. The dancer and its colour are
+  still restored. Coming back from the background keeps the train as it was. Keeping dances
+  is the routine gallery's job (F4).
 
 ## 9. 🟢 Persistence
 
@@ -471,6 +475,11 @@ reads a file. A pure `StoragePlanner` looks at both files' contents and returns 
 
 The dancer is written before the routine, so a stop in between is finished by the next
 launch; planning again after applying yields nothing (both are tested).
+
+**The routine file is written, not read back (F11).** Every edit still autosaves `routine.json`
+and the bootstrap still migrates it, but `StudioStore` starts each launch with an empty train,
+so the next edit replaces the last session's routine. `JSONRoutineRepository.load()` stays for
+the routine gallery (F4).
 
 **Unknown move IDs** are kept as-is and round-tripped (§4.6).
 
@@ -582,4 +591,5 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | The train and the tray look like different things, not one grid with a divider: wagons with wheels on a track (cards ride flat; empty wagons dashed) and a warm shelf of raised cards (I-015) | 🟢 Built |
 | 2026-12-08 | "Tap fills, drag places" (F8): a tray tap adds the card to the first empty count; the picked-card mode (tap a card, then tap counts) is gone; a full train shakes and keeps its cards | 🟢 Built (F8) |
 | 2026-12-09 | A launch splash (F10): Bau and the name for at least 3 s, a SwiftUI view over the studio (the system launch screen can't be held); the wait is on an injected clock, not `asyncAfter` | 🟢 Built (F10) |
+| 2026-12-09 | Every launch starts with an empty train; the last session's routine is not restored and the first edit saves over it (F11). The dancer is still restored | 🟢 Built (F11) |
 | 2026-12-08 | TV casting (F9, after the alpha) uses AirPlay only, as a second stage-only window scene on the external display; no Chromecast, since its SDK is third-party code (D10) | 🟡 Proposed |

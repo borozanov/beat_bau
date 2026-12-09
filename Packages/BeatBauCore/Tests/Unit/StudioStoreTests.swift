@@ -15,34 +15,63 @@ struct StudioStoreTests {
     private let ticker = TickerDouble()
     private let repository = RepositoryDouble()
 
-    private func makeStore() -> StudioStore {
-        StudioStore(transport: transport, repository: repository, ticker: ticker)
+    private func makeStore(routine: Routine = Routine()) -> StudioStore {
+        StudioStore(transport: transport, repository: repository, ticker: ticker, routine: routine)
     }
 
-    // MARK: - Restoring
+    // MARK: - Starting
 
-    @Test func test_init_whenRoutineWasSaved_restoresIt() throws {
+    @Test func test_init_whenRoutineWasSaved_startsWithEmptyTrain() throws {
         // Arrange
         var saved = Routine(repeatCount: .twice)
         try saved.place(.stomp, at: 4)
         repository.stored = saved
 
         // Act
-        let store = makeStore()
+        let store = StudioStore(transport: transport, repository: repository, ticker: ticker)
 
         // Assert
-        #expect(store.routine == saved)
+        #expect(store.routine == Routine())
     }
 
-    @Test func test_init_whenLoadingFails_startsWithEmptyRoutine() {
+    @Test func test_init_whenSavedRoutineIsUnreadable_startsWithEmptyTrain() {
         // Arrange
         repository.loadError = StubError()
 
         // Act
-        let store = makeStore()
+        let store = StudioStore(transport: transport, repository: repository, ticker: ticker)
 
         // Assert
         #expect(store.routine == Routine())
+    }
+
+    @Test func test_init_whenStarted_savesNothing() throws {
+        // Arrange
+        var saved = Routine()
+        try saved.place(.clap, at: 0)
+        repository.stored = saved
+
+        // Act
+        _ = StudioStore(transport: transport, repository: repository, ticker: ticker)
+
+        // Assert
+        #expect(repository.saved.isEmpty)
+    }
+
+    @Test func test_tapTrayCard_whenOlderRoutineWasSaved_savesOverItWithNewTrain() throws {
+        // Arrange
+        var saved = Routine(repeatCount: .twice)
+        try saved.place(.stomp, at: 4)
+        repository.stored = saved
+        let store = StudioStore(transport: transport, repository: repository, ticker: ticker)
+        var expected = Routine()
+        try expected.place(.clap, at: 0)
+
+        // Act
+        store.tapTrayCard(.clap)
+
+        // Assert
+        #expect(repository.saved == [expected])
     }
 
     // MARK: - Building
@@ -180,8 +209,7 @@ struct StudioStoreTests {
         for index in 0..<Routine.slotCount {
             try routine.place(.clap, at: index)
         }
-        repository.stored = routine
-        return makeStore()
+        return makeStore(routine: routine)
     }
 
     @Test func test_drop_whenTrayCardLandsOnSlot_placesCard() {
@@ -284,8 +312,7 @@ struct StudioStoreTests {
         var routine = Routine(repeatCount: .twice)
         try routine.place(.clap, at: 0)
         try routine.place(.jump, at: 4)
-        repository.stored = routine
-        return makeStore()
+        return makeStore(routine: routine)
     }
 
     @Test func test_clearAll_whenCardsArePlaced_emptiesTrainAndKeepsRepeat() throws {
@@ -458,8 +485,7 @@ struct StudioStoreTests {
 
     @Test func test_play_whenRepeatIsFourTimes_startsTransportWithMatchingClock() {
         // Arrange
-        repository.stored = Routine(repeatCount: .fourTimes)
-        let store = makeStore()
+        let store = makeStore(routine: Routine(repeatCount: .fourTimes))
 
         // Act
         store.play()
