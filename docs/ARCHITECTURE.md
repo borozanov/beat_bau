@@ -6,9 +6,10 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-09 (F13: the robot dances turned to the side; arms can reach forward; turns
-> take the short way: §4.3, §4.4, §4.7, §11, §12. Before that, F13: the robot dance, the first special move; the owner's badge; mechanical
-> moves; the tray's fifth column: §3.1, §4.2, §4.3, §4.4, §4.7, §4.8, §8, §9, §12.
+> Last updated: 2026-12-09 (I-023: UI smoke tests wait until the splash is gone and check that playback
+> runs the whole routine: §11. Before that, F13: the robot dances turned to the side; arms can reach forward;
+> turns take the short way: §4.3, §4.4, §4.7, §11, §12. Before that, F13: the robot dance, the first special
+> move; the owner's badge; mechanical moves; the tray's fifth column: §3.1, §4.2, §4.3, §4.4, §4.7, §4.8, §8, §9, §12.
 > F12: the robot, a sixth dancer: §3.1, §4.2, §4.3, §4.5, §4.8, §5, §9, §12.
 > R10: docs-only pull requests skip the Mac stages, the "CI passed" check; a started run on
 > `main` always finishes, only the newest waiting merge runs next: §11, §12.
@@ -614,7 +615,7 @@ is ignored, so it can't point outside `Application Support/`.
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's motion set), full-body and portrait framing, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
-| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (count-in, stops at the end) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) |
+| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (runs the whole routine on the audio clock, then stops) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) and waits until the splash is gone (a card can be tapped) before it starts (I-023) |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
 | **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Stage 0 `changes` (Linux): a pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips stages 1 to 3; pushes to `main` and runs on demand always run them. Stage 1 `unit`: both packages with `swift test` on `xcode-27` (Xcode 27.2), no simulator. Stage 2 `integration`: the app's tests on iPhone 18 Pro / iOS 27.2 (`xcode-27`, Xcode 27.2), **only after stage 1 passed**. Stage 3 `ui`: the UI smoke tests after stage 2, on pushes to `main` and on demand only, not on pull requests; one simulator (no parallel clones), and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`). `passed` (Linux): one check, **CI passed**, green when every stage passed or was skipped on purpose; the check to require on `main` (R10). One run at a time per pull request and one on `main`: a new push to a pull request cancels its older run; on `main` a started run always finishes and only the newest waiting merge runs next |
 

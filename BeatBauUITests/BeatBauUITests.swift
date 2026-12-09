@@ -10,13 +10,17 @@ import XCTest
 /// Playback is real: the audio clock is what moves the playhead, so these tests need the
 /// simulator's audio output.
 final class BeatBauUITests: XCTestCase {
-    /// How long the studio may take to appear after a launch.
+    /// How long the studio may take to be ready for taps after a launch, the splash included.
     private static let launchTimeout: TimeInterval = 15
-    /// How long after pressing play the count-in may take to start.
+    /// How long after pressing play (or opening Jetzt du!) playback may take to start.
     private static let startTimeout: TimeInterval = 5
-    /// A count-in (4 beats) and one pass of the 8-count at 90 BPM last 8 s; the rest is slack
-    /// for a busy CI machine.
-    private static let performanceTimeout: TimeInterval = 8 + 15
+    /// A count-in (4 beats) and one pass of the 8-count at 90 BPM: 8 s on the audio clock.
+    private static let routineDuration: TimeInterval = 8
+    /// The audio clock reads up to one audio buffer (about 10 ms) ahead of what was rendered,
+    /// so a routine can end a little before `routineDuration` has passed.
+    private static let audioClockLead: TimeInterval = 0.1
+    /// The routine, plus slack for a busy CI machine.
+    private static let performanceTimeout: TimeInterval = routineDuration + 15
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -75,24 +79,34 @@ final class BeatBauUITests: XCTestCase {
 
     // MARK: - Play
 
+    /// Only an audio clock that runs the whole routine turns play into stop, then back into play,
+    /// and no sooner than the routine lasts. The count-in on screen isn't checked here: it shows
+    /// for under 3 s, less than a busy CI machine needs between a tap and its next look at the
+    /// screen (I-023). `BeatClockTests` cover the count-in.
     @MainActor
-    func test_play_withCardOnTrain_countsInThenStopsAtTheEnd() {
+    func test_play_withCardOnTrain_playsWholeRoutineThenStops() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
         add("card-jump", in: app)
         let play = element("play", in: app)
+        let pressedAt = Date()
 
         // Act
         play.tap()
 
         // Assert
         XCTAssertTrue(
-            element("countInNumber", in: app).waitForExistence(timeout: Self.startTimeout),
-            "The count-in never appeared, so the audio clock didn't start"
+            waitUntil(play, matches: "label == %@", "Stop", timeout: Self.startTimeout),
+            "Playback didn't start"
         )
         XCTAssertTrue(
             waitUntil(play, matches: "label == %@", "Play", timeout: Self.performanceTimeout),
             "Playback didn't stop at the end of the routine"
+        )
+        XCTAssertGreaterThanOrEqual(
+            Date().timeIntervalSince(pressedAt),
+            Self.routineDuration - Self.audioClockLead,
+            "Playback stopped before the routine was over, so the audio clock didn't run it"
         )
     }
 
@@ -187,10 +201,12 @@ final class BeatBauUITests: XCTestCase {
         return app
     }
 
+    /// Waits until a tray card can take a tap. The studio is built under the launch splash (F10),
+    /// so its cards exist a few seconds before the splash goes, and a tap made then is lost (I-023).
     @MainActor
     private func waitForStudio(_ app: XCUIApplication) {
         XCTAssertTrue(
-            element("card-clap", in: app).waitForExistence(timeout: Self.launchTimeout),
+            waitUntil(element("card-clap", in: app), matches: "hittable == true", timeout: Self.launchTimeout),
             "The studio didn't appear"
         )
     }
