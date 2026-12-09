@@ -80,7 +80,7 @@ struct StudioView: View {
     @ViewBuilder
     private var flyingCard: some View {
         if let flight = dragState.flight {
-            FlyingCard(flight: flight, card: store.card(for: flight.move), size: Self.floatingCardSize) {
+            FlyingCard(flight: flight, card: store.card(for: flight.move)) {
                 dragState.land(flight)
             }
             .id(flight.id)
@@ -102,25 +102,31 @@ struct StudioView: View {
     }
 }
 
-/// Flies from where the finger tapped to the middle of its count, shrinking a little to
-/// land, then hands over to the card in the slot.
+/// Lifts off exactly over the tapped tray card and glides to exactly where its count shows
+/// the card, matching its size, then hands over to the card in the slot (I-021). The label
+/// fades as it goes, since cards ride in the train without one.
 private struct FlyingCard: View {
     let flight: CardDragState.Flight
     let card: MoveInfo
-    let size: CGFloat
     let onLand: () -> Void
 
     @State private var hasLanded = false
 
-    private static let flightAnimation = Animation.snappy(duration: 0.3)
-    private static let landingScale = 0.8
+    /// Smooth, with no overshoot, so the landing matches the card in the slot without a pop.
+    private static let flightAnimation = Animation.smooth(duration: 0.24)
+    private static let shadowRadius: CGFloat = 6
+    private static let shadowDrop: CGFloat = 4
 
     var body: some View {
-        MoveCardView(move: card, showsLabel: false, emojiSize: 44)
-            .frame(width: size, height: size)
-            .scaleEffect(hasLanded ? Self.landingScale : 1)
-            .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
-            .position(hasLanded ? flight.destination : flight.start)
+        let frame = hasLanded ? flight.destination : flight.start
+        MoveCardView(move: card, showsLabel: !hasLanded)
+            .frame(width: frame.width, height: frame.height)
+            .shadow(
+                color: hasLanded ? .clear : Theme.raisedCardShadow,
+                radius: Self.shadowRadius,
+                y: Self.shadowDrop
+            )
+            .position(x: frame.midX, y: frame.midY)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .onAppear {

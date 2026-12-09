@@ -67,6 +67,7 @@ each step with its time.
 
 ## How to use it
 
+- **Start:** Bau hops above the app's name for about 3 seconds, then the studio appears.
 - **The train and the shelf:** the eight counts are wagons on a track (an empty wagon has a
   dashed outline); the cards to choose from stand on the shelf below.
 - **Build:** tap a card on the shelf: it flies to the next free count and the phone ticks.
@@ -95,7 +96,7 @@ Packages/
     Timing/        BeatClock, PlayheadPosition, Transport + FrameTicker protocols
     Audio/         SoundSynth, AudioSessionEvent + response rules
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
-    Store/         StudioStore, DancerStore (@Observable, all collaborators injected)
+    Store/         StudioStore, DancerStore, SplashStore (@Observable, all collaborators injected)
     Studio/        CardDragState
     Tests/Unit/    all unit tests (swift test, no simulator)
 BeatBau/                                                                  (iOS app target)
