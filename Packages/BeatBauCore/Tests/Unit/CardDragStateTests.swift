@@ -85,33 +85,58 @@ struct CardDragStateTests {
         #expect(state.hoveredSlot == nil)
     }
 
-    // MARK: - Flights (F8: a tapped card flies to its count)
+    // MARK: - Flights (F8: a tapped card flies to its count; I-021: frame to frame)
 
-    private static let tapLocation = CGPoint(x: 100, y: 400)
+    private static let trayCardFrame = CGRect(x: 100, y: 400, width: 80, height: 90)
+    private static let cardInset: CGFloat = 5
 
-    private func withSlotFrame() -> CardDragState {
+    private func withFrames() -> CardDragState {
         let state = CardDragState()
         state.setFrame(Self.slotFrame, forSlot: 2)
+        state.setFrame(Self.trayCardFrame, forTrayCard: .clap)
+        state.setFrame(Self.trayCardFrame.offsetBy(dx: 90, dy: 0), forTrayCard: .jump)
         return state
     }
 
-    @Test func test_startFlight_whenSlotFrameIsKnown_fliesToSlotCentre() throws {
+    @Test func test_startFlight_whenFramesAreKnown_startsOverTappedTrayCard() throws {
         // Arrange
-        let state = withSlotFrame()
+        let state = withFrames()
 
         // Act
-        let flight = try #require(state.startFlight(move: .clap, from: Self.tapLocation, toSlot: 2))
+        let flight = try #require(state.startFlight(move: .clap, toSlot: 2, cardInset: Self.cardInset))
 
         // Assert
-        #expect(flight.destination == CGPoint(x: 30, y: 30))
+        #expect(flight.start == Self.trayCardFrame)
+    }
+
+    @Test func test_startFlight_whenFramesAreKnown_landsWhereSlotDrawsItsCard() throws {
+        // Arrange
+        let state = withFrames()
+
+        // Act
+        let flight = try #require(state.startFlight(move: .clap, toSlot: 2, cardInset: Self.cardInset))
+
+        // Assert
+        #expect(flight.destination == CGRect(x: 5, y: 5, width: 50, height: 50))
     }
 
     @Test func test_startFlight_whenSlotFrameIsUnknown_doesNotFly() {
         // Arrange
-        let state = withSlotFrame()
+        let state = withFrames()
 
         // Act
-        state.startFlight(move: .clap, from: Self.tapLocation, toSlot: 5)
+        state.startFlight(move: .clap, toSlot: 5, cardInset: Self.cardInset)
+
+        // Assert
+        #expect(state.flight == nil)
+    }
+
+    @Test func test_startFlight_whenTrayCardFrameIsUnknown_doesNotFly() {
+        // Arrange
+        let state = withFrames()
+
+        // Act
+        state.startFlight(move: .stomp, toSlot: 2, cardInset: Self.cardInset)
 
         // Assert
         #expect(state.flight == nil)
@@ -119,10 +144,10 @@ struct CardDragStateTests {
 
     @Test func test_isFlying_whileCardIsOnItsWay_isTrueForThatSlot() {
         // Arrange
-        let state = withSlotFrame()
+        let state = withFrames()
 
         // Act
-        state.startFlight(move: .clap, from: Self.tapLocation, toSlot: 2)
+        state.startFlight(move: .clap, toSlot: 2, cardInset: Self.cardInset)
 
         // Assert
         #expect(state.isFlying(toSlot: 2))
@@ -130,8 +155,8 @@ struct CardDragStateTests {
 
     @Test func test_land_whenFlightIsCurrent_endsIt() throws {
         // Arrange
-        let state = withSlotFrame()
-        let flight = try #require(state.startFlight(move: .clap, from: Self.tapLocation, toSlot: 2))
+        let state = withFrames()
+        let flight = try #require(state.startFlight(move: .clap, toSlot: 2, cardInset: Self.cardInset))
 
         // Act
         state.land(flight)
@@ -142,10 +167,10 @@ struct CardDragStateTests {
 
     @Test func test_land_whenFlightWasReplaced_keepsNewFlight() throws {
         // Arrange
-        let state = withSlotFrame()
+        let state = withFrames()
         state.setFrame(Self.slotFrame.offsetBy(dx: 70, dy: 0), forSlot: 3)
-        let first = try #require(state.startFlight(move: .clap, from: Self.tapLocation, toSlot: 2))
-        state.startFlight(move: .jump, from: Self.tapLocation, toSlot: 3)
+        let first = try #require(state.startFlight(move: .clap, toSlot: 2, cardInset: Self.cardInset))
+        state.startFlight(move: .jump, toSlot: 3, cardInset: Self.cardInset)
 
         // Act
         state.land(first)

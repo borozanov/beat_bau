@@ -21,8 +21,13 @@ struct MoveTrayView: View {
             MoveCardView(move: move)
                 .cardCell()
                 .shadow(color: Theme.raisedCardShadow, radius: Shelf.shadowRadius, y: Shelf.shadowDrop)
-                .onTapGesture(coordinateSpace: .named(CardDragState.coordinateSpace)) { location in
-                    add(move.id, from: location)
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .named(CardDragState.coordinateSpace))
+                } action: { frame in
+                    dragState.setFrame(frame, forTrayCard: move.id)
+                }
+                .onTapGesture {
+                    add(move.id)
                 }
                 .cardDrag(move.id, from: .tray, dragState: dragState, store: store)
                 .accessibilityAddTraits(.isButton)
@@ -44,13 +49,13 @@ struct MoveTrayView: View {
         .sensoryFeedback(.impact(flexibility: .soft), trigger: store.fullTrainTaps)
     }
 
-    /// Adds the card to the first free count and sends a copy flying there from the finger.
-    /// With Reduce Motion on, the card just appears in its count.
-    private func add(_ move: MoveID, from location: CGPoint) {
+    /// Adds the card to the first free count and sends a copy flying there from the tapped
+    /// card. With Reduce Motion on, the card just appears in its count.
+    private func add(_ move: MoveID) {
         guard let slot = store.tapTrayCard(move) else { return }
         cardsAdded += 1
         if !reduceMotion {
-            dragState.startFlight(move: move, from: location, toSlot: slot)
+            dragState.startFlight(move: move, toSlot: slot, cardInset: BeatTrainView.cardInset)
         }
     }
 }

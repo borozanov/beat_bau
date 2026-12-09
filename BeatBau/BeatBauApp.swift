@@ -9,6 +9,7 @@ struct BeatBauApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var store: StudioStore
     @State private var dancerStore: DancerStore
+    @State private var splash = SplashStore(clock: ContinuousClock())
 
     init() {
         // `Application Support/`, or an empty folder of its own for each UI test.
@@ -36,7 +37,9 @@ struct BeatBauApp: App {
 
     var body: some Scene {
         WindowGroup {
-            StudioView(store: store, dancerStore: dancerStore)
+            SplashContainer(splash: splash) {
+                StudioView(store: store, dancerStore: dancerStore)
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {

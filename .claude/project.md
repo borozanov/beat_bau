@@ -55,7 +55,7 @@ BeatBauUITests/        UI smoke tests (XCTest) on the simulator, own storage fol
    routine gallery (F4) keeps dances. Persisted formats need a migration path
    before they change; follow "Evolving a saved format" in `docs/ARCHITECTURE.md` §9
    (for example, new enum cases decode leniently).
-6. **Text is minimal.** Only move labels and "Jetzt du!" are visible text; everything else is
+6. **Text is minimal.** Only move labels, "Jetzt du!" and the app's name on the splash are visible text; everything else is
    an icon with a localized VoiceOver label in `Localizable.xcstrings` (de + en).
 7. **Touch targets ≥ 60 pt.**
 8. **No force unwraps** outside tests. All error paths log via `os.Logger` and leave state valid.
