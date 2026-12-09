@@ -302,8 +302,9 @@ rule (pure, unit-tested). More cards than two rows of five is F1's bigger tray.
 
 - **All six dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
   routine looks right with every dancer. The robot also dances its own robot dance (F11, the
-  first special move, §4.7). 🟡 Planned: a dino, a penguin and a unicorn, each with a move of its
-  own (F12–F14); the dog's could be a tail wag. Each special move has a core fallback.
+  first special move, §4.7). 🟡 Planned after the alpha (D12): a dino, a penguin and a
+  unicorn, each with a move of its own (F12–F14); the dog's could be a tail wag. Each special
+  move has a core fallback.
 - **Every avatar offers the same colours in the same order** (`sunny`, `berry`, `ocean`, `leaf`,
   `grape`, `pebble`: yellow, pink, blue, green, purple, grey; the swatch is the main colour), so
   the chosen colour stays when the child switches dancer. `Skin.sharedOthers` lists them after

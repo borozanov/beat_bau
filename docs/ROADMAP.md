@@ -8,9 +8,9 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-09 (F11 the robot dance, the first special move, built; in the alpha, D12.
-> F10 the robot, a sixth dancer, built; added to the alpha. F12–F14 a dino, a penguin and a
-> unicorn, each with a move of its own, planned; their stage is open, D12).
+> Last updated: 2026-12-09 (D12 decided: F11 the robot dance stays in the alpha; F12–F14 a dino,
+> a penguin and a unicorn, each with a move of its own, come after it, §5. F11 the robot dance,
+> the first special move, built. F10 the robot, a sixth dancer, built; added to the alpha).
 > Before that, 2026-12-08 (renamed from `MVP_PLAN.md`: the MVP is done, the alpha is next, D9;
 > F8 tap-to-fill built; F9 TV over AirPlay added for after the alpha, D10; studio tempo 90 BPM, D11)
 
@@ -59,6 +59,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | F2 | **Dancer behaviours**: idle bounce, getting ready during the count-in, celebrating at the end | M | open | Adds `.finished` to `StageCue` |
 | F3 | **Music**: 2–3 tracks or tempos | M | open | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …) |
 | F10 | **The robot**, a sixth dancer | S | **built**, waits for the Mac checks | Added 2026-12-09. On the shared skeleton, so it dances every move; silver metal and a screen face that stay; the chosen colour is its body, the heart on its chest and its antenna bulb. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 20 are still to run. A stiff "robot dance" special move could follow (`docs/ARCHITECTURE.md` §4.7) |
+| F11 | **The robot's dance**, the first special move, and the owner's badge | M | **built**, waits for the Mac checks | Card 🤖 "Roboter" / "Robot" (`robotDance`): on the beat one forearm up and one down at right angles, with a lean; off the beat both arms straight out. A new **mechanical** style: it snaps into each pose at an even speed in a quarter beat and holds. Every other dancer dances shake, its fallback. The **badge**: the owner's face in a small circle on the card in the train while another avatar dances, also read out by VoiceOver. The robot's **tray** gets a fifth column instead of a third row (`TrayLayout`), so every card stays 60 pt wide on a 375 pt iPhone; the bigger tray is still F1's. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 21 are still to run |
 
 #### 3.1 F8 plan: tap to fill
 
@@ -88,21 +89,6 @@ Branch `feature/f8_tap_to_fill`. Built test-first, in this order, one commit per
 
 Open question for the build: does the stage dancer show the new card's move once as it lands
 (a small preview)? Proposed: no for now; F2 adds dancer behaviours.
-
-### Avatars with special moves (stage: D12)
-
-From here on, a new avatar comes with a **special move** of its own, and the robot gets one too.
-How special moves work is already designed and in AvatarKit (`docs/ARCHITECTURE.md` §4.7): the
-move belongs to one avatar and names a core **fallback**; the tray shows the current dancer's
-special cards next to the core ones (already built); any other dancer dances the fallback. A
-routine never changes when the child switches dancer.
-
-| ID | Item | Size | Status | Notes |
-|---|---|---|---|---|
-| F11 | **The robot's dance**, the first special move, and the owner's badge | M | **built**, waits for the Mac checks | Card 🤖 "Roboter" / "Robot" (`robotDance`): on the beat one forearm up and one down at right angles, with a lean; off the beat both arms straight out. A new **mechanical** style: it snaps into each pose at an even speed in a quarter beat and holds. Every other dancer dances shake, its fallback. The **badge**: the owner's face in a small circle on the card in the train while another avatar dances, also read out by VoiceOver. The robot's **tray** gets a fifth column instead of a third row (`TrayLayout`), so every card stays 60 pt wide on a 375 pt iPhone; the bigger tray is still F1's. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 21 are still to run |
-| F12 | **The dino**, with its own move | M | open | Standing up on the shared skeleton like the dog and the cat, with a tail and spikes down its back. Proposed card: 🦖 "Brüllen" / "Roar": leans forward, claws up, a big stomp. Fallback: stomp. Which parts take the chosen colours is settled when it's built (§4.8: a figure is not a skin). Waits for F11 |
-| F13 | **The penguin**, with its own move | M | open | A round body close to Bau's, flippers for arms, a beak and orange feet. Proposed card: 🐧 "Watscheln" / "Waddle": flippers stiff at the sides, rocking from foot to foot. Fallback: sway. Waits for F11 |
-| F14 | **The unicorn**, with its own move | M | open | Standing up on the shared skeleton, with a horn, a mane and a tail. Proposed card: 🦄 "Galopp" / "Gallop": skipping hops with one knee high. Fallback: jump. `AvatarCatalogTests` uses `"unicorn"` as its example of an unknown avatar: give that test another made-up ID first. Waits for F11 |
 
 ### Release items the alpha needs
 
@@ -148,6 +134,7 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 | F4 routine gallery: several saved routines | App Store | New routine format (v3, a list); also the place to offer kept copies back |
 | F5 art: character and card art, or polished shapes | App Store | Needs D4 |
 | F9 **TV over AirPlay**: the dancer on the TV, the controls on the phone | App Store | See below. AirPlay only (D10) |
+| F12–F14 **avatars with special moves**: a dino, a penguin and a unicorn, each with a move of its own | After the alpha, one at a time | See below. D12: the alpha ships with the robot's move only; the order is taken from what families ask for |
 | D8 skin tones and hair for the boy and the girl | App Store | Recommended before the App Store: children should find themselves |
 | R2 Kids Category: age band; parental gate only with purchases or links out | App Store | D2, D5 |
 | R7 (rest): Kids Category listing text and screenshots | App Store | D2 |
@@ -155,6 +142,20 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 | Earned unlocks, "super premium" purchase | After the App Store | Designed (`docs/ARCHITECTURE.md` §5); needs an ownership store, StoreKit and a parental gate |
 | Sharing dances | After the App Store | Designed (`docs/ARCHITECTURE.md` §6) |
 | Longer keyframe tracks, iCloud for earned progress | Polish | |
+
+### F12–F14 — Avatars with special moves (after the alpha, D12)
+
+Every new avatar comes with a **special move** of its own; the robot's (F11) is the first, in the alpha.
+How special moves work is already designed and in AvatarKit (`docs/ARCHITECTURE.md` §4.7): the
+move belongs to one avatar and names a core **fallback**; the tray shows the current dancer's
+special cards next to the core ones (already built); any other dancer dances the fallback. A
+routine never changes when the child switches dancer.
+
+| ID | Item | Size | Status | Notes |
+|---|---|---|---|---|
+| F12 | **The dino**, with its own move | M | later (D12) | Standing up on the shared skeleton like the dog and the cat, with a tail and spikes down its back. Proposed card: 🦖 "Brüllen" / "Roar": leans forward, claws up, a big stomp. Fallback: stomp. Which parts take the chosen colours is settled when it's built (§4.8: a figure is not a skin). Waits for F11 |
+| F13 | **The penguin**, with its own move | M | later (D12) | A round body close to Bau's, flippers for arms, a beak and orange feet. Proposed card: 🐧 "Watscheln" / "Waddle": flippers stiff at the sides, rocking from foot to foot. Fallback: sway. Waits for F11 |
+| F14 | **The unicorn**, with its own move | M | later (D12) | Standing up on the shared skeleton, with a horn, a mane and a tail. Proposed card: 🦄 "Galopp" / "Gallop": skipping hops with one knee high. Fallback: jump. `AvatarCatalogTests` uses `"unicorn"` as its example of an unknown avatar: give that test another made-up ID first. Waits for F11 |
 
 ### F9 — TV over AirPlay (after the alpha)
 
@@ -194,7 +195,7 @@ nothing changes; plain screen mirroring keeps working as today.
 | D9 | The MVP is done; the next stage is an **alpha on a public TestFlight link**, with F8, F1, F2, F3, M1 and the release items in §3 | Decided by you | **Decided** 2026-12-08 | §2 |
 | D10 | TV casting: AirPlay only, or also Chromecast | **AirPlay only**: built into iOS, no third-party code (Chromecast needs Google's Cast SDK, which breaks the "no third-party code" rule). After the alpha | **Decided** 2026-12-08 | F9 |
 | D11 | Studio tempo: 100 BPM felt rushed for children | **90 BPM** (29,400 frames per beat at 44.1 kHz, so the whole-frames rule holds), tried on the simulator against 84 and 100; together with calmer moves (I-016) | **Decided** 2026-12-08 | F3, I-016 |
-| D12 | Avatars with special moves (F11–F14): in the alpha, or after it | F11 in the alpha (decided 2026-12-09: you asked for it now). Recommended for F12–F14: after the alpha, one at a time, the order taken from what families ask for | **F11 decided**; F12–F14 open | F11–F14 |
+| D12 | Avatars with special moves (F11–F14): in the alpha, or after it | F11 in the alpha (you asked for it now); F12–F14 **after the alpha**, one at a time, the order taken from what families ask for | **Decided** 2026-12-09 | F11–F14 |
 
 ## 7. Order of work for the alpha
 
