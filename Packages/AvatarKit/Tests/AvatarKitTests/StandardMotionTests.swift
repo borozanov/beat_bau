@@ -10,12 +10,20 @@ struct StandardMotionTests {
 
     private static let coreMoves: [MoveID] = [.clap, .jump, .spin, .stomp, .wave, .sway, .stepTouch, .shake]
 
+    /// How high a stomp lifts its foot on the off-beat, in figure units (the figure is 1 tall):
+    /// high enough to read as a stomp from across the room.
+    static let minimumStompFootLift = 0.07
+
     static func largestJointTravel(_ animation: MoveAnimation) -> Double {
+        largestJointTravel(from: animation.offBeat, to: animation.onBeat)
+    }
+
+    static func largestJointTravel(from: Pose, to: Pose) -> Double {
         let limbs = [
-            (animation.offBeat.leftArm, animation.onBeat.leftArm),
-            (animation.offBeat.rightArm, animation.onBeat.rightArm),
-            (animation.offBeat.leftLeg, animation.onBeat.leftLeg),
-            (animation.offBeat.rightLeg, animation.onBeat.rightLeg),
+            (from.leftArm, to.leftArm),
+            (from.rightArm, to.rightArm),
+            (from.leftLeg, to.leftLeg),
+            (from.rightLeg, to.rightLeg),
         ]
         return limbs.flatMap { from, to in [abs(to.upper - from.upper), abs(to.lower - from.lower)] }.max() ?? 0
     }
@@ -30,6 +38,47 @@ struct StandardMotionTests {
 
         // Assert
         #expect(travel <= Self.maxJointTravel)
+    }
+
+    /// The same move on the next count is danced on the other side (F1): from one beat's off-beat
+    /// into the next beat's mirrored pose is as calm as the move itself.
+    @Test(arguments: coreMoves)
+    func test_standardMove_whenSwitchingSidesIntoTheNextBeat_noJointSwingsMoreThanMax(move: MoveID) throws {
+        // Arrange
+        let animation = try #require(MotionSet.standard.animation(for: move))
+
+        // Act
+        let travel = Self.largestJointTravel(from: animation.offBeat, to: animation.onBeat.mirrored())
+
+        // Assert
+        #expect(travel <= Self.maxJointTravel)
+    }
+
+    @Test func test_standardStomp_whenOnTheOffBeat_liftsOneFootClearOfTheGround() throws {
+        // Arrange
+        let stomp = try #require(MotionSet.standard.animation(for: .stomp))
+
+        // Act
+        let legs = HumanoidSkeleton(pose: stomp.offBeat)
+        let footLift = abs(legs.leftLeg.tip.y - legs.rightLeg.tip.y)
+
+        // Assert
+        #expect(footLift >= Self.minimumStompFootLift)
+    }
+
+    /// Two stomps in a row: the foot lifted on the off-beat comes down on the next count, which is
+    /// danced on the other side, so the body leans over that foot as it lands.
+    @Test func test_standardStomp_whenNextCountIsTheOtherSide_leansOverTheLiftedFoot() throws {
+        // Arrange
+        let stomp = try #require(MotionSet.standard.animation(for: .stomp))
+        let legs = HumanoidSkeleton(pose: stomp.offBeat)
+        let liftsLeftFoot = legs.leftLeg.tip.y < legs.rightLeg.tip.y
+
+        // Act
+        let landingTilt = stomp.onBeat.mirrored().tilt
+
+        // Assert: a positive tilt leans towards the character's left.
+        #expect((landingTilt > 0) == liftsLeftFoot)
     }
 
     @Test func test_standardJump_whenOnTheOffBeat_isOnTheGround() throws {

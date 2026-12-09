@@ -26,6 +26,11 @@ struct PoseTransition: Equatable, Sendable {
 /// Each transition lasts the whole half-beat, so the body is always on its way to the next
 /// keyframe and never freezes in between, at any tempo. A mechanical move is the exception: it
 /// snaps into the keyframe in part of the half-beat and holds still for the rest, like a robot.
+///
+/// Moves switch sides every beat (F1): a move is danced as authored on even beats and mirrored on
+/// odd ones, so two stomps in a row stamp one foot, then the other, and a sway goes left, then
+/// right. A move that is the same on both sides looks the same on every beat. The count-in has an
+/// even number of beats, so the first count always leads with the authored side.
 struct Performer: Sendable {
     /// How long settling into the neutral pose takes when there is no tempo (stopped).
     static let idleDuration = Duration.milliseconds(300)
@@ -47,9 +52,10 @@ struct Performer: Sendable {
             return PoseTransition(pose: .neutral, curve: .easeInOut, duration: beatDuration / 2)
         case let .dance(beat):
             let halfBeat = beat.beatDuration / 2
-            guard let move = beat.move, let animation = animation(for: move, by: dancer) else {
+            guard let move = beat.move, let authored = animation(for: move, by: dancer) else {
                 return PoseTransition(pose: .neutral, curve: .easeInOut, duration: halfBeat)
             }
+            let animation = Self.dancesOtherSide(onBeat: beat.beat) ? authored.mirrored() : authored
             if animation.style == .mechanical {
                 let pose = beat.isOffBeat ? animation.offBeat : animation.onBeat
                 return PoseTransition(pose: pose, curve: .linear, duration: halfBeat / Self.mechanicalSnapDivisor)
@@ -59,6 +65,11 @@ struct Performer: Sendable {
             }
             return PoseTransition(pose: animation.onBeat, curve: Self.onBeatCurve(animation.style), duration: halfBeat)
         }
+    }
+
+    /// Whether a move on this beat (counted from the start of playback) is danced mirrored.
+    static func dancesOtherSide(onBeat beat: Int) -> Bool {
+        !beat.isMultiple(of: 2)
     }
 
     /// An accent bursts out on the beat; the relax on the off-beat is smooth, except for a

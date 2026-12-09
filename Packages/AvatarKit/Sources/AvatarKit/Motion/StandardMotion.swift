@@ -70,24 +70,28 @@ private enum StandardMoves {
         )
     }()
 
+    /// On the beat a foot has just stamped and the body leans over it; on the off-beat the other
+    /// foot comes up, ready to stamp on the next count, which is danced on the other side (F1).
+    /// Hand-tuned rather than `partlyBack` for the leg: the foot goes all the way up, or the
+    /// stomp doesn't read; the arms and the lean only go partly.
     private static let stomp: MoveAnimation = {
         let fistUp = Limb(upper: 45, lower: 100)
         let fistDown = Limb(upper: 35, lower: 70)
         let raisedLeg = Limb(upper: 55, lower: -100)
         let plantedLeg = Limb(upper: 22, lower: -30)
-        let onBeat = Pose(leftArm: fistDown, rightArm: fistDown, leftLeg: plantedLeg, rightLeg: plantedLeg, tilt: 3)
+        let onBeat = Pose(leftArm: fistDown, rightArm: fistDown, leftLeg: plantedLeg, rightLeg: plantedLeg, tilt: -3)
         let away = Pose(leftArm: fistUp, rightArm: fistUp, leftLeg: raisedLeg, rightLeg: plantedLeg, tilt: -4)
-        return MoveAnimation(
-            offBeat: partlyBack(from: onBeat, toward: away),
-            onBeat: onBeat,
-            style: .accent
-        )
+        var offBeat = partlyBack(from: onBeat, toward: away)
+        offBeat.leftLeg = raisedLeg
+        return MoveAnimation(offBeat: offBeat, onBeat: onBeat, style: .accent)
     }()
 
+    /// One hand waves; on the next count the other one does (F1). The waving arm stays low
+    /// enough that swapping hands keeps within the calm limit (I-016).
     private static let wave: MoveAnimation = {
-        let onBeat = Pose(leftArm: Limb(upper: 140, lower: 45), tilt: 3)
+        let onBeat = Pose(leftArm: Limb(upper: 135, lower: 45), tilt: 3)
         return MoveAnimation(
-            offBeat: partlyBack(from: onBeat, toward: Pose(leftArm: Limb(upper: 140, lower: -25))),
+            offBeat: partlyBack(from: onBeat, toward: Pose(leftArm: Limb(upper: 135, lower: -25))),
             onBeat: onBeat,
             style: .flowing
         )

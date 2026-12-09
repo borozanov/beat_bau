@@ -34,6 +34,18 @@ struct RobotMotionTests {
         #expect(travel <= StandardMotionTests.maxJointTravel)
     }
 
+    /// The next count is danced on the other side (F1): the arms swap, still calmly.
+    @Test func test_robotDance_whenSwitchingSidesIntoTheNextBeat_noJointSwingsMoreThanMax() throws {
+        // Arrange
+        let robotDance = try #require(MotionSet.robot.animation(for: .robotDance))
+
+        // Act
+        let travel = StandardMotionTests.largestJointTravel(from: robotDance.offBeat, to: robotDance.onBeat.mirrored())
+
+        // Assert
+        #expect(travel <= StandardMotionTests.maxJointTravel)
+    }
+
     @Test func test_robotDance_whenDanced_hasNoSwirl() throws {
         // Arrange / Act
         let robotDance = try #require(MotionSet.robot.animation(for: .robotDance))

@@ -8,7 +8,8 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-09 (R10: docs-only pull requests skip the Mac stages; "CI passed" is the
+> Last updated: 2026-12-09 (F1, first half: one-sided moves switch sides every count, and the
+> stomp lifts its foot higher; left/right cards are not planned for now. Before that, R10: docs-only pull requests skip the Mac stages; "CI passed" is the
 > check to require on `main`. The robot and its dance renumbered F12 and F13, the dino, penguin and
 > unicorn F14–F16, because F10 and F11 went to the splash screen and the empty train on `main`.
 > D12 decided: F13 the robot dance stays in the alpha; F14–F16 a dino,
@@ -58,7 +59,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | ID | Item | Size | Status | Notes |
 |---|---|---|---|---|
 | F8 | **Tap a card to add it to the train**: one tap puts the card on the first empty count | M | **built** on `feature/f8_tap_to_fill` | Replaces tap-tap (pick a card, then tap counts). The card flies to its count with a selection haptic; a full train shakes and nothing changes; tapping a filled count still removes it; drag and drop is unchanged (place anywhere, swap, drag off to remove). The picked-card mode and its purple frame go away. Plan: §3.1 |
-| F1 | **Sided moves and more cards** (about 12–16): wave left / wave right, … | M | open | AvatarKit defines the right side as the left side mirrored; replaces the old mirror switch. More cards make the tray scroll or grow: decide with F8's tray. Since F13 a narrow tray already takes a fifth column for a dancer's own card (`TrayLayout`); a scrolling tray must not fight the card drag (device check 7) |
+| F1 | **Sided moves and more cards** (about 12–16) | M | sided moves **built** on `feature/f1_sided_moves`; more cards open | **Sided moves (decided 2026-12-09):** no left/right cards. A one-sided move (stomp, wave, sway, shake, step-touch, the robot dance) switches sides every count: danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so stomp-stomp stamps one foot, then the other. Clap, jump and spin look the same on both sides. The stomp lifts its foot all the way up now (about three times higher), for every dancer. Left/right cards were left out: about six more cards for a tray that has no room, and children of 6–8 often don't know left from right yet. **More cards** (new moves, not left/right copies) make the tray scroll or grow: decide with F8's tray. Since F13 a narrow tray already takes a fifth column for a dancer's own card (`TrayLayout`); a scrolling tray must not fight the card drag (device check 7) |
 | F2 | **Dancer behaviours**: idle bounce, getting ready during the count-in, celebrating at the end | M | open | Adds `.finished` to `StageCue` |
 | F3 | **Music**: 2–3 tracks or tempos | M | open | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …) |
 | F10 | **Splash screen**: Bau hopping above the app's name for at least 3 s at launch | S | **built** on `feature/f10_splash_screen` | A SwiftUI view over the studio, which gets ready underneath; still with Reduce Motion; once per launch. R5 still needs the system launch screen and the icon |

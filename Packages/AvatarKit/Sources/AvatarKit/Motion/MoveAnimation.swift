@@ -17,6 +17,12 @@ struct MoveAnimation: Equatable, Sendable {
     let offBeat: Pose
     let onBeat: Pose
     let style: MotionStyle
+
+    /// The same move danced on the other side: both keyframes mirrored, in the same style.
+    /// A move that is the same on both sides (clap, jump) doesn't change.
+    func mirrored() -> MoveAnimation {
+        MoveAnimation(offBeat: offBeat.mirrored(), onBeat: onBeat.mirrored(), style: style)
+    }
 }
 
 /// Every move one avatar can dance: all core moves plus its own special moves.
