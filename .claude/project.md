@@ -100,6 +100,11 @@ that need the simulator go into `BeatBauTests` (`Integration/`, `Platform/`).
 4. `passed` (Linux): **CI passed**, green when every stage passed or was skipped on purpose. It's
    the one check to require on `main` (R10); a new stage goes into its `needs`.
 
+One run at a time per pull request and one on `main`. A new push to a pull request cancels its
+older run. On `main` a started run always finishes (cancelling it let a stream of merges cancel
+every run, so `main` went untested); merges that come meanwhile wait, and only the newest of them
+runs next.
+
 When the local Xcode changes, update `XCODE_APP` there in the same commit. Actions are pinned
 to commit SHAs; keep it that way. Both stages use the same Xcode on purpose: `macos-26`'s Xcode 26
 doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests failed there.

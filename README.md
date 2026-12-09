@@ -70,6 +70,10 @@ small Linux job checks the changed files first, so no Mac is used. Pushes to `ma
 everything. A last Linux job, **CI passed**, is green when every stage passed or was skipped on
 purpose; it is the one check to require on `main`.
 
+A new push to a pull request cancels the run of the push before it. On `main` a run that has
+started always finishes; merges that come meanwhile wait, and only the newest of them runs next,
+so a burst of merges is tested at most twice and the last merge is always tested.
+
 ## How to use it
 
 - **Start:** Bau hops above the app's name for about 3 seconds, then the studio appears.
