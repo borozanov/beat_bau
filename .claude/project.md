@@ -89,12 +89,16 @@ rules) goes into `Packages/BeatBauCore` with its unit tests in `Tests/Unit`. Onl
 that need the simulator go into `BeatBauTests` (`Integration/`, `Platform/`).
 
 ## CI
-`.github/workflows/ci.yml`, on every pull request and push to `main`, in two stages:
+`.github/workflows/ci.yml`, on every pull request and push to `main`, in stages:
+0. `changes` (Linux): a pull request that changes only docs (`*.md`, `docs/`, `issues/`) skips
+   the Mac stages below; pushes to `main` and runs on demand always run them.
 1. `unit`: `swift test` for both packages on `xcode-27` (Xcode 27.2), with no simulator.
 2. `integration`: `BeatBauTests` on the `xcode-27` runner (Xcode 27.2, iPhone 18 Pro iOS 27.2),
    only after `unit` passed.
 3. `ui`: `BeatBauUITests` after `integration`, only on pushes to `main` and on demand (not on
    pull requests, to spare the simulator machines).
+4. `passed` (Linux): **CI passed**, green when every stage passed or was skipped on purpose. It's
+   the one check to require on `main` (R10); a new stage goes into its `needs`.
 
 When the local Xcode changes, update `XCODE_APP` there in the same commit. Actions are pinned
 to commit SHAs; keep it that way. Both stages use the same Xcode on purpose: `macos-26`'s Xcode 26

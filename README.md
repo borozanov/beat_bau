@@ -65,6 +65,11 @@ A third stage, **UI smoke**, runs after integration on every push to `main` and 
 simulator machine for several minutes. When a UI test fails, the job log shows its message and
 each step with its time.
 
+A pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips all three: a
+small Linux job checks the changed files first, so no Mac is used. Pushes to `main` always run
+everything. A last Linux job, **CI passed**, is green when every stage passed or was skipped on
+purpose; it is the one check to require on `main`.
+
 ## How to use it
 
 - **Start:** Bau hops above the app's name for about 3 seconds, then the studio appears.
