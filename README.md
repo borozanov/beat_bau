@@ -79,6 +79,8 @@ purpose; it is the one check to require on `main`.
   When all eight counts are taken, the train shakes and nothing changes. To put a card on a
   particular count, drag it there.
 - **Rearrange:** drag a card from one count to another; two cards swap places.
+- **Sides:** put the same card on two counts in a row and the dancer switches sides: a stomp
+  with one foot, then the other; a wave with one hand, then the other.
 - **Remove:** tap a filled count, or drag its card off the train.
 - **The robot's own move:** with the robot as the dancer, the shelf has one more card, 🤖, the
   robot dance: stiff arms that snap from pose to pose. Choose another dancer and the card stays
@@ -148,6 +150,10 @@ clothes; the dog and the cat, standing up to dance, with ears, muzzle and tail; 
 with a screen face and an antenna), and the skin's colours paint it. The children's skin and hair, the
 dog's and the cat's fur and the robot's metal stay the same in every colour.
 
+One-sided moves switch sides every count (F1): stomp, wave, sway, shake, step-touch and the robot
+dance are danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so two stomps in a row
+stamp one foot and then the other. Clap, jump and spin look the same on both sides.
+
 The robot also has a move of its own, the robot dance (F13), the first **special move**: it
 belongs to one dancer, and every other dancer dances a core move instead (shake). A special
 card in the train shows its owner's face while someone else dances.
@@ -160,10 +166,12 @@ card in the train shows its owner's face while someone else dances.
 - **Default actor isolation removed.** The template set `SWIFT_DEFAULT_ACTOR_ISOLATION =
   MainActor`. It was removed so the model and timing types stay plain, non-isolated Swift;
   UI and audio types are marked `@MainActor` explicitly.
-- **No mirror switch, sides live in the moves.** Instead of a routine-wide mirror switch,
-  sided moves will be their own cards (for example wave left / wave right). Inside AvatarKit a
+- **No mirror switch, no left/right cards: sides switch by themselves.** A one-sided move
+  changes sides every count (F1), so a row of the same card alternates. Inside AvatarKit a
   sided move is defined once and mirrored as a pose transform (limbs swap sides; tilt, sway
-  and spin change sign), so there is no second set of poses to maintain.
+  and spin change sign), so there is no second set of poses to maintain. Left/right cards were
+  left out: the tray has no room for about six more, and young children often don't know left
+  from right yet.
 - **Count-in** is always on: four clicks shown as 5-6-7-8, the character stands still during it.
 - **Changes while playing.** Card and skin changes show immediately; a repeat change takes
   effect on the next play.

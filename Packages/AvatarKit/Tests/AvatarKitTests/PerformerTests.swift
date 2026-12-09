@@ -32,8 +32,8 @@ struct PerformerTests {
 
     private let performer = Performer(catalog: Self.catalog)
 
-    private static func dance(_ move: MoveID?, isOffBeat: Bool = false) -> StageCue {
-        .dance(DanceBeat(move: move, beat: 0, isOffBeat: isOffBeat, beatDuration: .milliseconds(600)))
+    private static func dance(_ move: MoveID?, isOffBeat: Bool = false, beat: Int = 0) -> StageCue {
+        .dance(DanceBeat(move: move, beat: beat, isOffBeat: isOffBeat, beatDuration: .milliseconds(600)))
     }
 
     @Test func test_pose_whenIdle_returnsNeutral() {
@@ -215,6 +215,96 @@ struct PerformerTests {
 
         // Assert
         #expect(transition.curve == .easeOut && transition.duration == .milliseconds(300))
+    }
+
+    // MARK: - Switching sides every beat (F1)
+
+    @Test func test_pose_whenOnAnOddBeat_returnsMirroredOnBeatPose() {
+        // Arrange / Act
+        let pose = performer.pose(for: Self.dance(.clap, beat: 1), by: Self.dinoDancer)
+
+        // Assert
+        #expect(pose == Self.clapAnimation.onBeat.mirrored())
+    }
+
+    @Test func test_pose_whenOnTheOffBeatOfAnOddBeat_returnsMirroredOffBeatPose() {
+        // Arrange / Act
+        let pose = performer.pose(for: Self.dance(.clap, isOffBeat: true, beat: 1), by: Self.dinoDancer)
+
+        // Assert
+        #expect(pose == Self.clapAnimation.offBeat.mirrored())
+    }
+
+    @Test func test_pose_whenOnALaterEvenBeat_returnsPoseAsAuthored() {
+        // Arrange / Act
+        let pose = performer.pose(for: Self.dance(.clap, beat: 6), by: Self.dinoDancer)
+
+        // Assert
+        #expect(pose == Self.clapAnimation.onBeat)
+    }
+
+    @Test func test_pose_whenCountIsEmptyOnAnOddBeat_returnsNeutral() {
+        // Arrange / Act
+        let pose = performer.pose(for: Self.dance(nil, beat: 3), by: Self.dinoDancer)
+
+        // Assert
+        #expect(pose == .neutral)
+    }
+
+    @Test func test_pose_whenFallbackOnAnOddBeat_returnsMirroredFallbackPose() {
+        // Arrange / Act
+        let pose = performer.pose(for: Self.dance(Self.roar, beat: 1), by: Self.otherDancer)
+
+        // Assert
+        #expect(pose == Self.clapAnimation.onBeat.mirrored())
+    }
+
+    @Test func test_transition_whenMechanicalMoveOnAnOddBeat_snapsToMirroredPose() throws {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+        let robotDance = try #require(MotionSet.robot.animation(for: .robotDance))
+
+        // Act
+        let transition = standard.transition(for: Self.dance(.robotDance, beat: 1), by: .robot)
+
+        // Assert
+        #expect(transition == PoseTransition(pose: robotDance.onBeat.mirrored(), curve: .linear, duration: .milliseconds(150)))
+    }
+
+    /// A move that is the same on both sides looks the same on every beat.
+    @Test(arguments: [MoveID.clap, .jump])
+    func test_pose_whenSymmetricStandardMoveOnAnOddBeat_returnsPoseAsAuthored(move: MoveID) throws {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+        let animation = try #require(MotionSet.standard.animation(for: move))
+
+        // Act
+        let pose = standard.pose(for: Self.dance(move, beat: 1), by: .bau)
+
+        // Assert
+        #expect(pose == animation.onBeat)
+    }
+
+    /// Mirrored, the spin's angles are negative, but `continuingSpin` still turns it forward:
+    /// half a turn every half-beat, beat after beat.
+    @Test func test_transition_whenStandardSpinDancedOnTwoBeats_keepsTurningForwardHalfATurn() {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+        let cues = [(0, false), (0, true), (1, false), (1, true), (2, false)].map { beat, isOffBeat in
+            Self.dance(.spin, isOffBeat: isOffBeat, beat: beat)
+        }
+
+        // Act
+        var spin = 0.0
+        var turns: [Double] = []
+        for cue in cues {
+            let next = standard.pose(for: cue, by: .bau).continuingSpin(after: spin).spin
+            turns.append(next - spin)
+            spin = next
+        }
+
+        // Assert
+        #expect(turns == [180, 180, 180, 180, 180])
     }
 
     @Test func test_transition_whenStandardSpinGoesFromBeatToOffBeat_turnsHalfAFullTurn() throws {
