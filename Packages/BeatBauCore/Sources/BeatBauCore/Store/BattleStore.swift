@@ -54,6 +54,11 @@ public final class BattleStore {
         battle.script.avatar
     }
 
+    /// The colour the rival wears.
+    public var rivalSkin: SkinID {
+        battle.script.wornSkin
+    }
+
     public var playhead: PlayheadPosition? {
         player.playhead
     }

@@ -6,11 +6,21 @@ import SwiftUI
 struct StudioView: View {
     let store: StudioStore
     let dancerStore: DancerStore
+    /// What the child has won (F18): the rival button shows its best stars.
+    let questBook: QuestBook
+    /// Creates a fresh battle against a rival; `nil` if it can't (logged by the composition root).
+    let makeBattle: @MainActor (RivalScript) -> BattleStore?
 
     @State private var dragState = CardDragState()
     @State private var isNowYouPresented = false
     @State private var isDancerPickerPresented = false
     @State private var isTVGuidePresented = false
+    @State private var battle: BattleSession?
+    /// A battle chosen in the dancer picker opens once the picker has gone.
+    @State private var battleAfterPicker: RivalScript?
+
+    /// The rival the stage's button battles: today the only one, Rex.
+    private static let rival = RivalScript.dino
 
     private static let padding: CGFloat = 12
     private static let wideStageFraction = 0.4
@@ -58,8 +68,12 @@ struct StudioView: View {
             NowYouView(store: store)
                 .tvStage(.nowYou) { TVNowYouView(store: store, dancerStore: dancerStore) }
         }
-        .sheet(isPresented: $isDancerPickerPresented) {
-            DancerPickerView(dancerStore: dancerStore)
+        .fullScreenCover(item: $battle) { session in
+            BattleView(store: session.store, dancerStore: dancerStore)
+                .tvStage(.battle) { TVBattleView(store: session.store, dancerStore: dancerStore) }
+        }
+        .sheet(isPresented: $isDancerPickerPresented, onDismiss: openBattleChosenInPicker) {
+            DancerPickerView(dancerStore: dancerStore, onLockedAvatar: chooseBattle(toWin:))
                 .tvStage(.dancerPicker) { tvStage }
         }
         .sheet(isPresented: $isTVGuidePresented) {
@@ -80,10 +94,33 @@ struct StudioView: View {
         StageView(
             store: store,
             dancerStore: dancerStore,
+            rival: Self.rival,
+            rivalStars: questBook.stars(for: Self.rival.rival),
             onChooseDancer: { isDancerPickerPresented = true },
             onNowYou: { isNowYouPresented = true },
-            onShowTVGuide: { isTVGuidePresented = true }
+            onShowTVGuide: { isTVGuidePresented = true },
+            onBattle: { openBattle(Self.rival) }
         )
+    }
+
+    /// The studio stops first: one audio engine, one performance at a time.
+    private func openBattle(_ rival: RivalScript) {
+        store.stop()
+        guard let store = makeBattle(rival) else { return }
+        battle = BattleSession(store: store)
+    }
+
+    /// A locked dancer was tapped in the picker: close it, then battle the rival who gives it.
+    private func chooseBattle(toWin avatar: AvatarID) {
+        guard let rival = OwnedAvatars.rivals.first(where: { $0.reward == avatar }) else { return }
+        battleAfterPicker = rival
+        isDancerPickerPresented = false
+    }
+
+    private func openBattleChosenInPicker() {
+        guard let rival = battleAfterPicker else { return }
+        battleAfterPicker = nil
+        openBattle(rival)
     }
 
     private func board(columns: Int) -> some View {
@@ -117,6 +154,12 @@ struct StudioView: View {
                 .accessibilityHidden(true)
         }
     }
+}
+
+/// One open battle: the cover shows it while it is set, and a new one each time.
+private struct BattleSession: Identifiable {
+    let id = UUID()
+    let store: BattleStore
 }
 
 /// Lifts off exactly over the tapped tray card and glides to exactly where its count shows
@@ -157,17 +200,28 @@ private struct FlyingCard: View {
 }
 
 #Preview {
+    let transport = AudioTransport()
+    let questBook = QuestBook(
+        repository: JSONQuestProgressRepository(fileURL: JSONQuestProgressRepository.defaultFileURL)
+    )
     StudioView(
         store: StudioStore(
-            transport: AudioTransport(),
+            transport: transport,
             repository: JSONRoutineRepository(fileURL: JSONRoutineRepository.defaultFileURL),
             ticker: DisplayLinkTicker()
         ),
         dancerStore: DancerStore(
             repository: JSONDancerRepository(fileURL: JSONDancerRepository.defaultFileURL),
-            ownership: OwnedAvatars(book: QuestBook(
-                repository: JSONQuestProgressRepository(fileURL: JSONQuestProgressRepository.defaultFileURL)
-            ))
-        )
+            ownership: OwnedAvatars(book: questBook)
+        ),
+        questBook: questBook,
+        makeBattle: { rival in
+            try? BattleStore(
+                script: rival,
+                player: PerformancePlayer(transport: transport, ticker: DisplayLinkTicker()),
+                questBook: questBook,
+                clock: ContinuousClock()
+            )
+        }
     )
 }

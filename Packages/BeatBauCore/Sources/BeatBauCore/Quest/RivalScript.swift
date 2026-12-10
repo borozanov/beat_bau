@@ -59,13 +59,28 @@ public struct RivalScript: Equatable, Sendable {
     /// What the rival dances once before the first round, to show off.
     public let showOff: [MoveID]
     public let rounds: [BattleRound]
+    /// The colour the rival wears; `nil` for its avatar's default.
+    public let skin: SkinID?
 
-    public init(rival: RivalID, avatar: AvatarID, reward: AvatarID, showOff: [MoveID], rounds: [BattleRound]) {
+    public init(
+        rival: RivalID,
+        avatar: AvatarID,
+        reward: AvatarID,
+        showOff: [MoveID],
+        rounds: [BattleRound],
+        skin: SkinID? = nil
+    ) {
         self.rival = rival
         self.avatar = avatar
         self.reward = reward
         self.showOff = showOff
         self.rounds = rounds
+        self.skin = skin
+    }
+
+    /// The colour the rival wears: the script's, or its avatar's default.
+    public var wornSkin: SkinID {
+        skin ?? AvatarCatalog.info(for: avatar)?.defaultSkin ?? DancerSelection.starter.skin
     }
 
     /// Checks the rules every battle relies on, and throws the first one broken.
@@ -98,8 +113,8 @@ public struct RivalScript: Equatable, Sendable {
 }
 
 extension RivalScript {
-    /// Rex, the dino (F14): the first rival. Win, and the dino and its Roar card are the child's.
-    /// Copy 4 counts, Groove 8 counts (5 beats hit pass), Copy 6 counts; core moves only.
+    /// Rex, the dino (F14): the first rival, in green. Win, and the dino and its Roar card are the
+    /// child's. Copy 4 counts, Groove 8 counts (5 beats hit pass), Copy 6 counts; core moves only.
     public static let dino = RivalScript(
         rival: .dino,
         avatar: .dino,
@@ -109,6 +124,7 @@ extension RivalScript {
             .copy([.stomp, .clap, .stomp, .clap]),
             .groove([.stomp, .clap, .stomp, .clap, .jump, .clap, .spin, .clap], passHits: 5),
             .copy([.jump, .stomp, .spin, .stomp, .clap, .clap]),
-        ]
+        ],
+        skin: .leaf
     )
 }

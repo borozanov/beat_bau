@@ -45,6 +45,15 @@ enum Theme {
     /// Tray cards are raised, so they look like something to pick up.
     static let raisedCardShadow = Color.black.opacity(0.18)
 
+    // The battle (F18).
+    /// The first wrong card after a wrong answer: a warm orange, never a red ✗.
+    static let hint = Color.orange
+    /// The drum pad in a Groove round.
+    static let drum = Color(red: 0.95, green: 0.45, blue: 0.35)
+    /// An earned star; the ones still to win are faint.
+    static let star = highlight
+    static let missingStar = ink.opacity(0.15)
+
     static func label(_ size: CGFloat = labelSize) -> Font {
         .system(size: size, weight: .heavy, design: .rounded)
     }

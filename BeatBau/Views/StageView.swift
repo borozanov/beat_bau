@@ -3,13 +3,17 @@ import BeatBauCore
 import SwiftUI
 
 /// The stage: the dancing character, the way to choose who dances, the way into "Jetzt du!",
-/// and (iOS 27 and later) how to put it on the TV (F9).
+/// the rival to battle (F18), and (iOS 27 and later) how to put it on the TV (F9).
 struct StageView: View {
     let store: StudioStore
     let dancerStore: DancerStore
+    /// The rival the button at the bottom left battles, and its best stars once beaten.
+    let rival: RivalScript
+    let rivalStars: Int?
     let onChooseDancer: () -> Void
     let onNowYou: () -> Void
     let onShowTVGuide: () -> Void
+    let onBattle: () -> Void
 
     private static let dancerButtonSize: CGFloat = 72
     private static let tvSymbolSize: CGFloat = 26
@@ -35,6 +39,10 @@ struct StageView: View {
         .overlay(alignment: .topLeading) { dancerButton.padding(8) }
         .overlay(alignment: .topTrailing) { nowYouButton.padding(8) }
         .overlay(alignment: .bottomTrailing) { tvButton.padding(8) }
+        .overlay(alignment: .bottomLeading) {
+            RivalButton(avatar: rival.avatar, skin: rival.wornSkin, stars: rivalStars, action: onBattle)
+                .padding(8)
+        }
     }
 
     /// Shows how to put the stage on the TV; lit while it's there. Only where the TV can show

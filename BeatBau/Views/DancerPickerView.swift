@@ -4,9 +4,13 @@ import SwiftUI
 
 /// Who dances, and in which colour. Opened from the dancer button on the stage. Every tap
 /// changes the dancer straight away and saves it, so the stage behind shows the result.
-/// Pictures only: the avatar and colour names are for VoiceOver.
+/// Pictures only: the avatar and colour names are for VoiceOver. A dancer still to be won (F18)
+/// shows calmly as a silhouette with its rival's face; a tap on it offers the battle, never a
+/// purchase.
 struct DancerPickerView: View {
     let dancerStore: DancerStore
+    /// A tap on a dancer the child hasn't won yet.
+    let onLockedAvatar: (AvatarID) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -25,6 +29,10 @@ struct DancerPickerView: View {
     /// Spaced so that, on an iPhone in portrait, the fifth colour peeks in at the edge.
     private static let swatchSpacing: CGFloat = 12
     private static let closeSize: CGFloat = 60
+    /// A dancer still to be won shows faintly, in the ink colour.
+    private static let lockedOpacity = 0.35
+    /// The face of the rival who gives a locked dancer.
+    private static let rivalFaceSize: CGFloat = 34
 
     /// The chosen dancer waves, so the child sees who they picked. A still pose: nothing here
     /// plays music, so there is no beat to follow.
@@ -96,12 +104,29 @@ struct DancerPickerView: View {
 
     private func avatarCard(_ avatar: AvatarInfo) -> some View {
         let isSelected = dancerStore.dancer.avatar == avatar.id
+        let isOwned = dancerStore.isOwned(avatar.id)
         let preview = dancerStore.selection(as: avatar.id)
         let shape = RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
         return Button {
-            dancerStore.setAvatar(avatar.id)
+            if isOwned {
+                dancerStore.setAvatar(avatar.id)
+            } else {
+                onLockedAvatar(avatar.id)
+            }
         } label: {
             AvatarView(avatar: preview.avatar, skin: preview.skin, cue: isSelected ? Self.wave : .idle)
+                // Still to be won: a soft silhouette.
+                .colorMultiply(isOwned ? .white : Theme.ink)
+                .opacity(isOwned ? 1 : Self.lockedOpacity)
+                .overlay(alignment: .bottomTrailing) {
+                    if let rival = OwnedAvatars.rivals.first(where: { $0.reward == avatar.id }), !isOwned {
+                        AvatarPortrait(avatar: rival.avatar, skin: rival.wornSkin)
+                            .frame(width: Self.rivalFaceSize, height: Self.rivalFaceSize)
+                            .background(.white)
+                            .clipShape(Circle())
+                            .overlay { Circle().strokeBorder(Theme.highlight, lineWidth: 3) }
+                    }
+                }
                 .padding(.vertical, 10)
                 .padding(.horizontal, 4)
                 .frame(width: cardHeight * Self.cardAspectRatio, height: cardHeight)
@@ -116,6 +141,7 @@ struct DancerPickerView: View {
         .animation(.snappy(duration: 0.15), value: isSelected)
         .sensoryFeedback(.selection, trigger: isSelected) { _, isNowSelected in isNowSelected }
         .accessibilityLabel(Text(avatar.label))
+        .accessibilityValue(isOwned ? Text(verbatim: "") : Text("avatar.locked"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("avatar-\(avatar.id.rawValue)")
     }

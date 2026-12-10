@@ -37,7 +37,8 @@ Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Tests/Unit/          all unit tests, test doubles in Support/
 BeatBau/               iOS app target
   Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications
-  Views/               SwiftUI views and the card drag gesture, no business logic; TV/ what a TV on AirPlay shows (F9)
+  Views/               SwiftUI views and the card drag gesture, no business logic; TV/ what a TV on AirPlay shows (F9);
+                       Battle/ the Dance-Off battle (F18)
   BeatBauApp           composition root: the only place real audio/disk/display-link are created
 BeatBauTests/          iPhone simulator only
   Integration/         JSON repositories + launch migration on the real iOS file system
@@ -131,8 +132,8 @@ In short:
 - **Alpha (now, D9):** F8 tap to fill, F1 sided moves, F2 dancer behaviours, F12 the robot, F13 its robot dance, F9 the TV over AirPlay (D14); device
   checks M1; release items R1, R3, R4, R5, R7, R8 (public TestFlight), R9, R10.
 - **Quest (D13, decided 2026-12-10), in the alpha:** M4 the paper test with families (Gate A),
-  F14 the dino as the first rival, F18 the Quest vertical slice (steps 1–4 built before Gate A,
-  the dino locked until beaten; each further step on the owner's go-ahead); then Gate B decides what comes
+  F14 the dino as the first rival, F18 the Quest vertical slice (steps 1–5 built before Gate A:
+  a child can battle Rex and win the dino; each further step on the owner's go-ahead); then Gate B decides what comes
   next. F1's more cards and F3 music wait for Gate B.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin, F16 unicorn, each with a move of its own, after the alpha.

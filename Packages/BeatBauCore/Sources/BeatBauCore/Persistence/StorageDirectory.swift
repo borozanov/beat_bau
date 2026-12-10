@@ -18,14 +18,19 @@ public enum StorageDirectory {
     ///   `base`. A valid name has only letters, digits, `-` and `_`, so it can't point outside
     ///   `base`.
     public static func resolve(base: URL, arguments: [String]) -> URL {
-        guard let flag = arguments.firstIndex(of: launchArgument),
-              arguments.indices.contains(flag + 1)
-        else { return base }
-        let name = arguments[flag + 1]
-        guard isValid(name) else { return base }
+        guard let name = testFolderName(in: arguments) else { return base }
         return base
             .appending(path: testsFolder, directoryHint: .isDirectory)
             .appending(path: name, directoryHint: .isDirectory)
+    }
+
+    /// The valid test folder `arguments` name, or `nil`: the app then uses the child's own files.
+    static func testFolderName(in arguments: [String]) -> String? {
+        guard let flag = arguments.firstIndex(of: launchArgument),
+              arguments.indices.contains(flag + 1)
+        else { return nil }
+        let name = arguments[flag + 1]
+        return isValid(name) ? name : nil
     }
 
     private static func isValid(_ name: String) -> Bool {

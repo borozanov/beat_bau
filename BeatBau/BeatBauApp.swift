@@ -9,41 +9,63 @@ struct BeatBauApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var store: StudioStore
     @State private var dancerStore: DancerStore
+    @State private var questBook: QuestBook
     @State private var splash = SplashStore(clock: ContinuousClock())
+    /// A fresh battle against a rival each time one opens (F18).
+    private let makeBattle: @MainActor (RivalScript) -> BattleStore?
 
     init() {
+        let arguments = ProcessInfo.processInfo.arguments
+        let logger = Logger(subsystem: "BeatBau", category: "BeatBauApp")
         // `Application Support/`, or an empty folder of its own for each UI test.
-        let directory = StorageDirectory.resolve(
-            base: .applicationSupportDirectory,
-            arguments: ProcessInfo.processInfo.arguments
-        )
+        let directory = StorageDirectory.resolve(base: .applicationSupportDirectory, arguments: arguments)
         let routineURL = directory.appending(path: JSONRoutineRepository.fileName)
         let dancerURL = directory.appending(path: JSONDancerRepository.fileName)
         let questURL = directory.appending(path: JSONQuestProgressRepository.fileName)
         do {
             try StorageBootstrap(routineURL: routineURL, dancerURL: dancerURL, questURL: questURL).run()
         } catch {
-            Logger(subsystem: "BeatBau", category: "BeatBauApp")
-                .error("Could not migrate saved files; they are left as they were: \(error)")
+            logger.error("Could not migrate saved files; they are left as they were: \(error)")
         }
+        // One audio engine for the whole app: the studio and every battle play through it, one
+        // performance at a time (the studio stops before a battle opens).
+        let transport = AudioTransport()
         _store = State(initialValue: StudioStore(
-            transport: AudioTransport(),
+            transport: transport,
             repository: JSONRoutineRepository(fileURL: routineURL),
             ticker: DisplayLinkTicker()
         ))
         // One quest book for the whole app: the battle records wins in it (F18), and the dancer
         // picker's ownership reads it, so the dino unlocks the moment Rex is beaten.
         let questBook = QuestBook(repository: JSONQuestProgressRepository(fileURL: questURL))
+        // UI tests can't win Groove: `-questSeed dino` counts Rex as beaten, in a test's own folder only.
+        if let rival = QuestSeed.rival(in: arguments) {
+            questBook.recordWin(rival, stars: Stars.fewest)
+        }
+        _questBook = State(initialValue: questBook)
         _dancerStore = State(initialValue: DancerStore(
             repository: JSONDancerRepository(fileURL: dancerURL),
             ownership: OwnedAvatars(book: questBook)
         ))
+        makeBattle = { rival in
+            do {
+                return try BattleStore(
+                    script: rival,
+                    player: PerformancePlayer(transport: transport, ticker: DisplayLinkTicker()),
+                    questBook: questBook,
+                    clock: ContinuousClock()
+                )
+            } catch {
+                logger.error("Could not open the battle against \(rival.rival.rawValue): \(error)")
+                return nil
+            }
+        }
     }
 
     var body: some Scene {
         WindowGroup {
             SplashContainer(splash: splash) {
-                StudioView(store: store, dancerStore: dancerStore)
+                StudioView(store: store, dancerStore: dancerStore, questBook: questBook, makeBattle: makeBattle)
             }
         }
         .onChange(of: scenePhase) { _, phase in

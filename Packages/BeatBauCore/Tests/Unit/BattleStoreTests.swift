@@ -136,6 +136,32 @@ struct BattleStoreTests {
         #expect(!store.isPlaying && store.canStart)
     }
 
+    // MARK: - The rival's look
+
+    @Test func test_rivalSkin_whenScriptNamesOne_isThatSkin() throws {
+        // Arrange
+        let script = RivalScript(
+            rival: .dino, avatar: .dino, reward: .dino, showOff: [.roar], rounds: [.copy([.stomp])], skin: .grape
+        )
+
+        // Act
+        let store = try BattleStore(script: script, player: player, questBook: book, clock: clock)
+
+        // Assert
+        #expect(store.rivalSkin == .grape)
+    }
+
+    @Test func test_rivalSkin_whenScriptNamesNone_isTheAvatarsDefault() throws {
+        // Arrange
+        let defaultSkin = try #require(AvatarCatalog.info(for: .dino)).defaultSkin
+
+        // Act
+        let store = try makeStore()
+
+        // Assert
+        #expect(store.rivalSkin == defaultSkin)
+    }
+
     // MARK: - Who dances
 
     @Test func test_rivalCue_whileRivalDancesThePhrase_dancesItsMove() throws {
@@ -189,6 +215,75 @@ struct BattleStoreTests {
 
         // Assert
         #expect(store.litCount == 2)
+    }
+
+    @Test func test_litAnswerCount_whileRivalShowsThePhrase_followsTheCount() throws {
+        // Arrange
+        let store = try makeStore()
+        store.start()
+        try finishPerformance()
+
+        // Act
+        hear(count: 2)
+
+        // Assert
+        #expect(store.litAnswerCount == 2)
+    }
+
+    @Test func test_litAnswerCount_afterThePhrase_isNil() throws {
+        // Arrange: the 4-count phrase is over; the rest of the bar is empty.
+        let store = try makeStore()
+        store.start()
+        try finishPerformance()
+
+        // Act
+        hear(count: 5)
+
+        // Assert
+        #expect(store.litAnswerCount == nil)
+    }
+
+    @Test func test_litAnswerCount_whileRivalShowsOff_isNil() throws {
+        // Arrange
+        let store = try makeStore()
+        store.start()
+
+        // Act
+        hear(count: 1)
+
+        // Assert
+        #expect(store.litAnswerCount == nil)
+    }
+
+    @Test func test_litAnswerCount_whenPhraseIsShownTwice_lightsTheSameCountAgain() throws {
+        // Arrange
+        let script = RivalScript(
+            rival: .dino, avatar: .dino, reward: .dino, showOff: [.roar],
+            rounds: [.copy([.stomp, .clap, .jump, .clap], timesShown: 2)]
+        )
+        let store = try BattleStore(script: script, player: player, questBook: book, clock: clock)
+        store.start()
+        try finishPerformance()
+
+        // Act
+        hear(count: 5)
+
+        // Assert
+        #expect(store.litAnswerCount == 1)
+    }
+
+    @Test func test_litAnswerCount_whileChildsDancerPerforms_followsTheAnswer() throws {
+        // Arrange
+        let store = try makeStore()
+        try openToFirstTurn(store)
+        answer(store, Self.copyFour)
+        store.playAnswer()
+
+        // Act
+        hear(count: 3)
+
+        // Assert
+        #expect(store.litAnswerCount == 3)
     }
 
     // MARK: - The answer

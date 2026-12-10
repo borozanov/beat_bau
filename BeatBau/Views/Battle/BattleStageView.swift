@@ -1,0 +1,172 @@
+import AvatarKit
+import BeatBauCore
+import SwiftUI
+
+/// The rival on the left and the child's dancer on the right, on the stage; the count-in over
+/// them. Between performances the rival reacts: amazed when the child passes a round, a funny
+/// wobble when not. After the win it hops over to the child's side and both wave. Also the TV's
+/// picture of the battle, larger. With Reduce Motion nothing moves; a small sign still shows the
+/// reaction.
+struct BattleStageView: View {
+    let store: BattleStore
+    let dancer: DancerSelection
+    /// The 5-6-7-8 over the stage; the TV draws it bigger.
+    var countInSize: CGFloat = 110
+
+    /// After the win both wave, still: nothing plays, so there is no beat to follow.
+    private static let wave = StageCue.dance(
+        DanceBeat(move: .wave, beat: 0, isOffBeat: false, beatDuration: PerformancePlayer.beatDuration)
+    )
+
+    var body: some View {
+        let isWon = isVictory
+        ZStack {
+            RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous)
+                .fill(Theme.stage)
+
+            HStack(spacing: 0) {
+                RivalFigure(
+                    avatar: store.rivalAvatar,
+                    skin: store.rivalSkin,
+                    cue: isWon ? Self.wave : store.rivalCue,
+                    reaction: reaction,
+                    hasJoined: isWon
+                )
+                AvatarView(avatar: dancer.avatar, skin: dancer.skin, cue: isWon ? Self.wave : store.dancerCue)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("battle.dancer")
+            }
+            .padding(.vertical, 8)
+
+            if let playhead = store.playhead, playhead.section == .countIn {
+                Text(verbatim: "\(playhead.displayNumber)")
+                    .font(.system(size: countInSize, weight: .black, design: .rounded))
+                    .minimumScaleFactor(0.3)
+                    .foregroundStyle(Theme.accent.opacity(0.85))
+                    .id(playhead.absoluteBeat)
+                    .transition(.scale(scale: 1.6).combined(with: .opacity))
+                    .accessibilityIdentifier("countInNumber")
+            }
+        }
+        .animation(.spring(response: 0.2, dampingFraction: 0.7), value: store.playhead?.absoluteBeat)
+    }
+
+    private var reaction: Battle.Reaction? {
+        if case let .reaction(reaction) = store.battle.phase {
+            return reaction
+        }
+        return nil
+    }
+
+    private var isVictory: Bool {
+        if case .victory = store.battle.phase {
+            return true
+        }
+        return false
+    }
+}
+
+/// The rival, with its reactions and the hop over to the child's side after the win.
+private struct RivalFigure: View {
+    let avatar: AvatarID
+    let skin: SkinID
+    let cue: StageCue
+    let reaction: Battle.Reaction?
+    let hasJoined: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// How far the rival moves towards the child's dancer when it joins the crew.
+    private static let joinDistance: CGFloat = 40
+
+    var body: some View {
+        AvatarView(avatar: avatar, skin: skin, cue: cue)
+            .modifier(RivalReactionModifier(reaction: reaction, reduceMotion: reduceMotion))
+            .offset(x: hasJoined ? Self.joinDistance : 0)
+            .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.55), value: hasJoined)
+            .overlay(alignment: .top) {
+                ReactionSign(reaction: reaction)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("battle.rival")
+            .accessibilityValue(reactionDescription)
+            .accessibilityIdentifier("rival")
+    }
+
+    private var reactionDescription: Text {
+        switch reaction {
+        case .amazed?: Text("battle.rival.amazed")
+        case .wobble?: Text("battle.rival.wobble")
+        case nil: Text(verbatim: "")
+        }
+    }
+}
+
+/// A small sign over the rival while it reacts: a star when amazed, a "try again" arrow when it
+/// wobbles. It shows with Reduce Motion too, so the reaction is never only motion.
+private struct ReactionSign: View {
+    let reaction: Battle.Reaction?
+
+    private static let size: CGFloat = 44
+
+    var body: some View {
+        Image(systemName: reaction == .wobble ? "arrow.counterclockwise" : "star.fill")
+            .font(.system(size: Self.size * 0.5, weight: .heavy))
+            .foregroundStyle(reaction == .wobble ? Theme.accent : Theme.star)
+            .frame(width: Self.size, height: Self.size)
+            .background(.white, in: Circle())
+            .scaleEffect(reaction == nil ? 0.5 : 1)
+            .opacity(reaction == nil ? 0 : 1)
+            .animation(.snappy(duration: 0.2), value: reaction)
+            .accessibilityHidden(true)
+    }
+}
+
+private struct ReactionValues {
+    var tilt: Double = 0
+    var lift: CGFloat = 0
+    var scale: CGFloat = 1
+}
+
+/// Amazed: a jump with a little grow. Wobble: a rock from side to side. Runs once each time a
+/// reaction starts; with Reduce Motion nothing moves. A concrete modifier, so the keyframe closures
+/// don't capture a generic view type (Swift 6 `SendableMetatypes` warning).
+private struct RivalReactionModifier: ViewModifier {
+    let reaction: Battle.Reaction?
+    let reduceMotion: Bool
+
+    private static let wobbleTilt: Double = 12
+    private static let amazedLift: CGFloat = -36
+    private static let amazedScale: CGFloat = 1.12
+
+    func body(content: Content) -> some View {
+        let isMoving = reaction != nil && !reduceMotion
+        let tilt = reaction == .wobble ? Self.wobbleTilt : 0
+        let lift = reaction == .amazed ? Self.amazedLift : 0
+        let scale = reaction == .amazed ? Self.amazedScale : 1
+        return content.keyframeAnimator(initialValue: ReactionValues(), trigger: reaction) { content, values in
+            content
+                .rotationEffect(.degrees(isMoving ? values.tilt : 0), anchor: .bottom)
+                .offset(y: isMoving ? values.lift : 0)
+                .scaleEffect(isMoving ? values.scale : 1, anchor: .bottom)
+        } keyframes: { _ in
+            KeyframeTrack(\.tilt) {
+                LinearKeyframe(-tilt, duration: 0.12)
+                LinearKeyframe(tilt, duration: 0.2)
+                LinearKeyframe(-tilt * 0.7, duration: 0.2)
+                LinearKeyframe(tilt * 0.7, duration: 0.2)
+                SpringKeyframe(0, duration: 0.25)
+            }
+            KeyframeTrack(\.lift) {
+                SpringKeyframe(lift, duration: 0.2, spring: .snappy)
+                SpringKeyframe(0, duration: 0.35, spring: .bouncy)
+                LinearKeyframe(lift * 0.5, duration: 0.15)
+                SpringKeyframe(0, duration: 0.3, spring: .bouncy)
+            }
+            KeyframeTrack(\.scale) {
+                SpringKeyframe(scale, duration: 0.2, spring: .snappy)
+                SpringKeyframe(1, duration: 0.4, spring: .bouncy)
+            }
+        }
+    }
+}

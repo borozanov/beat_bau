@@ -52,6 +52,7 @@ unchanged: only move labels and "Jetzt du!".
 | Studio (and while the dancer picker is open) | The dancer, as big as fits; the count-in (5-6-7-8); a strip of the eight counts along the bottom with their card pictures, the current count lit |
 | "Jetzt du!" | The dancer on one side, dancing the move; on the other the current card, big, the next card small, and the counter |
 | Splash | The studio's picture: the studio is already built under the splash |
+| The battle (F18) | Rex and the child's dancer, big, side by side; the rounds as dots above; the count-in; the drum's sparkle on every hit. The cards and the drum stay on the phone (`TVBattleView`, registered on the battle's cover) |
 
 ```
  Studio on the phone                              "Jetzt du!" on the phone

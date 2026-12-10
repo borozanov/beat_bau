@@ -57,6 +57,26 @@ struct RivalScriptTests {
         #expect(avatar == .dino)
     }
 
+    @Test func test_dino_whenBattling_wearsGreen() {
+        // Act
+        let skin = RivalScript.dino.skin
+
+        // Assert
+        #expect(skin == .leaf)
+    }
+
+    @Test func test_wornSkin_whenScriptNamesNone_isTheAvatarsDefault() throws {
+        // Arrange
+        let script = Self.script()
+        let defaultSkin = try #require(AvatarCatalog.info(for: .dino)).defaultSkin
+
+        // Act
+        let skin = script.wornSkin
+
+        // Assert
+        #expect(skin == defaultSkin)
+    }
+
     @Test func test_dino_rounds_areCopyFourGrooveEightCopySix() {
         // Arrange (docs/quest_plan.md §3.4)
         let expected: [BattleRound.Kind] = [.copy, .groove(passHits: 5), .copy]
