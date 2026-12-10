@@ -135,3 +135,5 @@ In short:
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin, F16 unicorn, each with a move of its own, after the alpha.
 - **Later:** F4 gallery, F5 art, F17 Apple TV app (`docs/apple-tv.md`), F15–F16 new avatars, D8 skin tones, Kids Category listing;
   D endless loop skipped.
+- **Project settings:** R11, the Xcode project on Xcode 27.2's recommended settings (built). When
+  the local Xcode changes again, accept its recommended settings the same way.
