@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-10 (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
+> Last updated: 2026-12-10 (I-026: a docs check; I-016 to I-020 added to the overview, the merges of I-021, I-022, I-023 and I-025 recorded, I-023 done). Before that, the same day (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
 
 ## Overview
 
@@ -37,11 +37,17 @@
 | I-013 | medium | done | Audio | Unplugging headphones moves the music to the loudspeaker; an audio reset leaves the app silent | Phase 1 C |
 | I-014 | medium | in progress | Audio | The audio session is activated on the main thread (device warning; can freeze the UI and delay the first play) | Device run, 2026-12-07 |
 | I-015 | low | done | Studio | The train's counts and the tray's cards look the same, so a child can't tell where cards go from cards to take | Device run, 2026-12-08 |
+| I-016 | low | done | Avatar | Dances feel rushed and the spin is unreadable | Phase 1 hardening, 2026-12-08 |
+| I-017 | low | done | Build | Two Swift 6 warnings: keyframe closures capture a non-Sendable `Self.Type` | Phase 1 hardening, 2026-12-08 |
+| I-018 | low | done | Avatar | Clapping hands vanish behind the sleeves; the spin looks like a flat card | Device run (iPhone 18 Pro recording), 2026-12-08 |
+| I-019 | low | done | Avatar | The spin doesn't look fun yet | Phase 1 hardening, 2026-12-08 |
+| I-020 | low | done | Avatar | The face squashes flat as the dancer turns | Phase 1 hardening, 2026-12-08 |
 | I-021 | low | done | Studio | The tap-to-fill flight jumps on take-off and pops on landing, and feels slow | User feedback, 2026-12-09 |
 | I-022 | medium | in progress | Audio | The audio engine is built on the main thread at launch; a stalled audio server freezes the UI, then the app aborts | Simulator run, 2026-12-09 |
-| I-023 | test | in progress | UI tests | UI smoke tests tap under the launch splash, and can miss the count-in on a busy CI machine | CI runs 48382152084 and 48385177751, local runs, 2026-12-09 |
+| I-023 | test | done | UI tests | UI smoke tests tap under the launch splash, and can miss the count-in on a busy CI machine | CI runs 48382152084 and 48385177751, local runs, 2026-12-09 |
 | I-024 | low | open | Audio | The audio code uses APIs that the iOS 27 and tvOS 27 SDKs deprecate | Apple TV research, 2026-12-10 (`docs/apple-tv.md` §3) |
 | I-025 | low | done | Avatar | A leg swung forward loses its depth, so a turn doesn't show the step | Building F14 (the dino's roar), 2026-12-10 |
+| I-026 | low | done | Docs | Kept documents out of date: issues missing from the overview, merges not recorded, a removed code name, a stale summary | Docs check, 2026-12-10 |
 
 ---
 
@@ -185,14 +191,14 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Fix (proposed 2026-12-08, from research on ScratchJr and kids' UX):** make the two areas look like different things instead of adding a divider line. The train becomes wagons with wheels on a track (a card sits flat inside its wagon; an empty wagon has a dashed outline and a faint count number). The tray becomes a warm toy shelf whose cards are raised with a soft shadow. Views and theme only; no store change.
 
 ### I-021 · low · done — The tap-to-fill flight jumps on take-off and pops on landing
-- **Status (done, on `bugfix/i021_smoother_tap_flight`; the commit is recorded once merged):** unit-tested in `CardDragStateTests`; checked frame by frame in a simulator recording on the iPhone 18 Pro.
+- **Status (done, `d9791fe`, merged in #18):** unit-tested in `CardDragStateTests`; checked frame by frame in a simulator recording on the iPhone 18 Pro.
 - **Where:** `BeatBau/Views/StudioView.swift` (`FlyingCard`), `BeatBau/Views/MoveTrayView.swift`, `Packages/BeatBauCore/Sources/BeatBauCore/Studio/CardDragState.swift`.
 - **Seen as:** a tapped card snaps to the finger, flies for 0.3 s, then changes size when the card in the wagon takes over.
 - **Cause:** the flying copy started centred on the finger, not over the tapped card, and was a fixed 92 pt square shrunk to 80%, which never matched the card in the wagon.
 - **Fix:** a flight goes frame to frame: it starts on the tapped tray card's frame and ends on the slot's frame inset by the wagon's card inset, exactly where the slot draws the card, so the handover is seamless. `.smooth(duration: 0.24)` (no overshoot) instead of `.snappy(duration: 0.3)`; the label fades on the way, since cards ride in the train without one.
 
 ### I-022 · medium · in progress — The audio engine is built on the main thread at launch; a stalled audio server freezes the UI, then the app aborts
-- **Status (in progress, on `bugfix/i022_audio_warmup_off_main`; the commit is recorded once merged):** built; the warm-up rules (21 tests in `AudioWarmUpTests`) and the store waiting for a play's first frame are unit-tested. Running the warm-up off the main thread can only be checked on a device (`docs/device-check.md` steps 20 and 21, M1.2 in `docs/ROADMAP.md`), so it stays `in progress` until then. Follows on from I-014, which moved session activation off the main thread but still built and started the engine graph on the main actor.
+- **Status (in progress, `2131901`, merged in #21):** built; the warm-up rules (21 tests in `AudioWarmUpTests`) and the store waiting for a play's first frame are unit-tested. Running the warm-up off the main thread can only be checked on a device (`docs/device-check.md` steps 20 and 21, M1.2 in `docs/ROADMAP.md`), so it stays `in progress` until then. Follows on from I-014, which moved session activation off the main thread but still built and started the engine graph on the main actor.
 - **Where:** `BeatBau/Audio/AudioTransport.swift`: `prepare()` → `startEngineIfNeeded()` → `engine.mainMixerNode`, then `connect`, `prepare` and `start`, all on the main actor. Reached at launch from `StudioView`'s `.task` → `StudioStore.prepareAudio()`, and again after the audio events of I-013. `start(clock:)` also builds the graph on the main thread when play comes before the warm-up finished.
 - **Seen as:** on the iPhone 18 Pro simulator (iOS 27.2), 2026-12-09, eight launches between 00:41 and 01:07, also on unchanged `main`: the UI froze for about 9 s after launch, then the app aborted (SIGABRT). Stack: `-[AVAudioEngine mainMixerNode]` → `AVAudioIONodeImpl::GetOutputFormat` → `AUInterfaceBaseV3::Uninitialize` → `AURemoteIO::Cleanup` → `_ReportRPCTimeout` → `abort`. Crash reports: `~/Library/Logs/DiagnosticReports/BeatBau-2026-12-09-*.ips`. A simulator restart didn't help.
 - **Cause, outside the app:** the IO unit's call to the audio server got no answer, and when that call times out AudioToolbox aborts the process on purpose. The Mac's `coreaudiod` was serving the simulator's audio device normally during the last crash, which points at the simulator's audio bridge (`SimAudioProcessorService`, a CoreSimulator service that had been running since the evening before and outlives a simulator restart). Not proven.
@@ -201,8 +207,8 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Fix (approved 2026-12-09):** the session, the engine's output, connecting, preparing and starting all run in one warm-up off the main actor (`AudioTransport.warmUp`). `AVAudioEngine` and `AVAudioPlayerNode` are `Sendable` in the iOS 27 SDK; the transport hands them to the warm-up and takes them back when it's done, and never touches them while one runs. A pure rule in BeatBauCore, `Audio/AudioWarmUp.swift`, decides: a prepare joins the warm-up that is already running and leaves a running engine alone; a play during a warm-up waits for it and starts as soon as the audio is ready (`isPlaying` is true and `currentFrame` is `nil` meanwhile, so the store waits for the first frame); a stop, interruption or lost output cancels that waiting play, so music never starts by surprise; a failed warm-up drops it and is logged, and the next play tries again; a warm-up that finishes after a media services reset is thrown away. Engines the transport lets go are stopped and released in the background. `start(clock:)` no longer has a main-thread fallback. No time limit: it couldn't cancel the call and would add a second time source. `docs/ARCHITECTURE.md` §7 describes the rules.
 - **Still to verify on a device:** `docs/device-check.md` steps 20 and 21 (README "Audio warm-up").
 
-### I-023 · test · in progress — UI smoke tests tap under the launch splash, and can miss the count-in on a busy CI machine
-- **Status (in progress, on `bugfix/i023_ui_smoke_timing`; the commit is recorded once merged):** all 7 UI smoke tests pass on the iPhone 18 Pro Max simulator (iOS 27.2) in two runs in a row, where 6 failed before; no tap lost its hit point. The count-in race only shows on a busy CI machine, so this stays `in progress` until UI smoke passes there (on demand on the branch, or on `main` after the merge).
+### I-023 · test · done — UI smoke tests tap under the launch splash, and can miss the count-in on a busy CI machine
+- **Status (done, `86a86d6`, merged in #28; UI smoke passed on `main` after the merge, run 48627178044 on 2026-12-10. The run on the merge itself, 48397293318, failed only because the CI simulator couldn't launch the app ("Failed to launch"), not on the splash or the count-in; a new issue if that comes back):** all 7 UI smoke tests pass on the iPhone 18 Pro Max simulator (iOS 27.2) in two runs in a row, where 6 failed before; no tap lost its hit point. The count-in race only shows on a busy CI machine, so this stayed `in progress` until UI smoke passed there, on `main` after the merge.
 - **Where:** `BeatBauUITests/BeatBauUITests.swift`: `waitForStudio` and the play test (was `test_play_withCardOnTrain_countsInThenStopsAtTheEnd`).
 - **Seen as (splash):** locally, on a fast Mac, 6 of 7 UI tests fail (4 of 7 in a full run): taps on `card-clap`, `card-jump`, `play` or `nowYou` do nothing and log "Computed hit point {-1, -1} after scrolling to visible", so the train holds fewer cards than tapped, or Jetzt du! never opens.
 - **Cause (splash):** `waitForStudio` waited for `card-clap` to *exist*. The studio is built under the F10 splash, and `.accessibilityHidden(splash.isShowing)` doesn't hide it from XCUITest, so the card exists about 2 s before the splash goes. Taps in that time have no hit point and are lost. A probe on the Pro Max: from 5.2 s after launch the card exists and isn't hittable, it is hittable at 6.95 s, and the splash is gone at 7.05 s. On CI, launching takes 12–15 s, so the splash is usually gone before the first tap, but not always: run 48385177751 (2026-12-09) failed `test_close_inNowYou_returnsToStudio` with a lost `nowYou` tap ("Jetzt du! didn't open").
@@ -220,8 +226,14 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Why later:** the deprecated calls still work. Moving to the new ones needs `#available(iOS 27, *)` next to the old calls (the app supports iOS 17), touches the audio path of I-013, I-014 and I-022, and needs device checks 2, 5, 20 and 21 again. Due before the Apple TV app (F17, which targets tvOS 27 and so shows the warnings), or when the iOS minimum reaches 27.
 
 ### I-025 · low · done — A leg swung forward loses its depth, so a turn doesn't show the step
-- **Status (done, on `feature/f14_dino`; the commit is recorded once merged):** unit-tested in `HumanoidSkeletonTests` (`test_init_whenLegSwungForward_keepsItsDepthUnderTheHip`).
+- **Status (done, `1332931`, merged in #31):** unit-tested in `HumanoidSkeletonTests` (`test_init_whenLegSwungForward_keepsItsDepthUnderTheHip`).
 - **Where:** `Packages/AvatarKit/Sources/AvatarKit/Rig/HumanoidSkeleton.swift`, `LimbPoints.offset(by:)`.
 - **Seen as:** the dino's roar (F14), a stride with the legs swung forward (`Limb.forward`), drew both feet under the hip when turned to the side, instead of one ahead and one behind.
 - **Cause:** a leg is worked out around the hip's spot and then moved under the hip with `offset(by:)`, which built new limb points without their depth. Arms are worked out in place, so the robot dance (F13) never hit it, and no move swung a leg forward before F14.
 - **Fix:** `offset(by:)` keeps `jointDepth` and `tipDepth`. No other move changes: every leg before F14 has no depth.
+
+### I-026 · low · done — Kept documents out of date
+- **Status (done, on `docs/i026_kept_docs_check`; the commit is recorded once merged):** a scripted check of all 11 Markdown files (links, file paths, IDs, device-check steps, code names) plus a read-through; re-run clean after the fix.
+- **Where:** `issues/todo.md`, `README.md` ("Known limitations"), `.claude/project.md` (roadmap summary), `docs/ROADMAP.md` (§3.1).
+- **Seen as:** I-016 to I-020 had sections but no overview rows; I-021, I-022, I-023 and I-025 still said their commits would be recorded once merged, though all four were merged (#18, #21, #28, #31); I-023 was still `in progress` though UI smoke had passed on `main`; the README pointed at `AvatarView.beatSpring`, which no longer exists; the roadmap summary called F8 "next" long after it was built; the F8 plan named `Routine.append(_:)`, built as `add(_:)`.
+- **Fix:** each spot brought up to date. All links, IDs and the README's 30 device-check steps already matched.

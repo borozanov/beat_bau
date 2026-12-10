@@ -102,10 +102,10 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 Branch `feature/f8_tap_to_fill`. Built test-first, in this order, one commit per step:
 
 1. **Model (BeatBauCore, pure).** `Routine.firstEmptySlot` (the lowest empty count, or `nil` when
-   full) and `Routine.append(_:)` that places a move there and throws `RoutineError.full` when
+   full) and `Routine.add(_:)` (planned as `append`) that places a move there and throws `RoutineError.full` when
    there is no room. Unit tests: empty train → count 1; a gap in the middle → that gap; full
    train → throws and the routine is unchanged.
-2. **Store (BeatBauCore).** `StudioStore.tapTrayCard(_:)` adds the card through `append` and
+2. **Store (BeatBauCore).** `StudioStore.tapTrayCard(_:)` adds the card through `add` and
    autosaves; on a full train it changes nothing and reports it (a published "train is full"
    signal the view can animate). `selectedMove` and the stamping branch of `tapSlot` are
    removed; `tapSlot` only clears a filled count. Unit tests with the existing doubles: placed
