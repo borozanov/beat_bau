@@ -1,0 +1,67 @@
+import AvatarKit
+import Foundation
+
+/// The child's answer in a Copy round: a train with as many counts as the rival's phrase. Cards go
+/// on like in the studio (tap to fill the first empty count, tap to take one off); past the
+/// phrase's last count there is no room. As a `Routine`, the child's dancer performs it.
+public struct AnswerTrain: Equatable, Sendable {
+    /// How many counts the answer has, from count 1.
+    public private(set) var counts: Int
+    /// The answer as a routine: the cards on the first `counts` counts, nothing after them.
+    public private(set) var routine: Routine
+
+    /// Throws `RoutineError.slotOutOfRange` unless `counts` fits one bar (1 to 8).
+    public init(counts: Int) throws {
+        guard (1...Routine.slotCount).contains(counts) else {
+            throw RoutineError.slotOutOfRange(counts)
+        }
+        self.counts = counts
+        self.routine = Routine()
+    }
+
+    /// The card on each answer count, `nil` where there is none.
+    public var slots: [MoveID?] {
+        Array(routine.slots.prefix(counts))
+    }
+
+    /// Every answer count has a card.
+    public var isComplete: Bool {
+        slots.allSatisfy { $0 != nil }
+    }
+
+    /// Puts a card on the first empty count and returns that count. Throws `RoutineError.full`,
+    /// and changes nothing, when every answer count already has a card.
+    @discardableResult
+    public mutating func add(_ move: MoveID) throws -> Int {
+        guard let index = routine.firstEmptySlot, index < counts else {
+            throw RoutineError.full
+        }
+        return try routine.add(move)
+    }
+
+    /// Takes the card off a count. Throws `RoutineError.slotOutOfRange` past the answer.
+    public mutating func clear(at count: Int) throws {
+        try validate(count)
+        try routine.clear(at: count)
+    }
+
+    /// Makes the answer shorter (the phrase got shorter); the cards on the counts that remain stay.
+    /// Throws `RoutineError.slotOutOfRange` unless the new length is 1 to the current one.
+    public mutating func shorten(to newCounts: Int) throws {
+        guard (1...counts).contains(newCounts) else {
+            throw RoutineError.slotOutOfRange(newCounts)
+        }
+        var shortened = routine
+        for count in newCounts..<counts {
+            try shortened.clear(at: count)
+        }
+        routine = shortened
+        counts = newCounts
+    }
+
+    private func validate(_ count: Int) throws {
+        guard (0..<counts).contains(count) else {
+            throw RoutineError.slotOutOfRange(count)
+        }
+    }
+}

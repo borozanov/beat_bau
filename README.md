@@ -130,6 +130,7 @@ Packages/
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
     Store/         StudioStore, DancerStore, SplashStore (@Observable, all collaborators injected)
     Studio/        CardDragState
+    Quest/         Battle, RivalScript, AnswerTrain, CopyCheck, GrooveJudge, Stars (the battle's pure rules, F18)
     Tests/Unit/    all unit tests (swift test, no simulator)
 BeatBau/                                                                  (iOS app target)
   Audio/         AudioTransport (AVAudioEngine), DisplayLinkTicker, reading audio notifications

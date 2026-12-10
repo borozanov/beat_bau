@@ -1,0 +1,24 @@
+import Foundation
+
+/// Stable identifier of a Quest rival (F18). It will be persisted (the rivals a child has beaten,
+/// `quest.json`), so an existing value must never be renamed. A string struct like `AvatarID`, so
+/// a rival from a newer app version survives a load and a save.
+public struct RivalID: RawRepresentable, Hashable, Sendable, Codable {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    /// Rex, the dino: the first rival.
+    public static let dino = RivalID(rawValue: "dino")
+
+    public init(from decoder: any Decoder) throws {
+        rawValue = try decoder.singleValueContainer().decode(String.self)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+}

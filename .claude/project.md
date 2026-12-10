@@ -31,7 +31,8 @@ Layered, with one composition root and a single `@Observable` store per screen.
 ```
 Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
-  Models/ Timing/ Audio/ (SoundSynth, audio response and warm-up rules) Persistence/ Store/ Studio/
+  Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (SoundSynth, audio response and warm-up rules)
+  Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18)
   Tests/Unit/          all unit tests, test doubles in Support/
 BeatBau/               iOS app target
   Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications
