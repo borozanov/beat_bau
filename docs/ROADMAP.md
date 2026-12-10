@@ -8,7 +8,8 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-10 (F14, the dino and its roar, built on `feature/f14_dino`, §3.
+> Last updated: 2026-12-10 (R11: the Xcode project on Xcode 27.2's recommended settings, §3.
+> Before that, the same day, F14, the dino and its roar, built on `feature/f14_dino`, §3.
 > Before that, the same day, F9, the TV over AirPlay, built on `feature/f9_airplay_tv` and seen on
 > an Apple TV, with a TV button that shows how to start it; the rest of the evaluation is open:
 > §3, §3.2. Before that, the same day, D13 decided: BeatBau becomes **Dance-Off Quest**, rival
@@ -162,6 +163,7 @@ tapping it a lot, make it quieter rather than hide it. Still open: keeping the p
 | R8 | **Public TestFlight**: upload, Beta App Review, public link, a round with families (device check 10) | M | open | Waits for M1, F8, F1's sided moves, F2, F14, F18, R1, R5, R7 (not F1's more cards or F3: D13). The families keep a diary for 1–2 weeks, then a short call (`docs/quest_plan.md` §3.8) |
 | R9 | Repository visibility settled before more work goes public | decision | open | D6. The repository is public today |
 | R10 | CI reliability: require the checks on `main`; self-hosted runner if queues keep blocking | S | in progress: docs-only skip **built** on `chore/r10_skip_ci_for_docs`; queue on `main` **built** on `chore/r10_ci_queue_on_main`; required check **set** (2026-12-09); one Mac per run and the retry **built** on `chore/r10_one_mac_per_run` | D7. A pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips the Mac stages; pushes to `main` still run everything. On `main` a started run always finishes and only the newest waiting merge runs next (before, every merge cancelled the run before it, and on 2026-12-09 no run on `main` finished). One check, **CI passed**, sums up the stages: it is required on `main` for everyone but the owner, who can still merge without it to test locally (ruleset "main: CI passed": only GitHub Actions' check counts, branches need not be up to date, the repository admin role may always bypass). Workflow runs of pull requests from outside contributors wait for the owner's approval (fork setting "all external contributors"). GitHub's Xcode 27 pool often has no machine: a job that gets none in 15 minutes is cancelled ("not acquired"); 11 of 139 requests from 2026-12-07 to 12-09. So one Mac job runs every stage (one request per run instead of three or four), and `retry-no-mac.yml` re-runs a job that got no machine once. A self-hosted runner only if queues keep blocking |
+| R11 | Xcode project on Xcode 27.2's recommended settings | S | **built** on `chore/r11_xcode_recommended_settings` | Accepted Xcode's "Update to recommended settings" so it stops proposing them and the project file no longer shows as changed in every checkout: `LastUpgradeCheck` 2720; `STRING_CATALOG_GENERATE_SYMBOLS` (Swift symbols for string catalog entries; nothing uses them yet, the generated file is empty) and `CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED` (an analyzer check for Objective-C and C only, which BeatBau doesn't have), both project-wide in Debug and Release. No change in behaviour; the app builds for the simulator. When the local Xcode changes again, accept its recommended settings the same way |
 
 ## 4. MVP (done)
 
