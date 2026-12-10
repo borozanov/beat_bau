@@ -10,19 +10,17 @@ public enum DragOrigin: Equatable, Sendable {
 }
 
 /// The single source of truth for the studio: the routine being built and the playback state.
+/// Playback runs through a `PerformancePlayer` (shared code with the battle, F18).
 /// All collaborators are injected so the store can be tested without audio, disk or a display.
 @MainActor
 @Observable
 public final class StudioStore {
-    public static let tempoBPM = 90.0
-    public static let beatDuration = Duration.seconds(60 / tempoBPM)
+    public static let tempoBPM = PerformancePlayer.tempoBPM
+    public static let beatDuration = PerformancePlayer.beatDuration
     /// Every performance starts with the 5-6-7-8 count-in, so the child can get ready.
-    public static let countsIn = true
+    public static let countsIn = PerformancePlayer.countsIn
 
     public private(set) var routine: Routine
-    /// The musical position that is audible right now; `nil` while stopped.
-    public private(set) var playhead: PlayheadPosition?
-    public private(set) var isPlaying = false
     /// How many tray taps found every count taken. The view shakes the train when it changes.
     public private(set) var fullTrainTaps = 0
     /// Whether a TV shows the app's own picture now (F9): Screen Mirroring is on, on iOS 27 and
@@ -32,11 +30,9 @@ public final class StudioStore {
     /// Kept until the routine changes again, and only in memory: a relaunch forgets it.
     private var routineBeforeClear: Routine?
 
-    @ObservationIgnored private let transport: any Transport
+    @ObservationIgnored private let player: PerformancePlayer
     @ObservationIgnored private let repository: any RoutineRepository
-    @ObservationIgnored private let ticker: any FrameTicker
     @ObservationIgnored private let catalog: MoveCatalog
-    @ObservationIgnored private var activeClock: BeatClock?
     @ObservationIgnored private let logger = Logger(subsystem: "BeatBau", category: "StudioStore")
 
     /// Every launch starts with an empty train (F11): the routine saved last time is not read
@@ -49,9 +45,8 @@ public final class StudioStore {
         catalog: MoveCatalog = .standard,
         routine: Routine = Routine()
     ) {
-        self.transport = transport
+        self.player = PerformancePlayer(transport: transport, ticker: ticker)
         self.repository = repository
-        self.ticker = ticker
         self.catalog = catalog
         self.routine = routine
     }
@@ -68,6 +63,15 @@ public final class StudioStore {
         catalog.card(for: move)
     }
 
+    /// The musical position that is audible right now; `nil` while stopped.
+    public var playhead: PlayheadPosition? {
+        player.playhead
+    }
+
+    public var isPlaying: Bool {
+        player.isPlaying
+    }
+
     /// What the dancer should be doing right now.
     public var stageCue: StageCue {
         routine.cue(at: playhead, beatDuration: Self.beatDuration)
@@ -75,8 +79,7 @@ public final class StudioStore {
 
     /// The position one beat after the playhead, or `nil` when stopped or on the last beat.
     public var upcomingPosition: PlayheadPosition? {
-        guard let playhead, let activeClock else { return nil }
-        return activeClock.position(atBeat: playhead.absoluteBeat + 1)
+        player.upcomingPosition
     }
 
     // MARK: - Building the routine
@@ -144,7 +147,7 @@ public final class StudioStore {
     // MARK: - Playback
 
     public func prepareAudio() async {
-        await transport.prepare()
+        await player.prepare()
     }
 
     public func togglePlayback() {
@@ -156,55 +159,22 @@ public final class StudioStore {
     }
 
     /// Starts the routine from the top, with the count-in and the repeat setting as it is now.
+    /// The studio follows `isPlaying` and doesn't need to hear how a performance ended.
     public func play() {
-        stop()
-        let clock = BeatClock(
-            sampleRate: transport.sampleRate,
-            tempoBPM: Self.tempoBPM,
-            hasCountIn: Self.countsIn,
-            repeats: routine.repeatCount.rawValue
-        )
         do {
-            try transport.start(clock: clock)
+            try player.play(repeats: routine.repeatCount.rawValue)
         } catch {
             logger.error("Could not start playback: \(error)")
-            return
-        }
-        activeClock = clock
-        isPlaying = true
-        ticker.start { [weak self] in
-            self?.tick()
         }
     }
 
     public func stop() {
-        guard isPlaying else { return }
-        ticker.stop()
-        transport.stop()
-        activeClock = nil
-        isPlaying = false
-        playhead = nil
+        player.stop()
     }
 
     /// Reads the audio clock and moves the playhead to match what is being heard.
     public func tick() {
-        guard let activeClock else { return }
-        guard transport.isPlaying else {
-            logger.notice("Audio stopped underneath us (interruption or route change); stopping playback.")
-            stop()
-            return
-        }
-        guard let frame = transport.currentFrame else { return }
-        switch activeClock.playhead(atFrame: frame) {
-        case .waiting:
-            break
-        case let .active(position):
-            if playhead != position {
-                playhead = position
-            }
-        case .finished:
-            stop()
-        }
+        player.tick()
     }
 
     // MARK: - The TV

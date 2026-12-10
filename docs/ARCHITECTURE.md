@@ -74,8 +74,8 @@ or taste. The first slice is F18 (`docs/quest_plan.md` §3); this document chang
 │              now), DancerStore, SplashStore  │   │  Vocabulary: MoveID,             │
 │  Models/     Routine, DancerSelection,       │   │   MoveCatalog, StageCue          │
 │              Choreography (playhead → cue)   │   │  Rig, Motion, Performer          │
-│  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins, figures      │
-│              FrameTicker ◇                   │   │  Avatars: Bau, boy, girl, dog,   │
+│  Timing/     BeatClock, PerformancePlayer,   │   │  Appearance: skins, figures      │
+│              Transport ◇, FrameTicker ◇      │   │  Avatars: Bau, boy, girl, dog,   │
 │                                              │   │   cat, robot, dino,              │
 │  Audio/      SoundSynth, AudioSessionEvent   │   │   AvatarCatalog                  │
 │              (+ response rules)              │   │  Rendering: AvatarView,          │
@@ -479,9 +479,15 @@ Designed now only so that Phase 1 formats don't block it.
 
 - `SoundSynth` (pure) renders one 8-count bar and a 4-beat count-in as sample arrays.
 - `AudioTransport` queues them back to back on an `AVAudioPlayerNode`, sample-exact.
-- `DisplayLinkTicker` calls `StudioStore.tick()` every display frame. The store reads
+- `DisplayLinkTicker` calls `PerformancePlayer.tick()` every display frame. The player reads
   `Transport.currentFrame` (player sample time, advanced by host time since the last render,
   minus output latency), and `BeatClock` turns that into a `PlayheadPosition`.
+- **`PerformancePlayer`** plays one performance: the count-in, then the bar as often as asked. It
+  tells whoever started it when the performance ends by itself (`finished` or `interrupted`); a
+  stop isn't an end. `StudioStore` plays the child's routine through one, so its `playhead` and
+  `isPlaying` are the player's. The battle (F18) gets a player of its own on the same transport:
+  one audio engine, one performance at a time. A Groove tap is judged by the frame the player
+  hears when it arrives (`heardBeatFrame()`), on the same clock.
 - Lit slot, avatar cue and the Jetzt du! card are all derived from that one position. The store
   says what is danced now (`litCount`, `currentCard`, `upcomingCard`, `isOnLastBeat`, `isOnBeat`,
   in `StudioStore+NowDancing`), so every view that follows the music reads the same values.
@@ -665,7 +671,7 @@ is ignored, so it can't point outside `Application Support/`.
 | AvatarKit | SwiftUI, Foundation | anything else in the project |
 | BeatBauCore (package) | AvatarKit, Foundation, Observation, CoreGraphics, os | the app target, SwiftUI views, AVFoundation, iOS-only APIs (it must build on macOS) |
 | … Models (Routine, DancerSelection) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups | Store |
-| … Timing | Foundation | everything else |
+| … Timing | Foundation; `PerformancePlayer` also Observation and os | everything else |
 | … Persistence | Models, AvatarKit IDs | Store |
 | … Stores (`StudioStore`, `DancerStore`, `SplashStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol 🟡 | concrete audio/persistence types, each other |
 | Ownership 🟡 | AvatarKit IDs, StoreKit (purchase source only), Persistence | Store, Views |
@@ -677,7 +683,7 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now), SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder |
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down, falling back to stomp), legs that keep their depth, the dino's leg width as it turns, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's and the dino's motion sets), full-body and portrait framing (the dino's fins and bumps), labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |

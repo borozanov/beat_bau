@@ -125,7 +125,7 @@ Packages/
   AvatarKit/     the dancer: moves, rig, motion, skins, figures, AvatarView (Swift package)
   BeatBauCore/   platform-neutral app logic, builds and tests on macOS    (Swift package)
     Models/        Routine, DancerSelection, Choreography (playhead → StageCue)
-    Timing/        BeatClock, PlayheadPosition, Transport + FrameTicker protocols
+    Timing/        BeatClock, PlayheadPosition, PerformancePlayer, Transport + FrameTicker protocols
     Audio/         SoundSynth, AudioSessionEvent + response rules
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
     Store/         StudioStore, DancerStore, SplashStore (@Observable, all collaborators injected)
