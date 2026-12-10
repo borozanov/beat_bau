@@ -70,18 +70,19 @@ or taste. The first slice is F18 (`docs/quest_plan.md` §3); this document chang
                 │ import                                      │ import
 ┌───────────────▼──────────────────────────────┐   ┌─────────▼────────────────────────┐
 │ BeatBauCore (local Swift package, iOS+macOS) │──►│ AvatarKit (local Swift package)  │
-│  Store/      StudioStore (+ what is danced   │
-│              now), DancerStore, SplashStore  │   │  Vocabulary: MoveID,             │
-│  Models/     Routine, DancerSelection,       │   │   MoveCatalog, StageCue          │
-│              Choreography (playhead → cue)   │   │  Rig, Motion, Performer          │
-│              QuestProgress                   │   │                                  │
-│  Timing/     BeatClock, PerformancePlayer,   │   │  Appearance: skins, figures      │
-│              Transport ◇, FrameTicker ◇      │   │  Avatars: Bau, boy, girl, dog,   │
-│                                              │   │   cat, robot, dino,              │
-│  Audio/      SoundSynth, AudioSessionEvent   │   │   AvatarCatalog                  │
-│              (+ response rules)              │   │  Rendering: AvatarView,          │
-│                                              │   │   AvatarPortrait                 │
+│  Store/      StudioStore (+ what is danced   │   │  Vocabulary: MoveID,             │
+│              now), DancerStore, SplashStore, │   │   MoveCatalog, StageCue          │
+│              BattleStore (+ what is danced   │   │  Rig, Motion, Performer          │
+│              now in a battle)                │   │  Appearance: skins, figures      │
+│  Models/     Routine, DancerSelection,       │   │  Avatars: Bau, boy, girl, dog,   │
+│              Choreography (playhead → cue)   │   │   cat, robot, dino,              │
+│              QuestProgress                   │   │   AvatarCatalog                  │
+│  Timing/     BeatClock, PerformancePlayer,   │   │  Rendering: AvatarView,          │
+│              Transport ◇, FrameTicker ◇      │   │   AvatarPortrait                 │
 │                                              │   └──────────────────────────────────┘
+│  Audio/      SoundSynth, AudioSessionEvent   │
+│              (+ response rules)              │
+│                                              │
 │  Persistence/ codecs, repositories ◇,        │
 │              StorageBootstrap                │
 │  Studio/     CardDragState, TrayLayout       │
@@ -582,6 +583,12 @@ Launch: SplashStore.run ─► waits 3 s on the injected clock ─► isShowing 
 
 Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
                colour tap ─► DancerStore.setSkin   ─┴► autosave via DancerRepository ─► stage re-renders
+
+Battle (F18): BattleStore.start ─► PerformancePlayer: the rival's show-off, then its phrase ─► onEnd ─► Battle.handle
+              tray tap ─► Battle.addToAnswer ─► ▶ playAnswer ─► the child's dancer performs ─► onEnd ─► Battle.handle
+              drum tap ─► PerformancePlayer.heardBeatFrame ─► GrooveJudge ─► sparkle (each beat counted once)
+              reaction ─► BattleStore.playReaction waits on the injected Clock ─► Battle.handle ─► the next phrase
+              last round passed ─► QuestBook.recordWin ─► quest.json (once) ─► OwnedAvatars ─► the dino unlocks
 ```
 
 - `Routine` is a value type that validates its own changes (`RoutineError`).
@@ -607,6 +614,19 @@ Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
   it back (`undoClearAll`). Any other change to the routine ends the undo, adding a card with a
   tap included. The undo lives in memory only, so a relaunch forgets it. Undo rather than a
   confirmation question, because the children can't read one.
+- **The battle (F18, `BattleStore`).** It drives the pure `Battle` (§3, `Quest/`) with a
+  `PerformancePlayer` of its own: every performance is an ordinary count-in and bar on the one
+  clock, and the cues for the rival and the child's dancer (`BattleStore+NowDancing`) come from
+  its playhead, so the phone and the TV agree. The rounds flow by themselves: the show-off runs
+  into the first phrase, and after the rival's reaction the next phrase starts. Nothing else
+  starts by itself: ▶ plays the child's answer (it shows only with a card on every answer count),
+  and after an interruption ▶ shows the rival again; a stopped child's turn goes back to building
+  the answer, with no miss. A drum tap is judged on the frame heard as it arrives. A reaction
+  shows for `BattleStore.reactionDuration`, waited on the injected `Clock` by
+  `playReaction()`, which the view runs while it shows (the splash's pattern): no timer, and no
+  animation completion moves the battle on. A cancelled wait leaves the reaction to play again.
+  The win is recorded in the `QuestBook` the moment the last round is passed (during the rival's
+  last amazement, `Battle.earnedStars`), once per battle; a rematch can only raise the stars.
 - **Every launch starts with an empty train (F11).** `StudioStore` doesn't read the saved
   routine back (repeat ×1 too); the first edit autosaves over it. The dancer and its colour are
   still restored. Coming back from the background keeps the train as it was. Keeping dances
@@ -691,7 +711,7 @@ is ignored, so it can't point outside `Application Support/`.
 | … Timing | Foundation; `PerformancePlayer` also Observation and os | everything else |
 | … Quest (`Battle`, `RivalScript`, `AnswerTrain`, `CopyCheck`, `GrooveJudge`, `Stars`; F18) | Models (`Routine`), `BeatClock`, AvatarKit vocabulary (`MoveID`, `AvatarID`) and read-only `MoveCatalog` lookups | Store, Persistence, `PerformancePlayer`: the rules stay pure values; the battle's store plays them and reports what happened |
 | … Persistence | Models, AvatarKit IDs | Store |
-| … Stores (`StudioStore`, `DancerStore`, `SplashStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol | concrete audio/persistence types, each other |
+| … Stores (`StudioStore`, `DancerStore`, `SplashStore`, `BattleStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol; `BattleStore` also the Quest rules, `PerformancePlayer` and `QuestBook` | concrete audio/persistence types, each other |
 | … Ownership (`QuestBook`, `AvatarOwnership`, `OwnedAvatars`; F18) | AvatarKit IDs, Models (`QuestProgress`), the `QuestProgressRepository` protocol, Quest's `RivalScript` (which rival gives which avatar), Observation, os; later StoreKit (purchase source only) | Store, Views, concrete persistence |
 | App: Audio | BeatBauCore protocols and rules, AVFoundation, QuartzCore | Store internals, Views |
 | App: Views | BeatBauCore public API, AvatarKit public API | concrete I/O types |
@@ -701,7 +721,7 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now), SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder, Quest progress and ownership (F18: the best stars never go down, `quest.json` v1 with unknown rivals kept and newer or invalid versions refused, `quest.json` at launch, a win saved once and still counted when saving fails, the starters and the dino after a win, every avatar within reach, `DancerStore` refusing a locked dancer and falling back to the starter at launch), the Quest rules (F18: the answer train, the Copy check, judging drum taps inside and outside the window, twice on a beat, in the count-in and with the touch's own delay, every battle transition with hints, the phrase two counts shorter after two misses and never under two, Groove retries, interruptions and the victory, the stars, the rival scripts and their checks) |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now), SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder, the battle's store (F18: the show-off running into the phrase, the cues for the rival and the child's dancer, the answer and ▶, a wrong answer's hint, the shorter phrase shown at once, the drum on and off the beat and a beat counted once, a reaction waited on the test clock and a cancelled wait, a full win, the win saved once the moment the last round is passed and a failed save, a rematch, interruptions during the rival's and the child's turns, a transport that won't start), Quest progress and ownership (F18: the best stars never go down, `quest.json` v1 with unknown rivals kept and newer or invalid versions refused, `quest.json` at launch, a win saved once and still counted when saving fails, the starters and the dino after a win, every avatar within reach, `DancerStore` refusing a locked dancer and falling back to the starter at launch), the Quest rules (F18: the answer train, the Copy check, judging drum taps inside and outside the window, twice on a beat, in the count-in and with the touch's own delay, every battle transition with hints, the phrase two counts shorter after two misses and never under two, Groove retries, interruptions and the victory, the stars, the rival scripts and their checks) |
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down, falling back to stomp), legs that keep their depth, the dino's leg width as it turns, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's and the dino's motion sets), full-body and portrait framing (the dino's fins and bumps), labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system, `quest.json` included (F18) |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
@@ -776,3 +796,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-10 | The dino (F14), the seventh avatar and the first Quest rival: a cute baby dino on the shared skeleton, its scales and fins in the chosen colours. Its big, chubby body covers the tops of its legs, so they look short without per-avatar skeleton proportions. Its legs and feet are drawn without the turn's squash, wider side on; its arms and tail have a thin darker edge so they show against the same-coloured body; its hands have little claws | 🟢 Built (F14) |
 | 2026-12-10 | The second special move (F14): the roar, falling back to stomp. Turned 60° like the robot dance, T-rex arms forward, a stomping stride with the legs swung forward; no lean, because a mirrored lean would tip it backwards every other count. A leg swung forward now keeps its depth under the hip (I-025) | 🟢 Built (F14) |
 | 2026-12-10 | Ownership built for its earned source (F18, step 3): `OwnedAvatars` is the six starters plus each rival's reward once beaten, read from one shared `QuestBook`; the dino is locked until Rex is beaten, a saved dancer the child doesn't own falls back to the starter at launch, and `AvatarOwnership` has only `owns(avatar)` until a skin is earned or bought. Progress is `quest.json` v1, in the launch bootstrap like `dancer.json`. Built before Gate A at the owner's request | 🟢 Built |
+| 2026-12-10 | The battle's store (F18, step 4): `BattleStore` drives `Battle` with its own `PerformancePlayer` on the shared transport; the rounds flow by themselves, but nothing else starts by itself (▶ for the answer, and to see the rival again after an interruption); reactions wait on an injected `Clock` run by the view; the win is saved the moment the last round is passed, once per battle. Built before Gate A at the owner's request | 🟢 Built |

@@ -131,7 +131,7 @@ Packages/
     Audio/         SoundSynth, AudioSessionEvent + response rules
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
     Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18)
-    Store/         StudioStore, DancerStore, SplashStore (@Observable, all collaborators injected)
+    Store/         StudioStore, DancerStore, SplashStore, BattleStore (@Observable, all collaborators injected)
     Studio/        CardDragState
     Quest/         Battle, RivalScript, AnswerTrain, CopyCheck, GrooveJudge, Stars (the battle's pure rules, F18)
     Tests/Unit/    all unit tests (swift test, no simulator)

@@ -118,6 +118,19 @@ public struct Battle: Equatable, Sendable {
         phase == .intro ? showOffRoutine : phraseRoutine
     }
 
+    /// The stars won, as soon as the last round is passed: already during the rival's last
+    /// amazement, so the win can be saved the moment it happens, and at the victory. `nil` before.
+    public var earnedStars: Int? {
+        switch phase {
+        case let .victory(stars):
+            stars
+        case .reaction(.amazed) where roundIndex == script.rounds.count - 1:
+            Stars.earned(hints: hints, retries: retries)
+        default:
+            nil
+        }
+    }
+
     /// What the child's dancer dances on the child's turn: the answer (Copy) or the rival's
     /// phrase (Groove).
     public var childRoutine: Routine {

@@ -608,6 +608,57 @@ struct BattleTests {
             try battle.handle(.reactionEnded)
         }
     }
+
+    // MARK: - The win
+
+    @Test func test_earnedStars_whenAnEarlierRoundIsPassed_isNil() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        try battle.submit(Self.copyFour)
+
+        // Act
+        try battle.handle(.performanceEnded)
+
+        // Assert
+        #expect(battle.phase == .reaction(.amazed) && battle.earnedStars == nil)
+    }
+
+    @Test func test_earnedStars_whenLastRoundIsPassed_isKnownBeforeTheReactionEnds() throws {
+        // Arrange: the win can be saved the moment it happens.
+        var battle = try battleAtFirstTurn()
+        try battle.winCopyRound(Self.copyFour)
+        try battle.handle(.demoEnded)
+        try battle.winGrooveRound()
+        try battle.handle(.demoEnded)
+        try battle.submit(Self.copySix)
+
+        // Act
+        try battle.handle(.performanceEnded)
+
+        // Assert
+        #expect(battle.earnedStars == 3)
+    }
+
+    @Test func test_earnedStars_atVictory_isTheVictorysStars() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        try battle.miss([.clap, .clap, .stomp, .clap])
+        try battle.handle(.reactionEnded)
+        try battle.clearAnswer(at: 0)
+        try battle.addToAnswer(.stomp)
+        try battle.handle(.answerSubmitted)
+        try battle.handle(.performanceEnded)
+        try battle.handle(.reactionEnded)
+        try battle.handle(.demoEnded)
+        try battle.winGrooveRound()
+        try battle.handle(.demoEnded)
+
+        // Act
+        try battle.winCopyRound(Self.copySix)
+
+        // Assert
+        #expect(battle.phase == .victory(stars: 2) && battle.earnedStars == 2)
+    }
 }
 
 // MARK: - Driving a battle in tests

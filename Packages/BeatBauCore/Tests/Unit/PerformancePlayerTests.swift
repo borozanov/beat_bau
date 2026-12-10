@@ -398,6 +398,42 @@ struct PerformancePlayerTests {
         // Assert
         #expect(frame == nil)
     }
+
+    // MARK: - The performance's clock (Groove)
+
+    @Test func test_clock_whenPlaying_isThePerformancesClock() throws {
+        // Arrange
+        let player = makePlayer()
+
+        // Act
+        try player.play(repeats: 2)
+
+        // Assert
+        #expect(player.clock == transport.startedClocks.last)
+    }
+
+    @Test func test_clock_whenStopped_isNil() throws {
+        // Arrange
+        let player = makePlayer()
+        try player.play(repeats: 1)
+
+        // Act
+        player.stop()
+
+        // Assert
+        #expect(player.clock == nil)
+    }
+
+    @Test func test_sampleRate_whenAsked_isTheTransports() {
+        // Arrange
+        let player = makePlayer()
+
+        // Act
+        let sampleRate = player.sampleRate
+
+        // Assert
+        #expect(sampleRate == transport.sampleRate)
+    }
 }
 
 /// Records how performances ended, in order.

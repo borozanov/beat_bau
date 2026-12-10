@@ -41,6 +41,17 @@ public final class PerformancePlayer {
         self.ticker = ticker
     }
 
+    /// The clock of the performance that is playing, so taps can be judged against its beats
+    /// (Groove, F18); `nil` while stopped.
+    public var clock: BeatClock? {
+        activeClock
+    }
+
+    /// The sample rate the frames are measured on.
+    public var sampleRate: Double {
+        transport.sampleRate
+    }
+
     /// The position one beat after the playhead, or `nil` when stopped or on the last beat.
     public var upcomingPosition: PlayheadPosition? {
         guard let playhead, let activeClock else { return nil }
