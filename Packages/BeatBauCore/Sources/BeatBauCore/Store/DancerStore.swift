@@ -5,29 +5,47 @@ import os
 
 /// The single source of truth for the child's dancer, shared by every screen.
 /// Separate from `StudioStore` so the dancer (later: wardrobe, unlocks) and the routine
-/// editor can grow independently. Every shipped avatar is a starter avatar for now, so the
-/// child can pick any of them; an ownership check arrives with the first avatar to earn or buy.
+/// editor can grow independently. The child can dance as the avatars they own
+/// (`AvatarOwnership`): the starters, and since F18 the dino once Rex is beaten.
 @MainActor
 @Observable
 public final class DancerStore {
     public private(set) var dancer: DancerSelection
 
     @ObservationIgnored private let repository: any DancerRepository
+    @ObservationIgnored private let ownership: any AvatarOwnership
     @ObservationIgnored private let logger = Logger(subsystem: "BeatBau", category: "DancerStore")
 
-    public init(repository: any DancerRepository) {
+    /// A saved dancer the child doesn't own (picked before it was locked, or a win that was lost)
+    /// becomes the starter dancer; the file changes with the next pick.
+    public init(repository: any DancerRepository, ownership: any AvatarOwnership) {
         self.repository = repository
+        self.ownership = ownership
+        let saved: DancerSelection
         do {
-            self.dancer = (try repository.load() ?? .starter).resolved()
+            saved = (try repository.load() ?? .starter).resolved()
         } catch {
             logger.error("Could not restore the dancer, using the starter dancer: \(error)")
+            saved = .starter
+        }
+        if ownership.owns(saved.avatar) {
+            self.dancer = saved
+        } else {
+            logger.notice("The saved dancer \(saved.avatar.rawValue) isn't owned; using the starter dancer.")
             self.dancer = .starter
         }
     }
 
-    /// Every avatar the child can dance as, in picker order (the starter avatar first).
+    /// Every avatar in picker order (the starter avatar first), locked ones included: the
+    /// picker shows those calmly (`isOwned`).
     public var avatars: [AvatarInfo] {
         AvatarCatalog.all
+    }
+
+    /// Whether the child can dance as an avatar now. Follows the quest progress, so an avatar
+    /// won in a battle unlocks at once.
+    public func isOwned(_ avatar: AvatarID) -> Bool {
+        ownership.owns(avatar)
     }
 
     /// The skins the dancer can wear, in picker order.
@@ -42,10 +60,15 @@ public final class DancerStore {
     }
 
     /// Switches the dancer to another avatar and saves it, keeping the colour where it can
-    /// (see `selection(as:)`). An avatar this app version doesn't know is ignored.
+    /// (see `selection(as:)`). An avatar this app version doesn't know, or one the child doesn't
+    /// own yet, is ignored.
     public func setAvatar(_ avatar: AvatarID) {
         guard AvatarCatalog.info(for: avatar) != nil else {
             logger.error("Ignoring avatar \(avatar.rawValue), which this version doesn't know")
+            return
+        }
+        guard ownership.owns(avatar) else {
+            logger.notice("Ignoring avatar \(avatar.rawValue), which the child hasn't won yet")
             return
         }
         guard avatar != dancer.avatar else { return }

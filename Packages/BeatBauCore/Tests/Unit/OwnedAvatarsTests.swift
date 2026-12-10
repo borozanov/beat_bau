@@ -1,0 +1,92 @@
+import AvatarKit
+import Testing
+@testable import BeatBauCore
+
+@MainActor
+struct OwnedAvatarsTests {
+    private let repository = QuestProgressRepositoryDouble()
+
+    private func makeOwnership() -> (OwnedAvatars, QuestBook) {
+        let book = QuestBook(repository: repository)
+        return (OwnedAvatars(book: book), book)
+    }
+
+    @Test(arguments: [AvatarID.bau, .boy, .girl, .dog, .cat, .robot])
+    func test_owns_whenStarter_isTrue(avatar: AvatarID) {
+        // Arrange
+        let (ownership, _) = makeOwnership()
+
+        // Act
+        let owns = ownership.owns(avatar)
+
+        // Assert
+        #expect(owns)
+    }
+
+    @Test func test_owns_whenDinoIsNotBeaten_isFalse() {
+        // Arrange
+        let (ownership, _) = makeOwnership()
+
+        // Act
+        let owns = ownership.owns(.dino)
+
+        // Assert
+        #expect(!owns)
+    }
+
+    @Test func test_owns_whenDinoWasBeatenBefore_isTrue() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 1])
+        let (ownership, _) = makeOwnership()
+
+        // Act
+        let owns = ownership.owns(.dino)
+
+        // Assert
+        #expect(owns)
+    }
+
+    @Test func test_owns_whenDinoIsBeatenNow_isTrue() {
+        // Arrange
+        let (ownership, book) = makeOwnership()
+
+        // Act
+        book.recordWin(.dino, stars: 3)
+
+        // Assert
+        #expect(ownership.owns(.dino))
+    }
+
+    @Test func test_owns_whenAvatarIsUnknown_isFalse() {
+        // Arrange
+        let (ownership, _) = makeOwnership()
+
+        // Act
+        let owns = ownership.owns(AvatarID(rawValue: "penguin"))
+
+        // Assert
+        #expect(!owns)
+    }
+
+    @Test func test_starters_withRivalRewards_coverEveryAvatar() {
+        // Arrange: every avatar is either everyone's or won from a rival, never out of reach.
+        let rewards = Set(OwnedAvatars.rivals.map(\.reward))
+
+        // Act
+        let reachable = OwnedAvatars.starters.union(rewards)
+
+        // Assert
+        #expect(reachable == Set(AvatarCatalog.all.map(\.id)))
+    }
+
+    @Test func test_starters_whenListed_includeNoRivalReward() {
+        // Arrange
+        let rewards = Set(OwnedAvatars.rivals.map(\.reward))
+
+        // Act
+        let overlap = OwnedAvatars.starters.intersection(rewards)
+
+        // Assert
+        #expect(overlap.isEmpty)
+    }
+}

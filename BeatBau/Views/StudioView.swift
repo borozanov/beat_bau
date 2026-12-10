@@ -163,6 +163,11 @@ private struct FlyingCard: View {
             repository: JSONRoutineRepository(fileURL: JSONRoutineRepository.defaultFileURL),
             ticker: DisplayLinkTicker()
         ),
-        dancerStore: DancerStore(repository: JSONDancerRepository(fileURL: JSONDancerRepository.defaultFileURL))
+        dancerStore: DancerStore(
+            repository: JSONDancerRepository(fileURL: JSONDancerRepository.defaultFileURL),
+            ownership: OwnedAvatars(book: QuestBook(
+                repository: JSONQuestProgressRepository(fileURL: JSONQuestProgressRepository.defaultFileURL)
+            ))
+        )
     )
 }

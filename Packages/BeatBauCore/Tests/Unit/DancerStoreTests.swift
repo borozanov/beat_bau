@@ -6,8 +6,10 @@ import Testing
 struct DancerStoreTests {
     private let repository = DancerRepositoryDouble()
 
+    /// Every avatar owned, so these tests see the store as it was before locking (F18); locking
+    /// is tested in `DancerStoreOwnershipTests`.
     private func makeStore() -> DancerStore {
-        DancerStore(repository: repository)
+        DancerStore(repository: repository, ownership: OwnershipDouble())
     }
 
     @Test func test_init_whenDancerWasSaved_restoresIt() {

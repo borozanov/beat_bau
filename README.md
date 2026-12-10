@@ -104,7 +104,9 @@ so a burst of merges is tested at most twice and the last merge is always tested
 - **Dancer:** the round face at the top left of the stage opens the dancer picker: choose Bau,
   the boy, the girl, the dog, the cat, the robot or the dino, and yellow, pink, blue, green, purple or grey. Both rows
   scroll sideways. A picked dancer hops and a picked colour pops (not with Reduce Motion). The
-  colour stays when you switch dancer.
+  colour stays when you switch dancer. The dino has to be won: it is locked until the child beats
+  Rex, the dino, in a Dance-Off battle (F18). The battle screen is still being built, so for now a
+  tap on the dino does nothing.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
 - **On the TV (F9, iOS 27 and later):** a parent turns on Screen Mirroring: swipe down from the
   top-right corner to open Control Center, tap Screen Mirroring (two overlapping rectangles) and
@@ -124,10 +126,11 @@ The full, maintained description is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 Packages/
   AvatarKit/     the dancer: moves, rig, motion, skins, figures, AvatarView (Swift package)
   BeatBauCore/   platform-neutral app logic, builds and tests on macOS    (Swift package)
-    Models/        Routine, DancerSelection, Choreography (playhead → StageCue)
+    Models/        Routine, DancerSelection, Choreography (playhead → StageCue), QuestProgress
     Timing/        BeatClock, PlayheadPosition, PerformancePlayer, Transport + FrameTicker protocols
     Audio/         SoundSynth, AudioSessionEvent + response rules
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
+    Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18)
     Store/         StudioStore, DancerStore, SplashStore (@Observable, all collaborators injected)
     Studio/        CardDragState
     Quest/         Battle, RivalScript, AnswerTrain, CopyCheck, GrooveJudge, Stars (the battle's pure rules, F18)
@@ -168,7 +171,8 @@ off-beat pose. The pose is the view's animatable data, so one SwiftUI spring per
 interpolates every joint. The lower foot is always placed on the ground, which makes
 crouches, stomps and jumps look right without extra data.
 
-There are seven dancers: Bau (the starter), a boy, a girl, a dog, a cat, a robot and a dino. They share one
+There are seven dancers: Bau (the starter), a boy, a girl, a dog, a cat, a robot and a dino; the first six are
+everyone's, the dino is won in a battle (F18). They share one
 skeleton and one set of moves; each has its own figure (Bau's round body; the children's hair and
 clothes; the dog and the cat, standing up to dance, with ears, muzzle and tail; the robot's metal head
 with a screen face and an antenna; the dino's snout, fins, chubby body and long tail), and the skin's
