@@ -40,4 +40,6 @@ extension MoveID {
 extension MoveID {
     /// The robot's own move: stiff arms at right angles, in sharp steps.
     public static let robotDance = MoveID(rawValue: "robotDance")
+    /// The dino's own move: paws up beside its head, then a little stamp with the paws pushed out.
+    public static let roar = MoveID(rawValue: "roar")
 }

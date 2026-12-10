@@ -158,8 +158,12 @@ struct HumanoidSkeleton: Equatable {
 }
 
 private extension HumanoidSkeleton.LimbPoints {
+    /// The same limb moved on the screen; how far it reaches in front of the body stays.
     func offset(by delta: CGPoint) -> HumanoidSkeleton.LimbPoints {
-        HumanoidSkeleton.LimbPoints(root: root.offset(by: delta), joint: joint.offset(by: delta), tip: tip.offset(by: delta))
+        HumanoidSkeleton.LimbPoints(
+            root: root.offset(by: delta), joint: joint.offset(by: delta), tip: tip.offset(by: delta),
+            jointDepth: jointDepth, tipDepth: tipDepth
+        )
     }
 }
 

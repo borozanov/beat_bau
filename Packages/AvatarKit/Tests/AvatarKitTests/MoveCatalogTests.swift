@@ -70,6 +70,40 @@ struct MoveCatalogTests {
         #expect(tray.map(\.id) == coreMoves + [.robotDance])
     }
 
+    // MARK: - The roar, the dino's own move (F14)
+
+    @Test func test_info_whenRoar_belongsToDinoWithStompAsFallback() throws {
+        // Arrange / Act
+        let info = try #require(MoveCatalog.standard.info(.roar))
+
+        // Assert
+        #expect(info.owner == AvatarID.dino && info.fallback == MoveID.stomp)
+    }
+
+    @Test func test_trayMoves_whenDinoDances_addsRoarAfterCoreMoves() {
+        // Arrange
+        let coreMoves = MoveCatalog.standard.moves.filter(\.isCore).map(\.id)
+
+        // Act
+        let tray = MoveCatalog.standard.trayMoves(for: .dino)
+
+        // Assert
+        #expect(tray.map(\.id) == coreMoves + [.roar])
+    }
+
+    @Test(arguments: [("de", "Brüllen"), ("en", "Roar")])
+    func test_label_whenRoar_resolvesFromPackageCatalog(language: String, expected: String) throws {
+        // Arrange
+        var label = try #require(MoveCatalog.standard.info(.roar)).label
+        label.locale = Locale(identifier: language)
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text == expected)
+    }
+
     @Test func test_trayMoves_whenOtherAvatarDances_leavesRobotDanceOut() {
         // Arrange / Act
         let tray = MoveCatalog.standard.trayMoves(for: .cat)

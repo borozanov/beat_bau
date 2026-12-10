@@ -47,6 +47,7 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 27 | TV: lock and app switch: clean stop; TV back to the system's picture, and BeatBau's again on return |  |  |  |       |
 | 28 | TV: readable from 2–3 m; dancer and colour switched on the phone change on the TV at once |  |  |  |       |
 | 29 | TV button: white without a TV, its three pictures light up in turn and lead to the TV; yellow once the TV shows BeatBau, last picture then shows how to stop; white again after; still with Reduce Motion |  |  |  |       |
+| 30 | The dino in every colour: cute, not scary; stage, picker, round face (fins and bumps inside); snout and fins turn in a spin, legs stay thick, outlined tail from behind; the roar turns to the side, stamps forward with the other foot each count, claws out; dino face on the train card clear with another dancer, who stomps (F14) |  |  |  |       |
 
 ## Offsets measured (step 4)
 

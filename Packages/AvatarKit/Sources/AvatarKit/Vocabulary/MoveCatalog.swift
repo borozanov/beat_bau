@@ -104,6 +104,10 @@ extension MoveCatalog {
             .robotDance, "🤖", localized("move.robotDance"), Color(red: 0.74, green: 0.82, blue: 0.92),
             owner: .robot, fallback: .shake
         ),
+        special(
+            .roar, "🦖", localized("move.roar"), Color(red: 0.55, green: 0.83, blue: 0.58),
+            owner: .dino, fallback: .stomp
+        ),
     ])
 
     private static func core(_ id: MoveID, _ emoji: String, _ label: LocalizedStringResource, _ tint: Color) -> MoveInfo {

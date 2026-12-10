@@ -6,7 +6,10 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-10 (F9: the TV over AirPlay, built: its own stage on a mirrored TV through iOS
+> Last updated: 2026-12-10 (F14: the dino, a seventh dancer, and its roar, the second special move,
+> seen from the side with a stomping stride; legs drawn without the turn's squash; a leg swung
+> forward keeps its depth (I-025): §3.1, §4.2, §4.3, §4.4, §4.5, §4.7, §4.8, §5, §9, §11, §12.
+> Before that, the same day, F9: the TV over AirPlay, built: its own stage on a mirrored TV through iOS
 > 27's scene accessory; what is danced now moved into the store: §3.1, §7, §8, §11, §12. Before that,
 > the same day, D14).
 > Before that, 2026-12-09 (I-023: UI smoke tests wait until the splash is gone and check that playback
@@ -73,7 +76,7 @@ or taste. The first slice is F18 (`docs/quest_plan.md` §3); this document chang
 │              Choreography (playhead → cue)   │   │  Rig, Motion, Performer          │
 │  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins, figures      │
 │              FrameTicker ◇                   │   │  Avatars: Bau, boy, girl, dog,   │
-│                                              │   │   cat, robot,                    │
+│                                              │   │   cat, robot, dino,              │
 │  Audio/      SoundSynth, AudioSessionEvent   │   │   AvatarCatalog                  │
 │              (+ response rules)              │   │  Rendering: AvatarView,          │
 │                                              │   │   AvatarPortrait                 │
@@ -173,7 +176,7 @@ public enum AvatarCatalog {
     static var all: [AvatarInfo]                       // picker order, the starter first
     static func info(for: AvatarID) -> AvatarInfo?     // nil = unknown avatar
 }
-// AvatarID.bau (the starter avatar), .boy, .girl, .dog, .cat, .robot
+// AvatarID.bau (the starter avatar), .boy, .girl, .dog, .cat, .robot, .dino
 // SkinID.sunny / .berry / .ocean / .leaf / .grape / .pebble: yellow, pink, blue, green, purple,
 // grey; every avatar offers all six, in that order
 
@@ -198,19 +201,20 @@ Packages/AvatarKit/
                   the head stays round and the face slides across it; a limb can
                   swing forward, `Limb.forward`, which a turn shows across the screen)
     Motion/       MoveAnimation (2 keyframes, a style), MotionSet, Performer,    pure
-                  StandardMotion (the moves every avatar dances for now)
+                  StandardMotion (the moves every avatar dances), RobotMotion and
+                  DinoMotion (the standard moves plus the avatar's own)
     Appearance/   Skin (2 colours + ink) and the shared colours, SkinInfo,       pure data
                   AvatarInfo, skin IDs; Figure + ChildLook + DogLook + CatLook +
-                  RobotLook (what an avatar looks like)
+                  RobotLook + DinoLook (what an avatar looks like)
     Avatars/      AvatarID/SkinID, AvatarDefinition + AvatarCatalog, Bau,        pure data
-                  Children (the boy and the girl), Dog, Cat, Robot
+                  Children (the boy and the girl), Dog, Cat, Robot, Dino
     Rendering/    AvatarView + AvatarPortrait (public), CharacterFigure          SwiftUI
                   (Canvas, places the figure, sway and the turn), Swirl (the
                   streaks round a spinning dancer, behind and in front), FigureLayout (pure
                   framing: full body or portrait), Sketch (shared shapes, face),
                   Garment (the T-shirt the boy and the dog share, the dress the
                   girl and the cat share), Bau's drawing, ChildDrawing,
-                  DogDrawing, CatDrawing, RobotDrawing
+                  DogDrawing, CatDrawing, RobotDrawing, DinoDrawing
     Resources/    Localizable.xcstrings (move, skin and avatar labels, de/en)
   Tests/AvatarKitTests/   catalog rules, Performer, avatar rules (every look different),
                           pose maths, framing, IDs, labels
@@ -252,6 +256,9 @@ half-beat) always turns the same way. A limb can swing forward out of the body's
 (`Limb.forward`, 0 out to the side, 90 straight ahead). Facing the viewer that reach is hidden;
 `HumanoidSkeleton.turned(by:)` moves each joint sideways by its depth as the body turns
 (`Turn.depthShift`), so an arm pointing ahead points across the screen once the dancer is turned.
+Legs reach forward the same way: the dino's roar is a stride, one foot ahead and one behind
+(F14). A leg keeps its depth when it is placed under the hip (I-025: before F14 no move swung a
+leg forward, and the depth was lost).
 The drawings don't change: they draw the turned skeleton.
 
 **Moves switch sides every beat (F1).** `Performer` dances a move as authored on even beats and
@@ -260,7 +267,9 @@ using the cue's `beat`. The count-in has an even number of beats (4), so counts 
 with the authored side and 2, 4, 6, 8 with the other: two stomps in a row stamp one foot, then
 the other; a sway goes left, then right. A symmetric move (clap, jump) is its own mirror image.
 Mirroring keeps the way the dancer faces (`Pose.spin`): the robot, turned to the side for its
-dance, swaps its arms without swinging round, and the spin turns forward on every beat. No new
+dance, swaps its arms without swinging round, the dino's roar steps with the other foot, and the
+spin turns forward on every beat. A turned move doesn't lean: a mirrored lean would tip the dancer
+backwards on every other count. No new
 field in the cue and nothing in the app: a routine stays a list of move IDs. A move's keyframes
 are tuned for this: from one beat's off-beat into the next beat's mirrored pose stays within the
 calm limit (I-016), and the stomp lifts on the off-beat the foot that lands on the next count.
@@ -272,7 +281,7 @@ calm limit (I-016), and the stomp lifts on the off-beat the foot that lands on t
 | A new skin for an existing avatar | One `Skin` value (two colours + label) in the avatar's definition | No (the picker reads `AvatarInfo.skins`) |
 | A new avatar with an existing look (another child) | An `AvatarDefinition`: an `AvatarID`, a label, a `ChildLook`, `MotionSet.standard`, skins | No (the picker reads `AvatarCatalog.all`) |
 | A new look on the humanoid skeleton (like the dog and the cat, standing up to dance, or the robot) | A `Figure` case and its drawing in `Rendering/` (like `DogDrawing`, `CatDrawing`, `RobotDrawing`), then the avatar's definition | No (the picker scrolls, so it has room) |
-| Its own dance style or other proportions | A `MotionSet` of its own (keyframes per move); proportions per avatar need the skeleton to take them as a value (today they are shared constants) | No |
+| Its own dance style or other proportions | A `MotionSet` of its own (keyframes per move); proportions per avatar need the skeleton to take them as a value (today they are shared constants). A drawing can change how long limbs look without that: the dino's big body covers the tops of its legs (F14) | No |
 | A new core move | A `MoveInfo` in the catalog, plus a `MoveAnimation` in **every** motion set (a test enforces this) | No (the tray reads the catalog) |
 | A new special move | A `MoveInfo` with `owner` and a core `fallback`, plus a `MoveAnimation` in the owner's motion set only | No |
 | A non-humanoid avatar (4 legs, tail) | A new rig + renderer inside AvatarKit | No: the cue contract doesn't change |
@@ -319,6 +328,15 @@ swap every count (F1, §4.4) while it keeps facing the same way. It is mechanica
 `shake`, its fallback, in the shake's own style. The robot's motion set is the standard one plus
 this move (`MotionSet.robot`).
 
+🟢 **The second special move (F14)** is the dino's `roar` ("Brüllen" / "Roar", 🦖), also seen
+from the side: the dino turns 60°, like the robot, so its stride and its arms show while its face
+stays in view. Its arms are dino hands, T-rex style, swung forward. Off the beat they tuck up in
+front of the chest and the back knee comes up; on the beat that foot stamps down a step ahead, the
+other foot is behind, and both clawed hands thrust forward ("rawr!"). On the next count the other
+foot stamps (F1), so the dino stomps forward, always facing the same way. No lean (§4.4). It is
+an accent, like `stomp`, its fallback, which every other dancer dances instead. A playful roar,
+not a scary one. The dino's motion set is the standard one plus this move (`MotionSet.dino`).
+
 **Where the badge shows:** only on cards in the train, the one place a special card can sit
 while another avatar dances (the tray offers only the dancer's own). The face is
 `AvatarPortrait` in a small white circle in the card's top corner, in the dancer's colour, as
@@ -341,19 +359,20 @@ rule (pure, unit-tested). More cards than two rows of five is F1's bigger tray.
 | Dog | `dog` | Standing up to dance: golden fur, floppy ears, a patch round one eye, muzzle and tongue, a tail; the fur stays | T-shirt / neckerchief |
 | Cat | `cat` | Standing up to dance: black and white ("tuxedo") fur, pointy ears, white muzzle and blaze, whiskers, white paws, a long tail with a white tip; the fur stays | Dress (puffed sleeves, the girl's cut) / bow on its head |
 | Robot | `robot` | Silver head (a short upright cylinder) with a dark screen face, glowing eyes and smile, an antenna with a bulb and a disc on each side; boxy body with a silver panel on the chest; silver arms and legs, dark bolts at shoulders, elbows and knees, round hands, boxy feet; the metal and the screen stay | Body / the heart on its chest and the antenna bulb |
+| Dino | `dino` | A cute baby dino, standing up to dance: a round head with a wide snout, two nostrils, big shiny eyes, rosy cheeks and a long grin with two little fangs; rounded fins on the sides of its head and three soft bumps on top; a big, chubby body that covers the tops of its short legs, with a cream belly; three little toes on each foot and three little claws on each hand (dino hands); a long tail along the floor with rounded plates; a thin darker edge round the arms and along the tail, so they show against the body and the legs; the belly, toes, claws and cheeks stay | The dino itself / its fins, bumps, plates, edges and nostrils |
 
-- **All six dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
+- **All seven dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
   routine looks right with every dancer. The robot also dances its own robot dance (F13, the
-  first special move, §4.7). 🟡 Planned after the alpha (D12): a dino, a penguin and a
-  unicorn, each with a move of its own (F14–F16); the dog's could be a tail wag. Each special
-  move has a core fallback.
+  first special move) and the dino its roar (F14), §4.7. 🟡 Planned after the alpha (D12): a
+  penguin and a unicorn, each with a move of its own (F15, F16); the dog's could be a tail wag.
+  Each special move has a core fallback.
 - **Every avatar offers the same colours in the same order** (`sunny`, `berry`, `ocean`, `leaf`,
   `grape`, `pebble`: yellow, pink, blue, green, purple, grey; the swatch is the main colour), so
   the chosen colour stays when the child switches dancer. `Skin.sharedOthers` lists them after
   the default; the boy swaps in his own second colours (the shorts).
   A future avatar may offer others; switching to it then shows its default skin (§5).
 - **A figure is not a skin.** Skin tone and hair colour belong to the child's look, and the
-  dog's and the cat's fur and the robot's metal and screen to their looks; none of them changes
+  dog's and the cat's fur, the robot's metal and screen and the dino's belly to their looks; none of them changes
   with the colour. One per child for now; a skin-tone choice is decision D8 in
   `docs/ROADMAP.md`.
 - **Drawing order** is back to front: legs and shoes, the clothed body (tilted with the body),
@@ -365,6 +384,13 @@ rule (pure, unit-tested). More cards than two rows of five is F1's bigger tray.
   The robot's head keeps its outline from every side; its screen slides across it like a face
   and is cut off at the head's edge (I-020), and from behind it shows plain metal, the antenna
   and the discs. Its chest panel and heart only show from the front.
+  The dino's head works like the dog's: its snout slides across with the face, its fins move in
+  towards the middle but keep their size, and the far fin goes behind the head. Its tail grows
+  out from behind the body and, seen from behind, is drawn in front of it, with a row of bumps
+  down the back; the tail's outline stops where it meets the body. The dino's **legs and feet are
+  drawn without the turn's sideways squash** (`Turn.bodyScale`), like a head, so they don't get
+  thin as it turns, and a little wider side on, where a thigh is seen from its widest side
+  (`DinoDrawing.legWidth(turn:)`, unit-tested).
 
 ## 5. Dancer, ownership and unlocks (app side)
 
@@ -395,8 +421,9 @@ is no text: avatar and colour names are VoiceOver labels.
 
 🟡 **Ownership** decides which avatars (and skins) a child can pick. It is app state, not
 AvatarKit state. AvatarKit only describes what exists. Not built yet: every shipped avatar
-(Bau, the boy, the girl, the dog, the cat, the robot) is a starter avatar, so "known" still means "owned". It arrives with
-the first avatar to earn or buy; until then the picker offers every avatar.
+(Bau, the boy, the girl, the dog, the cat, the robot, the dino) is a starter avatar, so "known" still means "owned". It arrives with
+the first avatar to earn or buy; until then the picker offers every avatar. The first is planned:
+F18 locks the dino until the child beats it in a Quest battle (D13, `docs/quest_plan.md` §3.3).
 
 ```
 protocol AvatarOwnership {            // injected into the store; test doubles in tests
@@ -572,7 +599,7 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 | File | Current format | Codec |
 |---|---|---|
 | `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "slots", "repeatCount" } }` | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
-| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"`, `"cat"` and `"robot"`, the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
+| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"`, `"cat"`, `"robot"` and `"dino"`, the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
 
 Both codecs are pure. They reject a file from a newer app version
 (`FileFormatError.newerVersion`) and a version no app version writes: missing where one is
@@ -600,8 +627,8 @@ so the next edit replaces the last session's routine. `JSONRoutineRepository.loa
 the routine gallery (F4).
 
 **Unknown move IDs** are kept as-is and round-tripped (§4.6). A new move is a new value, not a
-format change: `"robotDance"` (F13) reads in this version, and an older one shows it as a "?"
-card and keeps it.
+format change: `"robotDance"` (F13) and `"roar"` (F14) read in this version, and an older one
+shows them as a "?" card and keeps them.
 
 **Evolving a saved format.** A file written by a newer build must never cost an older build
 the child's cards (testers switch between TestFlight builds). So:
@@ -651,7 +678,7 @@ is ignored, so it can't point outside `Application Support/`.
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
 | **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder |
-| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's motion set), full-body and portrait framing, labels from the package catalog |
+| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down, falling back to stomp), legs that keep their depth, the dino's leg width as it turns, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's and the dino's motion sets), full-body and portrait framing (the dino's fins and bumps), labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
 | **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (runs the whole routine on the audio clock, then stops) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) and waits until the splash is gone (a card can be tapped) before it starts (I-023) |
@@ -722,3 +749,5 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-09 | One `xcode-27` machine per CI run: unit, integration and UI smoke are steps of one job, not three jobs on three machines. GitHub's Xcode 27 pool often runs dry, and a job that gets no machine within 15 minutes is cancelled ("not acquired by Runner of type hosted"): from 2026-12-07 to 12-09, 11 of 139 requests ended like that, all between 14:30 and 21:30 UTC, while at most one of our machines was busy, so it is GitHub's capacity, not our account's limit. One request per run instead of three or four, and one machine start. A failed unit step still stops the run before the simulator. A Linux workflow (`retry-no-mac.yml`) re-runs a job that got no machine once (R10) | 🟢 Built (R10) |
 | 2026-12-10 | Dance-Off Quest (D13): goals and progress replace "no scores, no levels, no failure", but never a failure screen; earning judges memory and the beat, never the child's body or taste. The slice (F18) adds a battle screen with its own store, shares playback with the studio through a `PerformancePlayer` extracted from `StudioStore`, builds ownership's earned source (the dino, F14, locked until beaten) and a new `quest.json`. Rival reactions are state-triggered SwiftUI animations between phrases, so the one-clock rule is untouched. Plan: `docs/quest_plan.md` §3.2 | 🟡 Decided, not built |
 | 2026-12-10 | The TV (D14): AirPlay first, as F9 in the alpha. With Screen Mirroring on, the TV shows a stage of its own through iOS 27's scene accessory (`sceneAccessory` with `ExternalNonInteractiveAccessory`), registered on each screen so the TV follows the one the child is on. Since the iOS 27 SDK the system no longer offers the external-display scene by itself, so this replaces the 2026-12-08 plan of a second window scene. iOS 17–26 keep plain mirroring. The TV stage draws the same playhead moved ahead by the TV picture's delay, a constant from measurement, not a second clock. The native Apple TV app (F17) comes after the alpha; its research and plan are in `docs/apple-tv.md`, and it goes ahead only if F9's evaluation on real TVs goes well | 🟢 Built (F9: the TV pictures, seen on an Apple TV with an iPhone on iOS 27.2.1, and the TV button, 2026-12-10); the lead waits for the measurement on real TVs (`docs/ROADMAP.md` §3.2) |
+| 2026-12-10 | The dino (F14), the seventh avatar and the first Quest rival: a cute baby dino on the shared skeleton, its scales and fins in the chosen colours. Its big, chubby body covers the tops of its legs, so they look short without per-avatar skeleton proportions. Its legs and feet are drawn without the turn's squash, wider side on; its arms and tail have a thin darker edge so they show against the same-coloured body; its hands have little claws | 🟢 Built (F14) |
+| 2026-12-10 | The second special move (F14): the roar, falling back to stomp. Turned 60° like the robot dance, T-rex arms forward, a stomping stride with the legs swung forward; no lean, because a mirrored lean would tip it backwards every other count. A leg swung forward now keeps its depth under the hip (I-025) | 🟢 Built (F14) |

@@ -17,6 +17,9 @@ enum Figure: Hashable, Sendable {
     /// The robot. The skin's colours are its body and its lights (a heart on its chest and the
     /// bulb on its antenna).
     case robot(RobotLook)
+    /// The dino, standing up to dance. The skin's colours are the dino itself (main) and its
+    /// fins, bumps and tail plates (second).
+    case dino(DinoLook)
 }
 
 /// What makes one child figure: hair and clothes, plus the colours a skin doesn't change.
@@ -59,6 +62,14 @@ struct CatLook: Hashable, Sendable {
     let white: Color
     /// The nose and the inside of the ears.
     let nose: Color
+}
+
+/// What makes the dino: the colours a skin doesn't change. Its scales are the skin's colours.
+struct DinoLook: Hashable, Sendable {
+    /// The belly and the little toes.
+    let belly: Color
+    /// The rosy cheeks either side of its grin.
+    let cheeks: Color
 }
 
 /// What makes the robot: its metal and its screen face, which a skin doesn't change.

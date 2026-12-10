@@ -93,11 +93,16 @@ so a burst of merges is tested at most twice and the last merge is always tested
 - **The robot's own move:** with the robot as the dancer, the shelf has one more card, 🤖, the
   robot dance: it turns to the side and its stiff arms snap from pose to pose. Choose another dancer and the card stays
   on the train with a small robot face in its corner; the other dancer shakes instead.
+- **The dino's own move:** with the dino as the dancer, the shelf has one more card, 🦖, the
+  roar: the dino turns to the side, tucks up its little clawed hands and lifts a knee, then
+  stamps a step forward and thrusts its claws out ("rawr!"), the other foot on the next count.
+  Choose another dancer and the card stays on the train with a small dino face; the other dancer
+  stomps instead.
 - **Clear all:** the bin next to play takes every card off the train. It then turns into an
   arrow that brings them all back, until you change the routine again.
 - **Controls:** repeat (×1, ×2, ×4), play/stop and the bin. Every performance counts in (5-6-7-8).
 - **Dancer:** the round face at the top left of the stage opens the dancer picker: choose Bau,
-  the boy, the girl, the dog, the cat or the robot, and yellow, pink, blue, green, purple or grey. Both rows
+  the boy, the girl, the dog, the cat, the robot or the dino, and yellow, pink, blue, green, purple or grey. Both rows
   scroll sideways. A picked dancer hops and a picked colour pops (not with Reduce Motion). The
   colour stays when you switch dancer.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
@@ -162,19 +167,21 @@ off-beat pose. The pose is the view's animatable data, so one SwiftUI spring per
 interpolates every joint. The lower foot is always placed on the ground, which makes
 crouches, stomps and jumps look right without extra data.
 
-There are six dancers: Bau (the starter), a boy, a girl, a dog, a cat and a robot. They share one
+There are seven dancers: Bau (the starter), a boy, a girl, a dog, a cat, a robot and a dino. They share one
 skeleton and one set of moves; each has its own figure (Bau's round body; the children's hair and
 clothes; the dog and the cat, standing up to dance, with ears, muzzle and tail; the robot's metal head
-with a screen face and an antenna), and the skin's colours paint it. The children's skin and hair, the
-dog's and the cat's fur and the robot's metal stay the same in every colour.
+with a screen face and an antenna; the dino's snout, fins, chubby body and long tail), and the skin's
+colours paint it. The children's skin and hair, the dog's and the cat's fur, the robot's metal and the
+dino's belly stay the same in every colour.
 
-One-sided moves switch sides every count (F1): stomp, wave, sway, shake, step-touch and the robot
-dance are danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so two stomps in a row
+One-sided moves switch sides every count (F1): stomp, wave, sway, shake, step-touch, the robot
+dance and the roar are danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so two stomps in a row
 stamp one foot and then the other. Clap, jump and spin look the same on both sides.
 
 The robot also has a move of its own, the robot dance (F13), the first **special move**: it
 belongs to one dancer, and every other dancer dances a core move instead (shake). A special
-card in the train shows its owner's face while someone else dances.
+card in the train shows its owner's face while someone else dances. The dino's roar (F14) is the
+second: every other dancer stomps instead.
 
 ## Assumptions and decisions
 
@@ -219,7 +226,7 @@ card in the train shows its owner's face while someone else dances.
   start by surprise after a call. If the system's audio services restart, the next play uses a
   fresh audio engine.
 - **Spin** turns one full circle on the beat and back on the off-beat.
-- **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot); card pictures are emoji.
+- **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot, the dino); card pictures are emoji.
 - **One look per child.** The boy and the girl each have one skin tone and hair colour for now
   (decision D8 in the plan).
 - **The TV (F9) only starts from Control Center.** Apps can't start Screen Mirroring (the iOS 27
@@ -312,3 +319,11 @@ The TV over AirPlay (F9; an iPhone on iOS 27, an Apple TV, and an AirPlay 2 TV i
     the TV start, and does the button turn yellow? Open it again: does the last picture show how
     to stop? Stop mirroring: does the button turn white again? With Reduce Motion on, do the
     pictures stand still?
+
+The dino (F14)
+30. Pick the dino in every colour: does it look cute, not scary, on the stage, in the picker and in
+    the round face at the top left (fins and bumps inside the circle)? Play a routine with a spin:
+    do its snout and fins turn with its head, its legs stay thick, and its outlined tail show from
+    behind? Put 🦖 on two counts in a row: does it turn to the side, tuck up its clawed hands, then
+    stamp forward with the other foot each count and thrust its claws out? Switch to another
+    dancer: is the dino face on the train card clear, and does the stomp look right in its place?
