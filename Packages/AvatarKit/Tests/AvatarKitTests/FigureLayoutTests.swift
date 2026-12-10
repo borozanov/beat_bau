@@ -93,6 +93,30 @@ struct FigureLayoutTests {
     }
 
     /// The discs on the sides of the robot's head stay in the frame.
+    /// The fins on the sides of the dino's head stay in the frame.
+    @Test func test_portrait_whenNeutralPose_keepsDinoFinsInside() {
+        // Arrange
+        let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead)
+
+        // Act
+        let finTip = layout.place(CGPoint(x: Self.neutralHead.x + DinoDrawing.finReach, y: Self.neutralHead.y))
+
+        // Assert
+        #expect(finTip.x < Self.portraitSize.width)
+    }
+
+    /// The bumps on top of the dino's head stay in the frame.
+    @Test func test_portrait_whenNeutralPose_keepsDinoCrestInside() {
+        // Arrange
+        let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead)
+
+        // Act
+        let crestTop = layout.place(CGPoint(x: Self.neutralHead.x, y: Self.neutralHead.y - DinoDrawing.crestReach))
+
+        // Assert
+        #expect(crestTop.y > 0)
+    }
+
     @Test func test_portrait_whenNeutralPose_keepsRobotHeadDiscsInside() {
         // Arrange
         let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead)

@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-10 (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
+> Last updated: 2026-12-10 (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
 
 ## Overview
 
@@ -41,6 +41,7 @@
 | I-022 | medium | in progress | Audio | The audio engine is built on the main thread at launch; a stalled audio server freezes the UI, then the app aborts | Simulator run, 2026-12-09 |
 | I-023 | test | in progress | UI tests | UI smoke tests tap under the launch splash, and can miss the count-in on a busy CI machine | CI runs 48382152084 and 48385177751, local runs, 2026-12-09 |
 | I-024 | low | open | Audio | The audio code uses APIs that the iOS 27 and tvOS 27 SDKs deprecate | Apple TV research, 2026-12-10 (`docs/apple-tv.md` §3) |
+| I-025 | low | done | Avatar | A leg swung forward loses its depth, so a turn doesn't show the step | Building F14 (the dino's roar), 2026-12-10 |
 
 ---
 
@@ -217,3 +218,10 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Seen as:** deprecation warnings when the app target is compiled for tvOS 27 (the Apple TV research, `docs/apple-tv.md` §3, 2026-12-10). The iOS 27 SDK deprecates the same calls; the iPhone build shows no warning only because it targets iOS 17.
 - **Replacements (iOS 27, tvOS 27):** `playAudio()` and `connectNode(_:to:format:)`, both of which throw; `AVAudioSessionDidBecomeInactiveNotification` and `AVAudioSessionResumptionRecommendationNotification` instead of the interruption notification.
 - **Why later:** the deprecated calls still work. Moving to the new ones needs `#available(iOS 27, *)` next to the old calls (the app supports iOS 17), touches the audio path of I-013, I-014 and I-022, and needs device checks 2, 5, 20 and 21 again. Due before the Apple TV app (F17, which targets tvOS 27 and so shows the warnings), or when the iOS minimum reaches 27.
+
+### I-025 · low · done — A leg swung forward loses its depth, so a turn doesn't show the step
+- **Status (done, on `feature/f14_dino`; the commit is recorded once merged):** unit-tested in `HumanoidSkeletonTests` (`test_init_whenLegSwungForward_keepsItsDepthUnderTheHip`).
+- **Where:** `Packages/AvatarKit/Sources/AvatarKit/Rig/HumanoidSkeleton.swift`, `LimbPoints.offset(by:)`.
+- **Seen as:** the dino's roar (F14), a stride with the legs swung forward (`Limb.forward`), drew both feet under the hip when turned to the side, instead of one ahead and one behind.
+- **Cause:** a leg is worked out around the hip's spot and then moved under the hip with `offset(by:)`, which built new limb points without their depth. Arms are worked out in place, so the robot dance (F13) never hit it, and no move swung a leg forward before F14.
+- **Fix:** `offset(by:)` keeps `jointDepth` and `tipDepth`. No other move changes: every leg before F14 has no depth.

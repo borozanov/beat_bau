@@ -49,6 +49,22 @@
         }
       }
     },
+    "avatar.dino": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dino"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dino"
+          }
+        }
+      }
+    },
     "avatar.dog": {
       "localizations": {
         "de": {
@@ -125,6 +141,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jump"
+          }
+        }
+      }
+    },
+    "move.roar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brüllen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roar"
           }
         }
       }

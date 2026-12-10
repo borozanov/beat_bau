@@ -29,7 +29,7 @@ added there, and fixing one marks it `done` with its commit.
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
-Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
+Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ Audio/ (SoundSynth, audio response and warm-up rules) Persistence/ Store/ Studio/
   Tests/Unit/          all unit tests, test doubles in Support/
@@ -132,6 +132,6 @@ In short:
   F14 the dino as the first rival, F18 the Quest vertical slice; then Gate B decides what comes
   next. F1's more cards and F3 music wait for Gate B.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
-  (built, in the alpha); F14 dino (moved into the alpha by D13), F15 penguin, F16 unicorn, each with a move of its own, after the alpha.
+  (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin, F16 unicorn, each with a move of its own, after the alpha.
 - **Later:** F4 gallery, F5 art, F17 Apple TV app (`docs/apple-tv.md`), F15–F16 new avatars, D8 skin tones, Kids Category listing;
   D endless loop skipped.

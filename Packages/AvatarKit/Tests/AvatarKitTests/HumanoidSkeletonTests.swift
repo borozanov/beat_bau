@@ -41,6 +41,20 @@ struct HumanoidSkeletonTests {
         #expect(abs(skeleton.rightArm.tipDepth - skeleton.leftArm.tipDepth) < Self.tolerance)
     }
 
+    /// A leg swung forward (the dino's stomping stride, F14) keeps its depth once it is placed
+    /// under the hip, so a turn shows the step forward like an arm's reach.
+    @Test func test_init_whenLegSwungForward_keepsItsDepthUnderTheHip() {
+        // Arrange
+        let legForward = Limb(upper: 30, lower: 0, forward: 90)
+        let expectedDepth = 2 * HumanoidSkeleton.Proportion.legSegment * sin(30 * Double.pi / 180)
+
+        // Act
+        let leg = HumanoidSkeleton(pose: Pose(leftLeg: legForward)).leftLeg
+
+        // Assert
+        #expect(abs(leg.tipDepth - expectedDepth) < Self.tolerance)
+    }
+
     @Test func test_turned_whenSideOnAndArmReachesForward_pointsAcrossTheScreen() {
         // Arrange
         let turn = Turn(spin: 90)

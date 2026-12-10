@@ -77,6 +77,9 @@ private struct FigureRenderer: Sendable {
         case let .robot(look):
             RobotDrawing(skeleton: turned, tilt: pose.tilt, look: look, skin: skin)
                 .draw(in: context, turn: turn)
+        case let .dino(look):
+            DinoDrawing(skeleton: turned, tilt: pose.tilt, look: look, skin: skin)
+                .draw(in: context, turn: turn)
         }
     }
 

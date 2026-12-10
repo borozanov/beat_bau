@@ -13,7 +13,7 @@ specific, these win.
 
 BeatBau is an iPhone (and iPad) app: a kids' dance studio where the child is the
 choreographer. The child puts picture cards on an 8-count "beat train", a dancer (Bau, a boy,
-a girl, a dog, a cat or a robot) dances them to music, then "Jetzt du!" mode lets the child dance along.
+a girl, a dog, a cat, a robot or a dino) dances them to music, then "Jetzt du!" mode lets the child dance along.
 No scores, no levels, no failure state today; since D13 (2026-12-10) it is becoming **Dance-Off
 Quest**: the child battles rivals and wins their dancers and moves, with goals and progress but
 never a failure screen, judging memory and the beat, never the child's body or taste
