@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
+> Last updated: 2026-12-10 (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
 
 ## Overview
 
@@ -40,6 +40,7 @@
 | I-021 | low | done | Studio | The tap-to-fill flight jumps on take-off and pops on landing, and feels slow | User feedback, 2026-12-09 |
 | I-022 | medium | in progress | Audio | The audio engine is built on the main thread at launch; a stalled audio server freezes the UI, then the app aborts | Simulator run, 2026-12-09 |
 | I-023 | test | in progress | UI tests | UI smoke tests tap under the launch splash, and can miss the count-in on a busy CI machine | CI runs 48382152084 and 48385177751, local runs, 2026-12-09 |
+| I-024 | low | open | Audio | The audio code uses APIs that the iOS 27 and tvOS 27 SDKs deprecate | Apple TV research, 2026-12-10 (`docs/apple-tv.md` §3) |
 
 ---
 
@@ -208,3 +209,11 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Cause (count-in):** the count-in (4 beats at 90 BPM) shows for under 3 s. After the play tap, XCUITest waits for the app to go idle, which it never does while the dancer moves (1.8 s on CI), and its first look at the screen takes another 1.1 s, so it first looks after the count-in is gone. The audio clock did run: in the recording the count-in reaches "8", then the dance starts, and `play` still reads "Stop" when the test fails.
 - **Fix:** `waitForStudio` waits until `card-clap` is hittable. The play test, renamed `test_play_withCardOnTrain_playsWholeRoutineThenStops`, checks signals that last instead of the count-in: `play` reads "Stop", then "Play" again, and at least the routine's 8 s (count-in plus one pass, less one audio buffer) went by since the tap. That fails when playback never starts, when the audio stops early, and when the clock never moves. `BeatClockTests` cover the count-in itself. Test code only; no app or CI change.
 - **Not checked:** whether VoiceOver, like XCUITest, can reach the studio under the splash. XCUITest's element tree isn't VoiceOver's; a quick VoiceOver check on a device would settle it.
+
+## Later (after the alpha)
+
+### I-024 · low · open — The audio code uses APIs that the iOS 27 and tvOS 27 SDKs deprecate
+- **Where:** `BeatBau/Audio/AudioTransport.swift`: `AVAudioPlayerNode.play()` and `AVAudioEngine.connect(_:to:format:)`. `BeatBau/Audio/AudioSessionEvent+Notification.swift`: `AVAudioSession.InterruptionType` and `InterruptionOptions`, read from the interruption notification.
+- **Seen as:** deprecation warnings when the app target is compiled for tvOS 27 (the Apple TV research, `docs/apple-tv.md` §3, 2026-12-10). The iOS 27 SDK deprecates the same calls; the iPhone build shows no warning only because it targets iOS 17.
+- **Replacements (iOS 27, tvOS 27):** `playAudio()` and `connectNode(_:to:format:)`, both of which throw; `AVAudioSessionDidBecomeInactiveNotification` and `AVAudioSessionResumptionRecommendationNotification` instead of the interruption notification.
+- **Why later:** the deprecated calls still work. Moving to the new ones needs `#available(iOS 27, *)` next to the old calls (the app supports iOS 17), touches the audio path of I-013, I-014 and I-022, and needs device checks 2, 5, 20 and 21 again. Due before the Apple TV app (F17, which targets tvOS 27 and so shows the warnings), or when the iOS minimum reaches 27.
