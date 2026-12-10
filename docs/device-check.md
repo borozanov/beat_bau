@@ -41,11 +41,12 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 21 | Play right after a call / after plugging AirPods in mid-routine: starts once audio is ready; never starts by itself after a call (I-022) |  |  |  |       |
 | 22 | The robot in every colour: stage, picker, round face; screen slides round its head in a spin (F12) |  |  |  |       |
 | 23 | Robot dance feels robotic; five-column shelf easy to tap and drag; robot face on the train card clear with another dancer (F13) |  |  |  |       |
-| 24 | TV (F9): Screen Mirroring shows BeatBau's stage, not a copy; stays with the picker open; switches to the Jetzt du! picture and back (note the TV) |  |  |  |       |
+| 24 | TV (F9): Screen Mirroring shows BeatBau's stage, not a copy; stays with the picker open; switches to the Jetzt du! picture and back (note the TV) |  |  | ✅ | 2026-12-10, iOS 27.2.1, an Apple TV (model not noted): all three pictures, confirmed by the `TVStage` log. The first try used the AirPlay button, which only moves the sound |
 | 25 | TV: music from the TV; 240 fps offset of the lit count vs the kick, on the TV and on the phone (ms); route and `outputLatency` from the console |  |  |  |       |
 | 26 | TV: mirroring on mid-routine (how does the jump look?) and off mid-routine (clean stop, next play on the phone's speaker) |  |  |  |       |
 | 27 | TV: lock and app switch: clean stop; TV back to the system's picture, and BeatBau's again on return |  |  |  |       |
 | 28 | TV: readable from 2–3 m; dancer and colour switched on the phone change on the TV at once |  |  |  |       |
+| 29 | TV button: white without a TV, its three pictures light up in turn and lead to the TV; yellow once the TV shows BeatBau, last picture then shows how to stop; white again after; still with Reduce Motion |  |  |  |       |
 
 ## Offsets measured (step 4)
 

@@ -10,6 +10,7 @@ struct StudioView: View {
     @State private var dragState = CardDragState()
     @State private var isNowYouPresented = false
     @State private var isDancerPickerPresented = false
+    @State private var isTVGuidePresented = false
 
     private static let padding: CGFloat = 12
     private static let wideStageFraction = 0.4
@@ -50,14 +51,20 @@ struct StudioView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         // The TV (F9) follows the screen on top: each one registers what the TV shows meanwhile.
-        .tvStage { tvStage }
+        // The studio's registration stays under the others, so it tells the store when the TV
+        // comes and goes.
+        .tvStage(.studio, onAvailabilityChange: store.tvAvailabilityChanged) { tvStage }
         .fullScreenCover(isPresented: $isNowYouPresented) {
             NowYouView(store: store)
-                .tvStage { TVNowYouView(store: store, dancerStore: dancerStore) }
+                .tvStage(.nowYou) { TVNowYouView(store: store, dancerStore: dancerStore) }
         }
         .sheet(isPresented: $isDancerPickerPresented) {
             DancerPickerView(dancerStore: dancerStore)
-                .tvStage { tvStage }
+                .tvStage(.dancerPicker) { tvStage }
+        }
+        .sheet(isPresented: $isTVGuidePresented) {
+            TVGuideView(store: store)
+                .tvStage(.tvGuide) { tvStage }
         }
         .task {
             await store.prepareAudio()
@@ -74,7 +81,8 @@ struct StudioView: View {
             store: store,
             dancerStore: dancerStore,
             onChooseDancer: { isDancerPickerPresented = true },
-            onNowYou: { isNowYouPresented = true }
+            onNowYou: { isNowYouPresented = true },
+            onShowTVGuide: { isTVGuidePresented = true }
         )
     }
 

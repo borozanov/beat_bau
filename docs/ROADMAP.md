@@ -8,8 +8,9 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-10 (F9, the TV over AirPlay, built on `feature/f9_airplay_tv`; it waits
-> for the evaluation on a real TV: §3, §3.2. Before that, the same day, D14: F9 joins the alpha;
+> Last updated: 2026-12-10 (F9, the TV over AirPlay, built on `feature/f9_airplay_tv` and seen on
+> an Apple TV, with a TV button that shows how to start it; the rest of the evaluation is open:
+> §3, §3.2. Before that, the same day, D14: F9 joins the alpha;
 > the Apple TV app, F17, comes after the alpha if F9's evaluation goes well, plan in
 > `docs/apple-tv.md`).
 > Before that, 2026-12-09 (R10: one Mac per CI run, and a retry when GitHub finds no Mac.
@@ -76,7 +77,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | F11 | **Every launch starts with an empty train** | S | **built** on `feature/f11_empty_train_at_launch` | The last session's routine is not restored (repeat back to ×1) and the first edit saves over it; the dancer and colour are still restored. Coming back from the background keeps the train. Keeping dances is F4 |
 | F12 | **The robot**, a sixth dancer | S | **built**, waits for the Mac checks | Added 2026-12-09. On the shared skeleton, so it dances every move; silver metal and a screen face that stay; the chosen colour is its body, the heart on its chest and its antenna bulb. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 22 are still to run. A stiff "robot dance" special move could follow (`docs/ARCHITECTURE.md` §4.7) |
 | F13 | **The robot's dance**, the first special move, and the owner's badge | M | **built**, waits for the Mac checks | Card 🤖 "Roboter" / "Robot" (`robotDance`), **seen from the side** (2026-12-09, on `feature/f13_robot_side_view`, after F1): the robot turns 60° so its screen face stays in view; on the beat one forearm up and one down at right angles, with a lean; off the beat both arms straight out in front; the forearms swap every count (F1). The rig learned arms that reach forward, and turns take the short way. A new **mechanical** style: it snaps into each pose at an even speed in a quarter beat and holds. Every other dancer dances shake, its fallback. The **badge**: the owner's face in a small circle on the card in the train while another avatar dances, also read out by VoiceOver. The robot's **tray** gets a fifth column instead of a third row (`TrayLayout`), so every card stays 60 pt wide on a 375 pt iPhone; the bigger tray is still F1's. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 23 are still to run |
-| F9 | **The dancer on the TV, over AirPlay**: the TV shows a stage of its own, the phone keeps the studio | M | **built** on `feature/f9_airplay_tv`; waits for the evaluation on a real TV (§3.2) | Added 2026-12-10 (D14). A parent turns on Screen Mirroring in Control Center (apps can't start it, and the in-app AirPlay button would only move the sound). BeatBau then puts its own stage on the TV through iOS 27's scene accessory (`sceneAccessory` with `ExternalNonInteractiveAccessory`): the dancer and the eight counts, and in "Jetzt du!" the card and the counter. The music plays on the TV. iOS 17–26 keep plain mirroring. The TV stage draws the same playhead a little ahead, for the TV picture's delay: one clock. Spike first, on a real Apple TV and an AirPlay TV. Research and design: `docs/airplay-tv.md` |
+| F9 | **The dancer on the TV, over AirPlay**: the TV shows a stage of its own, the phone keeps the studio | M | **built** on `feature/f9_airplay_tv`, seen on an Apple TV; the rest of the evaluation and the TV lead are open (§3.2) | Added 2026-12-10 (D14). A parent turns on Screen Mirroring in Control Center (apps can't start it, and the in-app AirPlay button would only move the sound); the TV button shows how, in pictures. BeatBau then puts its own stage on the TV through iOS 27's scene accessory (`sceneAccessory` with `ExternalNonInteractiveAccessory`): the dancer and the eight counts, and in "Jetzt du!" the card and the counter. The music plays on the TV. iOS 17–26 keep plain mirroring. The TV stage draws the same playhead a little ahead, for the TV picture's delay: one clock. Spike first, on a real Apple TV and an AirPlay TV. Research and design: `docs/airplay-tv.md` |
 
 #### 3.1 F8 plan: tap to fill
 
@@ -115,15 +116,21 @@ the evaluation goes well, the Apple TV app (F17) follows after the alpha (D14).
 
 | Step | What | Size | Status |
 |---|---|---|---|
-| 1 | **TV pictures:** `TVStageView` (the dancer and the eight counts, the one being danced lit) for the studio and the dancer picker; `TVNowYouView` (the dancer, the big card, the counter, the next card) for "Jetzt du!"; each registered with `.tvStage`, iOS 27's scene accessory. What is danced now (`litCount`, `currentCard`, `upcomingCard`, `isOnLastBeat`, `isOnBeat`) moved from the views into the store, so the phone and the TV share it (15 unit tests) | M | **built**. Seen rendered at 1920 × 1080; not yet on a TV. A simulator's external display needs the Simulator app (I/O → External Displays); `simctl` alone doesn't connect one |
-| 2 | **Evaluation on a real TV** (was "the spike"): device checks 24–28. Does our own stage show over AirPlay; does it stay through the picker and "Jetzt du!"; the jump when mirroring starts mid-dance; how late the TV picture is (240 fps) | S | open. Needs you: an iPhone on iOS 27, an Apple TV (and an AirPlay TV if there is one), a second phone to film |
+| 1 | **TV pictures:** `TVStageView` (the dancer and the eight counts, the one being danced lit) for the studio and the dancer picker; `TVNowYouView` (the dancer, the big card, the counter, the next card) for "Jetzt du!"; each registered with `.tvStage`, iOS 27's scene accessory. What is danced now (`litCount`, `currentCard`, `upcomingCard`, `isOnLastBeat`, `isOnBeat`) moved from the views into the store, so the phone and the TV share it (15 unit tests) | M | **built**, and **seen on a TV** (2026-12-10): an Apple TV with an iPhone 17 Pro on iOS 27.2.1 showed all three pictures, studio → picker → "Jetzt du!" and back. The simulator can't stand in: Xcode 27's Device Hub has no external display, and `simctl` alone doesn't connect one |
+| 2 | **Evaluation on a real TV** (was "the spike"): device checks 24–28. Does our own stage show over AirPlay; does it stay through the picker and "Jetzt du!"; the jump when mirroring starts mid-dance; how late the TV picture is (240 fps) | S | **started**: check 24 passes on the 17 Pro (the `TVStage` log confirms it). Checks 25–29 open. Needs you: an AirPlay TV if there is one, a second phone to film |
 | 3 | **TV lead:** the TV picture draws the playhead moved ahead by the delay measured in 2 (a pure helper and the store's TV cue, unit-tested). Not built before there is a number: today the TV shows the same beat as the phone | S | waits for 2 |
 | 4 | **Keep the phone awake while on TV**, so it doesn't lock between dances and drop the TV picture | S | open, waits for your answer |
-| 5 | **Docs:** README (how to use it, limitations, checks 24–28), `docs/device-check.md`, `docs/ARCHITECTURE.md` (§3.1, §7, §11, §12), `docs/airplay-tv.md` | S | **done** |
+| 5 | **Docs:** README (how to use it, limitations, checks 24–29), `docs/device-check.md`, `docs/ARCHITECTURE.md` (§3.1, §7, §11, §12), `docs/airplay-tv.md` | S | **done** |
+| 6 | **TV button:** apps can't start Screen Mirroring (the first try used the AirPlay button, which moves only the sound), so a button in the stage's corner shows how in three pictures (swipe down from the top-right corner, Screen Mirroring, the TV) and is lit while the TV shows BeatBau; then its pictures show how to stop. `StudioStore.isTVConnected`, fed by the studio's own TV registration (5 unit tests). The TV registrations log to the console (category `TVStage`) | S | **built**. Device check 29 |
 
 Taken as recommended while building (2026-12-10), easy to change: in the studio the TV shows the
 dancer with the eight counts; iOS 27 and later only (the API is new in iOS 27; older iOS keeps
-mirroring). Still open: keeping the phone awake (step 4) and which TVs to test with (step 2).
+mirroring); the TV button in the stage's bottom-right corner, white or lit. **Decided by you
+(2026-12-10): the TV button stays on the screen**, not in a parents' area: it links nowhere and
+buys nothing, so the Kids Category asks for no parental gate; a child can't do harm with it; and
+lit, it tells a parent at a glance that the TV is on. If the family round (R8) shows children
+tapping it a lot, make it quieter rather than hide it. Still open: keeping the phone awake
+(step 4) and which TVs to test with (step 2).
 
 ### Release items the alpha needs
 

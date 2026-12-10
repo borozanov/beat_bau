@@ -53,7 +53,8 @@ Everything runs on the device: no network, accounts, analytics or third-party co
 │              BeatTrainView, MoveTrayView, MoveCardView, ControlsBar,            │
 │              NowYouView, CardDrag (gesture), Theme                              │
 │ Views/TV/    TVStageView, TVNowYouView: what a TV connected by AirPlay shows    │
-│              (F9); `.tvStage` registers them, iOS 27 and later (§7)             │
+│              (F9); `.tvStage` registers them, iOS 27 and later (§7);            │
+│              TVGuideView: how to start mirroring, in pictures                   │
 │ Audio/       AudioTransport (AVAudioEngine), DisplayLinkTicker (CADisplayLink), │
 │              AudioSessionEvent+Notification (reads iOS audio notifications)     │
 └───────────────┬────────────────────────────────────────────┬────────────────────┘
@@ -464,6 +465,15 @@ itself reaches the screen later than the phone's; drawing it that much ahead (a 
 same clock, measured on real TVs) is planned, not built (`docs/ROADMAP.md` §3.2). Losing the TV is
 a lost output device: playback stops (see the table below).
 
+The studio's registration stays under the picker and Jetzt du!, so its `onAvailabilityChange`
+hears the TV come and go on every screen and tells `StudioStore.tvAvailabilityChanged`; a screen
+registered while the TV is on first hears `false`, then `true`, which is why only the studio's
+reports. `StudioStore.isTVConnected` lights the TV button on the stage, which opens `TVGuideView`:
+three pictures (swipe down from the top-right corner, Screen Mirroring, the TV, or stopping it
+once on), lit in turn by a plain animation, since nothing there follows the music. Every
+registration logs (category `TVStage`) when it registers, when the TV comes or goes and when its
+picture shows or leaves, so a device's console tells whether iOS offered the TV at all.
+
 **What the system does to audio.** `AudioTransport` listens for the system's audio
 notifications. A pure `AudioSessionEvent` reads each one, and its `response` decides what happens
 (unit-tested for every case):
@@ -632,7 +642,7 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder |
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's motion set), full-body and portrait framing, labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
@@ -702,4 +712,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-09 | The first special move (F13): the robot dance, falling back to shake. Mechanical moves snap into each keyframe in half the half-beat and hold, at an even speed; the owner's badge shows on special cards in the train while another avatar dances; a narrow tray takes a fifth column for a dancer's own card instead of a third row | 🟢 Built (F13) |
 | 2026-12-09 | On `main` a started CI run always finishes; merges that come meanwhile wait, and GitHub keeps only the newest waiting run. Before, every merge cancelled the run before it, so a stream of merges cancelled every run: on 2026-12-09 seven runs on `main` started and none finished, and a cancelled UI run kept its machine about 5 more minutes. Pull requests still cancel their older runs (R10) | 🟢 Built (R10) |
 | 2026-12-09 | One `xcode-27` machine per CI run: unit, integration and UI smoke are steps of one job, not three jobs on three machines. GitHub's Xcode 27 pool often runs dry, and a job that gets no machine within 15 minutes is cancelled ("not acquired by Runner of type hosted"): from 2026-12-07 to 12-09, 11 of 139 requests ended like that, all between 14:30 and 21:30 UTC, while at most one of our machines was busy, so it is GitHub's capacity, not our account's limit. One request per run instead of three or four, and one machine start. A failed unit step still stops the run before the simulator. A Linux workflow (`retry-no-mac.yml`) re-runs a job that got no machine once (R10) | 🟢 Built (R10) |
-| 2026-12-10 | The TV (D14): AirPlay first, as F9 in the alpha. With Screen Mirroring on, the TV shows a stage of its own through iOS 27's scene accessory (`sceneAccessory` with `ExternalNonInteractiveAccessory`), registered on each screen so the TV follows the one the child is on. Since the iOS 27 SDK the system no longer offers the external-display scene by itself, so this replaces the 2026-12-08 plan of a second window scene. iOS 17–26 keep plain mirroring. The TV stage draws the same playhead moved ahead by the TV picture's delay, a constant from measurement, not a second clock. The native Apple TV app (F17) comes after the alpha; its research and plan are in `docs/apple-tv.md`, and it goes ahead only if F9's evaluation on real TVs goes well | 🟢 Built (F9: the TV pictures, 2026-12-10); the lead waits for the measurement on real TVs (`docs/ROADMAP.md` §3.2) |
+| 2026-12-10 | The TV (D14): AirPlay first, as F9 in the alpha. With Screen Mirroring on, the TV shows a stage of its own through iOS 27's scene accessory (`sceneAccessory` with `ExternalNonInteractiveAccessory`), registered on each screen so the TV follows the one the child is on. Since the iOS 27 SDK the system no longer offers the external-display scene by itself, so this replaces the 2026-12-08 plan of a second window scene. iOS 17–26 keep plain mirroring. The TV stage draws the same playhead moved ahead by the TV picture's delay, a constant from measurement, not a second clock. The native Apple TV app (F17) comes after the alpha; its research and plan are in `docs/apple-tv.md`, and it goes ahead only if F9's evaluation on real TVs goes well | 🟢 Built (F9: the TV pictures, seen on an Apple TV with an iPhone on iOS 27.2.1, and the TV button, 2026-12-10); the lead waits for the measurement on real TVs (`docs/ROADMAP.md` §3.2) |

@@ -1,8 +1,10 @@
 # F9 — The dancer on the TV, over AirPlay
 
-> **Status: built on `feature/f9_airplay_tv` (2026-12-10); waits for the evaluation on a real TV.**
-> The TV pictures for the studio, the dancer picker and "Jetzt du!" are built; the TV lead (§5)
-> waits for the measurement, and keeping the phone awake (§9, question 1) for your answer. The
+> **Status: built on `feature/f9_airplay_tv` (2026-12-10) and seen on an Apple TV; the rest of the
+> evaluation is open.** The TV pictures for the studio, the dancer picker and "Jetzt du!" are built
+> and showed on an Apple TV with an iPhone 17 Pro on iOS 27.2.1; a TV button shows how to start
+> mirroring. The TV lead (§5) waits for the measurement, and keeping the phone awake (§9,
+> question 1) for your answer. The
 > steps and their status are tracked in `docs/ROADMAP.md` §3.2, and the design as built is in
 > `docs/ARCHITECTURE.md` §7; this file is the record of the research and the reasons.
 > D14 (decided 2026-12-10): AirPlay first, as F9 in the alpha; the native Apple TV app (F17,
@@ -82,7 +84,12 @@ What the SDK and Apple's documentation say:
   We build with the iOS 27 SDK, so the older scene-delegate recipe would show only a mirror.
 - **Without our content** (iOS 17–26, or before a registration connects) the TV mirrors the phone.
 - **Starting it.** Apps can't start screen mirroring or pick the TV for the picture. That's
-  Control Center only. `AVRoutePickerView` offers AirPlay for media (sound), not the screen.
+  Control Center only; the iOS 27.2 SDK has no API for it (AVKit, AVRouting, UIKit checked).
+  `AVRoutePickerView` offers AirPlay for media (sound), not the screen. On 2026-12-10 the first
+  try on a real TV went through the AirPlay button and only moved the sound, so the app has a TV
+  button that shows the Control Center steps in pictures instead (no words: the text rule), and is
+  lit while the TV shows BeatBau. It stays on the stage, not behind a parental gate (decided
+  2026-12-10): it links nowhere and buys nothing, so the Kids Category asks for no gate.
 - **iPad.** iPads with extended display (Stage Manager) can show interactive windows on the
   display instead; D3 still says the iPad only has to work. To check in the spike.
 - **The TV content can't be touched or focused.** That's fine: all controls stay on the phone.
@@ -102,7 +109,8 @@ Nothing about the layers changes. The TV is a second view of the same stores, in
 | Piece | Where | What it does |
 |---|---|---|
 | `TVStageView`, `TVNowYouView` | `BeatBau/Views/TV/` (iOS app target) | The TV pictures. Dumb views: they read store state, call no intents (the TV can't be touched) |
-| The accessory | On `StudioView`, `DancerPickerView` and `NowYouView`, behind `if #available(iOS 27, *)` | Registers the TV content for that screen |
+| The accessory | On `StudioView`, `DancerPickerView`, `NowYouView` and the TV guide, behind `if #available(iOS 27, *)` | Registers the TV content for that screen, and logs it (category `TVStage`). The studio's registration tells `StudioStore` when the TV comes and goes |
+| TV button, `TVGuideView` | `StageView`, `BeatBau/Views/TV/` | The button lights up while `StudioStore.isTVConnected`; it opens three pictures: swipe down from the top-right corner, Screen Mirroring, the TV (or stop, once on) |
 | **TV lead** | `BeatBauCore/Timing`, pure | The TV's playhead: the same audio frame moved ahead by the TV's picture delay (§5). Unit-tested on the Mac. **Not built yet:** it waits for the measured delay; until then the TV shows the same beat as the phone |
 | `StudioStore` | unchanged intents | **Built:** what is danced now (`litCount`, `currentCard`, `upcomingCard`, `isOnLastBeat`, `isOnBeat`) moved here from the views, in `StudioStore+NowDancing`, so the phone and the TV read the same values. Later, with the lead: the TV's cue next to `stageCue`, from the same tick |
 | `BeatBauApp` | composition root | Passes the measured TV lead into `StudioStore` as a value |
@@ -162,7 +170,8 @@ it looks; if it's bad, the route change to AirPlay stops playback like a lost ro
 |---|---|
 | TV lead: zero lead equals the phone's playhead; a lead that crosses into the next count; a lead past the end of the routine; no routine playing | `Packages/BeatBauCore/Tests/Unit`, `swift test` |
 | `StudioStore` exposes the TV cue from the same tick | `StudioStoreTests`, with the existing doubles |
-| The TV views | Rendered at 1920 × 1080 (seen on 2026-12-10); the iOS 27.2 simulator's external display through the Simulator app (I/O → External Displays). `simctl io … screenConfig` alone powers a display but doesn't connect it to iOS: the picture stays black, not even a mirror |
+| The TV views | Rendered at 1920 × 1080, then on an Apple TV (2026-12-10). No simulator can stand in: Xcode 27 replaced the Simulator app with Device Hub, which has no external display, and `simctl io … screenConfig` alone powers a display without connecting it to iOS. On a device, `xcrun devicectl device process launch --console` with `OS_ACTIVITY_DT_MODE` shows the `TVStage` log |
+| The TV button | `StudioStoreTVTests` (on, off, the latest report wins, playback untouched); device check 29 |
 | Real TVs | A new "TV over AirPlay" section in `docs/device-check.md`: an Apple TV and an AirPlay 2 TV; sync filmed at 240 fps; turning mirroring off and on mid-routine; locking; dancer switch while on TV; "Jetzt du!" readable from 2–3 m |
 | CI | No new step: the iOS build already compiles the iOS 27 code behind `#available` |
 

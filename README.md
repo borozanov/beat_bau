@@ -101,11 +101,15 @@ so a burst of merges is tested at most twice and the last merge is always tested
   scroll sideways. A picked dancer hops and a picked colour pops (not with Reduce Motion). The
   colour stays when you switch dancer.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
-- **On the TV (F9, iOS 27 and later):** a parent turns on Screen Mirroring in Control Center and
-  picks an Apple TV or an AirPlay TV. The TV then shows BeatBau's own stage instead of a copy of
-  the phone: the dancer, big, and the eight counts with the one being danced lit. In Jetzt du!
-  it shows the dancer next to the big card, the counter and the next card. The phone keeps the
-  studio, and the music plays on the TV. On older iOS versions the TV simply mirrors the phone.
+- **On the TV (F9, iOS 27 and later):** a parent turns on Screen Mirroring: swipe down from the
+  top-right corner to open Control Center, tap Screen Mirroring (two overlapping rectangles) and
+  pick an Apple TV or an AirPlay TV. The AirPlay button on a music player only sends the sound, not
+  the picture. The TV then shows BeatBau's own stage instead of a copy of the phone: the dancer,
+  big, and the eight counts with the one being danced lit. In Jetzt du! it shows the dancer next
+  to the big card, the counter and the next card. The phone keeps the studio, and the music plays
+  on the TV. The TV button in the stage's bottom-right corner shows these steps in pictures, and
+  is lit (yellow) while the TV shows BeatBau; with the TV on, its pictures show how to stop. On
+  older iOS versions there is no TV button and the TV simply mirrors the phone.
 
 ## Architecture
 
@@ -218,8 +222,9 @@ card in the train shows its owner's face while someone else dances.
 - **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot); card pictures are emoji.
 - **One look per child.** The boy and the girl each have one skin tone and hair colour for now
   (decision D8 in the plan).
-- **The TV (F9) only starts from Control Center.** Apps can't start Screen Mirroring, and the
-  app's own AirPlay button would only move the sound, so BeatBau has none. iOS 27 and later.
+- **The TV (F9) only starts from Control Center.** Apps can't start Screen Mirroring (the iOS 27
+  SDK has no way to), and an AirPlay button in the app would only move the sound, so BeatBau has
+  none. Its TV button shows how, in pictures. iOS 27 and later.
 - **The TV picture isn't corrected for its delay yet.** The TV shows the same beat as the phone,
   and AirPlay gets the picture to the TV a little later than the sound may arrive. How late is
   measured on real TVs first (device checks 24–28), then the TV picture draws that far ahead,
@@ -302,3 +307,8 @@ The TV over AirPlay (F9; an iPhone on iOS 27, an Apple TV, and an AirPlay 2 TV i
     system's picture, and it comes back when BeatBau is open again.
 28. From the sofa, 2–3 m away: are the dancer, the cards and the counter big enough? Switch dancer
     and colour on the phone while on the TV: does the TV change at once?
+29. The TV button (bottom-right on the stage): without a TV it's white and opens the three
+    pictures (swipe down, Screen Mirroring, TV), lighting up one after another. Follow them: does
+    the TV start, and does the button turn yellow? Open it again: does the last picture show how
+    to stop? Stop mirroring: does the button turn white again? With Reduce Motion on, do the
+    pictures stand still?

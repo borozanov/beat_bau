@@ -25,6 +25,9 @@ public final class StudioStore {
     public private(set) var isPlaying = false
     /// How many tray taps found every count taken. The view shakes the train when it changes.
     public private(set) var fullTrainTaps = 0
+    /// Whether a TV shows the app's own picture now (F9): Screen Mirroring is on, on iOS 27 and
+    /// later. The TV button lights up while it is.
+    public private(set) var isTVConnected = false
     /// The routine as it was before the last "clear all", so one tap can bring the cards back.
     /// Kept until the routine changes again, and only in memory: a relaunch forgets it.
     private var routineBeforeClear: Routine?
@@ -202,6 +205,16 @@ public final class StudioStore {
         case .finished:
             stop()
         }
+    }
+
+    // MARK: - The TV
+
+    /// The system says whether a TV can show the app's own picture (F9). The studio's TV picture
+    /// reports it; it stays registered under the dancer picker and "Jetzt du!", so it hears the
+    /// TV come and go on every screen. The latest report wins. Playback carries on either way:
+    /// when the sound loses its route, the audio session stops it, not this.
+    public func tvAvailabilityChanged(_ isAvailable: Bool) {
+        isTVConnected = isAvailable
     }
 
     // MARK: - Private
