@@ -27,6 +27,12 @@ cards on an 8-count "beat train" and an avatar dances them to music. Then, in "J
 mode, the child dances along. There are no scores, no levels and no failure state.
 Everything runs on the device: no network, accounts, analytics or third-party code.
 
+🟡 **Decided, not built (D13, 2026-12-10):** BeatBau becomes **Dance-Off Quest**. A child battles
+rivals in short call-and-response rounds and wins their dancers and moves; the studio stays as
+the place to use them. Goals and progress replace "no scores, no levels, no failure", but there
+is never a failure screen, and BeatBau judges memory and keeping the beat, never the child's body
+or taste. The first slice is F18 (`docs/quest_plan.md` §3); this document changes with it.
+
 ## 2. Architectural principles
 
 | Principle | What it means here |
@@ -405,9 +411,11 @@ purchasing exists, only the starter source is active.
 **Rules**
 - All avatar content (rigs, moves, skins) ships in the app. Ownership only unlocks it. That
   makes the guest preview for shared dances (§6) and offline use possible.
-- **Earning never judges the dance.** There are no scores, levels or failure, so unlocks
-  reward taking part (for example "made 3 dances", "danced Jetzt du! 5 times"), never quality.
-  The exact rules are a Phase 2 design.
+- **Earning never judges the child's body or taste** (D13, 2026-12-10; replaces "earning never
+  judges the dance"). 🟡 A rival is earned by winning its battle (F18): Copy rounds check memory
+  (the answer equals the rival's phrase), Groove rounds check keeping the beat, with generous
+  windows, hints and retries, and never a failure screen. Nothing judges how a child dances or
+  what they make in the studio. The rules: `docs/quest_plan.md` §3.
 - Kids Category: every purchase prompt and "Restore purchases" sits behind the parental gate.
   There are no purchase nudges in the child's flow; a locked avatar is simply shown, calmly,
   with no urgency.
@@ -415,8 +423,8 @@ purchasing exists, only the starter source is active.
   are unaffected because of the fallback rule (§4.7).
 - StoreKit's link to Apple is the only exception to "nothing leaves the device". No third-party code is involved.
 
-Open for Phase 2: the earning rules, and whether earned progress should survive a
-reinstall (for example via iCloud key-value storage, which is Apple-only).
+Open: whether earned progress should survive a reinstall (for example via iCloud key-value
+storage, which is Apple-only). The earning rules come with F18 (D13).
 
 ## 6. ⚪ Sharing (later, after the App Store release)
 
@@ -682,3 +690,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-09 | The first special move (F13): the robot dance, falling back to shake. Mechanical moves snap into each keyframe in half the half-beat and hold, at an even speed; the owner's badge shows on special cards in the train while another avatar dances; a narrow tray takes a fifth column for a dancer's own card instead of a third row | 🟢 Built (F13) |
 | 2026-12-09 | On `main` a started CI run always finishes; merges that come meanwhile wait, and GitHub keeps only the newest waiting run. Before, every merge cancelled the run before it, so a stream of merges cancelled every run: on 2026-12-09 seven runs on `main` started and none finished, and a cancelled UI run kept its machine about 5 more minutes. Pull requests still cancel their older runs (R10) | 🟢 Built (R10) |
 | 2026-12-09 | One `xcode-27` machine per CI run: unit, integration and UI smoke are steps of one job, not three jobs on three machines. GitHub's Xcode 27 pool often runs dry, and a job that gets no machine within 15 minutes is cancelled ("not acquired by Runner of type hosted"): from 2026-12-07 to 12-09, 11 of 139 requests ended like that, all between 14:30 and 21:30 UTC, while at most one of our machines was busy, so it is GitHub's capacity, not our account's limit. One request per run instead of three or four, and one machine start. A failed unit step still stops the run before the simulator. A Linux workflow (`retry-no-mac.yml`) re-runs a job that got no machine once (R10) | 🟢 Built (R10) |
+| 2026-12-10 | Dance-Off Quest (D13): goals and progress replace "no scores, no levels, no failure", but never a failure screen; earning judges memory and the beat, never the child's body or taste. The slice (F18) adds a battle screen with its own store, shares playback with the studio through a `PerformancePlayer` extracted from `StudioStore`, builds ownership's earned source (the dino, F14, locked until beaten) and a new `quest.json`. Rival reactions are state-triggered SwiftUI animations between phrases, so the one-clock rule is untouched. Plan: `docs/quest_plan.md` §3.2 | 🟡 Decided, not built |

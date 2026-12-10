@@ -8,7 +8,12 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-09 (R10: one Mac per CI run, and a retry when GitHub finds no Mac.
+> Last updated: 2026-12-10 (D13 decided: BeatBau becomes **Dance-Off Quest**, rival battles that
+> win their dancers and moves, with goals and progress but never a failure screen
+> (`docs/pivot_strategy.md`, plan `docs/quest_plan.md`). New: M4, the paper test with families,
+> and F18, the Quest vertical slice, both in the alpha; F14, the dino, moves into the alpha as the
+> first rival (amends D12); F1's "more cards" and F3 wait for Gate B.
+> Before that, 2026-12-09 (R10: one Mac per CI run, and a retry when GitHub finds no Mac.
 > Before that, R10: a started run on `main` always finishes, and only the newest
 > waiting merge runs next; "CI passed" is required on `main` for everyone but the owner, and
 > outside contributors' CI runs wait for the owner's approval.
@@ -36,16 +41,21 @@
 
 **Goal.** A public TestFlight build that families can install, so we learn how children actually
 use BeatBau (do they drag or tap, do they find the dancers, do they dance along) before the App
-Store.
+Store. Since D13 (2026-12-10) above all: **does a battle with a rival bring children back** when
+the studio alone didn't (Gate B, `docs/quest_plan.md` §3.9).
 
 **Scope (decision D9).** Features F8, F1, F2 and F3 (and F12, the robot, and F13, its robot dance, added on 2026-12-09); the device checks M1; and the release items a
 public TestFlight build needs: R1, R3, R4, R5, R7, R8, R9 and R10. Everything else is later (§5).
+**Changed by D13 (2026-12-10):** added M4 (the paper test), F18 (the Quest vertical slice) and
+F14 (the dino, its rival); F1's "more cards" and F3 wait for Gate B; F2 stays (behaviours make the
+dancer and the rival feel alive in a battle).
 
 **Exit criteria.** The alpha is done when:
 1. The public TestFlight link is live (Beta App Review passed).
 2. `docs/device-check.md` steps 1–6 have no ❌ on any of the three devices (M1.1).
 3. No `medium` issue is open in `issues/todo.md`.
 4. Feedback from at least five families is written down (where: decided with R8).
+5. Gate B is decided: continue Quest, fall back to Dance Code, or stop (`docs/quest_plan.md` §3.9).
 
 ## 3. Alpha work
 
@@ -60,18 +70,26 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | M1.3 | Visual lead for the beat "hit", if check step 4 shows it lands late | me | S | waits for M1.1 |
 | M1.4 | Fix whatever M1.1 finds | me | ? | waits for M1.1 |
 
+### M4 — Paper test with families (D13)
+
+| ID | Item | Who | Size | Status |
+|---|---|---|---|---|
+| M4 | **Quest paper test:** 3–5 children aged 5–8, 20 minutes each; printed move cards, a parent plays the rival "Dino Rex", today's app plays the music. Do children understand Copy and Counter rounds, do they want a rematch, which phrase length fits which age? Ends in **Gate A**: go, adjust or stop. No code; notes only, no photos or videos of children. Materials, script, observation sheet and criteria: `docs/quest_plan.md` §2 | you, with families | S (1 week) | open |
+
 ### Features
 
 | ID | Item | Size | Status | Notes |
 |---|---|---|---|---|
 | F8 | **Tap a card to add it to the train**: one tap puts the card on the first empty count | M | **built** on `feature/f8_tap_to_fill` | Replaces tap-tap (pick a card, then tap counts). The card flies to its count with a selection haptic; a full train shakes and nothing changes; tapping a filled count still removes it; drag and drop is unchanged (place anywhere, swap, drag off to remove). The picked-card mode and its purple frame go away. Plan: §3.1 |
-| F1 | **Sided moves and more cards** (about 12–16) | M | sided moves **built** on `feature/f1_sided_moves`; more cards open | **Sided moves (decided 2026-12-09):** no left/right cards. A one-sided move (stomp, wave, sway, shake, step-touch, the robot dance) switches sides every count: danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so stomp-stomp stamps one foot, then the other. Clap, jump and spin look the same on both sides. The stomp lifts its foot all the way up now (about three times higher), for every dancer. Left/right cards were left out: about six more cards for a tray that has no room, and children of 6–8 often don't know left from right yet. **More cards** (new moves, not left/right copies) make the tray scroll or grow: decide with F8's tray. Since F13 a narrow tray already takes a fifth column for a dancer's own card (`TrayLayout`); a scrolling tray must not fight the card drag (device check 7) |
-| F2 | **Dancer behaviours**: idle bounce, getting ready during the count-in, celebrating at the end | M | open | Adds `.finished` to `StageCue` |
-| F3 | **Music**: 2–3 tracks or tempos | M | open | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …) |
+| F1 | **Sided moves and more cards** (about 12–16) | M | sided moves **built** on `feature/f1_sided_moves`; more cards **wait for Gate B** (D13: moves become things a child wins) | **Sided moves (decided 2026-12-09):** no left/right cards. A one-sided move (stomp, wave, sway, shake, step-touch, the robot dance) switches sides every count: danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so stomp-stomp stamps one foot, then the other. Clap, jump and spin look the same on both sides. The stomp lifts its foot all the way up now (about three times higher), for every dancer. Left/right cards were left out: about six more cards for a tray that has no room, and children of 6–8 often don't know left from right yet. **More cards** (new moves, not left/right copies) make the tray scroll or grow: decide with F8's tray. Since F13 a narrow tray already takes a fifth column for a dancer's own card (`TrayLayout`); a scrolling tray must not fight the card drag (device check 7) |
+| F2 | **Dancer behaviours**: idle bounce, getting ready during the count-in, celebrating at the end | M | open | Adds `.finished` to `StageCue`. Stays in the alpha after D13: behaviours make the dancer and the rival feel alive in a battle. F18's own reactions (wobble, amazed, hop over) don't wait for it |
+| F3 | **Music**: 2–3 tracks or tempos | M | **waits for Gate B** (D13) | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …). After D13 each Quest world gets its own track; the slice (F18) uses today's |
 | F10 | **Splash screen**: Bau hopping above the app's name for at least 3 s at launch | S | **built** on `feature/f10_splash_screen` | A SwiftUI view over the studio, which gets ready underneath; still with Reduce Motion; once per launch. R5 still needs the system launch screen and the icon |
 | F11 | **Every launch starts with an empty train** | S | **built** on `feature/f11_empty_train_at_launch` | The last session's routine is not restored (repeat back to ×1) and the first edit saves over it; the dancer and colour are still restored. Coming back from the background keeps the train. Keeping dances is F4 |
 | F12 | **The robot**, a sixth dancer | S | **built**, waits for the Mac checks | Added 2026-12-09. On the shared skeleton, so it dances every move; silver metal and a screen face that stay; the chosen colour is its body, the heart on its chest and its antenna bulb. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 22 are still to run. A stiff "robot dance" special move could follow (`docs/ARCHITECTURE.md` §4.7) |
 | F13 | **The robot's dance**, the first special move, and the owner's badge | M | **built**, waits for the Mac checks | Card 🤖 "Roboter" / "Robot" (`robotDance`), **seen from the side** (2026-12-09, on `feature/f13_robot_side_view`, after F1): the robot turns 60° so its screen face stays in view; on the beat one forearm up and one down at right angles, with a lean; off the beat both arms straight out in front; the forearms swap every count (F1). The rig learned arms that reach forward, and turns take the short way. A new **mechanical** style: it snaps into each pose at an even speed in a quarter beat and holds. Every other dancer dances shake, its fallback. The **badge**: the owner's face in a small circle on the card in the train while another avatar dances, also read out by VoiceOver. The robot's **tray** gets a fifth column instead of a third row (`TrayLayout`), so every card stays 60 pt wide on a 375 pt iPhone; the bigger tray is still F1's. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 23 are still to run |
+| F14 | **The dino**, with its own move: **the first rival** | M | open; **in the alpha** since 2026-12-10 (D13, amends D12) | Standing up on the shared skeleton like the dog and the cat, with a tail and spikes down its back. Proposed card: 🦖 "Brüllen" / "Roar": leans forward, claws up, a big stomp. Fallback: stomp. Which parts take the chosen colours is settled when it's built (§4.8: a figure is not a skin). F13 is built. **Moved into the alpha by D13:** the rival F18 battles, and the first avatar a child earns (locked until beaten). AvatarKit only, so it is built alongside F18 on its own branch (`feature/f14_dino`) and merged first |
+| F18 | **Dance-Off Quest, vertical slice**: battle one rival (the dino, F14) in Copy and Groove rounds; win, and the dino and its Roar card are yours, kept between launches | L (4–5 weeks) | open; starts after Gate A (M4) | Added 2026-12-10 (D13). Plan: `docs/quest_plan.md` §3. A battle screen with its own store (`BattleStore`); playback shared with the studio through `PerformancePlayer`, extracted from `StudioStore` first; ownership (`docs/ARCHITECTURE.md` §5) built for its **earned** source, so the dino is locked until beaten; progress in a new file, `quest.json` (v1). Never a failure screen, a timer, lives or a purchase; Groove taps are judged on the audio clock. Not in it: the map, more rivals, Counter and Fix-it rounds, purchases and the parental gate, the victory video, new music |
 
 #### 3.1 F8 plan: tap to fill
 
@@ -111,7 +129,7 @@ Open question for the build: does the stage dancer show the new card's move once
 | R4 | Localization: German and English completeness check | S | open | |
 | R5 | App icon and launch screen | S | open | A build can't be uploaded without an icon; polished shapes unless D4 says an artist |
 | R7 | App Store Connect: the app record, name, age rating, export compliance (no encryption), TestFlight test information (beta description, feedback email, privacy policy) | S–M | open | Your accounts. Kids Category listing text and screenshots wait for the App Store stage |
-| R8 | **Public TestFlight**: upload, Beta App Review, public link, a round with families (device check 10) | M | open | Waits for M1, F8, F1–F3, R1, R5, R7 |
+| R8 | **Public TestFlight**: upload, Beta App Review, public link, a round with families (device check 10) | M | open | Waits for M1, F8, F1's sided moves, F2, F14, F18, R1, R5, R7 (not F1's more cards or F3: D13). The families keep a diary for 1–2 weeks, then a short call (`docs/quest_plan.md` §3.8) |
 | R9 | Repository visibility settled before more work goes public | decision | open | D6. The repository is public today |
 | R10 | CI reliability: require the checks on `main`; self-hosted runner if queues keep blocking | S | in progress: docs-only skip **built** on `chore/r10_skip_ci_for_docs`; queue on `main` **built** on `chore/r10_ci_queue_on_main`; required check **set** (2026-12-09); one Mac per run and the retry **built** on `chore/r10_one_mac_per_run` | D7. A pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips the Mac stages; pushes to `main` still run everything. On `main` a started run always finishes and only the newest waiting merge runs next (before, every merge cancelled the run before it, and on 2026-12-09 no run on `main` finished). One check, **CI passed**, sums up the stages: it is required on `main` for everyone but the owner, who can still merge without it to test locally (ruleset "main: CI passed": only GitHub Actions' check counts, branches need not be up to date, the repository admin role may always bypass). Workflow runs of pull requests from outside contributors wait for the owner's approval (fork setting "all external contributors"). GitHub's Xcode 27 pool often has no machine: a job that gets none in 15 minutes is cancelled ("not acquired"); 11 of 139 requests from 2026-12-07 to 12-09. So one Mac job runs every stage (one request per run instead of three or four), and `retry-no-mac.yml` re-runs a job that got no machine once. A self-hosted runner only if queues keep blocking |
 
@@ -147,16 +165,20 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 | F4 routine gallery: save and load dances locally on the phone (several saved routines) | App Store | New routine format (v3, a list); also the place to offer kept copies back. Asked for on 2026-12-09; matters more since F11, because every launch starts with an empty train |
 | F5 art: character and card art, or polished shapes | App Store | Needs D4 |
 | F9 **TV over AirPlay**: the dancer on the TV, the controls on the phone | App Store | See below. AirPlay only (D10) |
-| F14–F16 **avatars with special moves**: a dino, a penguin and a unicorn, each with a move of its own | After the alpha, one at a time | See below. D12: the alpha ships with the robot's move only; the order is taken from what families ask for |
+| F15–F16 **avatars with special moves**: a penguin and a unicorn, each with a move of its own (F14, the dino, moved into the alpha: D13) | After the alpha, one at a time | See below. D12: the order is taken from what families ask for; after D13 each is a rival to win |
 | D8 skin tones and hair for the boy and the girl | App Store | Recommended before the App Store: children should find themselves |
 | R2 Kids Category: age band; parental gate only with purchases or links out | App Store | D2, D5 |
 | R7 (rest): Kids Category listing text and screenshots | App Store | D2 |
 | D: endless loop (∞ repeat) | — | Skipped on 2026-12-07; the format already allows it (lenient repeat count) |
-| Earned unlocks, "super premium" purchase | After the App Store | Designed (`docs/ARCHITECTURE.md` §5); needs an ownership store, StoreKit and a parental gate |
+| "Super premium" purchase | After Gate B | Designed (`docs/ARCHITECTURE.md` §5); needs StoreKit and a parental gate. Earned unlocks come first, with F18 (D13). After D13 the proposed model is a free first world and one unlock for the rest (`docs/pivot_strategy.md` §6) |
 | Sharing dances | After the App Store | Designed (`docs/ARCHITECTURE.md` §6) |
 | Longer keyframe tracks, iCloud for earned progress | Polish | |
 
 ### F14–F16 — Avatars with special moves (after the alpha, D12)
+
+**F14, the dino, moved into the alpha on 2026-12-10** as the first Quest rival (D13; its row is in
+§3). F15 and F16 stay here; after D13 each comes as a rival a child battles and wins (F18's
+recipe), in the order families ask for.
 
 Every new avatar comes with a **special move** of its own; the robot's (F13) is the first, in the alpha.
 How special moves work is already designed and in AvatarKit (`docs/ARCHITECTURE.md` §4.7): the
@@ -166,7 +188,6 @@ routine never changes when the child switches dancer.
 
 | ID | Item | Size | Status | Notes |
 |---|---|---|---|---|
-| F14 | **The dino**, with its own move | M | later (D12) | Standing up on the shared skeleton like the dog and the cat, with a tail and spikes down its back. Proposed card: 🦖 "Brüllen" / "Roar": leans forward, claws up, a big stomp. Fallback: stomp. Which parts take the chosen colours is settled when it's built (§4.8: a figure is not a skin). Waits for F13 |
 | F15 | **The penguin**, with its own move | M | later (D12) | A round body close to Bau's, flippers for arms, a beak and orange feet. Proposed card: 🐧 "Watscheln" / "Waddle": flippers stiff at the sides, rocking from foot to foot. Fallback: sway. Waits for F13 |
 | F16 | **The unicorn**, with its own move | M | later (D12) | Standing up on the shared skeleton, with a horn, a mane and a tail. Proposed card: 🦄 "Galopp" / "Gallop": skipping hops with one knee high. Fallback: jump. `AvatarCatalogTests` uses `"unicorn"` as its example of an unknown avatar: give that test another made-up ID first. Waits for F13 |
 
@@ -201,20 +222,23 @@ nothing changes; plain screen mirroring keeps working as today.
 | D2 | Kids Category age band: 5 and under, 6–8, or 9–11 | 6–8: building an 8-count and dancing along fits that age; the icon-only UI also works for younger children | open | R2 |
 | D3 | iPad: a designed layout, or "it works" | "It works" for the alpha (it already shows one row of eight) | open | — |
 | D4 | Art: an artist, or polished shapes | Your call | open | F5, R5 |
-| D5 | Launch price | Free with the starter dancer, no purchases (no parental gate needed, less App Review risk) | open | R2 |
+| D5 | Launch price | Free with the starter dancer, no purchases (no parental gate needed, less App Review risk). After D13: no purchases until Gate B; then the proposal is a free first world and one unlock for the rest (`docs/pivot_strategy.md` §6) | open | R2 |
 | D6 | Repository public or private | Private, before more work lands, and before the public TestFlight link | open | R9 |
 | D7 | CI machines: GitHub-hosted only, or also a self-hosted Mac | GitHub-hosted for now; revisit if queues keep blocking merges | open | R10 |
 | D8 | Skin tones and hair: the boy and the girl have one each for now. Offer a choice? | Yes, a skin-tone row in the dancer picker, before the App Store. A new optional field in `dancer.json` (no version bump, §9) | open | — |
 | D9 | The MVP is done; the next stage is an **alpha on a public TestFlight link**, with F8, F1, F2, F3, M1 and the release items in §3 | Decided by you | **Decided** 2026-12-08 | §2 |
 | D10 | TV casting: AirPlay only, or also Chromecast | **AirPlay only**: built into iOS, no third-party code (Chromecast needs Google's Cast SDK, which breaks the "no third-party code" rule). After the alpha | **Decided** 2026-12-08 | F9 |
 | D11 | Studio tempo: 100 BPM felt rushed for children | **90 BPM** (29,400 frames per beat at 44.1 kHz, so the whole-frames rule holds), tried on the simulator against 84 and 100; together with calmer moves (I-016) | **Decided** 2026-12-08 | F3, I-016 |
-| D12 | Avatars with special moves (F13–F16): in the alpha, or after it | F13 in the alpha (you asked for it now); F14–F16 **after the alpha**, one at a time, the order taken from what families ask for | **Decided** 2026-12-09 | F13–F16 |
+| D12 | Avatars with special moves (F13–F16): in the alpha, or after it | F13 in the alpha (you asked for it now); F14–F16 **after the alpha**, one at a time, the order taken from what families ask for. **Amended by D13 (2026-12-10):** F14, the dino, is in the alpha as the first rival | **Decided** 2026-12-09 | F13–F16 |
+| D13 | The direction after the MVP: children found the studio repetitive. Pivot, and to what? | **Dance-Off Quest** (`docs/pivot_strategy.md`, approach ①; plan `docs/quest_plan.md`): a child battles rivals in short call-and-response rounds and wins their dancers and moves; the studio stays as the place to use them. **The principle "no scores, no levels, no failure" is replaced by:** *goals and progress, never a failure screen; BeatBau judges memory and keeping the beat, never the child's body or taste.* With it, as recommended: the dino is the first rival (F14 into the alpha) and is locked until beaten; the slice (F18) ships in the public TestFlight; F1's more cards and F3 wait for Gate B; Groove uses one big drum pad; families report in a diary (nothing leaves the device) | **Decided** 2026-12-10 | M4, F18, F14 |
 
 ## 7. Order of work for the alpha
 
-1. **Now, in parallel:** F8 (me) · M1.1 device checks on the 12 Pro and 13 (you) · D6 repository
-   visibility (you) · R1, R4, R10 (me; independent of features).
-2. **Then:** F1 → F2 → F3, one branch and pull request each. R5 alongside (D4 decides the art).
+1. **Now, in parallel:** M4 the paper test (you, with families) · F14 the dino (me; AvatarKit
+   only, so it doesn't wait for Gate A) · M1.1 device checks on the 12 Pro and 13 (you) · D6
+   repository visibility (you) · R1, R4, R10 (me; independent of features).
+2. **After Gate A (M4):** F18 the Quest slice, then F2. One branch and pull request each. R5
+   alongside (D4 decides the art). F1's more cards and F3 wait for Gate B (D13).
 3. **After M1.1:** M1.2, M1.3 and M1.4.
 4. **Last:** R3 accessibility pass over the finished features, R7 in App Store Connect, then R8:
    upload, Beta App Review and the public link. That's the alpha.
