@@ -1,10 +1,13 @@
 # F9 — The dancer on the TV, over AirPlay
 
-> **Status: plan for your approval (2026-12-10). Nothing is built yet.**
-> D14 (decided 2026-12-10): AirPlay first, as F9 in the alpha; the native Apple TV app comes after
-> the alpha as F17 (`docs/apple-tv.md`). D10 still holds: AirPlay only, no Chromecast.
-> Branch: `feature/f9_airplay_tv`. When F9 is built, its design moves into `docs/ARCHITECTURE.md`
-> and this file is kept as the record of the research.
+> **Status: built on `feature/f9_airplay_tv` (2026-12-10); waits for the evaluation on a real TV.**
+> The TV pictures for the studio, the dancer picker and "Jetzt du!" are built; the TV lead (§5)
+> waits for the measurement, and keeping the phone awake (§9, question 1) for your answer. The
+> steps and their status are tracked in `docs/ROADMAP.md` §3.2, and the design as built is in
+> `docs/ARCHITECTURE.md` §7; this file is the record of the research and the reasons.
+> D14 (decided 2026-12-10): AirPlay first, as F9 in the alpha; the native Apple TV app (F17,
+> `docs/apple-tv.md`) comes after the alpha, if F9's evaluation goes well. D10 still holds:
+> AirPlay only, no Chromecast.
 >
 > Sources: the iOS 27.2 SDK in Xcode 27.2 (SwiftUI and UIKit interfaces, read directly), Apple's
 > documentation and developer forums, listed at the end.
@@ -46,7 +49,7 @@ unchanged: only move labels and "Jetzt du!".
 |---|---|
 | Studio (and while the dancer picker is open) | The dancer, as big as fits; the count-in (5-6-7-8); a strip of the eight counts along the bottom with their card pictures, the current count lit |
 | "Jetzt du!" | The dancer on one side, dancing the move; on the other the current card, big, the next card small, and the counter |
-| Splash | The splash's Bau, hopping (if the TV is already on at launch) |
+| Splash | The studio's picture: the studio is already built under the splash |
 
 ```
  Studio on the phone                              "Jetzt du!" on the phone
@@ -100,8 +103,8 @@ Nothing about the layers changes. The TV is a second view of the same stores, in
 |---|---|---|
 | `TVStageView`, `TVNowYouView` | `BeatBau/Views/TV/` (iOS app target) | The TV pictures. Dumb views: they read store state, call no intents (the TV can't be touched) |
 | The accessory | On `StudioView`, `DancerPickerView` and `NowYouView`, behind `if #available(iOS 27, *)` | Registers the TV content for that screen |
-| **TV lead** | `BeatBauCore/Timing`, pure | The TV's playhead: the same audio frame moved ahead by the TV's picture delay (§5). Unit-tested on the Mac |
-| `StudioStore` | unchanged intents | Exposes the TV's cue next to `stageCue`, from the same tick. A few lines; no second responsibility |
+| **TV lead** | `BeatBauCore/Timing`, pure | The TV's playhead: the same audio frame moved ahead by the TV's picture delay (§5). Unit-tested on the Mac. **Not built yet:** it waits for the measured delay; until then the TV shows the same beat as the phone |
+| `StudioStore` | unchanged intents | **Built:** what is danced now (`litCount`, `currentCard`, `upcomingCard`, `isOnLastBeat`, `isOnBeat`) moved here from the views, in `StudioStore+NowDancing`, so the phone and the TV read the same values. Later, with the lead: the TV's cue next to `stageCue`, from the same tick |
 | `BeatBauApp` | composition root | Passes the measured TV lead into `StudioStore` as a value |
 | AvatarKit | unchanged | `AvatarView` draws the dancer on both screens from a `StageCue` |
 | Audio | unchanged | AirPlay is a route; the transport already reads its latency and handles a lost route |
@@ -159,7 +162,7 @@ it looks; if it's bad, the route change to AirPlay stops playback like a lost ro
 |---|---|
 | TV lead: zero lead equals the phone's playhead; a lead that crosses into the next count; a lead past the end of the routine; no routine playing | `Packages/BeatBauCore/Tests/Unit`, `swift test` |
 | `StudioStore` exposes the TV cue from the same tick | `StudioStoreTests`, with the existing doubles |
-| The TV views | Xcode previews at 1920 × 1080; the iOS 27.2 simulator's external display (Simulator → I/O → External Displays) |
+| The TV views | Rendered at 1920 × 1080 (seen on 2026-12-10); the iOS 27.2 simulator's external display through the Simulator app (I/O → External Displays). `simctl io … screenConfig` alone powers a display but doesn't connect it to iOS: the picture stays black, not even a mirror |
 | Real TVs | A new "TV over AirPlay" section in `docs/device-check.md`: an Apple TV and an AirPlay 2 TV; sync filmed at 240 fps; turning mirroring off and on mid-routine; locking; dancer switch while on TV; "Jetzt du!" readable from 2–3 m |
 | CI | No new step: the iOS build already compiles the iOS 27 code behind `#available` |
 
@@ -167,14 +170,10 @@ UI tests can't attach an external display, so the TV views have no UI test.
 
 ## 8. Work plan
 
-| Step | What | Size |
-|---|---|---|
-| 0 | Docs: this plan; D14; F9 into the alpha; the Apple TV app as F17 for later (this branch, first commit) | S |
-| 1 | **Spike:** a bare TV stage behind `.sceneAccessory` on the studio; the simulator's external display; then a real Apple TV: does it connect over AirPlay, does it stay through the picker and "Jetzt du!", what does the latency jump look like, and the 240 fps measurement of V | S |
-| 2 | **TV stage views** for the studio and "Jetzt du!", registered on all three screens | M |
-| 3 | **TV lead:** the pure helper, the store's TV cue, unit tests; the value from step 1 | S |
-| 4 | **Keep the phone awake while on TV**, if you agree | S |
-| 5 | **Docs:** README ("How to use it", known limitations), `docs/ARCHITECTURE.md` (module map, §7 timing, §12), the device check | S |
+**Tracked in `docs/ROADMAP.md` §3.2**, with each step's size and status, so it lives in one place.
+In short: 1 a throwaway spike on a real TV (does our own stage show over AirPlay, does it stay
+through the picker and "Jetzt du!", the latency jump, the TV picture's delay V filmed at 240 fps);
+2 the TV stage views; 3 the TV lead; 4 keeping the phone awake while on TV; 5 the docs.
 
 ## 9. Open questions
 

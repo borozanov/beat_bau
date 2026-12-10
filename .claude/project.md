@@ -31,7 +31,7 @@ Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Tests/Unit/          all unit tests, test doubles in Support/
 BeatBau/               iOS app target
   Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications
-  Views/               SwiftUI views and the card drag gesture, no business logic
+  Views/               SwiftUI views and the card drag gesture, no business logic; TV/ what a TV on AirPlay shows (F9)
   BeatBauApp           composition root: the only place real audio/disk/display-link are created
 BeatBauTests/          iPhone simulator only
   Integration/         JSON repositories + launch migration on the real iOS file system

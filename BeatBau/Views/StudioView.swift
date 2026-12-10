@@ -49,15 +49,24 @@ struct StudioView: View {
             .overlay(alignment: .topLeading) { flyingCard }
         }
         .background(Theme.background.ignoresSafeArea())
+        // The TV (F9) follows the screen on top: each one registers what the TV shows meanwhile.
+        .tvStage { tvStage }
         .fullScreenCover(isPresented: $isNowYouPresented) {
             NowYouView(store: store)
+                .tvStage { TVNowYouView(store: store, dancerStore: dancerStore) }
         }
         .sheet(isPresented: $isDancerPickerPresented) {
             DancerPickerView(dancerStore: dancerStore)
+                .tvStage { tvStage }
         }
         .task {
             await store.prepareAudio()
         }
+    }
+
+    /// The studio's picture on a TV connected by AirPlay: the dancer and the eight counts.
+    private var tvStage: TVStageView {
+        TVStageView(store: store, dancerStore: dancerStore)
     }
 
     private var stage: some View {

@@ -41,6 +41,11 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 21 | Play right after a call / after plugging AirPods in mid-routine: starts once audio is ready; never starts by itself after a call (I-022) |  |  |  |       |
 | 22 | The robot in every colour: stage, picker, round face; screen slides round its head in a spin (F12) |  |  |  |       |
 | 23 | Robot dance feels robotic; five-column shelf easy to tap and drag; robot face on the train card clear with another dancer (F13) |  |  |  |       |
+| 24 | TV (F9): Screen Mirroring shows BeatBau's stage, not a copy; stays with the picker open; switches to the Jetzt du! picture and back (note the TV) |  |  |  |       |
+| 25 | TV: music from the TV; 240 fps offset of the lit count vs the kick, on the TV and on the phone (ms); route and `outputLatency` from the console |  |  |  |       |
+| 26 | TV: mirroring on mid-routine (how does the jump look?) and off mid-routine (clean stop, next play on the phone's speaker) |  |  |  |       |
+| 27 | TV: lock and app switch: clean stop; TV back to the system's picture, and BeatBau's again on return |  |  |  |       |
+| 28 | TV: readable from 2–3 m; dancer and colour switched on the phone change on the TV at once |  |  |  |       |
 
 ## Offsets measured (step 4)
 

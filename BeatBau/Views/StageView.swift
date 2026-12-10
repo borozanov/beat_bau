@@ -14,13 +14,7 @@ struct StageView: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [Color(red: 0.80, green: 0.90, blue: 1.0), Color(red: 0.96, green: 0.90, blue: 1.0)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
+                .fill(Theme.stage)
 
             AvatarView(avatar: dancerStore.dancer.avatar, skin: dancerStore.dancer.skin, cue: store.stageCue)
                 .padding(.vertical, 8)

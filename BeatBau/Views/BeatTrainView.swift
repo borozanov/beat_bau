@@ -32,7 +32,7 @@ struct BeatTrainView: View {
 
     private func slotView(_ index: Int) -> some View {
         let move = store.routine.move(at: index).map(store.card(for:))
-        let isLit = store.playhead?.section == .routine && store.playhead?.count == index
+        let isLit = store.litCount == index
         let isHovered = dragState.hoveredSlot == index
         let shape = RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
 

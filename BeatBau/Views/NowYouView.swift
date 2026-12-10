@@ -8,8 +8,6 @@ struct NowYouView: View {
     let store: StudioStore
     @Environment(\.dismiss) private var dismiss
 
-    private static let restEmoji = "🧍"
-    private static let finishEmoji = "🎉"
     private static let buttonSize: CGFloat = 68
     private static let previewSize: CGFloat = 110
 
@@ -49,19 +47,19 @@ struct NowYouView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("control.play")
                 .accessibilityIdentifier("nowYouPlay")
-            } else if let move = currentMove {
+            } else if let move = store.currentCard {
                 MoveCardView(move: move, emojiSize: emojiSize, labelSize: labelSize)
                     .clipShape(shape)
             } else {
-                Text(verbatim: Self.restEmoji)
+                Text(verbatim: Theme.restEmoji)
                     .font(.system(size: emojiSize))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Theme.emptySlot, in: shape)
                     .accessibilityHidden(true)
             }
         }
-        .scaleEffect(isOnBeat ? 1.0 : 0.95)
-        .animation(.spring(response: 0.2, dampingFraction: 0.5), value: isOnBeat)
+        .scaleEffect(store.isOnBeat ? 1.0 : 0.95)
+        .animation(.spring(response: 0.2, dampingFraction: 0.5), value: store.isOnBeat)
     }
 
     // MARK: - Counter, preview, buttons
@@ -85,17 +83,17 @@ struct NowYouView: View {
             .lineLimit(1)
             .foregroundStyle(isCountIn ? Theme.accent : Theme.ink)
             .contentTransition(.identity)
-            .scaleEffect(isOnBeat ? 1.15 : 1.0)
-            .animation(.spring(response: 0.2, dampingFraction: 0.5), value: isOnBeat)
+            .scaleEffect(store.isOnBeat ? 1.15 : 1.0)
+            .animation(.spring(response: 0.2, dampingFraction: 0.5), value: store.isOnBeat)
             .accessibilityIdentifier("beatCounter")
     }
 
     private var nextPreview: some View {
         Group {
-            if let move = upcomingMove {
+            if let move = store.upcomingCard {
                 MoveCardView(move: move, showsLabel: false, emojiSize: 52)
             } else {
-                Text(verbatim: isLastBeat ? Self.finishEmoji : Self.restEmoji)
+                Text(verbatim: store.isOnLastBeat ? Theme.finishEmoji : Theme.restEmoji)
                     .font(.system(size: 52))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Theme.emptySlot, in: RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous))
@@ -128,23 +126,5 @@ struct NowYouView: View {
         .buttonStyle(.plain)
         .accessibilityLabel("control.close")
         .accessibilityIdentifier("nowYouClose")
-    }
-
-    // MARK: - Derived
-
-    private var currentMove: MoveInfo? {
-        store.routine.move(at: store.playhead).map(store.card(for:))
-    }
-
-    private var upcomingMove: MoveInfo? {
-        store.routine.move(at: store.upcomingPosition).map(store.card(for:))
-    }
-
-    private var isLastBeat: Bool {
-        store.playhead != nil && store.upcomingPosition == nil
-    }
-
-    private var isOnBeat: Bool {
-        store.playhead?.isOffBeat == false
     }
 }

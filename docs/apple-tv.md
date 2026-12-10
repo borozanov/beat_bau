@@ -1,6 +1,7 @@
 # BeatBau on the TV — research and integration plan
 
-> **Status: parked until after the alpha (D14, decided 2026-12-10). Nothing here is built.**
+> **Status: parked until after the alpha, and only if F9's evaluation on real TVs goes well (D14,
+> decided 2026-12-10). Nothing here is built.**
 > D14 chose AirPlay first: F9, in the alpha (`docs/airplay-tv.md`). This file is the research and
 > the plan for **F17**, BeatBau as an Apple TV app, listed in `docs/ROADMAP.md` §5. Its
 > recommendation below (the Apple TV app first) was not taken; the rest stands. Check the facts

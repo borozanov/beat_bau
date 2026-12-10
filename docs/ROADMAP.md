@@ -8,8 +8,10 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-10 (D14: the TV over AirPlay, F9, joins the alpha, plan in
-> `docs/airplay-tv.md`; the Apple TV app, F17, comes after it, plan in `docs/apple-tv.md`).
+> Last updated: 2026-12-10 (F9, the TV over AirPlay, built on `feature/f9_airplay_tv`; it waits
+> for the evaluation on a real TV: §3, §3.2. Before that, the same day, D14: F9 joins the alpha;
+> the Apple TV app, F17, comes after the alpha if F9's evaluation goes well, plan in
+> `docs/apple-tv.md`).
 > Before that, 2026-12-09 (R10: one Mac per CI run, and a retry when GitHub finds no Mac.
 > Before that, R10: a started run on `main` always finishes, and only the newest
 > waiting merge runs next; "CI passed" is required on `main` for everyone but the owner, and
@@ -74,7 +76,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | F11 | **Every launch starts with an empty train** | S | **built** on `feature/f11_empty_train_at_launch` | The last session's routine is not restored (repeat back to ×1) and the first edit saves over it; the dancer and colour are still restored. Coming back from the background keeps the train. Keeping dances is F4 |
 | F12 | **The robot**, a sixth dancer | S | **built**, waits for the Mac checks | Added 2026-12-09. On the shared skeleton, so it dances every move; silver metal and a screen face that stay; the chosen colour is its body, the heart on its chest and its antenna bulb. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 22 are still to run. A stiff "robot dance" special move could follow (`docs/ARCHITECTURE.md` §4.7) |
 | F13 | **The robot's dance**, the first special move, and the owner's badge | M | **built**, waits for the Mac checks | Card 🤖 "Roboter" / "Robot" (`robotDance`), **seen from the side** (2026-12-09, on `feature/f13_robot_side_view`, after F1): the robot turns 60° so its screen face stays in view; on the beat one forearm up and one down at right angles, with a lean; off the beat both arms straight out in front; the forearms swap every count (F1). The rig learned arms that reach forward, and turns take the short way. A new **mechanical** style: it snaps into each pose at an even speed in a quarter beat and holds. Every other dancer dances shake, its fallback. The **badge**: the owner's face in a small circle on the card in the train while another avatar dances, also read out by VoiceOver. The robot's **tray** gets a fifth column instead of a third row (`TrayLayout`), so every card stays 60 pt wide on a 375 pt iPhone; the bigger tray is still F1's. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 23 are still to run |
-| F9 | **The dancer on the TV, over AirPlay**: the TV shows a stage of its own, the phone keeps the studio | M | planned on `feature/f9_airplay_tv`; the plan waits for your approval | Added 2026-12-10 (D14). A parent turns on Screen Mirroring in Control Center (apps can't start it, and the in-app AirPlay button would only move the sound). BeatBau then puts its own stage on the TV through iOS 27's scene accessory (`sceneAccessory` with `ExternalNonInteractiveAccessory`): the dancer and the eight counts, and in "Jetzt du!" the card and the counter. The music plays on the TV. iOS 17–26 keep plain mirroring. The TV stage draws the same playhead a little ahead, for the TV picture's delay: one clock. Spike first, on a real Apple TV and an AirPlay TV. Plan: `docs/airplay-tv.md` |
+| F9 | **The dancer on the TV, over AirPlay**: the TV shows a stage of its own, the phone keeps the studio | M | **built** on `feature/f9_airplay_tv`; waits for the evaluation on a real TV (§3.2) | Added 2026-12-10 (D14). A parent turns on Screen Mirroring in Control Center (apps can't start it, and the in-app AirPlay button would only move the sound). BeatBau then puts its own stage on the TV through iOS 27's scene accessory (`sceneAccessory` with `ExternalNonInteractiveAccessory`): the dancer and the eight counts, and in "Jetzt du!" the card and the counter. The music plays on the TV. iOS 17–26 keep plain mirroring. The TV stage draws the same playhead a little ahead, for the TV picture's delay: one clock. Spike first, on a real Apple TV and an AirPlay TV. Research and design: `docs/airplay-tv.md` |
 
 #### 3.1 F8 plan: tap to fill
 
@@ -104,6 +106,24 @@ Branch `feature/f8_tap_to_fill`. Built test-first, in this order, one commit per
 
 Open question for the build: does the stage dancer show the new card's move once as it lands
 (a small preview)? Proposed: no for now; F2 adds dancer behaviours.
+
+#### 3.2 F9 plan: the dancer on the TV
+
+**Built on `feature/f9_airplay_tv` (2026-12-10); waits for the evaluation on a real TV.** The
+research, the design and the reasons are in `docs/airplay-tv.md`; this table tracks the steps. If
+the evaluation goes well, the Apple TV app (F17) follows after the alpha (D14).
+
+| Step | What | Size | Status |
+|---|---|---|---|
+| 1 | **TV pictures:** `TVStageView` (the dancer and the eight counts, the one being danced lit) for the studio and the dancer picker; `TVNowYouView` (the dancer, the big card, the counter, the next card) for "Jetzt du!"; each registered with `.tvStage`, iOS 27's scene accessory. What is danced now (`litCount`, `currentCard`, `upcomingCard`, `isOnLastBeat`, `isOnBeat`) moved from the views into the store, so the phone and the TV share it (15 unit tests) | M | **built**. Seen rendered at 1920 × 1080; not yet on a TV. A simulator's external display needs the Simulator app (I/O → External Displays); `simctl` alone doesn't connect one |
+| 2 | **Evaluation on a real TV** (was "the spike"): device checks 24–28. Does our own stage show over AirPlay; does it stay through the picker and "Jetzt du!"; the jump when mirroring starts mid-dance; how late the TV picture is (240 fps) | S | open. Needs you: an iPhone on iOS 27, an Apple TV (and an AirPlay TV if there is one), a second phone to film |
+| 3 | **TV lead:** the TV picture draws the playhead moved ahead by the delay measured in 2 (a pure helper and the store's TV cue, unit-tested). Not built before there is a number: today the TV shows the same beat as the phone | S | waits for 2 |
+| 4 | **Keep the phone awake while on TV**, so it doesn't lock between dances and drop the TV picture | S | open, waits for your answer |
+| 5 | **Docs:** README (how to use it, limitations, checks 24–28), `docs/device-check.md`, `docs/ARCHITECTURE.md` (§3.1, §7, §11, §12), `docs/airplay-tv.md` | S | **done** |
+
+Taken as recommended while building (2026-12-10), easy to change: in the studio the TV shows the
+dancer with the eight counts; iOS 27 and later only (the API is new in iOS 27; older iOS keeps
+mirroring). Still open: keeping the phone awake (step 4) and which TVs to test with (step 2).
 
 ### Release items the alpha needs
 
@@ -149,7 +169,7 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 |---|---|---|
 | F4 routine gallery: save and load dances locally on the phone (several saved routines) | App Store | New routine format (v3, a list); also the place to offer kept copies back. Asked for on 2026-12-09; matters more since F11, because every launch starts with an empty train |
 | F5 art: character and card art, or polished shapes | App Store | Needs D4 |
-| F17 **Apple TV app**: BeatBau on the Apple TV itself, played with the Siri Remote (tvOS 27: Apple TV 4K 2nd generation and later), from the same target and bundle ID | After the alpha | See below. D14: AirPlay (F9) first |
+| F17 **Apple TV app**: BeatBau on the Apple TV itself, played with the Siri Remote (tvOS 27: Apple TV 4K 2nd generation and later), from the same target and bundle ID | After the alpha, if F9's evaluation goes well | See below. D14: AirPlay (F9) first |
 | F14–F16 **avatars with special moves**: a dino, a penguin and a unicorn, each with a move of its own | After the alpha, one at a time | See below. D12: the alpha ships with the robot's move only; the order is taken from what families ask for |
 | D8 skin tones and hair for the boy and the girl | App Store | Recommended before the App Store: children should find themselves |
 | R2 Kids Category: age band; parental gate only with purchases or links out | App Store | D2, D5 |
@@ -181,7 +201,8 @@ In short: Apple TV as a second destination of the existing app target, with the 
 AvatarKit and BeatBauCore already build for tvOS unchanged. The app needs TV screens driven by
 focus and the Siri Remote ("tap fills", F8, becomes "click fills"), saving to `UserDefaults`
 (tvOS keeps no files for good), a layered tvOS icon and Top Shelf image, and a sync check on a real
-TV. Size M–L. Waits for the alpha, and for F9, whose TV stage it may share.
+TV. Size M–L. Waits for the alpha and for F9's evaluation on real TVs (D14): it goes ahead only if that goes
+well. It may share F9's TV pictures.
 
 (F9, the TV over AirPlay, moved into the alpha on 2026-12-10, D14; its plan is
 `docs/airplay-tv.md`.)
@@ -202,7 +223,7 @@ TV. Size M–L. Waits for the alpha, and for F9, whose TV stage it may share.
 | D10 | TV casting: AirPlay only, or also Chromecast | **AirPlay only**: built into iOS, no third-party code (Chromecast needs Google's Cast SDK, which breaks the "no third-party code" rule). After the alpha; brought into the alpha by D14 | **Decided** 2026-12-08 | F9 |
 | D11 | Studio tempo: 100 BPM felt rushed for children | **90 BPM** (29,400 frames per beat at 44.1 kHz, so the whole-frames rule holds), tried on the simulator against 84 and 100; together with calmer moves (I-016) | **Decided** 2026-12-08 | F3, I-016 |
 | D12 | Avatars with special moves (F13–F16): in the alpha, or after it | F13 in the alpha (you asked for it now); F14–F16 **after the alpha**, one at a time, the order taken from what families ask for | **Decided** 2026-12-09 | F13–F16 |
-| D14 | The TV: the iPhone on the TV over AirPlay (F9), a native Apple TV app (F17), or the Apple TV app with the iPhone as its controller | **AirPlay first**, as F9 in the alpha; the Apple TV app after the alpha (F17, `docs/apple-tv.md`); the iPhone as a controller is not planned (it needs the home network, iron rule 4) | **Decided** 2026-12-10 | F9, F17 |
+| D14 | The TV: the iPhone on the TV over AirPlay (F9), a native Apple TV app (F17), or the Apple TV app with the iPhone as its controller | **AirPlay first**, as F9 in the alpha; the Apple TV app after the alpha, if F9's evaluation on real TVs goes well (F17, `docs/apple-tv.md`); the iPhone as a controller is not planned (it needs the home network, iron rule 4) | **Decided** 2026-12-10 | F9, F17 |
 
 D13 is held for a proposal that isn't in this plan yet.
 
@@ -211,7 +232,7 @@ D13 is held for a proposal that isn't in this plan yet.
 1. **Now, in parallel:** F8 (me) · M1.1 device checks on the 12 Pro and 13 (you) · D6 repository
    visibility (you) · R1, R4, R10 (me; independent of features).
 2. **Then:** F1 → F2 → F3, one branch and pull request each. R5 alongside (D4 decides the art).
-   F9 alongside, on its own branch: first the spike on a real TV (D14).
+   F9 alongside: built; next its evaluation on a real TV (§3.2, D14).
 3. **After M1.1:** M1.2, M1.3 and M1.4.
 4. **Last:** R3 accessibility pass over the finished features, R7 in App Store Connect, then R8:
    upload, Beta App Review and the public link. That's the alpha.

@@ -101,6 +101,11 @@ so a burst of merges is tested at most twice and the last merge is always tested
   scroll sideways. A picked dancer hops and a picked colour pops (not with Reduce Motion). The
   colour stays when you switch dancer.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
+- **On the TV (F9, iOS 27 and later):** a parent turns on Screen Mirroring in Control Center and
+  picks an Apple TV or an AirPlay TV. The TV then shows BeatBau's own stage instead of a copy of
+  the phone: the dancer, big, and the eight counts with the one being danced lit. In Jetzt du!
+  it shows the dancer next to the big card, the counter and the next card. The phone keeps the
+  studio, and the music plays on the TV. On older iOS versions the TV simply mirrors the phone.
 
 ## Architecture
 
@@ -213,6 +218,12 @@ card in the train shows its owner's face while someone else dances.
 - **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot); card pictures are emoji.
 - **One look per child.** The boy and the girl each have one skin tone and hair colour for now
   (decision D8 in the plan).
+- **The TV (F9) only starts from Control Center.** Apps can't start Screen Mirroring, and the
+  app's own AirPlay button would only move the sound, so BeatBau has none. iOS 27 and later.
+- **The TV picture isn't corrected for its delay yet.** The TV shows the same beat as the phone,
+  and AirPlay gets the picture to the TV a little later than the sound may arrive. How late is
+  measured on real TVs first (device checks 24–28), then the TV picture draws that far ahead,
+  from the same clock.
 - **Not verified on physical devices.** Everything below still needs a real device.
 
 ## What to test on real devices (iPhone 12 Pro, 13, 17 Pro)
@@ -277,3 +288,17 @@ The robot (F12, F13)
     the front the short way when the next card is another move? Is the shelf with its fifth column still easy to tap and drag from
     on the 12 Pro and 13? Switch to another dancer: is the robot face on the train card clear,
     and does the shake look right in its place?
+
+The TV over AirPlay (F9; an iPhone on iOS 27, an Apple TV, and an AirPlay 2 TV if there is one)
+24. Turn on Screen Mirroring in Control Center: does the TV show BeatBau's stage (the dancer and the
+    eight counts), not a copy of the phone? Does it stay while the dancer picker is open, and
+    change to the Jetzt du! picture and back? Note the TV model.
+25. Play a routine: does the music come from the TV? Film the TV at 240 fps with the sound on and
+    measure how far the lit count is from the kick, as in step 4. Do the same on the phone's own
+    screen. With Xcode attached, note the audio route and `outputLatency` in the console.
+26. Turn mirroring on while a routine plays, then off while one plays: on, how does the jump look;
+    off, does the music stop cleanly, and does the next play use the phone's speaker?
+27. Lock the phone and switch apps while on the TV: playback stops, the TV goes back to the
+    system's picture, and it comes back when BeatBau is open again.
+28. From the sofa, 2–3 m away: are the dancer, the cards and the counter big enough? Switch dancer
+    and colour on the phone while on the TV: does the TV change at once?
