@@ -2,25 +2,22 @@ import AvatarKit
 import BeatBauCore
 import SwiftUI
 
-/// The stage: the dancing character, the way to choose who dances, and the way into "Jetzt du!".
+/// The stage: the dancing character, the way to choose who dances, the way into "Jetzt du!",
+/// and (iOS 27 and later) how to put it on the TV (F9).
 struct StageView: View {
     let store: StudioStore
     let dancerStore: DancerStore
     let onChooseDancer: () -> Void
     let onNowYou: () -> Void
+    let onShowTVGuide: () -> Void
 
     private static let dancerButtonSize: CGFloat = 72
+    private static let tvSymbolSize: CGFloat = 26
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [Color(red: 0.80, green: 0.90, blue: 1.0), Color(red: 0.96, green: 0.90, blue: 1.0)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
+                .fill(Theme.stage)
 
             AvatarView(avatar: dancerStore.dancer.avatar, skin: dancerStore.dancer.skin, cue: store.stageCue)
                 .padding(.vertical, 8)
@@ -37,6 +34,29 @@ struct StageView: View {
         .animation(.spring(response: 0.2, dampingFraction: 0.7), value: store.playhead?.absoluteBeat)
         .overlay(alignment: .topLeading) { dancerButton.padding(8) }
         .overlay(alignment: .topTrailing) { nowYouButton.padding(8) }
+        .overlay(alignment: .bottomTrailing) { tvButton.padding(8) }
+    }
+
+    /// Shows how to put the stage on the TV; lit while it's there. Only where the TV can show
+    /// the app's own picture (iOS 27 and later); before that the TV just mirrors the phone.
+    @ViewBuilder
+    private var tvButton: some View {
+        if #available(iOS 27.0, *) {
+            let isConnected = store.isTVConnected
+            Button(action: onShowTVGuide) {
+                Image(systemName: isConnected ? "tv.fill" : "tv")
+                    .font(.system(size: Self.tvSymbolSize, weight: .bold))
+                    .foregroundStyle(Theme.ink)
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: Theme.minTouch, height: Theme.minTouch)
+                    .background(isConnected ? Theme.highlight : Color.white.opacity(0.85), in: Circle())
+                    .overlay { Circle().strokeBorder(.white, lineWidth: 3) }
+            }
+            .buttonStyle(.plain)
+            .animation(.snappy(duration: 0.2), value: isConnected)
+            .accessibilityLabel(isConnected ? "tv.showing" : "tv.show")
+            .accessibilityIdentifier("tv")
+        }
     }
 
     /// The dancer's face; opens the dancer picker.

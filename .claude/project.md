@@ -35,7 +35,7 @@ Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Tests/Unit/          all unit tests, test doubles in Support/
 BeatBau/               iOS app target
   Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications
-  Views/               SwiftUI views and the card drag gesture, no business logic
+  Views/               SwiftUI views and the card drag gesture, no business logic; TV/ what a TV on AirPlay shows (F9)
   BeatBauApp           composition root: the only place real audio/disk/display-link are created
 BeatBauTests/          iPhone simulator only
   Integration/         JSON repositories + launch migration on the real iOS file system
@@ -120,18 +120,18 @@ doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests fail
 
 ## Roadmap (MVP → alpha → App Store)
 **The plan is `docs/ROADMAP.md`** (a kept document, renamed from `MVP_PLAN.md`): the stages, the
-alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D13. It holds
+alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D14. It holds
 every tracked ID (`F*`, `M*`, `R*`, `D*`). Update its status in the same pull request as the work.
 
 In short:
 - **Done (the MVP, through #13):** the studio, sync, Jetzt du!, AvatarKit, versioned saves, CI,
   UI smoke tests, five dancers in a scrolling picker with six colours (F6), clear all (F7).
-- **Alpha (now, D9):** F8 tap to fill (next), F1 sided moves, F2 dancer behaviours, F12 the robot, F13 its robot dance; device
+- **Alpha (now, D9):** F8 tap to fill (next), F1 sided moves, F2 dancer behaviours, F12 the robot, F13 its robot dance, F9 the TV over AirPlay (D14); device
   checks M1; release items R1, R3, R4, R5, R7, R8 (public TestFlight), R9, R10.
 - **Quest (D13, decided 2026-12-10), in the alpha:** M4 the paper test with families (Gate A),
   F14 the dino as the first rival, F18 the Quest vertical slice; then Gate B decides what comes
   next. F1's more cards and F3 music wait for Gate B.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino (moved into the alpha by D13), F15 penguin, F16 unicorn, each with a move of its own, after the alpha.
-- **Later:** F4 gallery, F5 art, F9 TV, F15–F16 new avatars, D8 skin tones, Kids Category listing;
+- **Later:** F4 gallery, F5 art, F17 Apple TV app (`docs/apple-tv.md`), F15–F16 new avatars, D8 skin tones, Kids Category listing;
   D endless loop skipped.

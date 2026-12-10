@@ -8,11 +8,15 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-10 (D13 decided: BeatBau becomes **Dance-Off Quest**, rival battles that
-> win their dancers and moves, with goals and progress but never a failure screen
+> Last updated: 2026-12-10 (F9, the TV over AirPlay, built on `feature/f9_airplay_tv` and seen on
+> an Apple TV, with a TV button that shows how to start it; the rest of the evaluation is open:
+> §3, §3.2. Before that, the same day, D13 decided: BeatBau becomes **Dance-Off Quest**, rival
+> battles that win their dancers and moves, with goals and progress but never a failure screen
 > (`docs/pivot_strategy.md`, plan `docs/quest_plan.md`). New: M4, the paper test with families,
 > and F18, the Quest vertical slice, both in the alpha; F14, the dino, moves into the alpha as the
-> first rival (amends D12); F1's "more cards" and F3 wait for Gate B.
+> first rival (amends D12); F1's "more cards" and F3 wait for Gate B. And D14: F9 joins the
+> alpha; the Apple TV app, F17, comes after the alpha if F9's evaluation goes well, plan in
+> `docs/apple-tv.md`.
 > Before that, 2026-12-09 (R10: one Mac per CI run, and a retry when GitHub finds no Mac.
 > Before that, R10: a started run on `main` always finishes, and only the newest
 > waiting merge runs next; "CI passed" is required on `main` for everyone but the owner, and
@@ -44,7 +48,7 @@ use BeatBau (do they drag or tap, do they find the dancers, do they dance along)
 Store. Since D13 (2026-12-10) above all: **does a battle with a rival bring children back** when
 the studio alone didn't (Gate B, `docs/quest_plan.md` §3.9).
 
-**Scope (decision D9).** Features F8, F1, F2 and F3 (and F12, the robot, and F13, its robot dance, added on 2026-12-09); the device checks M1; and the release items a
+**Scope (decision D9).** Features F8, F1, F2 and F3 (and F12, the robot, and F13, its robot dance, added on 2026-12-09; F9, the TV over AirPlay, added on 2026-12-10, D14); the device checks M1; and the release items a
 public TestFlight build needs: R1, R3, R4, R5, R7, R8, R9 and R10. Everything else is later (§5).
 **Changed by D13 (2026-12-10):** added M4 (the paper test), F18 (the Quest vertical slice) and
 F14 (the dino, its rival); F1's "more cards" and F3 wait for Gate B; F2 stays (behaviours make the
@@ -88,6 +92,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | F11 | **Every launch starts with an empty train** | S | **built** on `feature/f11_empty_train_at_launch` | The last session's routine is not restored (repeat back to ×1) and the first edit saves over it; the dancer and colour are still restored. Coming back from the background keeps the train. Keeping dances is F4 |
 | F12 | **The robot**, a sixth dancer | S | **built**, waits for the Mac checks | Added 2026-12-09. On the shared skeleton, so it dances every move; silver metal and a screen face that stay; the chosen colour is its body, the heart on its chest and its antenna bulb. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 22 are still to run. A stiff "robot dance" special move could follow (`docs/ARCHITECTURE.md` §4.7) |
 | F13 | **The robot's dance**, the first special move, and the owner's badge | M | **built**, waits for the Mac checks | Card 🤖 "Roboter" / "Robot" (`robotDance`), **seen from the side** (2026-12-09, on `feature/f13_robot_side_view`, after F1): the robot turns 60° so its screen face stays in view; on the beat one forearm up and one down at right angles, with a lean; off the beat both arms straight out in front; the forearms swap every count (F1). The rig learned arms that reach forward, and turns take the short way. A new **mechanical** style: it snaps into each pose at an even speed in a quarter beat and holds. Every other dancer dances shake, its fallback. The **badge**: the owner's face in a small circle on the card in the train while another avatar dances, also read out by VoiceOver. The robot's **tray** gets a fifth column instead of a third row (`TrayLayout`), so every card stays 60 pt wide on a 375 pt iPhone; the bigger tray is still F1's. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 23 are still to run |
+| F9 | **The dancer on the TV, over AirPlay**: the TV shows a stage of its own, the phone keeps the studio | M | **built** on `feature/f9_airplay_tv`, seen on an Apple TV; the rest of the evaluation and the TV lead are open (§3.2) | Added 2026-12-10 (D14). A parent turns on Screen Mirroring in Control Center (apps can't start it, and the in-app AirPlay button would only move the sound); the TV button shows how, in pictures. BeatBau then puts its own stage on the TV through iOS 27's scene accessory (`sceneAccessory` with `ExternalNonInteractiveAccessory`): the dancer and the eight counts, and in "Jetzt du!" the card and the counter. The music plays on the TV. iOS 17–26 keep plain mirroring. The TV stage draws the same playhead a little ahead, for the TV picture's delay: one clock. Spike first, on a real Apple TV and an AirPlay TV. Research and design: `docs/airplay-tv.md` |
 | F14 | **The dino**, with its own move: **the first rival** | M | open; **in the alpha** since 2026-12-10 (D13, amends D12) | Standing up on the shared skeleton like the dog and the cat, with a tail and spikes down its back. Proposed card: 🦖 "Brüllen" / "Roar": leans forward, claws up, a big stomp. Fallback: stomp. Which parts take the chosen colours is settled when it's built (§4.8: a figure is not a skin). F13 is built. **Moved into the alpha by D13:** the rival F18 battles, and the first avatar a child earns (locked until beaten). AvatarKit only, so it is built alongside F18 on its own branch (`feature/f14_dino`) and merged first |
 | F18 | **Dance-Off Quest, vertical slice**: battle one rival (the dino, F14) in Copy and Groove rounds; win, and the dino and its Roar card are yours, kept between launches | L (4–5 weeks) | open; starts after Gate A (M4) | Added 2026-12-10 (D13). Plan: `docs/quest_plan.md` §3. A battle screen with its own store (`BattleStore`); playback shared with the studio through `PerformancePlayer`, extracted from `StudioStore` first; ownership (`docs/ARCHITECTURE.md` §5) built for its **earned** source, so the dino is locked until beaten; progress in a new file, `quest.json` (v1). Never a failure screen, a timer, lives or a purchase; Groove taps are judged on the audio clock. Not in it: the map, more rivals, Counter and Fix-it rounds, purchases and the parental gate, the victory video, new music |
 
@@ -119,6 +124,30 @@ Branch `feature/f8_tap_to_fill`. Built test-first, in this order, one commit per
 
 Open question for the build: does the stage dancer show the new card's move once as it lands
 (a small preview)? Proposed: no for now; F2 adds dancer behaviours.
+
+#### 3.2 F9 plan: the dancer on the TV
+
+**Built on `feature/f9_airplay_tv` (2026-12-10); waits for the evaluation on a real TV.** The
+research, the design and the reasons are in `docs/airplay-tv.md`; this table tracks the steps. If
+the evaluation goes well, the Apple TV app (F17) follows after the alpha (D14).
+
+| Step | What | Size | Status |
+|---|---|---|---|
+| 1 | **TV pictures:** `TVStageView` (the dancer and the eight counts, the one being danced lit) for the studio and the dancer picker; `TVNowYouView` (the dancer, the big card, the counter, the next card) for "Jetzt du!"; each registered with `.tvStage`, iOS 27's scene accessory. What is danced now (`litCount`, `currentCard`, `upcomingCard`, `isOnLastBeat`, `isOnBeat`) moved from the views into the store, so the phone and the TV share it (15 unit tests) | M | **built**, and **seen on a TV** (2026-12-10): an Apple TV with an iPhone 17 Pro on iOS 27.2.1 showed all three pictures, studio → picker → "Jetzt du!" and back. The simulator can't stand in: Xcode 27's Device Hub has no external display, and `simctl` alone doesn't connect one |
+| 2 | **Evaluation on a real TV** (was "the spike"): device checks 24–28. Does our own stage show over AirPlay; does it stay through the picker and "Jetzt du!"; the jump when mirroring starts mid-dance; how late the TV picture is (240 fps) | S | **started**: check 24 passes on the 17 Pro (the `TVStage` log confirms it). Checks 25–29 open. Needs you: an AirPlay TV if there is one, a second phone to film |
+| 3 | **TV lead:** the TV picture draws the playhead moved ahead by the delay measured in 2 (a pure helper and the store's TV cue, unit-tested). Not built before there is a number: today the TV shows the same beat as the phone | S | waits for 2 |
+| 4 | **Keep the phone awake while on TV**, so it doesn't lock between dances and drop the TV picture | S | open, waits for your answer |
+| 5 | **Docs:** README (how to use it, limitations, checks 24–29), `docs/device-check.md`, `docs/ARCHITECTURE.md` (§3.1, §7, §11, §12), `docs/airplay-tv.md` | S | **done** |
+| 6 | **TV button:** apps can't start Screen Mirroring (the first try used the AirPlay button, which moves only the sound), so a button in the stage's corner shows how in three pictures (swipe down from the top-right corner, Screen Mirroring, the TV) and is lit while the TV shows BeatBau; then its pictures show how to stop. `StudioStore.isTVConnected`, fed by the studio's own TV registration (5 unit tests). The TV registrations log to the console (category `TVStage`) | S | **built**. Device check 29 |
+
+Taken as recommended while building (2026-12-10), easy to change: in the studio the TV shows the
+dancer with the eight counts; iOS 27 and later only (the API is new in iOS 27; older iOS keeps
+mirroring); the TV button in the stage's bottom-right corner, white or lit. **Decided by you
+(2026-12-10): the TV button stays on the screen**, not in a parents' area: it links nowhere and
+buys nothing, so the Kids Category asks for no parental gate; a child can't do harm with it; and
+lit, it tells a parent at a glance that the TV is on. If the family round (R8) shows children
+tapping it a lot, make it quieter rather than hide it. Still open: keeping the phone awake
+(step 4) and which TVs to test with (step 2).
 
 ### Release items the alpha needs
 
@@ -164,7 +193,7 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 |---|---|---|
 | F4 routine gallery: save and load dances locally on the phone (several saved routines) | App Store | New routine format (v3, a list); also the place to offer kept copies back. Asked for on 2026-12-09; matters more since F11, because every launch starts with an empty train |
 | F5 art: character and card art, or polished shapes | App Store | Needs D4 |
-| F9 **TV over AirPlay**: the dancer on the TV, the controls on the phone | App Store | See below. AirPlay only (D10) |
+| F17 **Apple TV app**: BeatBau on the Apple TV itself, played with the Siri Remote (tvOS 27: Apple TV 4K 2nd generation and later), from the same target and bundle ID | After the alpha, if F9's evaluation goes well | See below. D14: AirPlay (F9) first |
 | F15–F16 **avatars with special moves**: a penguin and a unicorn, each with a move of its own (F14, the dino, moved into the alpha: D13) | After the alpha, one at a time | See below. D12: the order is taken from what families ask for; after D13 each is a rival to win |
 | D8 skin tones and hair for the boy and the girl | App Store | Recommended before the App Store: children should find themselves |
 | R2 Kids Category: age band; parental gate only with purchases or links out | App Store | D2, D5 |
@@ -191,28 +220,19 @@ routine never changes when the child switches dancer.
 | F15 | **The penguin**, with its own move | M | later (D12) | A round body close to Bau's, flippers for arms, a beak and orange feet. Proposed card: 🐧 "Watscheln" / "Waddle": flippers stiff at the sides, rocking from foot to foot. Fallback: sway. Waits for F13 |
 | F16 | **The unicorn**, with its own move | M | later (D12) | Standing up on the shared skeleton, with a horn, a mane and a tail. Proposed card: 🦄 "Galopp" / "Gallop": skipping hops with one knee high. Fallback: jump. `AvatarCatalogTests` uses `"unicorn"` as its example of an unknown avatar: give that test another made-up ID first. Waits for F13 |
 
-### F9 — TV over AirPlay (after the alpha)
+### F17 — BeatBau as an Apple TV app (after the alpha, D14)
 
-**What.** The child picks an Apple TV or AirPlay TV in the system's AirPlay menu. The TV then shows
-a full-screen stage (the dancer, and the "Jetzt du!" card and counter), big enough to dance along
-from across the room. The phone keeps the studio: the train, the tray and the controls. The music
-plays on the TV.
+Researched on 2026-12-10; the research, the plan and the open questions are in `docs/apple-tv.md`.
+In short: Apple TV as a second destination of the existing app target, with the same bundle ID
+(one purchase for both), and tvOS 27 at least (Apple TV 4K 2nd, 3rd and 4th generation).
+AvatarKit and BeatBauCore already build for tvOS unchanged. The app needs TV screens driven by
+focus and the Siri Remote ("tap fills", F8, becomes "click fills"), saving to `UserDefaults`
+(tvOS keeps no files for good), a layered tvOS icon and Top Shelf image, and a sync check on a real
+TV. Size M–L. Waits for the alpha and for F9's evaluation on real TVs (D14): it goes ahead only if that goes
+well. It may share F9's TV pictures.
 
-**How (proposed).** AirPlay's external-display mode: iOS gives the app a second, non-interactive
-window scene for the TV, and the app draws a stage-only view there from the same store and the
-same `StageCue`. No third-party code, nothing of our own leaves the device (D10). Without a TV
-nothing changes; plain screen mirroring keeps working as today.
-
-**Size:** M–L. **Risks to settle in a spike first:**
-- **Sync.** AirPlay audio runs about two seconds late, and the TV picture has its own delay.
-  The one-clock rule still holds (the playhead already subtracts the latency iOS reports), but the
-  phone, TV picture and TV sound must be measured together; the phone's stage may need to follow
-  the TV rather than its own speaker. A new device-check section.
-- **Interruptions.** A TV that disconnects mid-routine is a route change: playback stops, as for
-  unplugged headphones (`docs/ARCHITECTURE.md` §7).
-- **Kids Category.** The AirPlay picker is a system control; nothing links out, so no parental gate.
-- **Testing.** The simulator can show an external display; the real check needs an Apple TV and an
-  AirPlay TV.
+(F9, the TV over AirPlay, moved into the alpha on 2026-12-10, D14; its plan is
+`docs/airplay-tv.md`.)
 
 ## 6. Decisions
 
@@ -227,16 +247,18 @@ nothing changes; plain screen mirroring keeps working as today.
 | D7 | CI machines: GitHub-hosted only, or also a self-hosted Mac | GitHub-hosted for now; revisit if queues keep blocking merges | open | R10 |
 | D8 | Skin tones and hair: the boy and the girl have one each for now. Offer a choice? | Yes, a skin-tone row in the dancer picker, before the App Store. A new optional field in `dancer.json` (no version bump, §9) | open | — |
 | D9 | The MVP is done; the next stage is an **alpha on a public TestFlight link**, with F8, F1, F2, F3, M1 and the release items in §3 | Decided by you | **Decided** 2026-12-08 | §2 |
-| D10 | TV casting: AirPlay only, or also Chromecast | **AirPlay only**: built into iOS, no third-party code (Chromecast needs Google's Cast SDK, which breaks the "no third-party code" rule). After the alpha | **Decided** 2026-12-08 | F9 |
+| D10 | TV casting: AirPlay only, or also Chromecast | **AirPlay only**: built into iOS, no third-party code (Chromecast needs Google's Cast SDK, which breaks the "no third-party code" rule). After the alpha; brought into the alpha by D14 | **Decided** 2026-12-08 | F9 |
 | D11 | Studio tempo: 100 BPM felt rushed for children | **90 BPM** (29,400 frames per beat at 44.1 kHz, so the whole-frames rule holds), tried on the simulator against 84 and 100; together with calmer moves (I-016) | **Decided** 2026-12-08 | F3, I-016 |
 | D12 | Avatars with special moves (F13–F16): in the alpha, or after it | F13 in the alpha (you asked for it now); F14–F16 **after the alpha**, one at a time, the order taken from what families ask for. **Amended by D13 (2026-12-10):** F14, the dino, is in the alpha as the first rival | **Decided** 2026-12-09 | F13–F16 |
 | D13 | The direction after the MVP: children found the studio repetitive. Pivot, and to what? | **Dance-Off Quest** (`docs/pivot_strategy.md`, approach ①; plan `docs/quest_plan.md`): a child battles rivals in short call-and-response rounds and wins their dancers and moves; the studio stays as the place to use them. **The principle "no scores, no levels, no failure" is replaced by:** *goals and progress, never a failure screen; BeatBau judges memory and keeping the beat, never the child's body or taste.* With it, as recommended: the dino is the first rival (F14 into the alpha) and is locked until beaten; the slice (F18) ships in the public TestFlight; F1's more cards and F3 wait for Gate B; Groove uses one big drum pad; families report in a diary (nothing leaves the device) | **Decided** 2026-12-10 | M4, F18, F14 |
+| D14 | The TV: the iPhone on the TV over AirPlay (F9), a native Apple TV app (F17), or the Apple TV app with the iPhone as its controller | **AirPlay first**, as F9 in the alpha; the Apple TV app after the alpha, if F9's evaluation on real TVs goes well (F17, `docs/apple-tv.md`); the iPhone as a controller is not planned (it needs the home network, iron rule 4) | **Decided** 2026-12-10 | F9, F17 |
 
 ## 7. Order of work for the alpha
 
 1. **Now, in parallel:** M4 the paper test (you, with families) · F14 the dino (me; AvatarKit
-   only, so it doesn't wait for Gate A) · M1.1 device checks on the 12 Pro and 13 (you) · D6
-   repository visibility (you) · R1, R4, R10 (me; independent of features).
+   only, so it doesn't wait for Gate A) · F9's evaluation on a real TV (you; built, §3.2, D14) ·
+   M1.1 device checks on the 12 Pro and 13 (you) · D6 repository visibility (you) · R1, R4, R10
+   (me; independent of features).
 2. **After Gate A (M4):** F18 the Quest slice, then F2. One branch and pull request each. R5
    alongside (D4 decides the art). F1's more cards and F3 wait for Gate B (D13).
 3. **After M1.1:** M1.2, M1.3 and M1.4.

@@ -18,6 +18,18 @@ enum Theme {
     static let accent = Color(red: 0.45, green: 0.30, blue: 0.85)
     static let emptySlot = Color(red: 0.90, green: 0.87, blue: 0.95)
 
+    /// The stage behind the dancer: sky blue at the top to lilac at the bottom, on the phone
+    /// and on the TV (F9).
+    static let stage = LinearGradient(
+        colors: [Color(red: 0.80, green: 0.90, blue: 1.0), Color(red: 0.96, green: 0.90, blue: 1.0)],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+    /// "Jetzt du!" shows this when there's no card to dance (count-in, an empty count).
+    static let restEmoji = "🧍"
+    /// "Jetzt du!" shows this as the next card on the last beat.
+    static let finishEmoji = "🎉"
+
     // The train and the shelf (I-015): two different things, not one grid with a line between.
     /// A wagon's body, around the card it carries.
     static let wagon = emptySlot
