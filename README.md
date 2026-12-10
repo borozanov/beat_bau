@@ -215,9 +215,10 @@ second: every other dancer stomps instead.
 - **Bluetooth latency.** The playhead is shifted by the latency iOS reports. Some
   Bluetooth headphones and speakers report it inaccurately, which would show as a
   constant offset (never as drift).
-- **Spring settle time.** The pose change starts on the beat and the spring needs roughly
-  0.1 to 0.2 s to arrive, so the "hit" lands slightly after the click. Tunable in
-  `AvatarView.beatSpring` (AvatarKit); a small visual lead could be added if it feels late on device.
+- **Hit timing.** The pose change starts on the beat and eases into the move over half a beat
+  (`Performer` picks the curve and the duration, `AvatarView` animates it; AvatarKit), so the "hit"
+  lands slightly after the click. A small visual lead could be added if it feels late on device
+  (M1.3).
 - **No endless loop.** The longest performance is count-in plus four repeats (about 22 s).
   "No drift over two minutes" is covered by a unit test that checks an hour of beats
   frame by frame, not by a two-minute listening test.

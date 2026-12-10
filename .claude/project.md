@@ -126,7 +126,7 @@ every tracked ID (`F*`, `M*`, `R*`, `D*`). Update its status in the same pull re
 In short:
 - **Done (the MVP, through #13):** the studio, sync, Jetzt du!, AvatarKit, versioned saves, CI,
   UI smoke tests, five dancers in a scrolling picker with six colours (F6), clear all (F7).
-- **Alpha (now, D9):** F8 tap to fill (next), F1 sided moves, F2 dancer behaviours, F12 the robot, F13 its robot dance, F9 the TV over AirPlay (D14); device
+- **Alpha (now, D9):** F8 tap to fill, F1 sided moves, F2 dancer behaviours, F12 the robot, F13 its robot dance, F9 the TV over AirPlay (D14); device
   checks M1; release items R1, R3, R4, R5, R7, R8 (public TestFlight), R9, R10.
 - **Quest (D13, decided 2026-12-10), in the alpha:** M4 the paper test with families (Gate A),
   F14 the dino as the first rival, F18 the Quest vertical slice; then Gate B decides what comes
