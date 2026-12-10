@@ -6,7 +6,11 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-10 (F14: the dino, a seventh dancer, and its roar, the second special move,
+> Last updated: 2026-12-10 (F18, the Quest slice, steps 1–6 on `feature/f18_quest_vertical_slice`:
+> `PerformancePlayer` out of `StudioStore`; the battle's pure rules (`Quest/`); progress in
+> `quest.json` and avatar ownership, the dino locked until Rex is beaten; `BattleStore`; the battle's
+> screens and its TV picture; UI tests for the battle: §3.1, §5, §7, §8, §9, §10, §11, §12.
+> Before that, the same day, F14: the dino, a seventh dancer, and its roar, the second special move,
 > seen from the side with a stomping stride; legs drawn without the turn's squash; a leg swung
 > forward keeps its depth (I-025): §3.1, §4.2, §4.3, §4.4, §4.5, §4.7, §4.8, §5, §9, §11, §12.
 > Before that, the same day, F9: the TV over AirPlay, built: its own stage on a mirrored TV through iOS
@@ -648,8 +652,9 @@ Battle (F18): BattleStore.start ─► PerformancePlayer: the rival's show-off, 
   moves, and a small sign over the rival (a star, a "try again" arrow) still shows the reaction.
   The answer train is the studio's train (`WagonSlot`); the drum reacts on touch-down (a
   zero-distance drag, not a button, which fires on release) and sparkles on every hit. After the
-  win, "Dance with Rex" sets the dino as the dancer and closes the battle. UI tests can't win
-  Groove: `-questSeed dino` counts Rex as beaten, only together with a `-storageFolder`.
+  win, "Dance with Rex" sets the dino as the dancer and closes the battle. The tray is disabled
+  while it isn't the child's turn (VoiceOver says dimmed; the UI tests wait for it). UI tests can't
+  win Groove: `-questSeed dino` counts Rex as beaten, only together with a `-storageFolder`.
 - **Every launch starts with an empty train (F11).** `StudioStore` doesn't read the saved
   routine back (repeat ×1 too); the first edit autosaves over it. The dancer and its colour are
   still restored. Coming back from the background keeps the train as it was. Keeping dances
@@ -748,7 +753,7 @@ is ignored, so it can't point outside `Application Support/`.
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down, falling back to stomp), legs that keep their depth, the dino's leg width as it turns, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's and the dino's motion sets), full-body and portrait framing (the dino's fins and bumps), labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system, `quest.json` included (F18) |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
-| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (runs the whole routine on the audio clock, then stops) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) and waits until the splash is gone (a card can be tapped) before it starts (I-023) |
+| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (runs the whole routine on the audio clock, then stops) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer → the battle (F18): copy Rex's first phrase on the answer train and reach the drum (a UI test can't drum on the audio clock: Groove is unit-tested), the dino locked in the picker without a win and its battle opened from there, and with `-questSeed dino` the dino picked and kept after a relaunch without the seed. Real audio; each test has its own storage folder (§9) and waits until the splash is gone (a card can be tapped) before it starts (I-023) |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
 | **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Job `changes` (Linux): a pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips the Mac job; pushes to `main` and runs on demand always run it. Job `mac`: **one** `xcode-27` machine (Xcode 27.2, iPhone 18 Pro / iOS 27.2) runs stages 1 to 3 as steps, in order. Stage 1: both packages with `swift test`, no simulator. Stage 2: the app's tests on the simulator, **only after both unit steps passed**. Stage 3: the UI smoke tests on the same machine, on pushes to `main` and on demand only, not on pull requests; one simulator (no parallel clones), and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`). `passed` (Linux): one check, **CI passed**, green when every job passed or was skipped on purpose; required on `main` (R10). `retry-no-mac.yml` (Linux, from `main` only): a job GitHub found no machine for is re-run once, on this repository's own branches, if no newer run of the branch exists. One run at a time per pull request and one on `main`: a new push to a pull request cancels its older run; on `main` a started run always finishes and only the newest waiting merge runs next |
 

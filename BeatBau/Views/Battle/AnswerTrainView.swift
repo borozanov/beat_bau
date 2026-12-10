@@ -59,7 +59,8 @@ struct AnswerTrainView: View {
 }
 
 /// The battle's tray: the core moves, raised on the shelf like in the studio. Every phrase a child
-/// copies is made of them. Faded while it isn't the child's turn; a tap then does nothing.
+/// copies is made of them. Faded and disabled while it isn't the child's turn, so VoiceOver says
+/// the cards are dimmed and the UI tests can wait for the turn.
 struct BattleTrayView: View {
     let store: BattleStore
     let columns: Int
@@ -88,6 +89,7 @@ struct BattleTrayView: View {
         }
         .padding(Theme.spacing)
         .background(Theme.shelf, in: RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
+        .disabled(!isOpen)
         .opacity(isOpen ? 1 : Self.closedOpacity)
         .animation(.snappy(duration: 0.2), value: isOpen)
         .sensoryFeedback(.selection, trigger: cardsAdded)

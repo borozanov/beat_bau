@@ -40,7 +40,8 @@ xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfor
 ```
 
 **UI smoke tests** drive the real app on the simulator: build a routine, play it, Jetzt du!,
-relaunch and find the dancer restored and the train empty. They take a few minutes and need the simulator's audio
+relaunch and find the dancer restored and the train empty; battle Rex up to the drum, find the dino
+locked, and keep a won dino after a relaunch (F18). They take a few minutes and need the simulator's audio
 output. Each test uses its own empty storage folder, so they never touch your own routine:
 
 ```bash
@@ -154,7 +155,7 @@ BeatBau/                                                                  (iOS a
 BeatBauTests/                                                             (iPhone simulator)
   Integration/   JSON repositories and launch migration on the real iOS file system
   Platform/      reading AVAudioSession notifications (iOS-only types)
-BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept)
+BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept); the battle (F18)
 ```
 
 ### How sound and picture stay together
