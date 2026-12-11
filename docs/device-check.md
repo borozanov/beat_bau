@@ -48,10 +48,10 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 28 | TV: readable from 2–3 m; dancer and colour switched on the phone change on the TV at once |  |  |  |       |
 | 29 | TV button: white without a TV, its three pictures light up in turn and lead to the TV; yellow once the TV shows BeatBau, last picture then shows how to stop; white again after; still with Reduce Motion |  |  |  |       |
 | 30 | The dino in every colour: cute, not scary; stage, picker, round face (fins and bumps inside); snout and fins turn in a spin, legs stay thick, outlined tail from behind; the roar turns to the side, stamps forward with the other foot each count, claws out; dino face on the train card clear with another dancer, who stomps (F14). Since F18 the dino is locked until Rex is beaten: win the battle first, or check a build from before F18 |  |  |  |       |
-| 31 | Battle (F18): opens from Rex; show-off, then the phrase with its counts lit; ▶ only with every wagon filled; wrong answer: wobble and the first wrong card orange; right: amazed, next round by itself |  |  |  |       |
-| 32 | Groove: speaker, wired, AirPods: a tap on the beat sparkles; a steady child passes (5 of 8); a little early or late still hits; fair with Bluetooth? Note `GrooveJudge.window` / `tapLatency` |  |  |  |       |
+| 31 | Battle (F18): opens from Rex; the intro is clear and the X skips it; Rex's phrase twice with his cards lit; ▶ only with every wagon filled; ✓ on right cards; wrong answer: wobble, first wrong card orange, Rex dances it again; 👁 and ? work; right: amazed, next round by itself |  |  |  |       |
+| 32 | Groove: the demo (finger, dots) explains the drum; speaker, wired, AirPods: a tap on the beat sparkles; a steady child passes (5 of 8); a little early or late still hits; fair with Bluetooth? Note `GrooveJudge.window` / `tapLatency` |  |  |  |       |
 | 33 | Groove with the sound on a TV: still fair? The TV shows Rex and the dancer big, the round dots, the sparkle |  |  |  |       |
-| 34 | Win: Rex hops over, stars, "Dance with Rex" gives the studio with the dino and 🦖; relaunch: still yours, stars on Rex's face; before: the dino a calm silhouette that opens the battle |  |  |  |       |
+| 34 | Win: Rex dances the Roar with the 🦖 prize, hops over, stars, "Dance with Rex" gives the studio with the dino and 🦖; relaunch: still yours, stars on Rex's face; rematch from memory; before: the dino grey and faint, opens the battle |  |  |  |       |
 | 35 | Battle interruptions (call while Rex dances: ▶ shows him again; lock while the child dances: back to the turn, cards kept) and Reduce Motion (no wobble or hop, the sign over Rex shows) |  |  |  |       |
 
 ## Offsets measured (step 4)

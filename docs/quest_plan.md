@@ -126,21 +126,30 @@ without being prompted.
 
 ### 3.1 What a child sees
 
-1. A new round button with Rex's face appears on the studio stage, next to the dancer's face
+1. A new round button with Rex's face (and a trophy) appears on the studio stage, bottom left
    (icon only, as everywhere; VoiceOver: "Battle Rex").
 2. **The battle stage:** Rex on the left, the child's dancer on the right, the beat train below.
-   Rex shows off his roar once, then the rounds begin.
-3. **Round 1, Copy (4 counts):** Rex dances a phrase after the count-in. The child taps cards
-   onto an answer train (tap to fill, tap to remove, as in the studio) and presses play: their
-   dancer performs it. Right: Rex wobbles, amazed. Wrong: a funny wobble, the first wrong card
-   lights up as a hint, try again.
-4. **Round 2, Groove (8 counts):** the child's dancer performs Rex's phrase; the child taps the
-   big drum on every beat. A sparkle on every hit; nothing on a miss. Enough hits pass.
+   The first time (until Rex is beaten), **how to play** comes first, in one bar on the music:
+   Rex dances two moves, their cards go on the train (a finger taps them), the child's dancer
+   copies them, and both jump for joy. The X skips it; a ? shows it again.
+3. **Round 1, Copy (4 counts):** after the count-in Rex dances a phrase, twice. In the first
+   battle his cards stay in view on a row of his own, the one he dances lit. The child taps
+   cards onto an answer train (tap to fill, tap to remove, as in the studio; the tray holds only
+   the moves in play and one more) and presses play: their dancer performs it, each right card
+   gets a ✓. Right: Rex is amazed. Wrong: a funny wobble, the first wrong card lights up orange,
+   and Rex dances the phrase again; try again. 👁 shows Rex again at any time.
+4. **Round 2, Groove (8 counts):** Rex dances the phrase while a finger taps the drum on every
+   beat and eight dots fill: that is the idea. Then the child's dancer performs it and the child
+   taps the big drum on every beat. A sparkle and a filled dot on every hit; nothing on a miss.
+   Enough hits pass.
 5. **Round 3, Copy (6 counts):** the final.
-6. **Victory:** Rex hops over to the child's side and joins the crew: the dino is now in the
-   dancer picker and its Roar card is in the tray when the child dances as the dino. 1–3 stars
-   by hints and retries. "Dance with Rex": back to the studio with the dino as the dancer.
-7. **Later visits:** the button shows Rex's stars; a rematch can earn more stars.
+6. **Victory:** Rex dances his Roar, the prize: its card shows, it is the child's now. Rex hops
+   over and joins the crew: the dino is in the dancer picker and the Roar card in the tray when
+   the child dances as the dino. 1–3 stars by hints and retries. "Dance with Rex": back to the
+   studio with the dino as the dancer.
+7. **Later visits:** the button shows Rex's stars; a rematch can earn more stars, from memory:
+   no intro, Rex's cards hidden until a miss, every core card on the tray.
+   **Rex never asks for a move the child has no card for:** his Roar is the prize, not a phrase.
 
 **Never:** a "you lost" screen, a timer, a red ✗, lives, or any purchase prompt.
 **Adaptive:** after two misses in a Copy round, the phrase gets two counts shorter (at least 2).
@@ -197,12 +206,28 @@ alongside. Building the dino first and the rest after it would take 5–6 weeks.
 
 | Round | Type | Phrase (starting length) | Pass |
 |---|---|---|---|
-| 1 | Copy | 4 counts, e.g. stomp · clap · stomp · clap | The answer equals the phrase |
+| Intro | — | The first two moves of round 1, copied, then a jump for joy (first battle only) | — |
+| 1 | Copy | 4 counts, e.g. stomp · clap · stomp · clap, shown twice | The answer equals the phrase |
 | 2 | Groove | 8 counts of Rex's moves; the child's dancer performs them | Taps on at least 5 of 8 beats |
 | 3 | Copy | 6 counts, e.g. jump · stomp · spin · stomp · clap · clap | The answer equals the phrase |
 
 The Groove window starts at **±180 ms** (at 90 BPM one beat is about 667 ms) and is a named
-constant, tuned on the devices.
+constant, tuned on the devices. Rex's Roar is his **victory dance**, 8 counts, never a phrase.
+
+### 3.10 After the first play-test (2026-12-11)
+
+The owner played the slice and found four problems; all four are fixed on the branch:
+
+| Found | Fix |
+|---|---|
+| Unclear what Rex wants | The how-to-play intro (§3.1, 2): Rex dances, the cards go on, the dancer copies, both are happy. Skippable with the X, again with ? |
+| Rex's locked dino looked pickable | Greyscale and faint in the picker, with Rex's face; a trophy on Rex's stage face |
+| Rex danced his Roar first, a move the child can't copy | The Roar is the prize at the victory, never a phrase; the opening is the intro |
+| Rex's phrase gone after a mistake | Rex's cards stay in view in the first battle; after any miss he dances it again; 👁 at any time; in rematches the cards come back after a miss |
+
+From research (prompt fading, pictures and sound after every action, small choices for 4–6
+year-olds): a ✓ on each right card, the Groove demo with beat dots, a small first tray, and the
+4-count phrase shown twice so nobody stands still. Sound effects are next, as F19.
 
 ### 3.5 Risks and what limits them
 

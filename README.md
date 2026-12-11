@@ -106,17 +106,21 @@ so a burst of merges is tested at most twice and the last merge is always tested
   the boy, the girl, the dog, the cat, the robot or the dino, and yellow, pink, blue, green, purple or grey. Both rows
   scroll sideways. A picked dancer hops and a picked colour pops (not with Reduce Motion). The
   colour stays when you switch dancer. The dino has to be won: it is locked until the child beats
-  Rex, the dino, in a Dance-Off battle (F18). In the picker it shows as a soft silhouette with
-  Rex's face; a tap on it opens the battle.
-- **Battle Rex (Dance-Off, F18):** Rex's green face at the stage's bottom left opens the battle.
-  Rex shows off his roar, then dances a phrase while its counts light up on the answer train.
-  Round 1 and 3 are Copy: put the cards on the train (tap a card, tap a wagon to take it off),
-  then ▶ (it shows once every wagon has a card): your dancer dances it. Right, and Rex is amazed;
-  not yet, and he wobbles and the first wrong card glows orange; after two misses he shows a
-  shorter phrase. Round 2 is Groove: press ▶ and tap the big drum on every beat while your dancer
-  dances Rex's phrase; a hit sparkles, 5 beats of 8 pass. Win, and Rex hops over: 1–3 stars, then
-  dance with Rex (the dino is now yours, with its 🦖 card) or battle him again for more stars.
-  Never a "you lost", a timer or lives. Interrupted? ▶ shows Rex again.
+  Rex, the dino, in a Dance-Off battle (F18). In the picker it shows grey and faint, with Rex's
+  face; a tap on it opens the battle.
+- **Battle Rex (Dance-Off, F18):** Rex's green face (with a trophy) at the stage's bottom left
+  opens the battle. The first time, a short intro shows how it goes: Rex dances two moves, their
+  cards go on the train, your dancer copies them, and both jump for joy (the X skips it, ? shows
+  it again). Round 1 and 3 are Copy: Rex dances a phrase, and in the first battle his cards stay
+  in view on his own row. Put the cards on your train (tap a card, tap a wagon to take it off),
+  then ▶ (it shows once every wagon has a card): your dancer dances it and each right card gets
+  a ✓. Right, and Rex is amazed; not yet, and he wobbles, the first wrong card glows orange and
+  Rex dances it again; after two misses he shows a shorter phrase. 👁 shows Rex again at any
+  time. Round 2 is Groove: Rex shows it with a finger tapping the drum on every beat; then press
+  ▶ and tap the big drum on every beat while your dancer dances; a hit sparkles and fills a dot,
+  5 beats of 8 pass. Win, and Rex dances his Roar, the prize: 1–3 stars, then dance with Rex (the
+  dino is now yours, with its 🦖 card) or battle him again for more stars, from memory. Never a
+  "you lost", a timer or lives. Interrupted? ▶ shows Rex again.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
 - **On the TV (F9, iOS 27 and later):** a parent turns on Screen Mirroring: swipe down from the
   top-right corner to open Control Center, tap Screen Mirroring (two overlapping rectangles) and
@@ -143,7 +147,7 @@ Packages/
     Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18), QuestSeed (UI tests)
     Store/         StudioStore, DancerStore, SplashStore, BattleStore (@Observable, all collaborators injected)
     Studio/        CardDragState
-    Quest/         Battle, RivalScript, AnswerTrain, CopyCheck, GrooveJudge, Stars (the battle's pure rules, F18)
+    Quest/         Battle, RivalScript, AnswerTrain, CopyCheck, GrooveJudge, Stars, BattleTray (the battle's pure rules, F18)
     Tests/Unit/    all unit tests (swift test, no simulator)
 BeatBau/                                                                  (iOS app target)
   Audio/         AudioTransport (AVAudioEngine), DisplayLinkTicker, reading audio notifications
@@ -258,9 +262,10 @@ second: every other dancer stomps instead.
   judged on the audio clock with the output latency taken off. Whether that is fair with
   Bluetooth headphones and over AirPlay, where iOS may misreport the latency, is device checks
   32–33; the window and a touch delay are named constants to tune there.
-- **Empty counts in a battle.** Rex's phrases and the show-off sit on the first counts of the
-  8-count bar; the rest of the bar plays with nobody dancing (about 2.7 s for a 4-count phrase).
-  The phrase lengths are tuned after the paper test (M4).
+- **Empty counts in a battle.** Phrases sit on the first counts of the 8-count bar. Rex shows the
+  4-count phrase twice, so his bar is full, but the child's 4-count answer leaves 4 counts with
+  nobody dancing (about 2.7 s), and so does a 6-count phrase. The phrase lengths are tuned after
+  the paper test (M4).
 - **Not verified on physical devices.** Everything below still needs a real device.
 
 ## What to test on real devices (iPhone 12 Pro, 13, 17 Pro)
@@ -356,20 +361,24 @@ The dino (F14)
     build from before F18.
 
 The battle (F18)
-31. Tap Rex (bottom left of the stage): does the battle open, Rex show off his roar, then dance his
-    phrase with its counts lighting up on the answer train? Put cards on: does ▶ appear only once
-    every wagon has one? Play a wrong answer: does Rex wobble and the first wrong card glow orange?
+31. Tap Rex (bottom left of the stage): does the intro make clear what to do (Rex dances two
+    moves, the cards go on, your dancer copies, both happy)? Does the X skip it? Then does Rex
+    dance his phrase twice with his cards lit on his row? Put cards on: does ▶ appear only once
+    every wagon has one, and do right cards get a ✓ as they are danced? Play a wrong answer:
+    does Rex wobble, the first wrong card glow orange, and Rex dance it again? Do 👁 and ? work?
     Fix it: is Rex amazed, and does the next round start by itself?
-32. Groove with the speaker, wired headphones and AirPods: tap the drum on every beat. Does each
+32. Groove with the speaker, wired headphones and AirPods: does the demo (a finger tapping, the
+    dots filling) explain the drum? Tap the drum on every beat. Does each
     tap on the beat sparkle, and does a steady child pass (5 of 8)? Tap a little early and a
     little late: still a hit? Does it feel fair with Bluetooth? Note what to change in
     `GrooveJudge.window` and `GrooveJudge.tapLatency`.
 33. Groove with the sound on a TV (Screen Mirroring on): is the drum still fair? Does the TV show
     Rex and your dancer big, the round dots, and the sparkle on each hit?
-34. Win: does Rex hop over, do the stars show, and does "Dance with Rex" bring the studio back with
-    the dino as the dancer and its 🦖 card on the shelf? Relaunch: is the dino still yours, and does
-    Rex's face show the stars? Before winning, is the dino in the picker a calm silhouette with
-    Rex's face, and does a tap on it open the battle?
+34. Win: does Rex dance his Roar with the 🦖 card showing as the prize, hop over, do the stars
+    show, and does "Dance with Rex" bring the studio back with the dino as the dancer and its 🦖
+    card on the shelf? Relaunch: is the dino still yours, and does Rex's face show the stars? Is a
+    rematch from memory (no intro, Rex's cards only after a miss)? Before winning, is the dino in
+    the picker grey and faint with Rex's face, and does a tap on it open the battle?
 35. Interruptions and Reduce Motion: a call or Siri while Rex dances (▶ shows him again; nothing
     starts by itself), the phone locked while your dancer dances (back to your turn, cards kept).
     With Reduce Motion on: no wobble, hop or sparkle burst, but the star or arrow over Rex shows.
