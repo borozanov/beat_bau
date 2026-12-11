@@ -7,6 +7,8 @@ enum TVScreen: String {
     case dancerPicker
     case nowYou
     case tvGuide
+    /// The battle against a rival (F18).
+    case battle
 }
 
 extension View {

@@ -6,7 +6,21 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-10 (F14: the dino, a seventh dancer, and its roar, the second special move,
+> Last updated: 2026-12-11 (F18, step 7: the last docs for the slice's pull request: Quest built in §1
+> and §5, `QuestSession` in §10, §11 brought up to date. Before that, the same day, I-028: the battle's
+> X rests while "Jetzt du!" shows, with a UI test: §8, §11, §12. Before
+> that, the same day, F18: the how-to-play intro once per app launch, `QuestSession`: §3.1, §8,
+> §11, §12. Before that, the same day, F18: a shorter phrase shows itself, the lost cards puffing away and a wand
+> over the rival: §8, §11, §12. Before that, the same day, "Jetzt du!" after the tutorial and at a rematch's start; no count-in
+> after it or for a Copy answer, the drum keeps it: §8, §11, §12. Before that, the same day, I-027: the stomp and the roar are stamps that finish in their own count: §4.4,
+> §4.7, §4.8, §11, §12. Before that, the same day, F18 after the owner's first play-test: guided battles with the
+> how-to-play intro, the rival's cards in view, a replay after a miss, the rival's move as the prize,
+> the locked avatar greyscale: §5, §8, §11, §12.
+> Before that, 2026-12-10 (F18, the Quest slice, steps 1–6 on `feature/f18_quest_vertical_slice`:
+> `PerformancePlayer` out of `StudioStore`; the battle's pure rules (`Quest/`); progress in
+> `quest.json` and avatar ownership, the dino locked until Rex is beaten; `BattleStore`; the battle's
+> screens and its TV picture; UI tests for the battle: §3.1, §5, §7, §8, §9, §10, §11, §12.
+> Before that, the same day, F14: the dino, a seventh dancer, and its roar, the second special move,
 > seen from the side with a stomping stride; legs drawn without the turn's squash; a leg swung
 > forward keeps its depth (I-025): §3.1, §4.2, §4.3, §4.4, §4.5, §4.7, §4.8, §5, §9, §11, §12.
 > Before that, the same day, F9: the TV over AirPlay, built: its own stage on a mirrored TV through iOS
@@ -30,14 +44,15 @@
 
 BeatBau is a kids' dance studio where the child is the choreographer. The child puts move
 cards on an 8-count "beat train" and an avatar dances them to music. Then, in "Jetzt du!"
-mode, the child dances along. There are no scores, no levels and no failure state.
+mode, the child dances along. The studio has no scores, no levels and no failure state.
 Everything runs on the device: no network, accounts, analytics or third-party code.
 
-🟡 **Decided, not built (D13, 2026-12-10):** BeatBau becomes **Dance-Off Quest**. A child battles
-rivals in short call-and-response rounds and wins their dancers and moves; the studio stays as
-the place to use them. Goals and progress replace "no scores, no levels, no failure", but there
-is never a failure screen, and BeatBau judges memory and keeping the beat, never the child's body
-or taste. The first slice is F18 (`docs/quest_plan.md` §3); this document changes with it.
+🟢 **Dance-Off Quest (D13, 2026-12-10; its first slice, F18, built).** A child battles rivals in
+short call-and-response rounds and wins their dancers and moves; the studio stays as the place to
+use them. Goals and progress replace "no scores, no levels, no failure", but there is never a
+failure screen, and BeatBau judges memory and keeping the beat, never the child's body or taste.
+The slice has one rival, Rex the dino (`docs/quest_plan.md` §3): the battle's data flow is in §8,
+earned ownership in §5, `quest.json` in §9.
 
 ## 2. Architectural principles
 
@@ -58,32 +73,45 @@ or taste. The first slice is F18 (`docs/quest_plan.md` §3); this document chang
 ┌─ BeatBau app target (iOS only) ─────────────────────────────────────────────────┐
 │ BeatBauApp   composition root: creates AudioTransport, JSON repositories,       │
 │              DisplayLinkTicker, StorageBootstrap; hands them to the stores      │
+│              (one AudioTransport for the studio and every battle), the          │
+│              QuestBook and a factory for fresh BattleStores (F18)               │
 │ Views/       StudioView, StageView → AvatarView, DancerPickerView,              │
-│              BeatTrainView, MoveTrayView, MoveCardView, ControlsBar,            │
-│              NowYouView, CardDrag (gesture), Theme                              │
+│              BeatTrainView, WagonSlot, MoveTrayView, MoveCardView,              │
+│              ControlsBar, NowYouView, CardDrag (gesture), Theme                 │
+│ Views/Battle/ BattleView, BattleStageView, AnswerTrainView,                     │
+│              BattleTrayView, DrumPadView, VictoryPanel, RivalButton             │
+│              (F18)                                                              │
 │ Views/TV/    TVStageView, TVNowYouView: what a TV connected by AirPlay shows    │
 │              (F9); `.tvStage` registers them, iOS 27 and later (§7);            │
 │              TVGuideView: how to start mirroring, in pictures                   │
+│              TVBattleView: the battle on the TV (F18)                           │
 │ Audio/       AudioTransport (AVAudioEngine), DisplayLinkTicker (CADisplayLink), │
 │              AudioSessionEvent+Notification (reads iOS audio notifications)     │
 └───────────────┬────────────────────────────────────────────┬────────────────────┘
                 │ import                                      │ import
 ┌───────────────▼──────────────────────────────┐   ┌─────────▼────────────────────────┐
 │ BeatBauCore (local Swift package, iOS+macOS) │──►│ AvatarKit (local Swift package)  │
-│  Store/      StudioStore (+ what is danced   │
-│              now), DancerStore, SplashStore  │   │  Vocabulary: MoveID,             │
-│  Models/     Routine, DancerSelection,       │   │   MoveCatalog, StageCue          │
-│              Choreography (playhead → cue)   │   │  Rig, Motion, Performer          │
-│  Timing/     BeatClock, Transport ◇,         │   │  Appearance: skins, figures      │
-│              FrameTicker ◇                   │   │  Avatars: Bau, boy, girl, dog,   │
-│                                              │   │   cat, robot, dino,              │
-│  Audio/      SoundSynth, AudioSessionEvent   │   │   AvatarCatalog                  │
-│              (+ response rules)              │   │  Rendering: AvatarView,          │
-│                                              │   │   AvatarPortrait                 │
+│  Store/      StudioStore (+ what is danced   │   │  Vocabulary: MoveID,             │
+│              now), DancerStore, SplashStore, │   │   MoveCatalog, StageCue          │
+│              BattleStore (+ what is danced   │   │  Rig, Motion, Performer          │
+│              now in a battle)                │   │  Appearance: skins, figures      │
+│  Models/     Routine, DancerSelection,       │   │  Avatars: Bau, boy, girl, dog,   │
+│              Choreography (playhead → cue)   │   │   cat, robot, dino,              │
+│              QuestProgress                   │   │   AvatarCatalog                  │
+│  Timing/     BeatClock, PerformancePlayer,   │   │  Rendering: AvatarView,          │
+│              Transport ◇, FrameTicker ◇      │   │   AvatarPortrait                 │
 │                                              │   └──────────────────────────────────┘
+│  Audio/      SoundSynth, AudioSessionEvent   │
+│              (+ response rules)              │
+│                                              │
 │  Persistence/ codecs, repositories ◇,        │
 │              StorageBootstrap                │
 │  Studio/     CardDragState, TrayLayout       │
+│  Quest/      Battle, RivalScript,            │
+│              AnswerTrain, CopyCheck,         │
+│              GrooveJudge, Stars, BattleTray  │
+│  Ownership/  QuestBook, AvatarOwnership,     │
+│              OwnedAvatars, QuestSession      │
 └──────────────────────────────────────────────┘
 ◇ protocol (implemented in the app target)
 ```
@@ -229,7 +257,8 @@ audio frame ─► BeatClock ─► PlayheadPosition ─► Routine.cue(at: play
                                    Performer.transition(for: cue, by: dancer)             [AvatarKit, pure]
                                                        │  PoseTransition: Pose (own animation → special's fallback
                                                        │  → neutral), curve, duration = half a beat
-                                                       │  (a mechanical move: a quarter beat, then it holds)
+                                                       │  (a mechanical move: a quarter beat, then it holds;
+                                                       │   a stamp's off-beat: the same, easing in)
                                                        ▼
                                    AvatarView animates to it over that half-beat,          [AvatarKit, SwiftUI]
                                    turning the short way (half a turn, the spin, forward)
@@ -246,8 +275,11 @@ the half-beat until the next cue, so the body is always moving and never freezes
 keyframes (I-016). Accent moves ease out of the beat; flowing moves ease in and out.
 **Mechanical** moves (the robot dance, F13) are the one exception: they snap into each keyframe
 at an even speed in half of the half-beat (`Performer.mechanicalSnapDivisor`) and hold still for
-the rest, on the beat and off it, like a robot. The duration still comes from the cue's
-`beatDuration`, so the one-clock rule holds.
+the rest, on the beat and off it, like a robot. **Stamps** (the stomp and the roar, I-027) lift on
+the beat like an accent, then stamp down in half of the off-beat's half-beat, easing in
+(`Performer.stampDivisor`), and hold still: the foot has landed a quarter of a beat before the
+next count, whatever move it is. The duration still comes from the cue's `beatDuration`, so the
+one-clock rule holds.
 
 **Turning (F13).** `AvatarView` moves into each pose's spin by `Pose.shortestTurn(after:)`:
 the equivalent angle nearest the last one, so a dancer turned to the side turns straight back
@@ -272,7 +304,9 @@ spin turns forward on every beat. A turned move doesn't lean: a mirrored lean wo
 backwards on every other count. No new
 field in the cue and nothing in the app: a routine stays a list of move IDs. A move's keyframes
 are tuned for this: from one beat's off-beat into the next beat's mirrored pose stays within the
-calm limit (I-016), and the stomp lifts on the off-beat the foot that lands on the next count.
+calm limit (I-016). A stamp (the stomp, the roar) finishes in its own count (I-027): it lifts a
+foot on the beat and stamps it down early in the off-beat, so it reads next to any move; on the
+next count the other foot does the same.
 
 ### 4.5 Extension points (what "a new avatar" or "a new skin" costs)
 
@@ -331,10 +365,11 @@ this move (`MotionSet.robot`).
 🟢 **The second special move (F14)** is the dino's `roar` ("Brüllen" / "Roar", 🦖), also seen
 from the side: the dino turns 60°, like the robot, so its stride and its arms show while its face
 stays in view. Its arms are dino hands, T-rex style, swung forward. Off the beat they tuck up in
-front of the chest and the back knee comes up; on the beat that foot stamps down a step ahead, the
-other foot is behind, and both clawed hands thrust forward ("rawr!"). On the next count the other
-foot stamps (F1), so the dino stomps forward, always facing the same way. No lean (§4.4). It is
-an accent, like `stomp`, its fallback, which every other dancer dances instead. A playful roar,
+front of the chest and a knee comes up on the beat; early in the off-beat that foot stamps down a
+step ahead, the other foot is behind, and both clawed hands thrust forward ("rawr!"), so the roar
+has finished before the next count (I-027). On the next count the other foot stamps (F1), so the
+dino stomps forward, always facing the same way. No lean (§4.4). It is a stamp (§4.4), like
+`stomp`, its fallback, which every other dancer dances instead. A playful roar,
 not a scary one. The dino's motion set is the standard one plus this move (`MotionSet.dino`).
 
 **Where the badge shows:** only on cards in the train, the one place a special card can sit
@@ -419,33 +454,41 @@ saves straight away; the stage behind updates at once, also while a routine play
 avatar keeps the colour if the new avatar has it, otherwise it wears its default skin. There
 is no text: avatar and colour names are VoiceOver labels.
 
-🟡 **Ownership** decides which avatars (and skins) a child can pick. It is app state, not
-AvatarKit state. AvatarKit only describes what exists. Not built yet: every shipped avatar
-(Bau, the boy, the girl, the dog, the cat, the robot, the dino) is a starter avatar, so "known" still means "owned". It arrives with
-the first avatar to earn or buy; until then the picker offers every avatar. The first is planned:
-F18 locks the dino until the child beats it in a Quest battle (D13, `docs/quest_plan.md` §3.3).
+🟢 **Ownership** decides which avatars a child can pick (F18, built 2026-12-10). It is app state,
+not AvatarKit state. AvatarKit only describes what exists. `DancerStore` gets it injected as an
+`AvatarOwnership`. The app's is `OwnedAvatars`: the six starters (Bau, the boy, the girl, the dog,
+the cat, the robot) plus each avatar won from a rival (`OwnedAvatars.rivals`; today Rex, who gives
+the dino). It reads the shared `QuestBook`, so a win unlocks the dino at once. `setAvatar` refuses
+an avatar the child doesn't own; at launch, a saved dancer the child doesn't own (picked before the
+dino was locked, or a lost win) becomes the starter dancer, and the file changes with the next
+pick. `avatars` still lists all seven, so the picker can show a locked one; `isOwned` tells which.
+A unit test keeps every avatar within reach: each is a starter or some rival's reward.
+The picker shows a locked avatar calmly: in greyscale and faint, with its rival's face in the
+corner, and no lock, price or nudge. A tap on it closes the picker and
+opens that rival's battle (F18); VoiceOver says how to win it.
 
 ```
-protocol AvatarOwnership {            // injected into the store; test doubles in tests
+@MainActor protocol AvatarOwnership: AnyObject {   // injected into DancerStore; a double in tests
     func owns(_ avatar: AvatarID) -> Bool
-    func owns(_ skin: SkinID) -> Bool
 }
 ```
 
+Every skin is owned: `owns(_ skin:)` joins the protocol with the first skin to earn or buy.
+
 | Source | How it's obtained | Stored where |
 |---|---|---|
-| Starter | Bundled and owned from the first launch | Nothing to store |
-| Earned | Unlocked through play in the app | Local progress file (on-device) |
+| Starter | Bundled and owned from the first launch | Nothing to store (`OwnedAvatars.starters`) |
+| Earned | Beating a rival in Dance-Off Quest (F18) | `quest.json` on the device, through `QuestBook` (§9) |
 | Purchased ("super premium") | In-app purchase via StoreKit 2, behind a **parental gate** | Verified StoreKit transactions; nothing of our own |
 
-Ownership is made of these three sources combined. Until earning or
-purchasing exists, only the starter source is active.
+Ownership is made of these three sources combined. The starter and earned sources are built;
+purchasing waits for Gate B (D13).
 
 **Rules**
 - All avatar content (rigs, moves, skins) ships in the app. Ownership only unlocks it. That
   makes the guest preview for shared dances (§6) and offline use possible.
 - **Earning never judges the child's body or taste** (D13, 2026-12-10; replaces "earning never
-  judges the dance"). 🟡 A rival is earned by winning its battle (F18): Copy rounds check memory
+  judges the dance"). 🟢 A rival is earned by winning its battle (F18): Copy rounds check memory
   (the answer equals the rival's phrase), Groove rounds check keeping the beat, with generous
   windows, hints and retries, and never a failure screen. Nothing judges how a child dances or
   what they make in the studio. The rules: `docs/quest_plan.md` §3.
@@ -457,7 +500,7 @@ purchasing exists, only the starter source is active.
 - StoreKit's link to Apple is the only exception to "nothing leaves the device". No third-party code is involved.
 
 Open: whether earned progress should survive a reinstall (for example via iCloud key-value
-storage, which is Apple-only). The earning rules come with F18 (D13).
+storage, which is Apple-only). The earning rules are built (`BeatBauCore/Quest`, F18).
 
 ## 6. ⚪ Sharing (later, after the App Store release)
 
@@ -479,9 +522,16 @@ Designed now only so that Phase 1 formats don't block it.
 
 - `SoundSynth` (pure) renders one 8-count bar and a 4-beat count-in as sample arrays.
 - `AudioTransport` queues them back to back on an `AVAudioPlayerNode`, sample-exact.
-- `DisplayLinkTicker` calls `StudioStore.tick()` every display frame. The store reads
+- `DisplayLinkTicker` calls `PerformancePlayer.tick()` every display frame. The player reads
   `Transport.currentFrame` (player sample time, advanced by host time since the last render,
   minus output latency), and `BeatClock` turns that into a `PlayheadPosition`.
+- **`PerformancePlayer`** plays one performance: the count-in (left out only for a replay the child
+  asked for: the battle's 👁), then the bar as often as asked. It
+  tells whoever started it when the performance ends by itself (`finished` or `interrupted`); a
+  stop isn't an end. `StudioStore` plays the child's routine through one, so its `playhead` and
+  `isPlaying` are the player's. The battle (F18) gets a player of its own on the same transport:
+  one audio engine, one performance at a time. A Groove tap is judged by the frame the player
+  hears when it arrives (`heardBeatFrame()`), on the same clock.
 - Lit slot, avatar cue and the Jetzt du! card are all derived from that one position. The store
   says what is danced now (`litCount`, `currentCard`, `upcomingCard`, `isOnLastBeat`, `isOnBeat`,
   in `StudioStore+NowDancing`), so every view that follows the music reads the same values.
@@ -499,6 +549,11 @@ the mirroring to the TV, and the playhead already subtracts that route's latency
 itself reaches the screen later than the phone's; drawing it that much ahead (a constant from the
 same clock, measured on real TVs) is planned, not built (`docs/ROADMAP.md` §3.2). Losing the TV is
 a lost output device: playback stops (see the table below).
+
+**The battle on the TV (F18).** The battle's full-screen cover registers `.tvStage(.battle)`:
+`TVBattleView` shows Rex and the child's dancer large, side by side, the rounds as dots, the
+count-in and the drum's sparkle on every hit. The cards and the drum stay on the phone. It reads
+the same `BattleStore`, so the phone and the TV show the same beat.
 
 The studio's registration stays under the picker and Jetzt du!, so its `onAvailabilityChange`
 hears the TV come and go on every screen and tells `StudioStore.tvAvailabilityChanged`; a screen
@@ -562,6 +617,13 @@ Launch: SplashStore.run ─► waits 3 s on the injected clock ─► isShowing 
 
 Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
                colour tap ─► DancerStore.setSkin   ─┴► autosave via DancerRepository ─► stage re-renders
+
+Battle (F18): BattleStore.start ─► PerformancePlayer: the intro (first battle) ─► onEnd ─► Battle.handle ─► "Jetzt du!"
+              tray tap ─► Battle.addToAnswer ─► ▶ playAnswer ─► the child's dancer performs ─► onEnd ─► Battle.handle
+              drum tap ─► PerformancePlayer.heardBeatFrame ─► GrooveJudge ─► sparkle (each beat counted once)
+              "Jetzt du!" ─► BattleStore.playReady waits on the injected Clock ─► Battle.handle ─► the first phrase
+              reaction ─► BattleStore.playReaction waits on the injected Clock ─► Battle.handle ─► the next phrase
+              last round passed ─► QuestBook.recordWin ─► quest.json (once) ─► OwnedAvatars ─► the dino unlocks
 ```
 
 - `Routine` is a value type that validates its own changes (`RoutineError`).
@@ -587,6 +649,57 @@ Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
   it back (`undoClearAll`). Any other change to the routine ends the undo, adding a card with a
   tap included. The undo lives in memory only, so a relaunch forgets it. Undo rather than a
   confirmation question, because the children can't read one.
+- **The battle (F18, `BattleStore`).** It drives the pure `Battle` (§3, `Quest/`) with a
+  `PerformancePlayer` of its own: every performance is an ordinary count-in and bar on the one
+  clock, and the cues for the rival and the child's dancer (`BattleStore+NowDancing`) come from
+  its playhead, so the phone and the TV agree. The count-in is left out where nothing needs
+  getting ready: the first phrase after "Jetzt du!", 👁's replay, and the child's Copy answer; the
+  drum's turn keeps it. The rounds flow by themselves: after the intro (or, when the intro was
+  seen earlier in this launch, at the start) "Jetzt du!" shows (`Battle.Phase.ready`) and the first phrase follows, and after the rival's
+  reaction the next phrase (or, after a miss, the same one again) starts. Nothing else
+  starts by itself: ▶ plays the child's answer (it shows only with a card on every answer count),
+  and after an interruption ▶ shows the rival again; a stopped child's turn goes back to building
+  the answer, with no miss. A drum tap is judged on the frame heard as it arrives. A reaction
+  shows for `BattleStore.reactionDuration` and "Jetzt du!" for `BattleStore.readyDuration`, waited
+  on the injected `Clock` by `playReaction()` and `playReady()` (`BattleStore+Moments`), which the
+  view runs while one shows (the splash's pattern): no timer, and no animation completion moves
+  the battle on. A cancelled wait leaves the moment to show again. The X, which skips the intro and
+  then closes the battle, rests while "Jetzt du!" shows (`isCloseEnabled`, I-028), so a quick second
+  tap after the skip, or a tap as the intro ends, doesn't close the battle.
+  The win is recorded in the `QuestBook` the moment the last round is passed (during the rival's
+  last amazement, `Battle.earnedStars`), once per battle; a rematch can only raise the stars.
+- **The intro once per launch; guided battles, then from memory (F18, after the first play-test).**
+  The first battle against a rival in each launch of the app opens with the how-to-play intro, one
+  bar (`Battle.Intro`: the rival dances the first two moves of round 1, the cards go on the train,
+  the child's dancer copies them, both jump for joy); later battles in that launch open with
+  "Jetzt du!". `QuestSession`, one instance from the composition root and never saved, remembers
+  the rivals whose intro has ended or was skipped (`BattleStore.send`); a battle closed during
+  the intro leaves it unseen. Until the rival is beaten once the battle is guided
+  (`Battle.Guidance`): the rival's phrase stays in view as cards (`rivalCards`, its danced card
+  lit), and the tray holds only the moves in play and one more (`BattleTray`). Rematches are from
+  memory: the cards hidden until a miss, every core move. When two misses make the phrase shorter, the change shows while
+  the rival counts in to it (`isShowingShorter`, from `Battle.droppedAnswer` and `droppedPhrase`):
+  the lost wagons and the rival's lost cards puff away in sparkles (`PuffAway`, resting gone like
+  the drum's sparkle) and a magic wand twinkles over the rival (`ShorterWand`, no circle round it;
+  VoiceOver: "makes it shorter"). After any Copy miss the rival dances the phrase again, after the count-in (a moment to look
+  up). On the child's turn 👁 replays it at once, without the count-in, and ? replays the intro (`BattleStore+Help`); the X skips the intro. Right cards get a ✓ as the
+  child's dancer dances them (`rightAnswerCounts`). In the Groove demo a finger taps the drum on
+  every beat and eight dots fill (`demoDrumBeat`, `filledBeats`). The rival's own move is never a
+  phrase: it is the prize, its victory dance, with its card (`prizeCard`).
+- **The battle screen (F18).** The rival's face at the stage's bottom left (with its best stars
+  once beaten), or a locked dancer in the picker (after the picker has closed), opens the battle:
+  the studio stops first, then a fresh `BattleStore` from the composition root's factory shows in a
+  full-screen cover. One `AudioTransport` serves the studio and every battle, one performance at a
+  time. `BattleView` starts the rival on appear, stops on disappear and when the app leaves the
+  foreground, and runs `playReaction()` in `.task(id: phase)`. The rival's reactions are keyframe
+  animations on the view around `AvatarView`, triggered by the phase; with Reduce Motion nothing
+  moves, and a plain star over the rival still shows its amazement (no circle round it, so it
+  never looks like a button). A wobble shows no sign: the orange hint and the replay say "try again".
+  The answer train is the studio's train (`WagonSlot`); the drum reacts on touch-down (a
+  zero-distance drag, not a button, which fires on release) and sparkles on every hit. After the
+  win, "Dance with Rex" sets the dino as the dancer and closes the battle. The tray is disabled
+  while it isn't the child's turn (VoiceOver says dimmed; the UI tests wait for it). UI tests can't
+  win Groove: `-questSeed dino` counts Rex as beaten, only together with a `-storageFolder`.
 - **Every launch starts with an empty train (F11).** `StudioStore` doesn't read the saved
   routine back (repeat ×1 too); the first edit autosaves over it. The dancer and its colour are
   still restored. Coming back from the background keeps the train as it was. Keeping dances
@@ -600,14 +713,15 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 |---|---|---|
 | `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "slots", "repeatCount" } }` | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
 | `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"`, `"cat"`, `"robot"` and `"dino"`, the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
+| `quest.json` (F18) | v1: `{ "schemaVersion": 1, "beaten": { "dino": 3 } }`: each beaten rival (`RivalID`) with its best stars. A rival this version doesn't know is kept and written back; stars are brought into 1–3. Saved the moment a win is recorded | `QuestFileCodec` |
 
-Both codecs are pure. They reject a file from a newer app version
+The codecs are pure. They reject a file from a newer app version
 (`FileFormatError.newerVersion`) and a version no app version writes: missing where one is
 required, zero or negative (`FileFormatError.invalidVersion`). JSON is written with sorted keys,
 so files are stable.
 
 **Launch-time bootstrap.** `StorageBootstrap` runs in the composition root before any store
-reads a file. A pure `StoragePlanner` looks at both files' contents and returns the actions:
+reads a file. A pure `StoragePlanner` looks at the files' contents and returns the actions:
 
 | On disk | Actions, in order |
 |---|---|
@@ -619,7 +733,9 @@ reads a file. A pure `StoragePlanner` looks at both files' contents and returns 
 | Current files | Nothing |
 
 The dancer is written before the routine, so a stop in between is finished by the next
-launch; planning again after applying yields nothing (both are tested).
+launch; planning again after applying yields nothing (both are tested). `quest.json` (F18) gets the
+first two rows like `dancer.json`: set aside when unreadable, and the newest readable kept copy
+restored when there is no current one, so a win that was set aside comes back.
 
 **The routine file is written, not read back (F11).** Every edit still autosaves `routine.json`
 and the bootstrap still migrates it, but `StudioStore` starts each launch with an empty train,
@@ -656,7 +772,7 @@ composition root). Each UI test starts empty and never touches a child's routine
 with the same name finds the files again. A name with anything but letters, digits, `-` and `_`
 is ignored, so it can't point outside `Application Support/`.
 
-🟡 **Ownership** (Phase 2): earned progress in its own local file; purchases from StoreKit (§5).
+🟢 **Ownership** (F18): earned progress in `quest.json`, read through `QuestBook`; purchases from StoreKit come later (§5).
 
 ## 10. Dependency rules
 
@@ -665,10 +781,11 @@ is ignored, so it can't point outside `Application Support/`.
 | AvatarKit | SwiftUI, Foundation | anything else in the project |
 | BeatBauCore (package) | AvatarKit, Foundation, Observation, CoreGraphics, os | the app target, SwiftUI views, AVFoundation, iOS-only APIs (it must build on macOS) |
 | … Models (Routine, DancerSelection) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups | Store |
-| … Timing | Foundation | everything else |
+| … Timing | Foundation; `PerformancePlayer` also Observation and os | everything else |
+| … Quest (`Battle`, `RivalScript`, `AnswerTrain`, `CopyCheck`, `GrooveJudge`, `Stars`; F18) | Models (`Routine`), `BeatClock`, AvatarKit vocabulary (`MoveID`, `AvatarID`) and read-only `MoveCatalog` lookups | Store, Persistence, `PerformancePlayer`: the rules stay pure values; the battle's store plays them and reports what happened |
 | … Persistence | Models, AvatarKit IDs | Store |
-| … Stores (`StudioStore`, `DancerStore`, `SplashStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol 🟡 | concrete audio/persistence types, each other |
-| Ownership 🟡 | AvatarKit IDs, StoreKit (purchase source only), Persistence | Store, Views |
+| … Stores (`StudioStore`, `DancerStore`, `SplashStore`, `BattleStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol; `BattleStore` also the Quest rules, `PerformancePlayer` and `QuestBook` | concrete audio/persistence types, each other |
+| … Ownership (`QuestBook`, `AvatarOwnership`, `OwnedAvatars`, `QuestSession`; F18) | AvatarKit IDs, Models (`QuestProgress`), the `QuestProgressRepository` protocol, Quest's `RivalScript` (which rival gives which avatar) and `RivalID`, Observation, os; later StoreKit (purchase source only) | Store, Views, concrete persistence |
 | App: Audio | BeatBauCore protocols and rules, AVFoundation, QuartzCore | Store internals, Views |
 | App: Views | BeatBauCore public API, AvatarKit public API | concrete I/O types |
 | BeatBauApp | everything (composition root) | — |
@@ -677,11 +794,11 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder |
-| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down, falling back to stomp), legs that keep their depth, the dino's leg width as it turns, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's and the dino's motion sets), full-body and portrait framing (the dino's fins and bumps), labels from the package catalog |
-| **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with or without the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now), SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder, the battle's store (F18: the intro, then "Jetzt du!" and the first phrase, the cues for the rival and the child's dancer, the answer and ▶, a wrong answer's hint, the shorter phrase shown at once, the drum on and off the beat and a beat counted once, a reaction waited on the test clock and a cancelled wait, the X resting while "Jetzt du!" shows (after a skip, as the intro ends, at a rematch, a cut-short wait; I-028), a full win, the win saved once the moment the last round is passed and a failed save, a rematch, interruptions during the rival's and the child's turns, a transport that won't start, the answer wagon lit while the rival shows the phrase), Quest progress and ownership (F18: the best stars never go down, `quest.json` v1 with unknown rivals kept and newer or invalid versions refused, `quest.json` at launch, a win saved once and still counted when saving fails, the starters and the dino after a win, every avatar within reach, `DancerStore` refusing a locked dancer and falling back to the starter at launch), the Quest rules (F18: the answer train, the Copy check, judging drum taps inside and outside the window, twice on a beat, in the count-in and with the touch's own delay, every battle transition with hints, the phrase two counts shorter after two misses and never under two, Groove retries, interruptions and the victory, the stars, the rival scripts and their checks, the rival's colour, the UI tests' quest seed only in a test's own folder, guided and from-memory battles: the intro once per launch (`QuestSession`; seen when it ends or is skipped, not when the battle closes during it), the intro's routines, cards and joy, skipping and replaying it, "Jetzt du!" after it and at a rematch's start (waited on the clock, then the phrase without a count-in), a Copy answer without a count-in and the drum's with one, the rival's cards in view or hidden until a miss, the replay after a miss and on request, the right cards ticked, the guided tray, the drum's demo and dots, the victory dance and the prize, the lost counts and cards of a shorter phrase shown during its count-in) |
+| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; stamps lift on the beat and land early in the off-beat; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height and both feet down by the end of its count, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down by the end of its count, falling back to stomp), legs that keep their depth, the dino's leg width as it turns, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's and the dino's motion sets), full-body and portrait framing (the dino's fins and bumps), labels from the package catalog |
+| **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system, `quest.json` included (F18) |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
-| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (runs the whole routine on the audio clock, then stops) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer. Real audio; each test has its own storage folder (§9) and waits until the splash is gone (a card can be tapped) before it starts (I-023) |
+| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (runs the whole routine on the audio clock, then stops) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer → the battle (F18): copy Rex's first phrase on the answer train and reach the drum (a UI test can't drum on the audio clock: Groove is unit-tested), a double tap on the X during the intro skips it and stays in the battle (I-028), the dino locked in the picker without a win and its battle opened from there, and with `-questSeed dino` the dino picked and kept after a relaunch without the seed. Real audio; each test has its own storage folder (§9) and waits until the splash is gone (a card can be tapped) before it starts (I-023) |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
 | **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Job `changes` (Linux): a pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips the Mac job; pushes to `main` and runs on demand always run it. Job `mac`: **one** `xcode-27` machine (Xcode 27.2, iPhone 18 Pro / iOS 27.2) runs stages 1 to 3 as steps, in order. Stage 1: both packages with `swift test`, no simulator. Stage 2: the app's tests on the simulator, **only after both unit steps passed**. Stage 3: the UI smoke tests on the same machine, on pushes to `main` and on demand only, not on pull requests; one simulator (no parallel clones), and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`). `passed` (Linux): one check, **CI passed**, green when every job passed or was skipped on purpose; required on `main` (R10). `retry-no-mac.yml` (Linux, from `main` only): a job GitHub found no machine for is re-run once, on this repository's own branches, if no newer run of the branch exists. One run at a time per pull request and one on `main`: a new push to a pull request cancels its older run; on `main` a started run always finishes and only the newest waiting merge runs next |
 
@@ -716,7 +833,7 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-07 | AV-2 and A built together: one launch-time migration serves both | 🟢 Built |
 | 2026-12-07 | `DancerStore` separate from `StudioStore` | 🟢 Built (AV-2) |
 | 2026-12-07 | Versioned save files; old formats migrated and unreadable files set aside once, at launch, by a pure planner | 🟢 Built (A) |
-| 2026-12-07 | Ownership store and avatar picker wait for the second avatar | Picker built 2026-12-08; ownership waits for the first avatar to earn or buy (see below) |
+| 2026-12-07 | Ownership store and avatar picker wait for the second avatar | Picker built 2026-12-08; ownership built 2026-12-10 with the first earned avatar, the dino (F18) |
 | 2026-12-07 | CI on GitHub Actions: `xcode-27` runner pinned to Xcode 27.2, read-only token, actions pinned to commits, runs on every pull request and on `main` | 🟢 Built |
 | 2026-12-07 | Controls simplified to repeat + play: count-in always on, no mirror switch (sides become move cards); routine format v2 | 🟢 Built |
 | 2026-12-07 | Platform-neutral app code moved into the BeatBauCore package; unit tests run on a plain Mac, only integration and iOS-only tests on the simulator; CI runs unit first, simulator after | 🟢 Built |
@@ -725,7 +842,7 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-08 | Avatars differ by figure, not only colour: a boy and a girl (hair, clothes) next to Bau, on the shared skeleton with the shared moves; Bau stays the starter, so a new child's dancer has no gender | 🟢 Built (F6) |
 | 2026-12-08 | A skin is two colours (main, second) whose place the figure decides; skin tone and hair belong to the figure | 🟢 Built (F6) |
 | 2026-12-08 | Every avatar offers the same colours in the same order, so the colour stays when switching dancer | 🟢 Built (F6) |
-| 2026-12-08 | All shipped avatars are starter avatars; no ownership store until the first avatar to earn or buy | 🟢 Accepted |
+| 2026-12-08 | All shipped avatars are starter avatars; no ownership store until the first avatar to earn or buy | Superseded 2026-12-10: the dino is earned (F18) |
 | 2026-12-08 | Dancer picker: a sheet opened from the dancer's face on the stage; the colour swatches moved into it | 🟢 Built (F6) |
 | 2026-12-08 | The dog stands up to dance on the same skeleton (a new figure), not a four-legged rig, so it dances every core move | 🟢 Built (F6) |
 | 2026-12-08 | The dog's fur stays the same; its colours are a T-shirt and a neckerchief, so it offers the shared colours like everyone else | 🟢 Built (F6) |
@@ -751,3 +868,13 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-10 | The TV (D14): AirPlay first, as F9 in the alpha. With Screen Mirroring on, the TV shows a stage of its own through iOS 27's scene accessory (`sceneAccessory` with `ExternalNonInteractiveAccessory`), registered on each screen so the TV follows the one the child is on. Since the iOS 27 SDK the system no longer offers the external-display scene by itself, so this replaces the 2026-12-08 plan of a second window scene. iOS 17–26 keep plain mirroring. The TV stage draws the same playhead moved ahead by the TV picture's delay, a constant from measurement, not a second clock. The native Apple TV app (F17) comes after the alpha; its research and plan are in `docs/apple-tv.md`, and it goes ahead only if F9's evaluation on real TVs goes well | 🟢 Built (F9: the TV pictures, seen on an Apple TV with an iPhone on iOS 27.2.1, and the TV button, 2026-12-10); the lead waits for the measurement on real TVs (`docs/ROADMAP.md` §3.2) |
 | 2026-12-10 | The dino (F14), the seventh avatar and the first Quest rival: a cute baby dino on the shared skeleton, its scales and fins in the chosen colours. Its big, chubby body covers the tops of its legs, so they look short without per-avatar skeleton proportions. Its legs and feet are drawn without the turn's squash, wider side on; its arms and tail have a thin darker edge so they show against the same-coloured body; its hands have little claws | 🟢 Built (F14) |
 | 2026-12-10 | The second special move (F14): the roar, falling back to stomp. Turned 60° like the robot dance, T-rex arms forward, a stomping stride with the legs swung forward; no lean, because a mirrored lean would tip it backwards every other count. A leg swung forward now keeps its depth under the hip (I-025) | 🟢 Built (F14) |
+| 2026-12-10 | Ownership built for its earned source (F18, step 3): `OwnedAvatars` is the six starters plus each rival's reward once beaten, read from one shared `QuestBook`; the dino is locked until Rex is beaten, a saved dancer the child doesn't own falls back to the starter at launch, and `AvatarOwnership` has only `owns(avatar)` until a skin is earned or bought. Progress is `quest.json` v1, in the launch bootstrap like `dancer.json`. Built before Gate A at the owner's request | 🟢 Built |
+| 2026-12-10 | The battle's store (F18, step 4): `BattleStore` drives `Battle` with its own `PerformancePlayer` on the shared transport; the rounds flow by themselves, but nothing else starts by itself (▶ for the answer, and to see the rival again after an interruption); reactions wait on an injected `Clock` run by the view; the win is saved the moment the last round is passed, once per battle. Built before Gate A at the owner's request | 🟢 Built |
+| 2026-12-10 | The battle's screens (F18, step 5): a full-screen cover opened from the rival's face on the stage (bottom left; the TV button kept bottom right) or a locked dancer in the picker; one `AudioTransport` shared with the studio, which stops first; the drum fires on touch-down; reactions are state-triggered keyframe animations with a sign that stays under Reduce Motion; the answer train reuses the studio's wagons (`WagonSlot`); its own TV picture (`TVBattleView`); `-questSeed` for UI tests. Built before Gate A at the owner's request | 🟢 Built |
+| 2026-12-11 | Guided battles after the first play-test (F18): the how-to-play intro replaces the rival's show-off; the rival's own move is the prize (its victory dance), never a phrase; the rival's cards stay in view in the first battle and come back after a miss in rematches; a Copy miss always replays the phrase; 👁 and ? on the child's turn, the X skips the intro; right cards ticked; the Groove demo with beat dots; a small first tray; the locked avatar greyscale | 🟢 Built |
+| 2026-12-11 | 👁's replay skips the count-in (the child asked, so the rival starts at once; the replay after a miss keeps it); the wobble's "try again" arrow removed: in a white circle it looked like a button that did nothing, and the orange hint and the replay already say it; the amazed star is a plain star with no circle (owner's play-test) | 🟢 Built |
+| 2026-12-11 | A stamp finishes in its own count (I-027): the stomp and the roar lift a foot on the beat and stamp it down early in the off-beat (`MotionStyle.stamp`, `Performer.stampDivisor`), so they read next to any move. Rejected: looking ahead to the next count's move to lift the foot before the beat (the stamp would stay exactly on the beat, but the cue would carry the next move, every caller would change, and a jump into a stomp would land on one foot) | 🟢 Built |
+| 2026-12-11 | "Jetzt du!" after the how-to-play intro and at a rematch's start (`Battle.Phase.ready`, waited on the injected clock like a reaction), then the rival's first phrase at once; the child's Copy answer starts at once too. The count-in stays only where it gets someone ready: the drum's turn, the rival's later phrases and the replay after a miss (owner's play-test) | 🟢 Built |
+| 2026-12-11 | A phrase that gets shorter after two misses shows it while the rival counts in: the lost wagons (with the child's cards) and the rival's lost cards puff away in sparkles, and a magic wand twinkles over the rival. The battle keeps the lost answer cards (`droppedAnswer`) until the shorter phrase is danced; the screens show them only before the rival's first danced count (owner's play-test) | 🟢 Built |
+| 2026-12-11 | The how-to-play intro once per app launch, not only until the rival is beaten (owner's play-test: after the win it was gone for good). `QuestSession`, made once in the composition root and never saved, remembers the rivals whose intro ended or was skipped; `Battle(showsIntro:)` decides the opening apart from the guidance. Rejected: every battle (too much for a child who just saw it) and saving it in `quest.json` (it would be gone for good again) | 🟢 Built |
+| 2026-12-11 | The battle's X rests while "Jetzt du!" shows (I-028): it skips the intro, then closes the battle, and a quick second tap did both. `BattleStore.isCloseEnabled` is false in `Battle.Phase.ready`, and the view dims and disables the X; from the phase, so no timer, and a tap as the intro ends is caught too. The cost: a battle that opens with "Jetzt du!" can't be closed for those 2 seconds. Rejected: ignoring taps for half a second after the skip (a second time source, and it misses the tap as the intro ends) | 🟢 Built |

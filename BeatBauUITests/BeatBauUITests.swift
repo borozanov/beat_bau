@@ -2,6 +2,8 @@ import XCTest
 
 /// UI smoke tests (R6 in docs/ROADMAP.md): build a routine by tapping cards (F8) → clear it and
 /// bring it back → play → Jetzt du! → choose a dancer → relaunch starts an empty train, keeps the dancer.
+/// The battle (F18): copy Rex's first phrase and reach the drum; the dino locked until won, its
+/// battle opened from the picker; a won dino picked and kept after a relaunch.
 ///
 /// Each test launches the app with an empty storage folder of its own (`-storageFolder`, see
 /// `StorageDirectory` in BeatBauCore), so tests never see each other's routines or the files of
@@ -21,6 +23,17 @@ final class BeatBauUITests: XCTestCase {
     private static let audioClockLead: TimeInterval = 0.1
     /// The routine, plus slack for a busy CI machine.
     private static let performanceTimeout: TimeInterval = routineDuration + 15
+    /// Opening a battle to the child's turn: Rex's intro (a count-in and one 8-count), "Jetzt du!"
+    /// (2 s), then his phrase (one 8-count), plus slack.
+    private static let battleTurnTimeout: TimeInterval = 2 * routineDuration + 20
+    /// From ▶ on a right answer to the next round: the child's performance, Rex's reaction (2 s),
+    /// plus slack.
+    private static let nextRoundTimeout: TimeInterval = routineDuration + 2 + 20
+    /// "Jetzt du!" after the intro (2 s), plus slack.
+    private static let nowYouTimeout: TimeInterval = 2 + 10
+    /// Rex's first phrase (`RivalScript.dino`, round 1): the moves, and their cards' English labels.
+    private static let rexFirstPhrase = ["stomp", "clap", "stomp", "clap"]
+    private static let rexFirstPhraseLabels = ["Stomp", "Clap", "Stomp", "Clap"]
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -174,6 +187,111 @@ final class BeatBauUITests: XCTestCase {
         )
     }
 
+    // MARK: - The battle (F18)
+
+    /// Plays the battle up to the drum: it can't go further, because a UI test can't drum on the
+    /// audio clock (Groove is covered by `GrooveJudgeTests` and `BattleStoreTests`).
+    @MainActor
+    func test_battle_whenFirstPhraseIsCopied_movesOnToTheDrum() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        element("battle", in: app).tap()
+        waitForChildsTurn(in: app)
+        for move in Self.rexFirstPhrase {
+            element("battleCard-\(move)", in: app).tap()
+        }
+        XCTAssertEqual(answerValues(count: Self.rexFirstPhrase.count, in: app), Self.rexFirstPhraseLabels)
+
+        // Act
+        element("battlePlay", in: app).tap()
+
+        // Assert
+        XCTAssertTrue(
+            element("drum", in: app).waitForExistence(timeout: Self.nextRoundTimeout),
+            "The Groove round's drum never came: the copied phrase didn't win round 1"
+        )
+    }
+
+    /// A quick double tap on the X during the intro skips it and stays in the battle: the X rests
+    /// while "Jetzt du!" shows (I-028). Without that, the second tap closed the battle.
+    @MainActor
+    func test_battleClose_doubleTappedDuringTheIntro_staysInTheBattle() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        element("battle", in: app).tap()
+        let close = element("battleClose", in: app)
+        let nowYou = element("battleNowYou", in: app)
+        XCTAssertTrue(
+            waitUntil(close, matches: "hittable == true", timeout: Self.launchTimeout),
+            "The battle didn't open"
+        )
+
+        // Act
+        close.doubleTap()
+
+        // Assert: "Jetzt du!" came and went, and the battle is still open.
+        XCTAssertTrue(
+            nowYou.waitForExistence(timeout: Self.startTimeout),
+            "No \"Jetzt du!\": the X didn't skip the intro, or the double tap closed the battle"
+        )
+        XCTAssertTrue(
+            waitUntil(nowYou, matches: "exists == false", timeout: Self.nowYouTimeout),
+            "\"Jetzt du!\" never went away"
+        )
+        XCTAssertTrue(close.exists, "The double tap closed the battle")
+    }
+
+    @MainActor
+    func test_dancerPicker_withoutAWin_showsTheDinoLocked() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+
+        // Act
+        element("dancer", in: app).tap()
+
+        // Assert
+        let dino = element("avatar-dino", in: app)
+        XCTAssertTrue(dino.waitForExistence(timeout: Self.launchTimeout), "The dancer picker didn't open")
+        XCTAssertEqual(dino.value as? String, "win it from Rex")
+    }
+
+    @MainActor
+    func test_lockedDino_whenTapped_opensTheBattle() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        element("dancer", in: app).tap()
+        let dino = element("avatar-dino", in: app)
+        XCTAssertTrue(dino.waitForExistence(timeout: Self.launchTimeout), "The dancer picker didn't open")
+
+        // Act
+        dino.tap()
+
+        // Assert
+        XCTAssertTrue(
+            element("battleClose", in: app).waitForExistence(timeout: Self.launchTimeout),
+            "The battle didn't open"
+        )
+    }
+
+    /// `-questSeed dino` counts Rex as beaten (a UI test can't win Groove). The relaunch leaves the
+    /// seed out, so only the saved win can keep the dino.
+    @MainActor
+    func test_relaunch_afterDinoWasWonAndPicked_keepsTheDino() {
+        // Arrange
+        let storageFolder = newStorageFolder()
+        let app = launchApp(storageFolder: storageFolder, extraArguments: ["-questSeed", "dino"])
+        chooseDancer("avatar-dino", color: "color-leaf", in: app)
+
+        // Act
+        app.terminate()
+        app.launchArguments = launchArguments(storageFolder: storageFolder)
+        app.launch()
+        waitForStudio(app)
+
+        // Assert
+        XCTAssertEqual(element("dancer", in: app).value as? String, "Dino, Green")
+    }
+
     // MARK: - Helpers
 
     private struct StudioState: Equatable {
@@ -189,16 +307,37 @@ final class BeatBauUITests: XCTestCase {
     }
 
     @MainActor
-    private func launchApp(storageFolder: String) -> XCUIApplication {
+    private func launchApp(storageFolder: String, extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = [
+        app.launchArguments = launchArguments(storageFolder: storageFolder) + extraArguments
+        app.launch()
+        waitForStudio(app)
+        return app
+    }
+
+    private func launchArguments(storageFolder: String) -> [String] {
+        [
             "-storageFolder", storageFolder,
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
         ]
-        app.launch()
-        waitForStudio(app)
-        return app
+    }
+
+    /// Waits until the battle's tray takes taps: the intro is over and Rex has danced his phrase.
+    @MainActor
+    private func waitForChildsTurn(in app: XCUIApplication) {
+        XCTAssertTrue(
+            waitUntil(element("battleCard-stomp", in: app), matches: "enabled == true", timeout: Self.battleTurnTimeout),
+            "The child's turn never came"
+        )
+    }
+
+    /// Each answer wagon's accessibility value: the move's label, or "" for an empty wagon.
+    @MainActor
+    private func answerValues(count: Int, in app: XCUIApplication) -> [String] {
+        (1...count).map { wagon in
+            element("answer-\(wagon)", in: app).value as? String ?? ""
+        }
     }
 
     /// Waits until a tray card can take a tap. The studio is built under the launch splash (F10),

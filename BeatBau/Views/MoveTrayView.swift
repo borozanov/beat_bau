@@ -63,7 +63,7 @@ struct MoveTrayView: View {
         guard let slot = store.tapTrayCard(move) else { return }
         cardsAdded += 1
         if !reduceMotion {
-            dragState.startFlight(move: move, toSlot: slot, cardInset: BeatTrainView.cardInset)
+            dragState.startFlight(move: move, toSlot: slot, cardInset: Wagon.cardInset)
         }
     }
 }

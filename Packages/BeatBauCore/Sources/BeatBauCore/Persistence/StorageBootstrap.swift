@@ -6,6 +6,8 @@ import os
 enum StoredFile: Equatable, Sendable {
     case routine
     case dancer
+    /// What the child has won in Dance-Off Quest (F18).
+    case quest
 }
 
 /// Why a file was set aside, so the log says what happened.
@@ -51,23 +53,28 @@ enum StorageAction: Equatable, Sendable {
 /// 3. An older routine (v0 or v1) is rewritten in the current format. A v0 routine's colour
 ///    becomes the dancer if there is no readable dancer.
 ///
+/// `quest.json` (F18) gets steps 1 and 2 like the dancer, so a win that was set aside comes back.
+///
 /// Order matters: the dancer is written before the routine is rewritten, so if the app stops
 /// in between, the old routine (with its colour) is still there and the next launch finishes.
 /// Planning again after the actions were applied yields no actions.
 enum StoragePlanner {
     /// - Parameters:
-    ///   - keptRoutines, keptDancers: set-aside copies, newest first.
+    ///   - keptRoutines, keptDancers, keptQuests: set-aside copies, newest first.
     /// - Throws: only if a migrated file can't be encoded; then nothing should be written.
     static func plan(
         routine routineData: Data?,
         dancer dancerData: Data?,
+        quest questData: Data? = nil,
         keptRoutines: [KeptFile] = [],
-        keptDancers: [KeptFile] = []
+        keptDancers: [KeptFile] = [],
+        keptQuests: [KeptFile] = []
     ) throws -> [StorageAction] {
         var actions: [StorageAction] = []
 
         var routine = try current(.routine, routineData, actions: &actions, decode: RoutineFileCodec.decode)
         var dancer = try current(.dancer, dancerData, actions: &actions, decode: DancerFileCodec.decode)
+        let quest = try current(.quest, questData, actions: &actions, decode: QuestFileCodec.decode)
         if routine == nil, let kept = newestReadable(keptRoutines, decode: RoutineFileCodec.decode) {
             actions.append(.restore(.routine, fromKept: kept.file.name))
             routine = kept.contents
@@ -75,6 +82,9 @@ enum StoragePlanner {
         if dancer == nil, let kept = newestReadable(keptDancers, decode: DancerFileCodec.decode) {
             actions.append(.restore(.dancer, fromKept: kept.file.name))
             dancer = kept.contents
+        }
+        if quest == nil, let kept = newestReadable(keptQuests, decode: QuestFileCodec.decode) {
+            actions.append(.restore(.quest, fromKept: kept.file.name))
         }
 
         guard let routine, routine.needsMigration else { return actions }
@@ -120,13 +130,15 @@ enum StoragePlanner {
 public struct StorageBootstrap {
     public let routineURL: URL
     public let dancerURL: URL
+    public let questURL: URL
     public let now: @Sendable () -> Date
 
     private let logger = Logger(subsystem: "BeatBau", category: "StorageBootstrap")
 
-    public init(routineURL: URL, dancerURL: URL, now: @escaping @Sendable () -> Date = { Date() }) {
+    public init(routineURL: URL, dancerURL: URL, questURL: URL, now: @escaping @Sendable () -> Date = { Date() }) {
         self.routineURL = routineURL
         self.dancerURL = dancerURL
+        self.questURL = questURL
         self.now = now
     }
 
@@ -136,8 +148,10 @@ public struct StorageBootstrap {
         let actions = try StoragePlanner.plan(
             routine: try FileStorage.read(routineURL),
             dancer: try FileStorage.read(dancerURL),
+            quest: try FileStorage.read(questURL),
             keptRoutines: try keptFiles(of: routineURL),
-            keptDancers: try keptFiles(of: dancerURL)
+            keptDancers: try keptFiles(of: dancerURL),
+            keptQuests: try keptFiles(of: questURL)
         )
         for action in actions {
             switch action {
@@ -169,6 +183,7 @@ public struct StorageBootstrap {
         switch file {
         case .routine: routineURL
         case .dancer: dancerURL
+        case .quest: questURL
         }
     }
 }

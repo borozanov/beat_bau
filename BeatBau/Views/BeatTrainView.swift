@@ -32,46 +32,16 @@ struct BeatTrainView: View {
 
     private func slotView(_ index: Int) -> some View {
         let move = store.routine.move(at: index).map(store.card(for:))
-        let isLit = store.litCount == index
-        let isHovered = dragState.hoveredSlot == index
-        let shape = RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
-
-        return ZStack {
-            if move == nil {
-                shape.fill(Theme.emptyWagon)
-                shape.strokeBorder(
-                    Theme.emptyWagonOutline,
-                    style: StrokeStyle(lineWidth: Wagon.outlineWidth, dash: Wagon.outlineDash)
-                )
-            } else {
-                shape.fill(Theme.wagon)
-            }
-            if let move {
-                // Sits inside the wagon, flat: carried, not something to pick up.
-                MoveCardView(move: move, showsLabel: false, badge: move.badge(for: dancer.avatar), badgeSkin: dancer.skin)
-                    .padding(Wagon.cardInset)
-                    .opacity(cardOpacity(at: index))
-                    .transition(.scale.combined(with: .opacity))
-            }
-            Text(verbatim: "\(index + 1)")
-                .font(Theme.label(18))
-                .foregroundStyle(Theme.ink.opacity(move == nil ? 0.45 : 0.8))
-                .padding(.leading, 8)
-                .padding(.top, 4)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-        .overlay {
-            shape.strokeBorder(
-                isLit ? Theme.highlight : (isHovered ? Theme.accent : .clear),
-                lineWidth: 6
-            )
-        }
-        .cardCell()
-        .background(alignment: .bottom) { Undercarriage() }
-        .scaleEffect(isLit ? 1.08 : (isHovered ? 1.05 : 1))
-        .animation(.spring(response: 0.18, dampingFraction: 0.6), value: isLit)
-        .animation(.snappy(duration: 0.15), value: isHovered)
-        .contentShape(shape)
+        return WagonSlot(
+            number: index + 1,
+            card: move,
+            badge: move?.badge(for: dancer.avatar),
+            badgeSkin: dancer.skin,
+            isLit: store.litCount == index,
+            isHovered: dragState.hoveredSlot == index,
+            cardOpacity: cardOpacity(at: index)
+        )
+        .contentShape(WagonSlot.shape)
         .onGeometryChange(for: CGRect.self) { proxy in
             proxy.frame(in: .named(CardDragState.coordinateSpace))
         } action: { frame in
@@ -99,10 +69,6 @@ extension BeatTrainView {
         return Text("slot.otherDancersMove \(Text(move.label)) \(Text(owner.label))")
     }
 
-    /// How far a card sits inside its wagon on every side. A tapped tray card flies to exactly
-    /// that spot (I-021).
-    nonisolated static let cardInset: CGFloat = 5
-
     /// A card being dragged away shows faintly; a card still flying here is hidden until it lands.
     private func cardOpacity(at index: Int) -> Double {
         if dragState.isFlying(toSlot: index) { return 0 }
@@ -110,85 +76,6 @@ extension BeatTrainView {
     }
 
     private static let draggedAwayOpacity = 0.25
-}
-
-private extension View {
-    /// A short side-to-side shake when a tapped card finds no free count. Nothing moves with
-    /// Reduce Motion on; the soft haptic still says "no room".
-    func fullTrainShake(trigger: Int, reduceMotion: Bool) -> some View {
-        modifier(FullTrainShakeModifier(trigger: trigger, reduceMotion: reduceMotion))
-    }
-}
-
-/// A concrete modifier rather than a generic `View` extension, so the keyframe closures don't
-/// capture the generic view type (Swift 6 `SendableMetatypes` warning).
-private struct FullTrainShakeModifier: ViewModifier {
-    let trigger: Int
-    let reduceMotion: Bool
-
-    func body(content: Content) -> some View {
-        content.keyframeAnimator(initialValue: CGFloat.zero, trigger: trigger) { [reduceMotion] content, offset in
-            content.offset(x: reduceMotion ? 0 : offset)
-        } keyframes: { _ in
-            KeyframeTrack {
-                LinearKeyframe(-FullTrainShake.distance, duration: 0.05)
-                LinearKeyframe(FullTrainShake.distance, duration: 0.08)
-                LinearKeyframe(-FullTrainShake.distance / 2, duration: 0.08)
-                LinearKeyframe(FullTrainShake.distance / 2, duration: 0.08)
-                SpringKeyframe(0, duration: 0.15)
-            }
-        }
-    }
-}
-
-private enum FullTrainShake {
-    /// How far the train moves each way, in points.
-    static let distance: CGFloat = 10
-}
-
-/// The sizes that make a count look like a wagon.
-private enum Wagon {
-    static let cardInset = BeatTrainView.cardInset
-    static let outlineWidth: CGFloat = 3
-    static let outlineDash: [CGFloat] = [9, 6]
-    static let wheelRadius: CGFloat = 7
-    static let wheelInset: CGFloat = 12
-    static let trackHeight: CGFloat = 3
-    /// How far the wheels and the track reach below the wagon.
-    static let undercarriageDrop: CGFloat = 9
-    /// Room between rows (and under the last one) for the wheels and the track.
-    static let rowSpacing: CGFloat = Theme.spacing + undercarriageDrop
-    static let bottomPadding: CGFloat = Theme.spacing + undercarriageDrop
-}
-
-/// Two wheels peeking out under the wagon, on a track that runs on under the next wagon, so a
-/// row of counts reads as one train. Drawn behind the wagon, so only the lower half of each
-/// wheel shows.
-private struct Undercarriage: View {
-    var body: some View {
-        ZStack(alignment: .bottom) {
-            Rectangle()
-                .fill(Theme.track)
-                .frame(height: Wagon.trackHeight)
-                .padding(.horizontal, -Theme.spacing / 2)
-            HStack {
-                wheel
-                Spacer(minLength: 0)
-                wheel
-            }
-            .padding(.horizontal, Wagon.wheelInset)
-            .padding(.bottom, Wagon.trackHeight)
-        }
-        .frame(height: Wagon.wheelRadius * 2 + Wagon.trackHeight)
-        .offset(y: Wagon.undercarriageDrop)
-        .accessibilityHidden(true)
-    }
-
-    private var wheel: some View {
-        Circle()
-            .fill(Theme.wheel)
-            .frame(width: Wagon.wheelRadius * 2, height: Wagon.wheelRadius * 2)
-    }
 }
 
 /// Only a filled slot can be dragged.

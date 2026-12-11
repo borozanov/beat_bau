@@ -1,3 +1,4 @@
+import AvatarKit
 import Foundation
 @testable import BeatBauCore
 
@@ -84,6 +85,38 @@ final class DancerRepositoryDouble: DancerRepository {
     func save(_ dancer: DancerSelection) throws {
         if let saveError { throw saveError }
         saved.append(dancer)
+    }
+}
+
+/// In-memory quest progress repository that returns canned progress and records every save.
+final class QuestProgressRepositoryDouble: QuestProgressRepository {
+    var stored: QuestProgress?
+    var loadError: (any Error)?
+    var saveError: (any Error)?
+    private(set) var saved: [QuestProgress] = []
+
+    func load() throws -> QuestProgress? {
+        if let loadError { throw loadError }
+        return stored
+    }
+
+    func save(_ progress: QuestProgress) throws {
+        if let saveError { throw saveError }
+        saved.append(progress)
+    }
+}
+
+/// Ownership the test sets: by default every avatar this version knows is owned.
+@MainActor
+final class OwnershipDouble: AvatarOwnership {
+    var owned: Set<AvatarID>
+
+    init(owned: Set<AvatarID> = Set(AvatarCatalog.all.map(\.id))) {
+        self.owned = owned
+    }
+
+    func owns(_ avatar: AvatarID) -> Bool {
+        owned.contains(avatar)
     }
 }
 

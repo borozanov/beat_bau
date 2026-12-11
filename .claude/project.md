@@ -31,11 +31,15 @@ Layered, with one composition root and a single `@Observable` store per screen.
 ```
 Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
-  Models/ Timing/ Audio/ (SoundSynth, audio response and warm-up rules) Persistence/ Store/ Studio/
+  Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (SoundSynth, audio response and warm-up rules)
+  Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18)
+  Ownership/ (QuestBook, which dancers the child owns: the starters and the rivals beaten, F18;
+              QuestSession, what one launch remembers: the intro seen)
   Tests/Unit/          all unit tests, test doubles in Support/
 BeatBau/               iOS app target
   Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications
-  Views/               SwiftUI views and the card drag gesture, no business logic; TV/ what a TV on AirPlay shows (F9)
+  Views/               SwiftUI views and the card drag gesture, no business logic; TV/ what a TV on AirPlay shows (F9);
+                       Battle/ the Dance-Off battle (F18)
   BeatBauApp           composition root: the only place real audio/disk/display-link are created
 BeatBauTests/          iPhone simulator only
   Integration/         JSON repositories + launch migration on the real iOS file system
@@ -129,7 +133,8 @@ In short:
 - **Alpha (now, D9):** F8 tap to fill, F1 sided moves, F2 dancer behaviours, F12 the robot, F13 its robot dance, F9 the TV over AirPlay (D14); device
   checks M1; release items R1, R3, R4, R5, R7, R8 (public TestFlight), R9, R10.
 - **Quest (D13, decided 2026-12-10), in the alpha:** M4 the paper test with families (Gate A),
-  F14 the dino as the first rival, F18 the Quest vertical slice; then Gate B decides what comes
+  F14 the dino as the first rival, F18 the Quest vertical slice (steps 1–7 built before Gate A:
+  a child can battle Rex and win the dino, with UI tests, reworked after the first play-test; pull request open, device checks 31–35 left); then Gate B decides what comes
   next. F1's more cards and F3 music wait for Gate B.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin, F16 unicorn, each with a move of its own, after the alpha.

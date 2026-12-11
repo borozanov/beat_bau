@@ -1,6 +1,7 @@
 # BeatBau — Dance-Off Quest: paper test and vertical slice
 
-> Plan, 2026-12-10. **Status: decided, nothing built.** It follows `docs/pivot_strategy.md`
+> Plan, 2026-12-10. **Status: decided; F18's steps 1–7 built before Gate A, its pull request open, the
+> device checks 31–35 left** (§3.3, on `feature/f18_quest_vertical_slice`; `docs/ROADMAP.md` §7). It follows `docs/pivot_strategy.md`
 > (approach ①). The decisions in §1 were accepted on 2026-12-10 as recommended, and the roadmap
 > tracks them: **D13** (the direction and the new principle), **M4** (the paper test) and
 > **F18** (the slice); F14, the dino, moves into the alpha (`docs/ROADMAP.md`).
@@ -125,24 +126,39 @@ without being prompted.
 
 ### 3.1 What a child sees
 
-1. A new round button with Rex's face appears on the studio stage, next to the dancer's face
+1. A new round button with Rex's face (and a trophy) appears on the studio stage, bottom left
    (icon only, as everywhere; VoiceOver: "Battle Rex").
 2. **The battle stage:** Rex on the left, the child's dancer on the right, the beat train below.
-   Rex shows off his roar once, then the rounds begin.
-3. **Round 1, Copy (4 counts):** Rex dances a phrase after the count-in. The child taps cards
-   onto an answer train (tap to fill, tap to remove, as in the studio) and presses play: their
-   dancer performs it. Right: Rex wobbles, amazed. Wrong: a funny wobble, the first wrong card
-   lights up as a hint, try again.
-4. **Round 2, Groove (8 counts):** the child's dancer performs Rex's phrase; the child taps the
-   big drum on every beat. A sparkle on every hit; nothing on a miss. Enough hits pass.
+   The first battle after the app starts, **how to play** comes first (once per launch, never
+   saved, so it comes back after a win too), in one bar on the music:
+   Rex dances two moves, their cards go on the train (a finger taps them), the child's dancer
+   copies them, and both jump for joy. The X skips it; a ? shows it again. Then **"Jetzt du!"**
+   fills the stage for a moment, instead of a 5-6-7-8: the battle begins.
+3. **Round 1, Copy (4 counts):** Rex dances a phrase at once, twice. In the first
+   battle his cards stay in view on a row of his own, the one he dances lit. The child taps
+   cards onto an answer train (tap to fill, tap to remove, as in the studio; the tray holds only
+   the moves in play and one more) and presses ▶: their dancer performs it at once (nothing to
+   get ready for, so no count-in), each right card gets a ✓. Right: Rex is amazed. Wrong: a funny wobble, the first wrong card lights up orange,
+   and Rex dances the phrase again; try again. 👁 shows Rex again at any time, at once (no count-in).
+4. **Round 2, Groove (8 counts):** Rex dances the phrase while a finger taps the drum on every
+   beat and eight dots fill: that is the idea. Then ▶, the 5-6-7-8 to get ready, and the child's
+   dancer performs it while the child taps the big drum on every beat. A sparkle and a filled dot on every hit; nothing on a miss.
+   Enough hits pass.
 5. **Round 3, Copy (6 counts):** the final.
-6. **Victory:** Rex hops over to the child's side and joins the crew: the dino is now in the
-   dancer picker and its Roar card is in the tray when the child dances as the dino. 1–3 stars
-   by hints and retries. "Dance with Rex": back to the studio with the dino as the dancer.
-7. **Later visits:** the button shows Rex's stars; a rematch can earn more stars.
+6. **Victory:** Rex dances his Roar, the prize: its card shows, it is the child's now. Rex hops
+   over and joins the crew: the dino is in the dancer picker and the Roar card in the tray when
+   the child dances as the dino. 1–3 stars by hints and retries. "Dance with Rex": back to the
+   studio with the dino as the dancer.
+7. **Later visits:** the button shows Rex's stars; a rematch can earn more stars, from memory:
+   the intro only in the launch's first battle ("Jetzt du!" opens the others), Rex's cards hidden
+   until a miss, every core card on the tray.
+   **Rex never asks for a move the child has no card for:** his Roar is the prize, not a phrase.
 
 **Never:** a "you lost" screen, a timer, a red ✗, lives, or any purchase prompt.
 **Adaptive:** after two misses in a Copy round, the phrase gets two counts shorter (at least 2).
+It shows, so it never looks like a glitch: while Rex counts in to the shorter phrase, the lost
+wagons (with the child's cards on them) and Rex's lost cards puff away in sparkles, and a magic
+wand twinkles over Rex.
 
 **Out of the slice:** the world map, more rivals, Counter and Fix-it rounds, purchases and the
 parental gate, the victory video, new music (the dino track waits for F3), drag and drop on the
@@ -160,8 +176,8 @@ BattleView (SwiftUI, no logic) ──intent──► BattleStore (@MainActor @Ob
 DancerStore ──reads──► AvatarOwnership (QuestProgress is the "earned" source)
 ```
 
-- **One clock stays the only clock.** Every phrase is an ordinary performance: count-in, then the
-  bar, through the existing `Transport` and `BeatClock`. A Groove tap is judged by reading
+- **One clock stays the only clock.** Every phrase is an ordinary performance: count-in (left
+  out where nothing needs getting ready), then the bar, through the existing `Transport` and `BeatClock`. A Groove tap is judged by reading
   `Transport.currentFrame` when the tap arrives, so it is measured on the same clock the child
   hears, with the output latency already taken off. No `Timer`, no second clock.
 - **Rival reactions** (wobble, amazed, hop over) happen between phrases, while no music plays.
@@ -181,13 +197,13 @@ Branch: `feature/f18_quest_vertical_slice` from `main`. F14 is its own branch in
 
 | # | Step | Where | Tests | Days |
 |---|---|---|---|---|
-| 1 | **Extract `PerformancePlayer`** from `StudioStore`: play / stop / tick → playhead, with the transport, the ticker and the clock. `StudioStore` keeps its behaviour and its public API. *The battle is the second user of this code, so it earns the extraction now (global rule: two concrete uses)* | BeatBauCore `Timing/` | Move the existing playback tests over; all `StudioStore` tests stay green unchanged | 1–2 |
-| 2 | **Battle rules, pure:** `RivalScript` (the dino's rounds as data), `CopyCheck` (answer vs. phrase → match, or the first wrong count for the hint), `GrooveJudge` (tap frames + `BeatClock` → hits per beat, with a window constant), `Battle` (the state machine: intro → demo → answer → result/retry → … → victory), `Stars` (from hints and retries), the adaptive shortening | BeatBauCore `Quest/` | Happy path, edge and failure per type: a right answer, a wrong card, an empty answer; a tap just inside or outside the window, a double tap, no taps; every state transition; stars at 0, 1 and 3 hints; shortening stops at 2 counts | 3–4 |
-| 3 | **Progress and ownership:** `QuestProgress` (beaten rivals and best stars), `quest.json` v1 `{ "schemaVersion": 1, "beaten": { "dino": 3 } }` with a codec and a JSON repository (unknown rival IDs kept; an unreadable file set aside, as for the other files), `AvatarOwnership` with two sources, starters and earned. `DancerStore` gets ownership injected: the picker lists the dino as locked, and `setAvatar` refuses a locked avatar | BeatBauCore `Models/`, `Persistence/`, `Store/` | Codec round trip, newer and invalid versions, an unknown rival kept; ownership with and without a win; `DancerStore` refuses a locked avatar and accepts it after a win; a saved selection of a no-longer-owned avatar falls back to the starter (§5) | 3 |
-| 4 | **`BattleStore`:** drives `Battle` with `PerformancePlayer`, keeps the answer `Routine` (tap to fill, tap to remove), takes Groove taps, records the win in `QuestProgress` and autosaves | BeatBauCore `Store/` | With the existing doubles (`Support/`): a full win, a retry with a hint, a Groove pass and fail, the progress saved once on victory, an interruption stops the round without losing progress | 2–3 |
-| 5 | **Views:** the round Rex button on the stage, `BattleView` (two dancers, the answer train built from `MoveCardView`, the Groove drum pad, the victory), reactions, VoiceOver labels in `Localizable.xcstrings` (de + en), Reduce Motion (no wobble or hop; the state still shows), the locked dino in the picker. Composition root: create the progress repository and ownership and inject them | App `Views/`, `BeatBauApp` | Covered by step 7 | 5–7 |
+| 1 | **Extract `PerformancePlayer`** from `StudioStore`: play / stop / tick → playhead, with the transport, the ticker and the clock. `StudioStore` keeps its behaviour and its public API. *The battle is the second user of this code, so it earns the extraction now (global rule: two concrete uses)*. **Built** before Gate A: `play(repeats:onEnd:)` says whether a performance finished or was interrupted (a stop isn't an end), and `heardBeatFrame()` gives Groove the frame heard now | BeatBauCore `Timing/` | `PerformancePlayerTests` for the player; every `StudioStore` suite passes unchanged through it | 1–2 |
+| 2 | **Battle rules, pure:** `RivalScript` (the dino's rounds as data), `CopyCheck` (answer vs. phrase → match, or the first wrong count for the hint), `GrooveJudge` (tap frames + `BeatClock` → hits per beat, with a window constant), `Battle` (the state machine: intro → demo → answer → result/retry → … → victory), `Stars` (from hints and retries), the adaptive shortening. **Built** before Gate A, with `RivalID` and `AnswerTrain` (the answer, capped at the phrase's length); the phases are `intro → rivalDemo → childTurn → childPlays → reaction(amazed \| wobble) → … → victory(stars)`, and the script keeps what the rival shows apart from what the child answers | BeatBauCore `Quest/` | Happy path, edge and failure per type: a right answer, a wrong card, an empty answer; a tap just inside or outside the window, a double tap, no taps; every state transition; stars at 0, 1 and 3 hints; shortening stops at 2 counts | 3–4 |
+| 3 | **Progress and ownership:** `QuestProgress` (beaten rivals and best stars), `quest.json` v1 `{ "schemaVersion": 1, "beaten": { "dino": 3 } }` with a codec and a JSON repository (unknown rival IDs kept; an unreadable file set aside, as for the other files), `AvatarOwnership` with two sources, starters and earned. `DancerStore` gets ownership injected: the picker lists the dino as locked, and `setAvatar` refuses a locked avatar. **Built** before Gate A: `QuestBook`, one shared `@Observable` instance, records a win and saves it at once; `OwnedAvatars` is the six starters plus each rival's reward once beaten; `quest.json` joins the launch bootstrap like `dancer.json`; `AvatarOwnership` has only `owns(avatar)`. The picker's silhouette comes with step 5; until then a tap on the locked dino does nothing. Simulator tests for the quest file on the real file system (the repository, the bootstrap) came with it | BeatBauCore `Models/`, `Persistence/`, `Ownership/`, `Store/` | Codec round trip, newer and invalid versions, an unknown rival kept; ownership with and without a win; `DancerStore` refuses a locked avatar and accepts it after a win; a saved selection of a no-longer-owned avatar falls back to the starter (§5) | 3 |
+| 4 | **`BattleStore`:** drives `Battle` with `PerformancePlayer`, keeps the answer `Routine` (tap to fill, tap to remove), takes Groove taps, records the win in `QuestProgress` and autosaves. **Built** before Gate A: the win is saved through `QuestBook` the moment the last round is passed (`Battle.earnedStars`), once per battle; reactions wait `reactionDuration` on an injected `Clock`, run by the view; ▶ also shows the rival again after an interruption; the cues live in `BattleStore+NowDancing` | BeatBauCore `Store/` | With the existing doubles (`Support/`): a full win, a retry with a hint, a Groove pass and fail, the progress saved once on victory, an interruption stops the round without losing progress | 2–3 |
+| 5 | **Views:** the round Rex button on the stage, `BattleView` (two dancers, the answer train built from `MoveCardView`, the Groove drum pad, the victory), reactions, VoiceOver labels in `Localizable.xcstrings` (de + en), Reduce Motion (no wobble or hop; the state still shows), the locked dino in the picker. Composition root: create the progress repository and ownership and inject them. **Built** before Gate A: the round Rex button sits bottom left (the TV button took bottom right); the drum fires on touch-down; a star over Rex keeps his amazement visible with Reduce Motion (the wobble's sign was removed after the play-test, §3.10); the battle has its own TV picture (`TVBattleView`); one shared `AudioTransport`; `-questSeed` for the UI tests | App `Views/`, `BeatBauApp` | Covered by step 7 | 5–7 |
 | 6 | **The dino (F14)**, in parallel on its own branch: the figure on the shared skeleton, the 🦖 Roar special move (fallback: stomp), in `AvatarCatalog` | AvatarKit | The existing catalog and motion-set tests; a figure-layout test | 5–8, parallel |
-| 7 | **UI smoke test** (the studio → battle Rex → win both Copy rounds → the dino in the picker → relaunch: the dino is still yours), **device check** steps (is the Groove window fair on the iPhone 12 Pro, 13 and 17 Pro, and with Bluetooth headphones?), **docs** (README, `ARCHITECTURE.md` §5, §8, §9, the roadmap) | `BeatBauUITests`, `docs/` | The UI test plays Copy only and checks that Groove appears: tap timing in a UI test would be flaky, so `GrooveJudge` is covered by unit tests | 2–3 |
+| 7 | **UI smoke test** (the studio → battle Rex → win both Copy rounds → the dino in the picker → relaunch: the dino is still yours), **device check** steps (is the Groove window fair on the iPhone 12 Pro, 13 and 17 Pro, and with Bluetooth headphones?), **docs** (README, `ARCHITECTURE.md` §5, §8, §9, the roadmap) | `BeatBauUITests`, `docs/` | The UI test plays Copy only and checks that Groove appears: tap timing in a UI test would be flaky, so `GrooveJudge` is covered by unit tests. **UI tests built** before Gate A: round 1 copied up to the drum; the dino locked without a win and its battle opened from the picker; with `-questSeed dino` the dino picked and kept after a relaunch without the seed; after the play-test, a double tap on the X during the intro stays in the battle (I-028). **Docs** done 2026-12-11 (§3.6). The device checks are README steps 31–35, left for the owner | 2–3 |
 
 **Total:** about **18–24 working days** for steps 1–5 and 7, i.e. 4–5 weeks, with the dino
 alongside. Building the dino first and the rest after it would take 5–6 weeks.
@@ -196,12 +212,35 @@ alongside. Building the dino first and the rest after it would take 5–6 weeks.
 
 | Round | Type | Phrase (starting length) | Pass |
 |---|---|---|---|
-| 1 | Copy | 4 counts, e.g. stomp · clap · stomp · clap | The answer equals the phrase |
+| Intro | — | The first two moves of round 1, copied, then a jump for joy (first battle only) | — |
+| 1 | Copy | 4 counts, e.g. stomp · clap · stomp · clap, shown twice | The answer equals the phrase |
 | 2 | Groove | 8 counts of Rex's moves; the child's dancer performs them | Taps on at least 5 of 8 beats |
 | 3 | Copy | 6 counts, e.g. jump · stomp · spin · stomp · clap · clap | The answer equals the phrase |
 
 The Groove window starts at **±180 ms** (at 90 BPM one beat is about 667 ms) and is a named
-constant, tuned on the devices.
+constant, tuned on the devices. Rex's Roar is his **victory dance**, 8 counts, never a phrase.
+
+### 3.10 After the first play-test (2026-12-11)
+
+The owner played the slice and found four problems; all four are fixed on the branch:
+
+| Found | Fix |
+|---|---|
+| Unclear what Rex wants | The how-to-play intro (§3.1, 2): Rex dances, the cards go on, the dancer copies, both are happy. Skippable with the X, again with ? |
+| Rex's locked dino looked pickable | Greyscale and faint in the picker, with Rex's face; a trophy on Rex's stage face |
+| Rex danced his Roar first, a move the child can't copy | The Roar is the prize at the victory, never a phrase; the opening is the intro |
+| Rex's phrase gone after a mistake | Rex's cards stay in view in the first battle; after any miss he dances it again; 👁 at any time; in rematches the cards come back after a miss |
+| (second look) The count-in before 👁's replay felt slow | 👁 starts Rex at once; the replay after a miss keeps the count-in |
+| (third look) The start of the battle after the tutorial was unclear | "Jetzt du!" fills the stage after the tutorial (and opens a rematch), then Rex starts at once, without a 5-6-7-8 |
+| (third look) ▶ waited for a 5-6-7-8 with nothing to get ready for | ▶ in a Copy round starts the child's dancer at once; the drum keeps its count-in |
+| (third look) After the win the tutorial was gone for good | Once per app launch instead: the launch's first battle shows it, the next ones in that launch open with "Jetzt du!" (`QuestSession`, never saved) |
+| (third look) The shorter phrase after two misses looked like a glitch | While Rex counts in, the lost wagons and his lost cards puff away in sparkles and a magic wand twinkles over him (no circle, not a button) |
+| (simulator run) A quick double tap on the X skipped the tutorial and closed the battle | The X rests, dimmed, while "Jetzt du!" shows (I-028) |
+| (second look) A "try again" sign over Rex looked like a button that did nothing | Removed: the orange hint and Rex dancing again say it; the amazed star has no circle round it |
+
+From research (prompt fading, pictures and sound after every action, small choices for 4–6
+year-olds): a ✓ on each right card, the Groove demo with beat dots, a small first tray, and the
+4-count phrase shown twice so nobody stands still. Sound effects are next, as F19.
 
 ### 3.5 Risks and what limits them
 

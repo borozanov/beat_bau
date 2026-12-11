@@ -9,10 +9,15 @@ enum MotionStyle: Equatable, Sendable {
     /// A robot's stiff steps (the robot dance): snaps into each keyframe at an even speed and
     /// holds it, on the beat and off it.
     case mechanical
+    /// A stamp (stomp, roar): the foot comes up on the beat (`onBeat`), stamps down early in the
+    /// off-beat (`offBeat`) and holds still, so the move has finished before the next count,
+    /// whatever that count is (I-027).
+    case stamp
 }
 
-/// How one avatar dances one move: it hits `onBeat` on the beat and relaxes to `offBeat`
-/// in the second half of the beat. Two keyframes for now; longer tracks come with Phase 2.
+/// How one avatar dances one move: it moves into `onBeat` on the beat and into `offBeat` in the
+/// second half of the beat. Most moves hit `onBeat` and relax to `offBeat`; a stamp lifts into
+/// `onBeat` and stamps into `offBeat`. Two keyframes for now; longer tracks come with Phase 2.
 struct MoveAnimation: Equatable, Sendable {
     let offBeat: Pose
     let onBeat: Pose

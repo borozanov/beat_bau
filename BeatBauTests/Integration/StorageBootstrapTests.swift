@@ -14,6 +14,7 @@ struct StorageBootstrapTests {
         bootstrap = StorageBootstrap(
             routineURL: directory.appending(path: "routine.json"),
             dancerURL: directory.appending(path: "dancer.json"),
+            questURL: directory.appending(path: "quest.json"),
             now: { Date(timeIntervalSince1970: 1_796_675_400) } // 2026-12-07 20:30:00 UTC
         )
     }
@@ -163,6 +164,36 @@ struct StorageBootstrapTests {
 
         // Assert
         #expect(!FileManager.default.fileExists(atPath: keptURL.path))
+    }
+
+    // MARK: - Quest progress (F18)
+
+    @Test func test_run_whenQuestFileIsDamaged_keepsOriginalBytesAside() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        let damaged = Data("{ half a quest".utf8)
+        try FileStorage.write(damaged, to: bootstrap.questURL)
+
+        // Act
+        try bootstrap.run()
+
+        // Assert
+        let kept = try Data(contentsOf: directory.appending(path: "quest.unreadable-20261207T203000Z.json"))
+        #expect(kept == damaged)
+    }
+
+    @Test func test_run_whenNoQuestFileButReadableKeptCopy_restoresTheWin() throws {
+        // Arrange: a win that was set aside comes back (the lesson of I-002).
+        defer { try? cleanUp() }
+        let progress = QuestProgress(beaten: [.dino: 2])
+        let keptURL = directory.appending(path: "quest.unreadable-20261207T203000Z.json")
+        try FileStorage.write(try QuestFileCodec.encode(progress), to: keptURL)
+
+        // Act
+        try bootstrap.run()
+
+        // Assert
+        #expect(try JSONQuestProgressRepository(fileURL: bootstrap.questURL).load() == progress)
     }
 }
 

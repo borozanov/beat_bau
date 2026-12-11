@@ -217,6 +217,58 @@ struct PerformerTests {
         #expect(transition.curve == .easeOut && transition.duration == .milliseconds(300))
     }
 
+    // MARK: - A stamp finishes in its own count (I-027)
+
+    @Test func test_transition_whenStampOnTheBeat_liftsEasingOutOverTheHalfBeat() throws {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+        let stomp = try #require(MotionSet.standard.animation(for: .stomp))
+
+        // Act
+        let transition = standard.transition(for: Self.dance(.stomp), by: .girl)
+
+        // Assert
+        #expect(transition == PoseTransition(pose: stomp.onBeat, curve: .easeOut, duration: .milliseconds(300)))
+    }
+
+    /// The foot comes down fast in the first half of the off-beat and the body holds still for the
+    /// rest, so the stomp has landed a quarter of a beat before the next count.
+    @Test func test_transition_whenStampOnTheOffBeat_stampsEasingInInHalfTheHalfBeat() throws {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+        let stomp = try #require(MotionSet.standard.animation(for: .stomp))
+
+        // Act
+        let transition = standard.transition(for: Self.dance(.stomp, isOffBeat: true), by: .girl)
+
+        // Assert
+        #expect(transition == PoseTransition(pose: stomp.offBeat, curve: .easeIn, duration: .milliseconds(150)))
+    }
+
+    @Test func test_transition_whenStampOnTheOffBeatOfAnOddBeat_stampsTheOtherFoot() throws {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+        let stomp = try #require(MotionSet.standard.animation(for: .stomp))
+
+        // Act
+        let transition = standard.transition(for: Self.dance(.stomp, isOffBeat: true, beat: 1), by: .girl)
+
+        // Assert
+        #expect(transition.pose == stomp.offBeat.mirrored())
+    }
+
+    /// Another dancer's roar is the stomp, danced as a stamp too.
+    @Test func test_transition_whenAnotherDancerHasRoarOnTheOffBeat_stampsLikeTheStomp() throws {
+        // Arrange
+        let standard = Performer(catalog: .standard)
+
+        // Act
+        let transition = standard.transition(for: Self.dance(.roar, isOffBeat: true), by: .girl)
+
+        // Assert
+        #expect(transition.curve == .easeIn && transition.duration == .milliseconds(150))
+    }
+
     // MARK: - Switching sides every beat (F1)
 
     @Test func test_pose_whenOnAnOddBeat_returnsMirroredOnBeatPose() {

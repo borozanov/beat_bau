@@ -8,7 +8,20 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-10 (R11: the Xcode project on Xcode 27.2's recommended settings, §3.
+> Last updated: 2026-12-11 (F18: step 7's docs done and the slice's pull request opened; device
+> checks 31–35 left, §3, §7. Before that, the same day, F18: changes after the owner's first play-test: the how-to-play intro, Rex's
+> cards in view, a replay after a miss, the Roar as the prize, the locked dino greyscale, right cards
+> ticked, the Groove demo; F19, sound effects, added, §3, §5.
+> Before that, 2026-12-10, F18: step 6, UI tests for the battle and the locked dino, §3, §7.
+> Before that, the same day, F18: step 5, the battle's screens: Rex on the stage, the battle, the drum,
+> the victory, the locked dino in the picker, the battle on the TV; built before Gate A on the
+> owner's go-ahead, §3, §7.
+> Before that, the same day, F18: step 4, `BattleStore`, built before Gate A.
+> Before that, the same day, F18: step 3, progress in `quest.json` and avatar ownership with the dino
+> locked until Rex is beaten, built before Gate A on the owner's go-ahead.
+> Before that, the same day, F18: steps 1–2, `PerformancePlayer` and the battle's pure rules, built
+> on `feature/f18_quest_vertical_slice` before Gate A, because they hold up whatever it decides.
+> Before that, the same day, R11: the Xcode project on Xcode 27.2's recommended settings, §3.
 > Before that, the same day, F14, the dino and its roar, built on `feature/f14_dino`, §3.
 > Before that, the same day, F9, the TV over AirPlay, built on `feature/f9_airplay_tv` and seen on
 > an Apple TV, with a TV button that shows how to start it; the rest of the evaluation is open:
@@ -96,7 +109,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | F13 | **The robot's dance**, the first special move, and the owner's badge | M | **built**, waits for the Mac checks | Card 🤖 "Roboter" / "Robot" (`robotDance`), **seen from the side** (2026-12-09, on `feature/f13_robot_side_view`, after F1): the robot turns 60° so its screen face stays in view; on the beat one forearm up and one down at right angles, with a lean; off the beat both arms straight out in front; the forearms swap every count (F1). The rig learned arms that reach forward, and turns take the short way. A new **mechanical** style: it snaps into each pose at an even speed in a quarter beat and holds. Every other dancer dances shake, its fallback. The **badge**: the owner's face in a small circle on the card in the train while another avatar dances, also read out by VoiceOver. The robot's **tray** gets a fifth column instead of a third row (`TrayLayout`), so every card stays 60 pt wide on a 375 pt iPhone; the bigger tray is still F1's. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 23 are still to run |
 | F9 | **The dancer on the TV, over AirPlay**: the TV shows a stage of its own, the phone keeps the studio | M | **built** on `feature/f9_airplay_tv`, seen on an Apple TV; the rest of the evaluation and the TV lead are open (§3.2) | Added 2026-12-10 (D14). A parent turns on Screen Mirroring in Control Center (apps can't start it, and the in-app AirPlay button would only move the sound); the TV button shows how, in pictures. BeatBau then puts its own stage on the TV through iOS 27's scene accessory (`sceneAccessory` with `ExternalNonInteractiveAccessory`): the dancer and the eight counts, and in "Jetzt du!" the card and the counter. The music plays on the TV. iOS 17–26 keep plain mirroring. The TV stage draws the same playhead a little ahead, for the TV picture's delay: one clock. Spike first, on a real Apple TV and an AirPlay TV. Research and design: `docs/airplay-tv.md` |
 | F14 | **The dino**, with its own move: **the first rival** | M | **built** on `feature/f14_dino`, waits for device check 30 | In the alpha since 2026-12-10 (D13, amends D12). A cute baby dino on the shared skeleton: a round head with a wide snout, nostrils, big shiny eyes, rosy cheeks, a long grin with two little fangs; fins on the sides of its head and soft bumps on top; a big, chubby body that covers the tops of its legs, so they look short; little toes and clawed dino hands; a long tail along the floor with plates. The chosen colour is the dino itself, the second its fins, bumps, plates and the thin edge round its arms and tail; the cream belly and pink cheeks stay. Its legs keep their width as it turns. Card 🦖 "Brüllen" / "Roar" (`roar`), seen from the side like the robot dance: T-rex arms tuck up and the back knee lifts, then it stamps a step forward and thrusts its claws out; the other foot on the next count. Fallback: stomp. Locked until beaten comes with F18. Found and fixed I-025 on the way (a leg swung forward lost its depth) |
-| F18 | **Dance-Off Quest, vertical slice**: battle one rival (the dino, F14) in Copy and Groove rounds; win, and the dino and its Roar card are yours, kept between launches | L (4–5 weeks) | open; starts after Gate A (M4) | Added 2026-12-10 (D13). Plan: `docs/quest_plan.md` §3. A battle screen with its own store (`BattleStore`); playback shared with the studio through `PerformancePlayer`, extracted from `StudioStore` first; ownership (`docs/ARCHITECTURE.md` §5) built for its **earned** source, so the dino is locked until beaten; progress in a new file, `quest.json` (v1). Never a failure screen, a timer, lives or a purchase; Groove taps are judged on the audio clock. Not in it: the map, more rivals, Counter and Fix-it rounds, purchases and the parental gate, the victory video, new music |
+| F18 | **Dance-Off Quest, vertical slice**: battle one rival (the dino, F14) in Copy and Groove rounds; win, and the dino and its Roar card are yours, kept between launches | L (4–5 weeks) | **built** on `feature/f18_quest_vertical_slice`, pull request open: steps 1–7 built before Gate A (M4): a child can battle Rex and win the dino, with UI tests; reworked after the owner's first play-test on 2026-12-11 (`docs/quest_plan.md` §3.10); left: device checks 31–35; merging is the owner's call, with Gate A still open, §7 | Added 2026-12-10 (D13). Plan: `docs/quest_plan.md` §3. A battle screen with its own store (`BattleStore`); playback shared with the studio through `PerformancePlayer`, extracted from `StudioStore` first; ownership (`docs/ARCHITECTURE.md` §5) built for its **earned** source, so the dino is locked until beaten; progress in a new file, `quest.json` (v1). Never a failure screen, a timer, lives or a purchase; Groove taps are judged on the audio clock. Not in it: the map, more rivals, Counter and Fix-it rounds, purchases and the parental gate, the victory video, new music |
 
 #### 3.1 F8 plan: tap to fill
 
@@ -196,6 +209,7 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 |---|---|---|
 | F4 routine gallery: save and load dances locally on the phone (several saved routines) | App Store | New routine format (v3, a list); also the place to offer kept copies back. Asked for on 2026-12-09; matters more since F11, because every launch starts with an empty train |
 | F5 art: character and card art, or polished shapes | App Store | Needs D4 |
+| F19 **sound effects**: a pop when a card lands, a thump on each drum hit, Rex's roar, a boing on the wobble, a cheer on the win, a pick sound in the picker (added 2026-12-11, owner's OK) | After F18 | Kids under 5 can't read; sound after every action is half the feedback. A second `AVAudioPlayerNode` on the same engine behind an injected effect player; effects that land on a beat scheduled on the sample clock. Size S–M |
 | F17 **Apple TV app**: BeatBau on the Apple TV itself, played with the Siri Remote (tvOS 27: Apple TV 4K 2nd generation and later), from the same target and bundle ID | After the alpha, if F9's evaluation goes well | See below. D14: AirPlay (F9) first |
 | F15–F16 **avatars with special moves**: a penguin and a unicorn, each with a move of its own (F14, the dino, moved into the alpha: D13) | After the alpha, one at a time | See below. D12: the order is taken from what families ask for; after D13 each is a rival to win |
 | D8 skin tones and hair for the boy and the girl | App Store | Recommended before the App Store: children should find themselves |
@@ -264,6 +278,19 @@ well. It may share F9's TV pictures.
    (me; independent of features).
 2. **After Gate A (M4):** F18 the Quest slice, then F2. One branch and pull request each. R5
    alongside (D4 decides the art). F1's more cards and F3 wait for Gate B (D13).
+   **Changed 2026-12-10:** F18's first two steps were built before Gate A, on its branch:
+   `PerformancePlayer`, the studio's playback taken out of `StudioStore` so the battle can share
+   it, and the battle's rules as pure values in `BeatBauCore/Quest` (`Battle`, `RivalScript`,
+   `AnswerTrain`, `CopyCheck`, `GrooveJudge`, `Stars`). They hold up whatever Gate A decides:
+   ③ Dance Code, the fallback, reuses the answer train, the Copy check and the stars. Nothing a
+   child sees changed. The same day, on the owner's go-ahead, step 3 followed, still before Gate
+   A: progress in `quest.json` and avatar ownership, with the dino locked until Rex is beaten.
+   That one only holds if Quest goes ahead; it stays on the branch, whose pull request waits for
+   the whole slice (`docs/quest_plan.md` §3.3), so `main` keeps the dino open to every child
+   until then. Step 4, the battle's store (`BattleStore`), and step 5, its screens and TV picture,
+   followed the same way, then step 6, the UI tests. On 2026-12-11, after the owner's play-test,
+   step 7's docs followed and the slice's pull request was opened. Left: the device checks 31–35;
+   merging is the owner's call, and Gate A (M4) is still open.
 3. **After M1.1:** M1.2, M1.3 and M1.4.
 4. **Last:** R3 accessibility pass over the finished features, R7 in App Store Connect, then R8:
    upload, Beta App Review and the public link. That's the alpha.

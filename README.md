@@ -4,7 +4,9 @@
 
 A kids' dance studio where the child is the choreographer. Put picture cards on an
 8-count "beat train", watch the character dance them to music, then dance along in
-"Jetzt du!" mode. No scores, no levels, no failure state. German first, English second.
+"Jetzt du!" mode, or battle Rex the dino in a Dance-Off and win him (F18). Goals and progress,
+but never a failure screen: BeatBau judges memory and keeping the beat, never the child's body
+or taste. German first, English second.
 Everything runs on the device: no network, no accounts, no analytics, no third-party code.
 
 **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Issues:** [issues/todo.md](issues/todo.md)
@@ -40,7 +42,8 @@ xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfor
 ```
 
 **UI smoke tests** drive the real app on the simulator: build a routine, play it, Jetzt du!,
-relaunch and find the dancer restored and the train empty. They take a few minutes and need the simulator's audio
+relaunch and find the dancer restored and the train empty; battle Rex up to the drum, double-tap the X during his intro and stay in the battle, find the dino
+locked, and keep a won dino after a relaunch (F18). They take a few minutes and need the simulator's audio
 output. Each test uses its own empty storage folder, so they never touch your own routine:
 
 ```bash
@@ -88,14 +91,16 @@ so a burst of merges is tested at most twice and the last merge is always tested
   particular count, drag it there.
 - **Rearrange:** drag a card from one count to another; two cards swap places.
 - **Sides:** put the same card on two counts in a row and the dancer switches sides: a stomp
-  with one foot, then the other; a wave with one hand, then the other.
+  with one foot, then the other; a wave with one hand, then the other. A stomp lifts a foot and
+  stamps it down within its own count, so it looks finished next to any card.
 - **Remove:** tap a filled count, or drag its card off the train.
 - **The robot's own move:** with the robot as the dancer, the shelf has one more card, 🤖, the
   robot dance: it turns to the side and its stiff arms snap from pose to pose. Choose another dancer and the card stays
   on the train with a small robot face in its corner; the other dancer shakes instead.
 - **The dino's own move:** with the dino as the dancer, the shelf has one more card, 🦖, the
   roar: the dino turns to the side, tucks up its little clawed hands and lifts a knee, then
-  stamps a step forward and thrusts its claws out ("rawr!"), the other foot on the next count.
+  stamps a step forward and thrusts its claws out ("rawr!"), all within its count; the other
+  foot on the next count.
   Choose another dancer and the card stays on the train with a small dino face; the other dancer
   stomps instead.
 - **Clear all:** the bin next to play takes every card off the train. It then turns into an
@@ -104,7 +109,27 @@ so a burst of merges is tested at most twice and the last merge is always tested
 - **Dancer:** the round face at the top left of the stage opens the dancer picker: choose Bau,
   the boy, the girl, the dog, the cat, the robot or the dino, and yellow, pink, blue, green, purple or grey. Both rows
   scroll sideways. A picked dancer hops and a picked colour pops (not with Reduce Motion). The
-  colour stays when you switch dancer.
+  colour stays when you switch dancer. The dino has to be won: it is locked until the child beats
+  Rex, the dino, in a Dance-Off battle (F18). In the picker it shows grey and faint, with Rex's
+  face; a tap on it opens the battle.
+- **Battle Rex (Dance-Off, F18):** Rex's green face (with a trophy) at the stage's bottom left
+  opens the battle. The first battle after the app starts shows a short intro of how it goes (it
+  comes back at every launch, even after a win): Rex dances two moves, their
+  cards go on the train, your dancer copies them, and both jump for joy (the X skips it, ? shows
+  it again). Then "Jetzt du!" fills the stage, and Rex starts at once, with no 5-6-7-8. While
+  "Jetzt du!" shows, the X is dimmed, so a quick second tap doesn't close the battle (I-028).
+  Round 1 and 3 are Copy: Rex dances a phrase, and in the first battle his cards stay
+  in view on his own row. Put the cards on your train (tap a card, tap a wagon to take it off),
+  then ▶ (it shows once every wagon has a card): your dancer dances it at once and each right
+  card gets a ✓. Right, and Rex is amazed; not yet, and he wobbles, the first wrong card glows orange and
+  Rex dances it again; after two misses he makes the phrase shorter: the last wagons and his last
+  cards puff away in sparkles and a magic wand twinkles over him. 👁 shows Rex again at once,
+  without the count-in, at any time. Round 2 is Groove: Rex shows it with a finger tapping the drum on every beat; then press
+  ▶, get ready with the 5-6-7-8, and tap the big drum on every beat while your dancer dances; a hit sparkles and fills a dot,
+  5 beats of 8 pass. Win, and Rex dances his Roar, the prize: 1–3 stars, then dance with Rex (the
+  dino is now yours, with its 🦖 card) or battle him again for more stars, from memory ("Jetzt
+  du!" opens it; the intro only in a launch's first battle). Never a
+  "you lost", a timer or lives. Interrupted? ▶ shows Rex again.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
 - **On the TV (F9, iOS 27 and later):** a parent turns on Screen Mirroring: swipe down from the
   top-right corner to open Control Center, tap Screen Mirroring (two overlapping rectangles) and
@@ -124,22 +149,26 @@ The full, maintained description is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 Packages/
   AvatarKit/     the dancer: moves, rig, motion, skins, figures, AvatarView (Swift package)
   BeatBauCore/   platform-neutral app logic, builds and tests on macOS    (Swift package)
-    Models/        Routine, DancerSelection, Choreography (playhead → StageCue)
-    Timing/        BeatClock, PlayheadPosition, Transport + FrameTicker protocols
+    Models/        Routine, DancerSelection, Choreography (playhead → StageCue), QuestProgress
+    Timing/        BeatClock, PlayheadPosition, PerformancePlayer, Transport + FrameTicker protocols
     Audio/         SoundSynth, AudioSessionEvent + response rules
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
-    Store/         StudioStore, DancerStore, SplashStore (@Observable, all collaborators injected)
+    Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18), QuestSession (the intro once per launch), QuestSeed (UI tests)
+    Store/         StudioStore, DancerStore, SplashStore, BattleStore (@Observable, all collaborators injected)
     Studio/        CardDragState
+    Quest/         Battle, RivalScript, AnswerTrain, CopyCheck, GrooveJudge, Stars, BattleTray (the battle's pure rules, F18)
     Tests/Unit/    all unit tests (swift test, no simulator)
 BeatBau/                                                                  (iOS app target)
   Audio/         AudioTransport (AVAudioEngine), DisplayLinkTicker, reading audio notifications
-  Views/         StudioView, StageView, DancerPickerView, BeatTrainView, MoveTrayView,
+  Views/         StudioView, StageView, DancerPickerView, BeatTrainView, WagonSlot, MoveTrayView,
                  MoveCardView, ControlsBar, NowYouView, CardDrag (gesture), Theme
+    Battle/      BattleView, BattleStageView, AnswerTrainView, DrumPadView, VictoryPanel (F18)
+    TV/          TVStageView, TVNowYouView, TVBattleView, TVGuideView (F9, F18)
   BeatBauApp     composition root: the only place real audio/disk/display-link are created
 BeatBauTests/                                                             (iPhone simulator)
   Integration/   JSON repositories and launch migration on the real iOS file system
   Platform/      reading AVAudioSession notifications (iOS-only types)
-BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept)
+BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept); the battle (F18)
 ```
 
 ### How sound and picture stay together
@@ -167,7 +196,8 @@ off-beat pose. The pose is the view's animatable data, so one SwiftUI spring per
 interpolates every joint. The lower foot is always placed on the ground, which makes
 crouches, stomps and jumps look right without extra data.
 
-There are seven dancers: Bau (the starter), a boy, a girl, a dog, a cat, a robot and a dino. They share one
+There are seven dancers: Bau (the starter), a boy, a girl, a dog, a cat, a robot and a dino; the first six are
+everyone's, the dino is won in a battle (F18). They share one
 skeleton and one set of moves; each has its own figure (Bau's round body; the children's hair and
 clothes; the dog and the cat, standing up to dance, with ears, muzzle and tail; the robot's metal head
 with a screen face and an antenna; the dino's snout, fins, chubby body and long tail), and the skin's
@@ -197,7 +227,9 @@ second: every other dancer stomps instead.
   change sign; the way the dancer faces stays), so there is no second set of poses to maintain. Left/right cards were
   left out: the tray has no room for about six more, and young children often don't know left
   from right yet.
-- **Count-in** is always on: four clicks shown as 5-6-7-8, the character stands still during it.
+- **Count-in** is always on in the studio: four clicks shown as 5-6-7-8, the character stands
+  still during it. A battle leaves it out where nothing needs getting ready: after "Jetzt du!",
+  for 👁, and for a Copy answer; the drum's turn keeps it.
 - **Changes while playing.** Card and skin changes show immediately; a repeat change takes
   effect on the next play.
 - **Moving a card onto an occupied count swaps** the two cards, so nothing is lost.
@@ -237,6 +269,14 @@ second: every other dancer stomps instead.
   and AirPlay gets the picture to the TV a little later than the sound may arrive. How late is
   measured on real TVs first (device checks 24–28), then the TV picture draws that far ahead,
   from the same clock.
+- **The drum (Groove, F18) isn't tuned on devices yet.** A tap counts within ±180 ms of the beat,
+  judged on the audio clock with the output latency taken off. Whether that is fair with
+  Bluetooth headphones and over AirPlay, where iOS may misreport the latency, is device checks
+  32–33; the window and a touch delay are named constants to tune there.
+- **Empty counts in a battle.** Phrases sit on the first counts of the 8-count bar. Rex shows the
+  4-count phrase twice, so his bar is full, but the child's 4-count answer leaves 4 counts with
+  nobody dancing (about 2.7 s), and so does a 6-count phrase. The phrase lengths are tuned after
+  the paper test (M4).
 - **Not verified on physical devices.** Everything below still needs a real device.
 
 ## What to test on real devices (iPhone 12 Pro, 13, 17 Pro)
@@ -328,3 +368,37 @@ The dino (F14)
     behind? Put 🦖 on two counts in a row: does it turn to the side, tuck up its clawed hands, then
     stamp forward with the other foot each count and thrust its claws out? Switch to another
     dancer: is the dino face on the train card clear, and does the stomp look right in its place?
+    Put a stomp and 🦖 between a jump and a clap: does each lift a foot and stamp it down before
+    the next card lights up (I-027)?
+    Since F18 the dino is locked until Rex is beaten: win the battle first (step 34), or check a
+    build from before F18.
+
+The battle (F18)
+31. Tap Rex (bottom left of the stage): does the intro make clear what to do (Rex dances two
+    moves, the cards go on, your dancer copies, both happy)? Does the X skip it, and does a quick
+    double tap on it keep you in the battle (the X dimmed while "Jetzt du!" shows, I-028)? Does
+    "Jetzt du!" follow, and does Rex then start at once (no 5-6-7-8) and dance his phrase twice with his cards
+    lit on his row? Put cards on: does ▶ appear only once every wagon has one, does your dancer
+    start at once, and do right cards get a ✓ as they are danced? Play a wrong answer:
+    does Rex wobble, the first wrong card glow orange, and Rex dance it again? Does 👁 start Rex at once, without the 5-6-7-8? Does ? work? Is there no sign over Rex on a
+    wrong answer (nothing that looks like a button)?
+    Miss twice: do the last wagons and Rex's last cards puff away and a wand twinkle over Rex
+    while he counts in, so the shorter phrase is clearly on purpose? Fix it: is Rex amazed, and
+    does the next round start by itself?
+32. Groove with the speaker, wired headphones and AirPods: does the demo (a finger tapping, the
+    dots filling) explain the drum? Tap the drum on every beat. Does each
+    tap on the beat sparkle, and does a steady child pass (5 of 8)? Tap a little early and a
+    little late: still a hit? Does it feel fair with Bluetooth? Note what to change in
+    `GrooveJudge.window` and `GrooveJudge.tapLatency`.
+33. Groove with the sound on a TV (Screen Mirroring on): is the drum still fair? Does the TV show
+    Rex and your dancer big, the round dots, and the sparkle on each hit?
+34. Win: does Rex dance his Roar with the 🦖 card showing as the prize, hop over, do the stars
+    show, and does "Dance with Rex" bring the studio back with the dino as the dancer and its 🦖
+    card on the shelf? Relaunch: is the dino still yours, and does Rex's face show the stars? Is a
+    rematch from memory ("Jetzt du!", no intro, Rex's cards only after a miss)? Close the app and
+    open it again: does the first battle show the intro again? Before winning, is the dino in
+    the picker grey and faint with Rex's face, and does a tap on it open the battle?
+35. Interruptions and Reduce Motion: a call or Siri while Rex dances (▶ shows him again; nothing
+    starts by itself), the phone locked while your dancer dances (back to your turn, cards kept).
+    With Reduce Motion on: no wobble, hop or sparkle burst, but the star over Rex shows when he is
+    amazed (a wrong answer shows the orange card, nothing over Rex).
