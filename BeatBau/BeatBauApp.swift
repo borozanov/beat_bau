@@ -47,12 +47,15 @@ struct BeatBauApp: App {
             repository: JSONDancerRepository(fileURL: dancerURL),
             ownership: OwnedAvatars(book: questBook)
         ))
+        // What this launch remembers and the next forgets: the first battle shows Rex's intro (F18).
+        let questSession = QuestSession()
         makeBattle = { rival in
             do {
                 return try BattleStore(
                     script: rival,
                     player: PerformancePlayer(transport: transport, ticker: DisplayLinkTicker()),
                     questBook: questBook,
+                    session: questSession,
                     clock: ContinuousClock()
                 )
             } catch {

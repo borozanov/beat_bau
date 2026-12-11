@@ -37,9 +37,10 @@ public enum BattleError: Error, Equatable {
 ///
 ///     [intro →] ready → rivalDemo → childTurn → childPlays → reaction(amazed | wobble) → … → victory(stars)
 ///
-/// A guided battle (until the rival is beaten once) opens with the how-to-play intro: the rival
-/// dances two moves, the cards go on the train, the child's dancer copies them, and both jump for
-/// joy. "Jetzt du!" follows, and opens a rematch: the battle begins. Then each round: the rival dances the phrase, the child answers (Copy: builds it on the
+/// The first battle of a launch opens with the how-to-play intro: the rival dances two moves, the
+/// cards go on the train, the child's dancer copies them, and both jump for joy. "Jetzt du!"
+/// follows, and opens a later battle: the battle begins. A guided battle (until the rival is
+/// beaten once) keeps the rival's cards in view; a rematch is from memory. Then each round: the rival dances the phrase, the child answers (Copy: builds it on the
 /// answer train; Groove: drums while their dancer dances it) and the rival reacts. Amazed moves on
 /// to the next round, or to the victory after the last, where the rival dances its own move: the
 /// prize. A wobble lets the child try again with their cards kept; in Copy the first wrong count
@@ -123,15 +124,22 @@ public struct Battle: Equatable, Sendable {
     private let victoryRoutine: Routine
     private var phraseRoutine: Routine
 
-    /// Throws `RivalScriptError` when the script breaks a rule (`RivalScript.validate`).
-    public init(script: RivalScript, guidance: Guidance = .guided, catalog: MoveCatalog = .standard) throws {
+    /// `showsIntro`: open with the how-to-play intro (the first battle of a launch), or straight
+    /// with "Jetzt du!". Throws `RivalScriptError` when the script breaks a rule
+    /// (`RivalScript.validate`).
+    public init(
+        script: RivalScript,
+        guidance: Guidance = .guided,
+        showsIntro: Bool = true,
+        catalog: MoveCatalog = .standard
+    ) throws {
         try script.validate(catalog: catalog)
         guard let first = script.rounds.first, let firstMove = first.phrase.first else {
             throw RivalScriptError.noRounds
         }
         self.script = script
         self.guidance = guidance
-        self.phase = guidance == .guided ? .intro : .ready
+        self.phase = showsIntro ? .intro : .ready
         self.answerCounts = first.phrase.count
         self.answer = try AnswerTrain(counts: first.phrase.count)
         let introMoves = [firstMove, first.phrase.dropFirst().first ?? firstMove]

@@ -24,6 +24,7 @@ struct BattleStoreTests {
     private let ticker = TickerDouble()
     private let repository = QuestProgressRepositoryDouble()
     private let clock = ClockDouble()
+    private let session = QuestSession()
     private let player: PerformancePlayer
     private let book: QuestBook
 
@@ -33,7 +34,7 @@ struct BattleStoreTests {
     }
 
     private func makeStore() throws -> BattleStore {
-        try BattleStore(script: Self.script, player: player, questBook: book, clock: clock)
+        try BattleStore(script: Self.script, player: player, questBook: book, session: session, clock: clock)
     }
 
     // MARK: - Driving the music
@@ -243,7 +244,7 @@ struct BattleStoreTests {
         )
 
         // Act
-        let store = try BattleStore(script: script, player: player, questBook: book, clock: clock)
+        let store = try BattleStore(script: script, player: player, questBook: book, session: session, clock: clock)
 
         // Assert
         #expect(store.rivalSkin == .grape)
@@ -342,7 +343,7 @@ struct BattleStoreTests {
             rival: .dino, avatar: .dino, reward: .dino, victoryDance: [.roar],
             rounds: [.copy([.stomp, .clap, .jump, .clap], timesShown: 2)]
         )
-        let store = try BattleStore(script: script, player: player, questBook: book, clock: clock)
+        let store = try BattleStore(script: script, player: player, questBook: book, session: session, clock: clock)
         try await openToFirstPhrase(store)
 
         // Act
@@ -432,7 +433,7 @@ struct BattleStoreTests {
     @Test func test_trayMoves_inARematch_offersEveryCoreMove() throws {
         // Arrange
         repository.stored = QuestProgress(beaten: [.dino: 1])
-        let store = try BattleStore(script: Self.script, player: player, questBook: QuestBook(repository: repository), clock: clock)
+        let store = try BattleStore(script: Self.script, player: player, questBook: QuestBook(repository: repository), session: session, clock: clock)
 
         // Act
         let moves = store.trayMoves
@@ -899,15 +900,64 @@ struct BattleStoreTests {
 
     // MARK: - The intro (guided battles)
 
-    @Test func test_init_whenRivalWasBeatenBefore_opensFromMemoryWithJetztDu() throws {
+    /// Rex was beaten in an earlier launch: the first battle of this one shows the intro again,
+    /// then the rest is from memory.
+    @Test func test_init_whenRivalWasBeatenInAnEarlierLaunch_opensWithTheIntroFromMemory() throws {
         // Arrange
         repository.stored = QuestProgress(beaten: [.dino: 2])
 
         // Act
-        let store = try BattleStore(script: Self.script, player: player, questBook: QuestBook(repository: repository), clock: clock)
+        let store = try BattleStore(script: Self.script, player: player, questBook: QuestBook(repository: repository), session: session, clock: clock)
 
         // Assert
-        #expect(store.battle.guidance == .fromMemory && store.battle.phase == .ready)
+        #expect(store.battle.guidance == .fromMemory && store.battle.phase == .intro)
+    }
+
+    @Test func test_init_whenTheIntroWasSeenInThisLaunch_opensWithJetztDu() throws {
+        // Arrange: a second battle in the same launch.
+        session.markIntroSeen(of: .dino)
+
+        // Act
+        let store = try makeStore()
+
+        // Assert
+        #expect(store.battle.phase == .ready && store.battle.guidance == .guided)
+    }
+
+    @Test func test_start_whenTheIntroEnds_remembersItForThisLaunch() throws {
+        // Arrange
+        let store = try makeStore()
+        store.start()
+
+        // Act
+        try finishPerformance()
+
+        // Assert
+        #expect(session.hasSeenIntro(of: .dino))
+    }
+
+    @Test func test_skipIntro_remembersItForThisLaunch() throws {
+        // Arrange: the X during the intro counts as seen.
+        let store = try makeStore()
+        store.start()
+
+        // Act
+        store.skipIntro()
+
+        // Assert
+        #expect(session.hasSeenIntro(of: .dino))
+    }
+
+    @Test func test_stop_duringTheIntro_leavesItUnseen() throws {
+        // Arrange: the battle closes while the intro plays; it shows again next time.
+        let store = try makeStore()
+        store.start()
+
+        // Act
+        store.stop()
+
+        // Assert
+        #expect(!session.hasSeenIntro(of: .dino))
     }
 
     @Test func test_skipIntro_whileTheIntroPlays_showsJetztDu() throws {
@@ -1139,9 +1189,10 @@ struct BattleStoreTests {
     }
 
     @Test func test_rivalCards_inARematchBeforeAMiss_areHidden() async throws {
-        // Arrange
+        // Arrange: a rematch later in the same launch, so no intro.
         repository.stored = QuestProgress(beaten: [.dino: 1])
-        let store = try BattleStore(script: Self.script, player: player, questBook: QuestBook(repository: repository), clock: clock)
+        session.markIntroSeen(of: .dino)
+        let store = try BattleStore(script: Self.script, player: player, questBook: QuestBook(repository: repository), session: session, clock: clock)
         await store.playReady()
 
         // Act
@@ -1152,9 +1203,10 @@ struct BattleStoreTests {
     }
 
     @Test func test_rivalCards_inARematchAfterAMiss_showThePhrase() async throws {
-        // Arrange
+        // Arrange: a rematch later in the same launch, so no intro.
         repository.stored = QuestProgress(beaten: [.dino: 1])
-        let store = try BattleStore(script: Self.script, player: player, questBook: QuestBook(repository: repository), clock: clock)
+        session.markIntroSeen(of: .dino)
+        let store = try BattleStore(script: Self.script, player: player, questBook: QuestBook(repository: repository), session: session, clock: clock)
         await store.playReady()
         try finishPerformance()
 

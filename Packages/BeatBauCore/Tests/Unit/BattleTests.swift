@@ -38,12 +38,29 @@ struct BattleTests {
         #expect(battle.phase == .intro)
     }
 
-    @Test func test_init_whenFromMemory_opensWithJetztDu() throws {
-        // Act: a rematch; the child knows how it goes, so "Jetzt du!" opens it.
-        let battle = try Battle(script: Self.script, guidance: .fromMemory)
+    @Test func test_init_withoutTheIntro_opensWithJetztDu() throws {
+        // Act: a rematch in the same launch; the intro was seen, so "Jetzt du!" opens it.
+        let battle = try Battle(script: Self.script, guidance: .fromMemory, showsIntro: false)
 
         // Assert
         #expect(battle.phase == .ready)
+    }
+
+    /// The first battle of a launch shows the intro even after Rex was beaten in an earlier one.
+    @Test func test_init_whenFromMemoryWithTheIntro_opensWithTheIntro() throws {
+        // Act
+        let battle = try Battle(script: Self.script, guidance: .fromMemory, showsIntro: true)
+
+        // Assert
+        #expect(battle.phase == .intro && battle.guidance == .fromMemory)
+    }
+
+    @Test func test_init_whenGuidedWithoutTheIntro_opensWithJetztDu() throws {
+        // Act: not beaten yet, but the intro was seen earlier in this launch.
+        let battle = try Battle(script: Self.script, guidance: .guided, showsIntro: false)
+
+        // Assert
+        #expect(battle.phase == .ready && battle.guidance == .guided)
     }
 
     // MARK: - "Jetzt du!" between the intro and the first phrase

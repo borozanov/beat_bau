@@ -111,7 +111,8 @@ so a burst of merges is tested at most twice and the last merge is always tested
   Rex, the dino, in a Dance-Off battle (F18). In the picker it shows grey and faint, with Rex's
   face; a tap on it opens the battle.
 - **Battle Rex (Dance-Off, F18):** Rex's green face (with a trophy) at the stage's bottom left
-  opens the battle. The first time, a short intro shows how it goes: Rex dances two moves, their
+  opens the battle. The first battle after the app starts shows a short intro of how it goes (it
+  comes back at every launch, even after a win): Rex dances two moves, their
   cards go on the train, your dancer copies them, and both jump for joy (the X skips it, ? shows
   it again). Then "Jetzt du!" fills the stage, and Rex starts at once, with no 5-6-7-8.
   Round 1 and 3 are Copy: Rex dances a phrase, and in the first battle his cards stay
@@ -124,7 +125,7 @@ so a burst of merges is tested at most twice and the last merge is always tested
   ▶, get ready with the 5-6-7-8, and tap the big drum on every beat while your dancer dances; a hit sparkles and fills a dot,
   5 beats of 8 pass. Win, and Rex dances his Roar, the prize: 1–3 stars, then dance with Rex (the
   dino is now yours, with its 🦖 card) or battle him again for more stars, from memory ("Jetzt
-  du!" opens it). Never a
+  du!" opens it; the intro only in a launch's first battle). Never a
   "you lost", a timer or lives. Interrupted? ▶ shows Rex again.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
 - **On the TV (F9, iOS 27 and later):** a parent turns on Screen Mirroring: swipe down from the
@@ -149,7 +150,7 @@ Packages/
     Timing/        BeatClock, PlayheadPosition, PerformancePlayer, Transport + FrameTicker protocols
     Audio/         SoundSynth, AudioSessionEvent + response rules
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
-    Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18), QuestSeed (UI tests)
+    Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18), QuestSession (the intro once per launch), QuestSeed (UI tests)
     Store/         StudioStore, DancerStore, SplashStore, BattleStore (@Observable, all collaborators injected)
     Studio/        CardDragState
     Quest/         Battle, RivalScript, AnswerTrain, CopyCheck, GrooveJudge, Stars, BattleTray (the battle's pure rules, F18)
@@ -390,7 +391,8 @@ The battle (F18)
 34. Win: does Rex dance his Roar with the 🦖 card showing as the prize, hop over, do the stars
     show, and does "Dance with Rex" bring the studio back with the dino as the dancer and its 🦖
     card on the shelf? Relaunch: is the dino still yours, and does Rex's face show the stars? Is a
-    rematch from memory (no intro but "Jetzt du!", Rex's cards only after a miss)? Before winning, is the dino in
+    rematch from memory ("Jetzt du!", no intro, Rex's cards only after a miss)? Close the app and
+    open it again: does the first battle show the intro again? Before winning, is the dino in
     the picker grey and faint with Rex's face, and does a tap on it open the battle?
 35. Interruptions and Reduce Motion: a call or Siri while Rex dances (▶ shows him again; nothing
     starts by itself), the phone locked while your dancer dances (back to your turn, cards kept).

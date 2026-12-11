@@ -204,6 +204,7 @@ private struct FlyingCard: View {
     let questBook = QuestBook(
         repository: JSONQuestProgressRepository(fileURL: JSONQuestProgressRepository.defaultFileURL)
     )
+    let questSession = QuestSession()
     StudioView(
         store: StudioStore(
             transport: transport,
@@ -220,6 +221,7 @@ private struct FlyingCard: View {
                 script: rival,
                 player: PerformancePlayer(transport: transport, ticker: DisplayLinkTicker()),
                 questBook: questBook,
+                session: questSession,
                 clock: ContinuousClock()
             )
         }

@@ -129,7 +129,8 @@ without being prompted.
 1. A new round button with Rex's face (and a trophy) appears on the studio stage, bottom left
    (icon only, as everywhere; VoiceOver: "Battle Rex").
 2. **The battle stage:** Rex on the left, the child's dancer on the right, the beat train below.
-   The first time (until Rex is beaten), **how to play** comes first, in one bar on the music:
+   The first battle after the app starts, **how to play** comes first (once per launch, never
+   saved, so it comes back after a win too), in one bar on the music:
    Rex dances two moves, their cards go on the train (a finger taps them), the child's dancer
    copies them, and both jump for joy. The X skips it; a ? shows it again. Then **"Jetzt du!"**
    fills the stage for a moment, instead of a 5-6-7-8: the battle begins.
@@ -149,7 +150,8 @@ without being prompted.
    the child dances as the dino. 1–3 stars by hints and retries. "Dance with Rex": back to the
    studio with the dino as the dancer.
 7. **Later visits:** the button shows Rex's stars; a rematch can earn more stars, from memory:
-   no intro ("Jetzt du!" opens it), Rex's cards hidden until a miss, every core card on the tray.
+   the intro only in the launch's first battle ("Jetzt du!" opens the others), Rex's cards hidden
+   until a miss, every core card on the tray.
    **Rex never asks for a move the child has no card for:** his Roar is the prize, not a phrase.
 
 **Never:** a "you lost" screen, a timer, a red ✗, lives, or any purchase prompt.
@@ -231,6 +233,7 @@ The owner played the slice and found four problems; all four are fixed on the br
 | (second look) The count-in before 👁's replay felt slow | 👁 starts Rex at once; the replay after a miss keeps the count-in |
 | (third look) The start of the battle after the tutorial was unclear | "Jetzt du!" fills the stage after the tutorial (and opens a rematch), then Rex starts at once, without a 5-6-7-8 |
 | (third look) ▶ waited for a 5-6-7-8 with nothing to get ready for | ▶ in a Copy round starts the child's dancer at once; the drum keeps its count-in |
+| (third look) After the win the tutorial was gone for good | Once per app launch instead: the launch's first battle shows it, the next ones in that launch open with "Jetzt du!" (`QuestSession`, never saved) |
 | (third look) The shorter phrase after two misses looked like a glitch | While Rex counts in, the lost wagons and his lost cards puff away in sparkles and a magic wand twinkles over him (no circle, not a button) |
 | (second look) A "try again" sign over Rex looked like a button that did nothing | Removed: the orange hint and Rex dancing again say it; the amazed star has no circle round it |
 

@@ -33,7 +33,8 @@ Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino (moves,
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (SoundSynth, audio response and warm-up rules)
   Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18)
-  Ownership/ (QuestBook, which dancers the child owns: the starters and the rivals beaten, F18)
+  Ownership/ (QuestBook, which dancers the child owns: the starters and the rivals beaten, F18;
+              QuestSession, what one launch remembers: the intro seen)
   Tests/Unit/          all unit tests, test doubles in Support/
 BeatBau/               iOS app target
   Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications

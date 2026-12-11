@@ -8,8 +8,9 @@ import os
 /// What is danced now (the cues, the lit counts, the cards in view) lives here
 /// (`BattleStore+NowDancing`, `BattleStore+Cards`), so the phone and the TV agree.
 ///
-/// Until the rival is beaten once the battle is guided: it opens with the how-to-play intro, the
-/// rival's cards stay in view and the tray is small. Rematches are from memory.
+/// The first battle of a launch opens with the how-to-play intro (`QuestSession`); later ones open
+/// with "Jetzt du!". Until the rival is beaten once the battle is guided: the rival's cards stay
+/// in view and the tray is small. Rematches are from memory.
 ///
 /// The rounds flow by themselves: after the intro "Jetzt du!" shows and the first phrase starts at
 /// once, after the rival's reaction the next phrase (or, after a miss, the same one again) starts,
@@ -31,6 +32,7 @@ public final class BattleStore {
     @ObservationIgnored let player: PerformancePlayer
     @ObservationIgnored let catalog: MoveCatalog
     @ObservationIgnored private let questBook: QuestBook
+    @ObservationIgnored private let session: QuestSession
     @ObservationIgnored let clock: any Clock<Duration>
     @ObservationIgnored private var judge: GrooveJudge?
     @ObservationIgnored private var isWinRecorded = false
@@ -41,12 +43,19 @@ public final class BattleStore {
         script: RivalScript,
         player: PerformancePlayer,
         questBook: QuestBook,
+        session: QuestSession,
         clock: any Clock<Duration>,
         catalog: MoveCatalog = .standard
     ) throws {
-        self.battle = try Battle(script: script, guidance: Self.guidance(for: script, in: questBook), catalog: catalog)
+        self.battle = try Battle(
+            script: script,
+            guidance: Self.guidance(for: script, in: questBook),
+            showsIntro: !session.hasSeenIntro(of: script.rival),
+            catalog: catalog
+        )
         self.player = player
         self.questBook = questBook
+        self.session = session
         self.clock = clock
         self.catalog = catalog
     }
@@ -153,6 +162,7 @@ public final class BattleStore {
             battle = try Battle(
                 script: battle.script,
                 guidance: Self.guidance(for: battle.script, in: questBook),
+                showsIntro: !session.hasSeenIntro(of: battle.script.rival),
                 catalog: catalog
             )
         } catch {
@@ -209,14 +219,19 @@ public final class BattleStore {
         }
     }
 
-    /// Moves the battle on and records the win the moment the last round is passed.
+    /// Moves the battle on, remembers an intro seen to its end (or skipped) for this launch, and
+    /// records the win the moment the last round is passed.
     @discardableResult
     func send(_ event: BattleEvent) -> Bool {
+        let wasIntro = battle.phase == .intro
         do {
             try battle.handle(event)
         } catch {
             logger.error("The battle ignored \(String(describing: event)): \(error)")
             return false
+        }
+        if wasIntro, battle.phase == .ready {
+            session.markIntroSeen(of: battle.script.rival)
         }
         if let stars = battle.earnedStars, !isWinRecorded {
             isWinRecorded = true
