@@ -1,6 +1,6 @@
 # BeatBau — Dance-Off Quest: paper test and vertical slice
 
-> Plan, 2026-12-10. **Status: decided; F18's steps 1–7 built before Gate A, its pull request open, the
+> Plan, 2026-12-10. **Status: decided; F18's steps 1–7 built before Gate A and merged (#34), the
 > device checks 31–35 left** (§3.3, on `feature/f18_quest_vertical_slice`; `docs/ROADMAP.md` §7). It follows `docs/pivot_strategy.md`
 > (approach ①). The decisions in §1 were accepted on 2026-12-10 as recommended, and the roadmap
 > tracks them: **D13** (the direction and the new principle), **M4** (the paper test) and
