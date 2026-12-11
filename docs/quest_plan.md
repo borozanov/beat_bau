@@ -131,16 +131,17 @@ without being prompted.
 2. **The battle stage:** Rex on the left, the child's dancer on the right, the beat train below.
    The first time (until Rex is beaten), **how to play** comes first, in one bar on the music:
    Rex dances two moves, their cards go on the train (a finger taps them), the child's dancer
-   copies them, and both jump for joy. The X skips it; a ? shows it again.
-3. **Round 1, Copy (4 counts):** after the count-in Rex dances a phrase, twice. In the first
+   copies them, and both jump for joy. The X skips it; a ? shows it again. Then **"Jetzt du!"**
+   fills the stage for a moment, instead of a 5-6-7-8: the battle begins.
+3. **Round 1, Copy (4 counts):** Rex dances a phrase at once, twice. In the first
    battle his cards stay in view on a row of his own, the one he dances lit. The child taps
    cards onto an answer train (tap to fill, tap to remove, as in the studio; the tray holds only
-   the moves in play and one more) and presses play: their dancer performs it, each right card
-   gets a ✓. Right: Rex is amazed. Wrong: a funny wobble, the first wrong card lights up orange,
+   the moves in play and one more) and presses ▶: their dancer performs it at once (nothing to
+   get ready for, so no count-in), each right card gets a ✓. Right: Rex is amazed. Wrong: a funny wobble, the first wrong card lights up orange,
    and Rex dances the phrase again; try again. 👁 shows Rex again at any time, at once (no count-in).
 4. **Round 2, Groove (8 counts):** Rex dances the phrase while a finger taps the drum on every
-   beat and eight dots fill: that is the idea. Then the child's dancer performs it and the child
-   taps the big drum on every beat. A sparkle and a filled dot on every hit; nothing on a miss.
+   beat and eight dots fill: that is the idea. Then ▶, the 5-6-7-8 to get ready, and the child's
+   dancer performs it while the child taps the big drum on every beat. A sparkle and a filled dot on every hit; nothing on a miss.
    Enough hits pass.
 5. **Round 3, Copy (6 counts):** the final.
 6. **Victory:** Rex dances his Roar, the prize: its card shows, it is the child's now. Rex hops
@@ -148,7 +149,7 @@ without being prompted.
    the child dances as the dino. 1–3 stars by hints and retries. "Dance with Rex": back to the
    studio with the dino as the dancer.
 7. **Later visits:** the button shows Rex's stars; a rematch can earn more stars, from memory:
-   no intro, Rex's cards hidden until a miss, every core card on the tray.
+   no intro ("Jetzt du!" opens it), Rex's cards hidden until a miss, every core card on the tray.
    **Rex never asks for a move the child has no card for:** his Roar is the prize, not a phrase.
 
 **Never:** a "you lost" screen, a timer, a red ✗, lives, or any purchase prompt.
@@ -170,8 +171,8 @@ BattleView (SwiftUI, no logic) ──intent──► BattleStore (@MainActor @Ob
 DancerStore ──reads──► AvatarOwnership (QuestProgress is the "earned" source)
 ```
 
-- **One clock stays the only clock.** Every phrase is an ordinary performance: count-in, then the
-  bar, through the existing `Transport` and `BeatClock`. A Groove tap is judged by reading
+- **One clock stays the only clock.** Every phrase is an ordinary performance: count-in (left
+  out where nothing needs getting ready), then the bar, through the existing `Transport` and `BeatClock`. A Groove tap is judged by reading
   `Transport.currentFrame` when the tap arrives, so it is measured on the same clock the child
   hears, with the output latency already taken off. No `Timer`, no second clock.
 - **Rival reactions** (wobble, amazed, hop over) happen between phrases, while no music plays.
@@ -225,6 +226,8 @@ The owner played the slice and found four problems; all four are fixed on the br
 | Rex danced his Roar first, a move the child can't copy | The Roar is the prize at the victory, never a phrase; the opening is the intro |
 | Rex's phrase gone after a mistake | Rex's cards stay in view in the first battle; after any miss he dances it again; 👁 at any time; in rematches the cards come back after a miss |
 | (second look) The count-in before 👁's replay felt slow | 👁 starts Rex at once; the replay after a miss keeps the count-in |
+| (third look) The start of the battle after the tutorial was unclear | "Jetzt du!" fills the stage after the tutorial (and opens a rematch), then Rex starts at once, without a 5-6-7-8 |
+| (third look) ▶ waited for a 5-6-7-8 with nothing to get ready for | ▶ in a Copy round starts the child's dancer at once; the drum keeps its count-in |
 | (second look) A "try again" sign over Rex looked like a button that did nothing | Removed: the orange hint and Rex dancing again say it; the amazed star has no circle round it |
 
 From research (prompt fading, pictures and sound after every action, small choices for 4–6

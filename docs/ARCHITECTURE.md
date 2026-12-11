@@ -6,7 +6,8 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-11 (I-027: the stomp and the roar are stamps that finish in their own count: §4.4,
+> Last updated: 2026-12-11 (F18: "Jetzt du!" after the tutorial and at a rematch's start; no count-in
+> after it or for a Copy answer, the drum keeps it: §8, §11, §12. Before that, the same day, I-027: the stomp and the roar are stamps that finish in their own count: §4.4,
 > §4.7, §4.8, §11, §12. Before that, the same day, F18 after the owner's first play-test: guided battles with the
 > how-to-play intro, the rival's cards in view, a replay after a miss, the rival's move as the prize,
 > the locked avatar greyscale: §5, §8, §11, §12.
@@ -611,9 +612,10 @@ Launch: SplashStore.run ─► waits 3 s on the injected clock ─► isShowing 
 Dancer picker: avatar tap ─► DancerStore.setAvatar ─┐
                colour tap ─► DancerStore.setSkin   ─┴► autosave via DancerRepository ─► stage re-renders
 
-Battle (F18): BattleStore.start ─► PerformancePlayer: the intro (first battle), then the phrase ─► onEnd ─► Battle.handle
+Battle (F18): BattleStore.start ─► PerformancePlayer: the intro (first battle) ─► onEnd ─► Battle.handle ─► "Jetzt du!"
               tray tap ─► Battle.addToAnswer ─► ▶ playAnswer ─► the child's dancer performs ─► onEnd ─► Battle.handle
               drum tap ─► PerformancePlayer.heardBeatFrame ─► GrooveJudge ─► sparkle (each beat counted once)
+              "Jetzt du!" ─► BattleStore.playReady waits on the injected Clock ─► Battle.handle ─► the first phrase
               reaction ─► BattleStore.playReaction waits on the injected Clock ─► Battle.handle ─► the next phrase
               last round passed ─► QuestBook.recordWin ─► quest.json (once) ─► OwnedAvatars ─► the dino unlocks
 ```
@@ -643,16 +645,19 @@ Battle (F18): BattleStore.start ─► PerformancePlayer: the intro (first battl
   confirmation question, because the children can't read one.
 - **The battle (F18, `BattleStore`).** It drives the pure `Battle` (§3, `Quest/`) with a
   `PerformancePlayer` of its own: every performance is an ordinary count-in and bar on the one
-  clock (only 👁's replay starts at once, without the count-in), and the cues for the rival and the
-  child's dancer (`BattleStore+NowDancing`) come from its playhead, so the phone and the TV agree.
-  The rounds flow by themselves: the intro runs into the first phrase, and after the rival's
+  clock, and the cues for the rival and the child's dancer (`BattleStore+NowDancing`) come from
+  its playhead, so the phone and the TV agree. The count-in is left out where nothing needs
+  getting ready: the first phrase after "Jetzt du!", 👁's replay, and the child's Copy answer; the
+  drum's turn keeps it. The rounds flow by themselves: after the intro (or at a rematch's start)
+  "Jetzt du!" shows (`Battle.Phase.ready`) and the first phrase follows, and after the rival's
   reaction the next phrase (or, after a miss, the same one again) starts. Nothing else
   starts by itself: ▶ plays the child's answer (it shows only with a card on every answer count),
   and after an interruption ▶ shows the rival again; a stopped child's turn goes back to building
   the answer, with no miss. A drum tap is judged on the frame heard as it arrives. A reaction
-  shows for `BattleStore.reactionDuration`, waited on the injected `Clock` by
-  `playReaction()`, which the view runs while it shows (the splash's pattern): no timer, and no
-  animation completion moves the battle on. A cancelled wait leaves the reaction to play again.
+  shows for `BattleStore.reactionDuration` and "Jetzt du!" for `BattleStore.readyDuration`, waited
+  on the injected `Clock` by `playReaction()` and `playReady()` (`BattleStore+Moments`), which the
+  view runs while one shows (the splash's pattern): no timer, and no animation completion moves
+  the battle on. A cancelled wait leaves the moment to show again.
   The win is recorded in the `QuestBook` the moment the last round is passed (during the rival's
   last amazement, `Battle.earnedStars`), once per battle; a rematch can only raise the stars.
 - **Guided battles, then from memory (F18, after the first play-test).** Until the rival is beaten
@@ -660,8 +665,8 @@ Battle (F18): BattleStore.start ─► PerformancePlayer: the intro (first battl
   (`Battle.Intro`: the rival dances the first two moves of round 1, the cards go on the train,
   the child's dancer copies them, both jump for joy), the rival's phrase stays in view as cards
   (`rivalCards`, its danced card lit), and the tray holds only the moves in play and one more
-  (`BattleTray`). Rematches are from memory: no intro, the cards hidden until a miss, every core
-  move. After any Copy miss the rival dances the phrase again, after the count-in (a moment to look
+  (`BattleTray`). Rematches are from memory: no intro ("Jetzt du!" opens them), the cards hidden
+  until a miss, every core move. After any Copy miss the rival dances the phrase again, after the count-in (a moment to look
   up). On the child's turn 👁 replays it at once, without the count-in, and ? replays the intro (`BattleStore+Help`); the X skips the intro. Right cards get a ✓ as the
   child's dancer dances them (`rightAnswerCounts`). In the Groove demo a finger taps the drum on
   every beat and eight dots fill (`demoDrumBeat`, `filledBeats`). The rival's own move is never a
@@ -774,7 +779,7 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with or without the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now), SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder, the battle's store (F18: the show-off running into the phrase, the cues for the rival and the child's dancer, the answer and ▶, a wrong answer's hint, the shorter phrase shown at once, the drum on and off the beat and a beat counted once, a reaction waited on the test clock and a cancelled wait, a full win, the win saved once the moment the last round is passed and a failed save, a rematch, interruptions during the rival's and the child's turns, a transport that won't start, the answer wagon lit while the rival shows the phrase), Quest progress and ownership (F18: the best stars never go down, `quest.json` v1 with unknown rivals kept and newer or invalid versions refused, `quest.json` at launch, a win saved once and still counted when saving fails, the starters and the dino after a win, every avatar within reach, `DancerStore` refusing a locked dancer and falling back to the starter at launch), the Quest rules (F18: the answer train, the Copy check, judging drum taps inside and outside the window, twice on a beat, in the count-in and with the touch's own delay, every battle transition with hints, the phrase two counts shorter after two misses and never under two, Groove retries, interruptions and the victory, the stars, the rival scripts and their checks, the rival's colour, the UI tests' quest seed only in a test's own folder, guided and from-memory battles: the intro's routines, cards and joy, skipping and replaying it, the rival's cards in view or hidden until a miss, the replay after a miss and on request, the right cards ticked, the guided tray, the drum's demo and dots, the victory dance and the prize) |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with or without the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now), SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder, the battle's store (F18: the show-off running into the phrase, the cues for the rival and the child's dancer, the answer and ▶, a wrong answer's hint, the shorter phrase shown at once, the drum on and off the beat and a beat counted once, a reaction waited on the test clock and a cancelled wait, a full win, the win saved once the moment the last round is passed and a failed save, a rematch, interruptions during the rival's and the child's turns, a transport that won't start, the answer wagon lit while the rival shows the phrase), Quest progress and ownership (F18: the best stars never go down, `quest.json` v1 with unknown rivals kept and newer or invalid versions refused, `quest.json` at launch, a win saved once and still counted when saving fails, the starters and the dino after a win, every avatar within reach, `DancerStore` refusing a locked dancer and falling back to the starter at launch), the Quest rules (F18: the answer train, the Copy check, judging drum taps inside and outside the window, twice on a beat, in the count-in and with the touch's own delay, every battle transition with hints, the phrase two counts shorter after two misses and never under two, Groove retries, interruptions and the victory, the stars, the rival scripts and their checks, the rival's colour, the UI tests' quest seed only in a test's own folder, guided and from-memory battles: the intro's routines, cards and joy, skipping and replaying it, "Jetzt du!" after it and at a rematch's start (waited on the clock, then the phrase without a count-in), a Copy answer without a count-in and the drum's with one, the rival's cards in view or hidden until a miss, the replay after a miss and on request, the right cards ticked, the guided tray, the drum's demo and dots, the victory dance and the prize) |
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; stamps lift on the beat and land early in the off-beat; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height and both feet down by the end of its count, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down by the end of its count, falling back to stomp), legs that keep their depth, the dino's leg width as it turns, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's and the dino's motion sets), full-body and portrait framing (the dino's fins and bumps), labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system, `quest.json` included (F18) |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
@@ -854,3 +859,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-11 | Guided battles after the first play-test (F18): the how-to-play intro replaces the rival's show-off; the rival's own move is the prize (its victory dance), never a phrase; the rival's cards stay in view in the first battle and come back after a miss in rematches; a Copy miss always replays the phrase; 👁 and ? on the child's turn, the X skips the intro; right cards ticked; the Groove demo with beat dots; a small first tray; the locked avatar greyscale | 🟢 Built |
 | 2026-12-11 | 👁's replay skips the count-in (the child asked, so the rival starts at once; the replay after a miss keeps it); the wobble's "try again" arrow removed: in a white circle it looked like a button that did nothing, and the orange hint and the replay already say it; the amazed star is a plain star with no circle (owner's play-test) | 🟢 Built |
 | 2026-12-11 | A stamp finishes in its own count (I-027): the stomp and the roar lift a foot on the beat and stamp it down early in the off-beat (`MotionStyle.stamp`, `Performer.stampDivisor`), so they read next to any move. Rejected: looking ahead to the next count's move to lift the foot before the beat (the stamp would stay exactly on the beat, but the cue would carry the next move, every caller would change, and a jump into a stomp would land on one foot) | 🟢 Built |
+| 2026-12-11 | "Jetzt du!" after the how-to-play intro and at a rematch's start (`Battle.Phase.ready`, waited on the injected clock like a reaction), then the rival's first phrase at once; the child's Copy answer starts at once too. The count-in stays only where it gets someone ready: the drum's turn, the rival's later phrases and the replay after a miss (owner's play-test) | 🟢 Built |

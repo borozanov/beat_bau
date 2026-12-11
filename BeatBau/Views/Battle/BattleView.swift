@@ -5,7 +5,8 @@ import SwiftUI
 /// The battle against a rival (F18): the rival and the child's dancer on a stage, the rounds as
 /// dots, and below them the child's part: the answer train and the tray in a Copy round, the drum
 /// in a Groove round, the stars after the win. Icons only, like everywhere. What follows the music
-/// reads the store's playhead; the rival's reactions wait on the store's clock (`playReaction`).
+/// reads the store's playhead; the rival's reactions and "Jetzt du!" wait on the store's clock
+/// (`playReaction`, `playReady`).
 /// Never a failure screen, a timer or lives.
 struct BattleView: View {
     let store: BattleStore
@@ -59,9 +60,11 @@ struct BattleView: View {
                 store.stop()
             }
         }
-        // A reaction shows for a moment, waited on the store's clock; a new phase restarts this.
+        // A reaction or "Jetzt du!" shows for a moment, waited on the store's clock; a new phase
+        // restarts this.
         .task(id: store.battle.phase) {
             await store.playReaction()
+            await store.playReady()
         }
     }
 

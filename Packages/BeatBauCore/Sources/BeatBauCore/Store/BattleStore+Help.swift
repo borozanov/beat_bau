@@ -8,12 +8,11 @@ extension BattleStore {
         battle.phase == .childTurn && !isPlaying
     }
 
-    /// The X during the intro: the battle starts at once, with the round's phrase.
+    /// The X during the intro: the battle begins at once, with "Jetzt du!".
     public func skipIntro() {
         guard battle.phase == .intro else { return }
         player.stop()
-        guard send(.demoEnded) else { return }
-        playRival()
+        send(.demoEnded)
     }
 
     /// 👁 on the child's turn: the rival dances the phrase again at once, without the count-in;
@@ -23,7 +22,7 @@ extension BattleStore {
         playRival(countsIn: false)
     }
 
-    /// ? on the child's turn: the how-to-play intro again, then the rival's phrase.
+    /// ? on the child's turn: the how-to-play intro again, then "Jetzt du!" and the rival's phrase.
     public func showIntro() {
         guard canAskForHelp, send(.introRequested) else { return }
         playRival()

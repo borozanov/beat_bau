@@ -14,6 +14,8 @@ public enum BattleEvent: Equatable, Sendable {
     case grooveEnded(hits: Int)
     /// The rival's reaction is over.
     case reactionEnded
+    /// "Jetzt du!" has shown; the first phrase can start.
+    case readyEnded
     /// A performance stopped before its end: the system stopped the audio, or the battle was stopped.
     case interrupted
     /// The child asked to see the rival's phrase again, on their turn.
@@ -33,11 +35,11 @@ public enum BattleError: Error, Equatable {
 
 /// The rules of one battle against a rival, as a pure state machine (docs/quest_plan.md §3):
 ///
-///     [intro →] rivalDemo → childTurn → childPlays → reaction(amazed | wobble) → … → victory(stars)
+///     [intro →] ready → rivalDemo → childTurn → childPlays → reaction(amazed | wobble) → … → victory(stars)
 ///
 /// A guided battle (until the rival is beaten once) opens with the how-to-play intro: the rival
 /// dances two moves, the cards go on the train, the child's dancer copies them, and both jump for
-/// joy. Then each round: the rival dances the phrase, the child answers (Copy: builds it on the
+/// joy. "Jetzt du!" follows, and opens a rematch: the battle begins. Then each round: the rival dances the phrase, the child answers (Copy: builds it on the
 /// answer train; Groove: drums while their dancer dances it) and the rival reacts. Amazed moves on
 /// to the next round, or to the victory after the last, where the rival dances its own move: the
 /// prize. A wobble lets the child try again with their cards kept; in Copy the first wrong count
@@ -51,6 +53,8 @@ public struct Battle: Equatable, Sendable {
         /// How to play, in one bar: the rival dances, the cards go on, the child's dancer copies,
         /// both are happy. Guided battles only.
         case intro
+        /// No music: "Jetzt du!", the battle begins. After the intro, and at a rematch's start.
+        case ready
         /// The rival dances the round's phrase.
         case rivalDemo
         /// Copy: the child builds the answer. Groove: the drum waits for ▶.
@@ -123,7 +127,7 @@ public struct Battle: Equatable, Sendable {
         }
         self.script = script
         self.guidance = guidance
-        self.phase = guidance == .guided ? .intro : .rivalDemo
+        self.phase = guidance == .guided ? .intro : .ready
         self.answerCounts = first.phrase.count
         self.answer = try AnswerTrain(counts: first.phrase.count)
         let introMoves = [firstMove, first.phrase.dropFirst().first ?? firstMove]
@@ -222,6 +226,8 @@ public struct Battle: Equatable, Sendable {
     private mutating func apply(_ event: BattleEvent) throws {
         switch (phase, event) {
         case (.intro, .demoEnded):
+            phase = .ready
+        case (.ready, .readyEnded):
             phase = .rivalDemo
         case (.rivalDemo, .demoEnded):
             phase = .childTurn

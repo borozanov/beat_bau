@@ -113,15 +113,17 @@ so a burst of merges is tested at most twice and the last merge is always tested
 - **Battle Rex (Dance-Off, F18):** Rex's green face (with a trophy) at the stage's bottom left
   opens the battle. The first time, a short intro shows how it goes: Rex dances two moves, their
   cards go on the train, your dancer copies them, and both jump for joy (the X skips it, ? shows
-  it again). Round 1 and 3 are Copy: Rex dances a phrase, and in the first battle his cards stay
+  it again). Then "Jetzt du!" fills the stage, and Rex starts at once, with no 5-6-7-8.
+  Round 1 and 3 are Copy: Rex dances a phrase, and in the first battle his cards stay
   in view on his own row. Put the cards on your train (tap a card, tap a wagon to take it off),
-  then ▶ (it shows once every wagon has a card): your dancer dances it and each right card gets
-  a ✓. Right, and Rex is amazed; not yet, and he wobbles, the first wrong card glows orange and
+  then ▶ (it shows once every wagon has a card): your dancer dances it at once and each right
+  card gets a ✓. Right, and Rex is amazed; not yet, and he wobbles, the first wrong card glows orange and
   Rex dances it again; after two misses he shows a shorter phrase. 👁 shows Rex again at once,
   without the count-in, at any time. Round 2 is Groove: Rex shows it with a finger tapping the drum on every beat; then press
-  ▶ and tap the big drum on every beat while your dancer dances; a hit sparkles and fills a dot,
+  ▶, get ready with the 5-6-7-8, and tap the big drum on every beat while your dancer dances; a hit sparkles and fills a dot,
   5 beats of 8 pass. Win, and Rex dances his Roar, the prize: 1–3 stars, then dance with Rex (the
-  dino is now yours, with its 🦖 card) or battle him again for more stars, from memory. Never a
+  dino is now yours, with its 🦖 card) or battle him again for more stars, from memory ("Jetzt
+  du!" opens it). Never a
   "you lost", a timer or lives. Interrupted? ▶ shows Rex again.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
 - **On the TV (F9, iOS 27 and later):** a parent turns on Screen Mirroring: swipe down from the
@@ -220,7 +222,9 @@ second: every other dancer stomps instead.
   change sign; the way the dancer faces stays), so there is no second set of poses to maintain. Left/right cards were
   left out: the tray has no room for about six more, and young children often don't know left
   from right yet.
-- **Count-in** is always on: four clicks shown as 5-6-7-8, the character stands still during it.
+- **Count-in** is always on in the studio: four clicks shown as 5-6-7-8, the character stands
+  still during it. A battle leaves it out where nothing needs getting ready: after "Jetzt du!",
+  for 👁, and for a Copy answer; the drum's turn keeps it.
 - **Changes while playing.** Card and skin changes show immediately; a repeat change takes
   effect on the next play.
 - **Moving a card onto an occupied count swaps** the two cards, so nothing is lost.
@@ -366,9 +370,10 @@ The dino (F14)
 
 The battle (F18)
 31. Tap Rex (bottom left of the stage): does the intro make clear what to do (Rex dances two
-    moves, the cards go on, your dancer copies, both happy)? Does the X skip it? Then does Rex
-    dance his phrase twice with his cards lit on his row? Put cards on: does ▶ appear only once
-    every wagon has one, and do right cards get a ✓ as they are danced? Play a wrong answer:
+    moves, the cards go on, your dancer copies, both happy)? Does the X skip it? Does "Jetzt du!"
+    follow, and does Rex then start at once (no 5-6-7-8) and dance his phrase twice with his cards
+    lit on his row? Put cards on: does ▶ appear only once every wagon has one, does your dancer
+    start at once, and do right cards get a ✓ as they are danced? Play a wrong answer:
     does Rex wobble, the first wrong card glow orange, and Rex dance it again? Does 👁 start Rex at once, without the 5-6-7-8? Does ? work? Is there no sign over Rex on a
     wrong answer (nothing that looks like a button)?
     Fix it: is Rex amazed, and does the next round start by itself?
@@ -382,7 +387,7 @@ The battle (F18)
 34. Win: does Rex dance his Roar with the 🦖 card showing as the prize, hop over, do the stars
     show, and does "Dance with Rex" bring the studio back with the dino as the dancer and its 🦖
     card on the shelf? Relaunch: is the dino still yours, and does Rex's face show the stars? Is a
-    rematch from memory (no intro, Rex's cards only after a miss)? Before winning, is the dino in
+    rematch from memory (no intro but "Jetzt du!", Rex's cards only after a miss)? Before winning, is the dino in
     the picker grey and faint with Rex's face, and does a tap on it open the battle?
 35. Interruptions and Reduce Motion: a call or Siri while Rex dances (▶ shows him again; nothing
     starts by itself), the phone locked while your dancer dances (back to your turn, cards kept).

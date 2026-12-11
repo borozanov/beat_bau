@@ -38,12 +38,64 @@ struct BattleTests {
         #expect(battle.phase == .intro)
     }
 
-    @Test func test_init_whenFromMemory_opensWithTheFirstPhrase() throws {
-        // Act: a rematch; the child knows how it goes.
+    @Test func test_init_whenFromMemory_opensWithJetztDu() throws {
+        // Act: a rematch; the child knows how it goes, so "Jetzt du!" opens it.
         let battle = try Battle(script: Self.script, guidance: .fromMemory)
 
         // Assert
-        #expect(battle.phase == .rivalDemo)
+        #expect(battle.phase == .ready)
+    }
+
+    // MARK: - "Jetzt du!" between the intro and the first phrase
+
+    @Test func test_handle_whenIntroEnds_showsJetztDu() throws {
+        // Arrange
+        var battle = try makeBattle()
+
+        // Act
+        try battle.handle(.demoEnded)
+
+        // Assert
+        #expect(battle.phase == .ready)
+    }
+
+    @Test func test_handle_whenJetztDuEnds_rivalDancesTheFirstPhrase() throws {
+        // Arrange
+        var battle = try makeBattle()
+        try battle.handle(.demoEnded)
+
+        // Act
+        try battle.handle(.readyEnded)
+
+        // Assert
+        #expect(battle.phase == .rivalDemo && battle.roundIndex == 0)
+    }
+
+    /// The intro asked for again with ? ends the same way: "Jetzt du!", then the round's phrase.
+    @Test func test_handle_whenTheIntroAskedForAgainEnds_showsJetztDu() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        try battle.handle(.introRequested)
+
+        // Act
+        try battle.handle(.demoEnded)
+
+        // Assert
+        #expect(battle.phase == .ready)
+    }
+
+    @Test func test_handle_whenJetztDuEndsOnTheChildsTurn_throwsAndChangesNothing() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        let before = battle
+
+        // Act
+        #expect(throws: BattleError.unexpected(.readyEnded, phase: .childTurn)) {
+            try battle.handle(.readyEnded)
+        }
+
+        // Assert
+        #expect(battle == before)
     }
 
     @Test func test_init_whenScriptIsInvalid_throws() {
@@ -103,7 +155,7 @@ struct BattleTests {
     @Test func test_handle_whenIntroIsAskedForWhileRivalDances_throws() throws {
         // Arrange
         var battle = try makeBattle()
-        try battle.handle(.demoEnded)
+        try battle.toFirstPhrase()
 
         // Act & Assert
         #expect(throws: BattleError.unexpected(.introRequested, phase: .rivalDemo)) {
@@ -111,14 +163,15 @@ struct BattleTests {
         }
     }
 
-    @Test func test_handle_whenRepeatedIntroEnds_rivalShowsThePhraseAgainWithTheCardsKept() throws {
+    @Test func test_handle_whenRepeatedIntroEnds_showsJetztDuThenThePhraseWithTheCardsKept() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
         try battle.answer([.stomp, .clap])
         try battle.handle(.introRequested)
+        try battle.handle(.demoEnded)
 
         // Act
-        try battle.handle(.demoEnded)
+        try battle.handle(.readyEnded)
 
         // Assert
         #expect(battle.phase == .rivalDemo && battle.answer.slots == [.stomp, .clap, nil, nil])
@@ -126,21 +179,10 @@ struct BattleTests {
 
     // MARK: - The rival shows the phrase
 
-    @Test func test_handle_whenIntroEnded_rivalShowsFirstPhrase() throws {
-        // Arrange
-        var battle = try makeBattle()
-
-        // Act
-        try battle.handle(.demoEnded)
-
-        // Assert
-        #expect(battle.phase == .rivalDemo && battle.roundIndex == 0)
-    }
-
     @Test func test_rivalRoutine_whenShowingPhrase_isThePhraseFromCountOne() throws {
         // Arrange
         var battle = try makeBattle()
-        try battle.handle(.demoEnded)
+        try battle.toFirstPhrase()
 
         // Act
         let routine = battle.rivalRoutine
@@ -156,7 +198,7 @@ struct BattleTests {
             rounds: [.copy([.stomp, .clap, .jump, .clap], timesShown: 2)]
         )
         var battle = try makeBattle(script: script)
-        try battle.handle(.demoEnded)
+        try battle.toFirstPhrase()
 
         // Act
         let routine = battle.rivalRoutine
@@ -168,7 +210,7 @@ struct BattleTests {
     @Test func test_handle_whenPhraseEnded_isTheChildsTurn() throws {
         // Arrange
         var battle = try makeBattle()
-        try battle.handle(.demoEnded)
+        try battle.toFirstPhrase()
 
         // Act
         try battle.handle(.demoEnded)
@@ -210,7 +252,7 @@ struct BattleTests {
     @Test func test_addToAnswer_whenRivalIsDancing_throws() throws {
         // Arrange
         var battle = try makeBattle()
-        try battle.handle(.demoEnded)
+        try battle.toFirstPhrase()
 
         // Act & Assert
         #expect(throws: BattleError.answerIsClosed) { try battle.addToAnswer(.stomp) }
@@ -377,7 +419,7 @@ struct BattleTests {
         var battle = try Battle(script: Self.script, guidance: .fromMemory)
 
         // Act
-        try battle.handle(.demoEnded)
+        try battle.toChildTurn()
 
         // Assert
         #expect(!battle.showsRivalCards)
@@ -386,7 +428,7 @@ struct BattleTests {
     @Test func test_showsRivalCards_inARematchAfterAMiss_isTrue() throws {
         // Arrange: the help comes back when it is needed.
         var battle = try Battle(script: Self.script, guidance: .fromMemory)
-        try battle.handle(.demoEnded)
+        try battle.toChildTurn()
 
         // Act
         try battle.miss([.clap, .clap, .clap, .clap])
@@ -398,7 +440,7 @@ struct BattleTests {
     @Test func test_showsRivalCards_inARematchAfterTheShorterPhrase_staysTrue() throws {
         // Arrange
         var battle = try Battle(script: Self.script, guidance: .fromMemory)
-        try battle.handle(.demoEnded)
+        try battle.toChildTurn()
         try battle.missTwice([.clap, .clap, .clap, .clap])
 
         // Act
@@ -411,7 +453,7 @@ struct BattleTests {
     @Test func test_showsRivalCards_inARematchsNextRound_isFalseAgain() throws {
         // Arrange
         var battle = try Battle(script: Self.script, guidance: .fromMemory)
-        try battle.handle(.demoEnded)
+        try battle.toChildTurn()
         try battle.miss([.clap, .clap, .stomp, .clap])
         try battle.retryAfterWobble()
         try battle.clearAnswer(at: 0)
@@ -775,7 +817,7 @@ struct BattleTests {
     @Test func test_handle_whenRivalsPhraseIsInterrupted_rivalShowsItAgain() throws {
         // Arrange
         var battle = try makeBattle()
-        try battle.handle(.demoEnded)
+        try battle.toFirstPhrase()
 
         // Act
         try battle.handle(.interrupted)
@@ -863,9 +905,17 @@ struct BattleTests {
 // MARK: - Driving a battle in tests
 
 private extension Battle {
-    /// From the start to the child's turn in round 1: the intro, then the phrase.
+    /// From the start to the rival's first phrase: the intro (guided), then "Jetzt du!".
+    mutating func toFirstPhrase() throws {
+        if phase == .intro {
+            try handle(.demoEnded)
+        }
+        try handle(.readyEnded)
+    }
+
+    /// From the start to the child's turn in round 1: the intro, "Jetzt du!", then the phrase.
     mutating func toChildTurn() throws {
-        try handle(.demoEnded)
+        try toFirstPhrase()
         try handle(.demoEnded)
     }
 

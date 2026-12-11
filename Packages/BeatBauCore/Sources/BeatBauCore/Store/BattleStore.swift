@@ -11,17 +11,15 @@ import os
 /// Until the rival is beaten once the battle is guided: it opens with the how-to-play intro, the
 /// rival's cards stay in view and the tray is small. Rematches are from memory.
 ///
-/// The rounds flow by themselves: the intro runs into the first phrase, after the rival's reaction
-/// the next phrase (or, after a miss, the same one again) starts, and the victory starts the
-/// rival's own dance. Nothing else starts by itself: the child presses ▶ to play an answer, and
-/// after an interruption to see the rival again. A reaction waits on the injected clock
-/// (`playReaction()`, run by the view), never on a timer or an animation.
+/// The rounds flow by themselves: after the intro "Jetzt du!" shows and the first phrase starts at
+/// once, after the rival's reaction the next phrase (or, after a miss, the same one again) starts,
+/// and the victory starts the rival's own dance. Nothing else starts by itself: the child presses
+/// ▶ to play an answer, and after an interruption to see the rival again. A reaction and "Jetzt
+/// du!" wait on the injected clock (`BattleStore+Moments`, run by the view), never on a timer or
+/// an animation.
 @MainActor
 @Observable
 public final class BattleStore {
-    /// How long the rival's reaction (amazed or wobbling) shows before the battle goes on.
-    public static let reactionDuration = Duration.seconds(2)
-
     public private(set) var battle: Battle
     /// How many tray taps found every answer count taken. The view shakes the train when it changes.
     public private(set) var fullTrainTaps = 0
@@ -33,10 +31,10 @@ public final class BattleStore {
     @ObservationIgnored let player: PerformancePlayer
     @ObservationIgnored let catalog: MoveCatalog
     @ObservationIgnored private let questBook: QuestBook
-    @ObservationIgnored private let clock: any Clock<Duration>
+    @ObservationIgnored let clock: any Clock<Duration>
     @ObservationIgnored private var judge: GrooveJudge?
     @ObservationIgnored private var isWinRecorded = false
-    @ObservationIgnored private let logger = Logger(subsystem: "BeatBau", category: "BattleStore")
+    @ObservationIgnored let logger = Logger(subsystem: "BeatBau", category: "BattleStore")
 
     /// Throws `RivalScriptError` when the script breaks a rule.
     public init(
@@ -114,13 +112,14 @@ public final class BattleStore {
         }
     }
 
-    /// ▶ on the child's turn: their dancer performs the answer (Copy), or the rival's phrase while
-    /// the child drums (Groove).
+    /// ▶ on the child's turn: their dancer performs the answer (Copy) at once, or the rival's phrase
+    /// while the child drums (Groove), after the count-in that gets the child ready to drum.
     public func playAnswer() {
         guard canPlayAnswer else { return }
+        let isGroove = battle.round.kind != .copy
         guard send(.answerSubmitted) else { return }
         do {
-            try player.play(repeats: 1) { [weak self] end in
+            try player.play(repeats: 1, countsIn: isGroove) { [weak self] end in
                 self?.childPerformanceEnded(end)
             }
         } catch {
@@ -145,26 +144,8 @@ public final class BattleStore {
         drumSparkles += 1
     }
 
-    /// Shows the rival's reaction for `reactionDuration`, then goes on. Run by the view while a
-    /// reaction shows; if the wait is cancelled (the screen went away), the reaction stays and
-    /// plays again when the view runs this again.
-    public func playReaction() async {
-        guard case .reaction = battle.phase else { return }
-        let reaction = battle.phase
-        do {
-            try await clock.sleep(for: Self.reactionDuration)
-        } catch {
-            logger.notice("The rival's reaction was cut short; it shows again: \(error)")
-            return
-        }
-        guard battle.phase == reaction else { return }
-        send(.reactionEnded)
-        if battle.phase == .rivalDemo || isVictory {
-            playRival()
-        }
-    }
-
-    /// After a victory: the same rival again, for more stars, from memory. The best stars are kept.
+    /// After a victory: the same rival again, for more stars, from memory; it opens with "Jetzt du!".
+    /// The best stars are kept.
     public func rematch() {
         guard isVictory else { return }
         player.stop()
@@ -180,12 +161,11 @@ public final class BattleStore {
         }
         isWinRecorded = false
         hitBeats = []
-        start()
     }
 
     // MARK: - Private
 
-    private var isVictory: Bool {
+    var isVictory: Bool {
         if case .victory = battle.phase { return true }
         return false
     }
@@ -211,13 +191,10 @@ public final class BattleStore {
             send(.interrupted)
             return
         }
-        // The victory dance just ends: the child chooses what comes next.
+        // The victory dance just ends: the child chooses what comes next. After the intro "Jetzt
+        // du!" shows, waited on the clock (`playReady()`).
         guard isRivalsTurn else { return }
-        let wasIntro = battle.phase == .intro
         send(.demoEnded)
-        if wasIntro {
-            playRival()
-        }
     }
 
     private func childPerformanceEnded(_ end: PerformanceEnd) {

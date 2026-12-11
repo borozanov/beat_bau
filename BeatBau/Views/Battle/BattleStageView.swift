@@ -6,12 +6,15 @@ import SwiftUI
 /// them. Between performances the rival reacts: amazed when the child passes a round (a star over
 /// it), a funny wobble when not. At the end of the intro both are happy (a star over each). After
 /// the win the rival dances its own move, hops over to the child's side, and both wave. Also the
-/// TV's picture of the battle, larger. With Reduce Motion nothing moves; the stars still show.
+/// TV's picture of the battle, larger. "Jetzt du!" fills the stage after the intro, as the battle
+/// begins. With Reduce Motion nothing moves; the stars and "Jetzt du!" still show.
 struct BattleStageView: View {
     let store: BattleStore
     let dancer: DancerSelection
-    /// The 5-6-7-8 over the stage; the TV draws it bigger.
+    /// The 5-6-7-8 and "Jetzt du!" over the stage; the TV draws them bigger.
     var countInSize: CGFloat = 110
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let isWon = isVictory
@@ -46,8 +49,18 @@ struct BattleStageView: View {
                     .transition(.scale(scale: 1.6).combined(with: .opacity))
                     .accessibilityIdentifier("countInNumber")
             }
+
+            if isReady {
+                NowYouSign(size: countInSize)
+                    .transition(reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
+            }
         }
         .animation(.spring(response: 0.2, dampingFraction: 0.7), value: store.playhead?.absoluteBeat)
+        .animation(.spring(response: 0.35, dampingFraction: 0.6), value: isReady)
+    }
+
+    private var isReady: Bool {
+        store.battle.phase == .ready
     }
 
     private var reaction: Battle.Reaction? {
@@ -100,6 +113,32 @@ private struct RivalFigure: View {
         case .wobble?: Text("battle.rival.wobble")
         case nil: Text(verbatim: "")
         }
+    }
+}
+
+/// "Jetzt du!" over the stage as the battle begins: the studio's Jetzt du! button, big, and not a
+/// button. One of the three texts the app shows (with the move labels and the app's name).
+struct NowYouSign: View {
+    /// The 5-6-7-8's size; the sign is drawn in proportion, so the TV's is bigger.
+    let size: CGFloat
+
+    var body: some View {
+        VStack(spacing: size * 0.04) {
+            Image(systemName: "figure.dance")
+                .font(.system(size: size * 0.5, weight: .bold))
+            Text("nowYou.title")
+                .font(Theme.label(size * 0.3))
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, size * 0.3)
+        .padding(.vertical, size * 0.15)
+        .background(Color.orange, in: RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous))
+        .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("battleNowYou")
     }
 }
 
