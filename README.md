@@ -115,8 +115,8 @@ so a burst of merges is tested at most twice and the last merge is always tested
   in view on his own row. Put the cards on your train (tap a card, tap a wagon to take it off),
   then ▶ (it shows once every wagon has a card): your dancer dances it and each right card gets
   a ✓. Right, and Rex is amazed; not yet, and he wobbles, the first wrong card glows orange and
-  Rex dances it again; after two misses he shows a shorter phrase. 👁 shows Rex again at any
-  time. Round 2 is Groove: Rex shows it with a finger tapping the drum on every beat; then press
+  Rex dances it again; after two misses he shows a shorter phrase. 👁 shows Rex again at once,
+  without the count-in, at any time. Round 2 is Groove: Rex shows it with a finger tapping the drum on every beat; then press
   ▶ and tap the big drum on every beat while your dancer dances; a hit sparkles and fills a dot,
   5 beats of 8 pass. Win, and Rex dances his Roar, the prize: 1–3 stars, then dance with Rex (the
   dino is now yours, with its 🦖 card) or battle him again for more stars, from memory. Never a
@@ -365,7 +365,8 @@ The battle (F18)
     moves, the cards go on, your dancer copies, both happy)? Does the X skip it? Then does Rex
     dance his phrase twice with his cards lit on his row? Put cards on: does ▶ appear only once
     every wagon has one, and do right cards get a ✓ as they are danced? Play a wrong answer:
-    does Rex wobble, the first wrong card glow orange, and Rex dance it again? Do 👁 and ? work?
+    does Rex wobble, the first wrong card glow orange, and Rex dance it again? Does 👁 start Rex at once, without the 5-6-7-8? Does ? work? Is there no sign over Rex on a
+    wrong answer (nothing that looks like a button)?
     Fix it: is Rex amazed, and does the next round start by itself?
 32. Groove with the speaker, wired headphones and AirPods: does the demo (a finger tapping, the
     dots filling) explain the drum? Tap the drum on every beat. Does each

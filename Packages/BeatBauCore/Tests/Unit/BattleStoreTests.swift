@@ -945,6 +945,44 @@ struct BattleStoreTests {
         #expect(store.battle.phase == .rivalDemo && store.isPlaying && store.battle.answer.slots == [.stomp, nil, nil, nil])
     }
 
+    @Test func test_watchAgain_onTheChildsTurn_skipsTheCountIn() throws {
+        // Arrange: the child asked, so Rex starts at once.
+        let store = try makeStore()
+        try openToFirstTurn(store)
+
+        // Act
+        store.watchAgain()
+
+        // Assert
+        #expect(transport.startedClocks.last?.countInBeats == 0)
+    }
+
+    @Test func test_litRivalCount_inAReplayWithoutCountIn_followsTheCount() throws {
+        // Arrange
+        let store = try makeStore()
+        try openToFirstTurn(store)
+        store.watchAgain()
+        transport.currentFrame = Self.framesPerBeat
+
+        // Act
+        player.tick()
+
+        // Assert
+        #expect(store.litRivalCount == 1)
+    }
+
+    @Test func test_playReaction_afterAWobble_replaysWithTheCountIn() async throws {
+        // Arrange: after a miss the count-in gives the child a moment to look at Rex again.
+        let store = try makeStore()
+        try openToFirstTurn(store)
+
+        // Act
+        try await playCopy(store, [.stomp, .clap, .jump, .clap])
+
+        // Assert
+        #expect(store.battle.phase == .rivalDemo && transport.startedClocks.last?.countInBeats == BeatClock.countInBeatCount)
+    }
+
     @Test func test_watchAgain_whileChildsDancerPerforms_changesNothing() throws {
         // Arrange
         let store = try makeStore()

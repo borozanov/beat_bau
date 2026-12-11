@@ -195,10 +195,10 @@ public final class BattleStore {
         book.hasBeaten(script.rival) ? .fromMemory : .guided
     }
 
-    /// Plays the rival's performance due now (`Battle.rivalRoutine`).
-    func playRival() {
+    /// Plays the rival's performance due now; a replay the child asked for skips the count-in.
+    func playRival(countsIn: Bool = PerformancePlayer.countsIn) {
         do {
-            try player.play(repeats: 1) { [weak self] end in
+            try player.play(repeats: 1, countsIn: countsIn) { [weak self] end in
                 self?.rivalPerformanceEnded(end)
             }
         } catch {

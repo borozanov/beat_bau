@@ -23,7 +23,8 @@ public final class PerformancePlayer {
     /// Today's music. A tempo must give a whole number of frames per beat at 44.1 kHz.
     nonisolated public static let tempoBPM = 90.0
     nonisolated public static let beatDuration = Duration.seconds(60 / tempoBPM)
-    /// Every performance starts with the 5-6-7-8 count-in, so the child can get ready.
+    /// A performance starts with the 5-6-7-8 count-in, so the child can get ready. Only a replay
+    /// the child asked for (the battle's watch again, F18) starts at once.
     nonisolated public static let countsIn = true
 
     /// The musical position that is audible right now; `nil` while stopped.
@@ -63,16 +64,22 @@ public final class PerformancePlayer {
         await transport.prepare()
     }
 
-    /// Plays from the top, with the count-in, stopping a performance that is playing first.
-    /// `onEnd` hears when this performance ends by itself (`stop()` and the next `play` don't
-    /// call it). If the transport can't start, it throws and nothing plays.
-    /// - Parameter repeats: how often the bar is danced, at least once.
-    public func play(repeats: Int, onEnd: (@MainActor (PerformanceEnd) -> Void)? = nil) throws {
+    /// Plays from the top, stopping a performance that is playing first. `onEnd` hears when this
+    /// performance ends by itself (`stop()` and the next `play` don't call it). If the transport
+    /// can't start, it throws and nothing plays.
+    /// - Parameters:
+    ///   - repeats: how often the bar is danced, at least once.
+    ///   - countsIn: whether the 5-6-7-8 count-in comes first; without it, count 1 is heard at once.
+    public func play(
+        repeats: Int,
+        countsIn: Bool = PerformancePlayer.countsIn,
+        onEnd: (@MainActor (PerformanceEnd) -> Void)? = nil
+    ) throws {
         stop()
         let clock = BeatClock(
             sampleRate: transport.sampleRate,
             tempoBPM: Self.tempoBPM,
-            hasCountIn: Self.countsIn,
+            hasCountIn: countsIn,
             repeats: repeats
         )
         try transport.start(clock: clock)

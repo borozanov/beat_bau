@@ -16,10 +16,11 @@ extension BattleStore {
         playRival()
     }
 
-    /// 👁 on the child's turn: the rival dances the phrase again; the cards stay.
+    /// 👁 on the child's turn: the rival dances the phrase again at once, without the count-in;
+    /// the cards stay.
     public func watchAgain() {
         guard canAskForHelp, send(.replayRequested) else { return }
-        playRival()
+        playRival(countsIn: false)
     }
 
     /// ? on the child's turn: the how-to-play intro again, then the rival's phrase.

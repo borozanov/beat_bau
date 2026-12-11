@@ -3,10 +3,10 @@ import BeatBauCore
 import SwiftUI
 
 /// The rival on the left and the child's dancer on the right, on the stage; the count-in over
-/// them. Between performances the rival reacts: amazed when the child passes a round, a funny
-/// wobble when not. At the end of the intro both are happy (a star over each). After the win the
-/// rival dances its own move, hops over to the child's side, and both wave. Also the TV's picture
-/// of the battle, larger. With Reduce Motion nothing moves; the signs still show.
+/// them. Between performances the rival reacts: amazed when the child passes a round (a star over
+/// it), a funny wobble when not. At the end of the intro both are happy (a star over each). After
+/// the win the rival dances its own move, hops over to the child's side, and both wave. Also the
+/// TV's picture of the battle, larger. With Reduce Motion nothing moves; the stars still show.
 struct BattleStageView: View {
     let store: BattleStore
     let dancer: DancerSelection
@@ -30,7 +30,7 @@ struct BattleStageView: View {
                 )
                 AvatarView(avatar: dancer.avatar, skin: dancer.skin, cue: store.dancerCue)
                     .overlay(alignment: .top) {
-                        ReactionSign(reaction: store.isIntroJoyful ? .amazed : nil)
+                        JoyStar(isShowing: store.isIntroJoyful)
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("battle.dancer")
@@ -86,7 +86,7 @@ private struct RivalFigure: View {
             .offset(x: hasJoined ? Self.joinDistance : 0)
             .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.55), value: hasJoined)
             .overlay(alignment: .top) {
-                ReactionSign(reaction: reaction ?? (isJoyful ? .amazed : nil))
+                JoyStar(isShowing: reaction == .amazed || isJoyful)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("battle.rival")
@@ -103,22 +103,23 @@ private struct RivalFigure: View {
     }
 }
 
-/// A small sign over the rival while it reacts: a star when amazed, a "try again" arrow when it
-/// wobbles. It shows with Reduce Motion too, so the reaction is never only motion.
-struct ReactionSign: View {
-    let reaction: Battle.Reaction?
+/// A star over a happy dancer: the rival amazed, or both at the end of the intro. A plain star
+/// with no circle round it, so it never looks like a button. It shows with Reduce Motion too. A
+/// wobble shows no sign: the orange hint on the train and the rival dancing again say "try again".
+struct JoyStar: View {
+    let isShowing: Bool
 
-    private static let size: CGFloat = 44
+    private static let size: CGFloat = 36
 
     var body: some View {
-        Image(systemName: reaction == .wobble ? "arrow.counterclockwise" : "star.fill")
-            .font(.system(size: Self.size * 0.5, weight: .heavy))
-            .foregroundStyle(reaction == .wobble ? Theme.accent : Theme.star)
-            .frame(width: Self.size, height: Self.size)
-            .background(.white, in: Circle())
-            .scaleEffect(reaction == nil ? 0.5 : 1)
-            .opacity(reaction == nil ? 0 : 1)
-            .animation(.snappy(duration: 0.2), value: reaction)
+        Image(systemName: "star.fill")
+            .font(.system(size: Self.size, weight: .heavy))
+            .foregroundStyle(Theme.star)
+            .shadow(color: .white, radius: 3)
+            .scaleEffect(isShowing ? 1 : 0.5)
+            .opacity(isShowing ? 1 : 0)
+            .animation(.snappy(duration: 0.2), value: isShowing)
+            .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
 }

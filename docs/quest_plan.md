@@ -137,7 +137,7 @@ without being prompted.
    cards onto an answer train (tap to fill, tap to remove, as in the studio; the tray holds only
    the moves in play and one more) and presses play: their dancer performs it, each right card
    gets a ✓. Right: Rex is amazed. Wrong: a funny wobble, the first wrong card lights up orange,
-   and Rex dances the phrase again; try again. 👁 shows Rex again at any time.
+   and Rex dances the phrase again; try again. 👁 shows Rex again at any time, at once (no count-in).
 4. **Round 2, Groove (8 counts):** Rex dances the phrase while a finger taps the drum on every
    beat and eight dots fill: that is the idea. Then the child's dancer performs it and the child
    taps the big drum on every beat. A sparkle and a filled dot on every hit; nothing on a miss.
@@ -224,6 +224,8 @@ The owner played the slice and found four problems; all four are fixed on the br
 | Rex's locked dino looked pickable | Greyscale and faint in the picker, with Rex's face; a trophy on Rex's stage face |
 | Rex danced his Roar first, a move the child can't copy | The Roar is the prize at the victory, never a phrase; the opening is the intro |
 | Rex's phrase gone after a mistake | Rex's cards stay in view in the first battle; after any miss he dances it again; 👁 at any time; in rematches the cards come back after a miss |
+| (second look) The count-in before 👁's replay felt slow | 👁 starts Rex at once; the replay after a miss keeps the count-in |
+| (second look) A "try again" sign over Rex looked like a button that did nothing | Removed: the orange hint and Rex dancing again say it; the amazed star has no circle round it |
 
 From research (prompt fading, pictures and sound after every action, small choices for 4–6
 year-olds): a ✓ on each right card, the Groove demo with beat dots, a small first tray, and the

@@ -63,6 +63,30 @@ struct PerformancePlayerTests {
         #expect(transport.startedClocks.last?.countInBeats == BeatClock.countInBeatCount)
     }
 
+    @Test func test_play_withoutCountIn_startsOnCountOne() throws {
+        // Arrange: a replay the child asked for starts at once (the battle's watch again).
+        let player = makePlayer()
+
+        // Act
+        try player.play(repeats: 1, countsIn: false)
+
+        // Assert
+        #expect(transport.startedClocks.last?.countInBeats == 0)
+    }
+
+    @Test func test_tick_withoutCountIn_isOnCountOneFromTheFirstFrame() throws {
+        // Arrange
+        let player = makePlayer()
+        try player.play(repeats: 1, countsIn: false)
+        transport.currentFrame = 0
+
+        // Act
+        player.tick()
+
+        // Assert
+        #expect(player.playhead?.section == .routine && player.playhead?.count == 0)
+    }
+
     @Test func test_play_whenRepeatsIsFour_startsTransportWithMatchingClock() throws {
         // Arrange
         let player = makePlayer()
