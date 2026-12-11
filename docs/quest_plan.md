@@ -154,6 +154,9 @@ without being prompted.
 
 **Never:** a "you lost" screen, a timer, a red ✗, lives, or any purchase prompt.
 **Adaptive:** after two misses in a Copy round, the phrase gets two counts shorter (at least 2).
+It shows, so it never looks like a glitch: while Rex counts in to the shorter phrase, the lost
+wagons (with the child's cards on them) and Rex's lost cards puff away in sparkles, and a magic
+wand twinkles over Rex.
 
 **Out of the slice:** the world map, more rivals, Counter and Fix-it rounds, purchases and the
 parental gate, the victory video, new music (the dino track waits for F3), drag and drop on the
@@ -228,6 +231,7 @@ The owner played the slice and found four problems; all four are fixed on the br
 | (second look) The count-in before 👁's replay felt slow | 👁 starts Rex at once; the replay after a miss keeps the count-in |
 | (third look) The start of the battle after the tutorial was unclear | "Jetzt du!" fills the stage after the tutorial (and opens a rematch), then Rex starts at once, without a 5-6-7-8 |
 | (third look) ▶ waited for a 5-6-7-8 with nothing to get ready for | ▶ in a Copy round starts the child's dancer at once; the drum keeps its count-in |
+| (third look) The shorter phrase after two misses looked like a glitch | While Rex counts in, the lost wagons and his lost cards puff away in sparkles and a magic wand twinkles over him (no circle, not a button) |
 | (second look) A "try again" sign over Rex looked like a button that did nothing | Removed: the orange hint and Rex dancing again say it; the amazed star has no circle round it |
 
 From research (prompt fading, pictures and sound after every action, small choices for 4–6

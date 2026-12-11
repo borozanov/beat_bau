@@ -104,6 +104,10 @@ public struct Battle: Equatable, Sendable {
     public private(set) var answer: AnswerTrain
     /// The count lit up after a wrong answer, until the child takes its card off or tries again.
     public private(set) var hint: Int?
+    /// The child's cards on the counts the phrase lost just now, after two misses: shown puffing
+    /// away while the rival counts in to the shorter phrase, so it doesn't look like a glitch.
+    /// Empty otherwise, and again once the shorter phrase has been danced.
+    public private(set) var droppedAnswer: [MoveID?] = []
     /// Hints shown in the whole battle (each wrong Copy answer shows one).
     public private(set) var hints = 0
     /// Groove rounds tried again in the whole battle.
@@ -151,6 +155,11 @@ public struct Battle: Equatable, Sendable {
     /// The phrase the child answers now: the round's phrase, shortened after misses.
     public var phrase: [MoveID] {
         Array(round.phrase.prefix(answerCounts))
+    }
+
+    /// The rival's moves the phrase lost just now (`droppedAnswer`'s counts); empty otherwise.
+    public var droppedPhrase: [MoveID] {
+        Array(round.phrase.dropFirst(answerCounts).prefix(droppedAnswer.count))
     }
 
     /// What the rival dances now: its part of the intro, its own move at the victory, otherwise
@@ -230,6 +239,7 @@ public struct Battle: Equatable, Sendable {
         case (.ready, .readyEnded):
             phase = .rivalDemo
         case (.rivalDemo, .demoEnded):
+            droppedAnswer = []
             phase = .childTurn
         case (.childTurn, .answerSubmitted):
             try submitAnswer()
@@ -322,7 +332,9 @@ public struct Battle: Equatable, Sendable {
 
     /// The rival shows the phrase again, shorter; the cards that still fit stay.
     private mutating func shortenPhrase() throws {
-        answerCounts = max(Self.shortestPhrase, answerCounts - Self.shortenBy)
+        let shorter = max(Self.shortestPhrase, answerCounts - Self.shortenBy)
+        droppedAnswer = Array(answer.slots.dropFirst(shorter))
+        answerCounts = shorter
         try answer.shorten(to: answerCounts)
         phraseRoutine = try Self.routine(showing: phrase, times: round.timesShown)
         hint = nil

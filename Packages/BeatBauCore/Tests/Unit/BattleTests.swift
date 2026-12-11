@@ -900,6 +900,57 @@ struct BattleTests {
         // Assert
         #expect(battle.phase == .victory(stars: 2) && battle.earnedStars == 2)
     }
+
+    // MARK: - The shorter phrase, shown (owner's play-test)
+
+    @Test func test_droppedAnswer_whenThePhraseGetsShorter_holdsTheCardsOnTheLostCounts() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        try battle.missTwice([.clap, .jump, .clap, .jump])
+
+        // Act
+        try battle.handle(.reactionEnded)
+
+        // Assert
+        #expect(battle.droppedAnswer == [.clap, .jump])
+    }
+
+    @Test func test_droppedPhrase_whenThePhraseGetsShorter_isTheRivalsLostMoves() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        try battle.missTwice([.clap, .jump, .clap, .jump])
+
+        // Act
+        try battle.handle(.reactionEnded)
+
+        // Assert: the phrase was stomp, clap, stomp, clap; the last two are gone.
+        #expect(battle.droppedPhrase == [.stomp, .clap])
+    }
+
+    @Test func test_droppedAnswer_whenTheShorterPhraseEnds_isEmpty() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        try battle.missTwice([.clap, .jump, .clap, .jump])
+        try battle.handle(.reactionEnded)
+
+        // Act
+        try battle.handle(.demoEnded)
+
+        // Assert
+        #expect(battle.droppedAnswer.isEmpty && battle.droppedPhrase.isEmpty)
+    }
+
+    @Test func test_droppedAnswer_afterAnOrdinaryMiss_isEmpty() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        try battle.miss([.clap, .clap, .clap, .clap])
+
+        // Act
+        try battle.handle(.reactionEnded)
+
+        // Assert
+        #expect(battle.droppedAnswer.isEmpty)
+    }
 }
 
 // MARK: - Driving a battle in tests

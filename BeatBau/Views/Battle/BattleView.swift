@@ -254,7 +254,8 @@ private struct BattleBoard: View {
                         cards: cards,
                         litCount: store.litRivalCount,
                         rivalAvatar: store.rivalAvatar,
-                        rivalSkin: store.rivalSkin
+                        rivalSkin: store.rivalSkin,
+                        droppedCards: store.droppedRivalCards
                     )
                 }
                 AnswerTrainView(store: store, columns: columns)

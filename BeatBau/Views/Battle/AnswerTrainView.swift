@@ -19,19 +19,33 @@ struct AnswerTrainView: View {
 
     var body: some View {
         let slots = store.answerSlots
+        // The wagons a shorter phrase lost stay at the end for its count-in, puffing away.
+        let dropped = store.droppedAnswerSlots
+        let wagonCount = slots.count + dropped.count
         CardGrid(
-            items: slots.indices.map(Count.init),
-            columns: min(columns, slots.count),
+            items: (0..<wagonCount).map(Count.init),
+            columns: min(columns, wagonCount),
             rowSpacing: Wagon.rowSpacing
         ) { count in
-            wagon(count.id, card: slots[count.id].map(store.card(for:)))
+            if count.id < slots.count {
+                wagon(count.id, card: slots[count.id].map(store.card(for:)))
+            } else {
+                droppedWagon(count.id, card: dropped[count.id - slots.count].map(store.card(for:)))
+            }
         }
         .padding(.horizontal, Theme.spacing)
         .padding(.top, Theme.spacing)
         .padding(.bottom, Wagon.bottomPadding)
         .background(Theme.panel, in: RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
         .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: slots)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: dropped.count)
         .fullTrainShake(trigger: store.fullTrainTaps, reduceMotion: reduceMotion)
+    }
+
+    /// A wagon the shorter phrase lost, with the child's card still on it, puffing away.
+    private func droppedWagon(_ index: Int, card: MoveInfo?) -> some View {
+        WagonSlot(number: index + 1, card: card, isLit: false, isHinted: false, isRight: false)
+            .modifier(PuffAway(reduceMotion: reduceMotion))
     }
 
     private func wagon(_ index: Int, card: MoveInfo?) -> some View {
@@ -70,6 +84,10 @@ struct RivalCardsView: View {
     let litCount: Int?
     let rivalAvatar: AvatarID
     let rivalSkin: SkinID
+    /// The cards a shorter phrase lost, at the end of the row, puffing away during its count-in.
+    var droppedCards: [MoveInfo] = []
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let height: CGFloat = 64
     private static let faceSize: CGFloat = 48
@@ -93,7 +111,12 @@ struct RivalCardsView: View {
                     .scaleEffect(isLit ? Self.litScale : 1)
                     .animation(.spring(response: 0.18, dampingFraction: 0.6), value: isLit)
             }
+            ForEach(Array(droppedCards.enumerated()), id: \.offset) { _, card in
+                MoveCardView(move: card, showsLabel: false, emojiSize: Theme.emojiSize * 0.8)
+                    .modifier(PuffAway(reduceMotion: reduceMotion))
+            }
         }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: droppedCards.count)
         .frame(height: Self.height)
         .padding(.horizontal, Theme.spacing)
         .padding(.vertical, Theme.spacing / 2)
@@ -102,6 +125,75 @@ struct RivalCardsView: View {
         .accessibilityLabel("battle.rivalCards")
         .accessibilityValue(Text(cards.map { String(localized: $0.label) }.joined(separator: ", ")))
         .accessibilityIdentifier("rivalCards")
+    }
+}
+
+/// A wagon or a card the phrase lost when it got shorter (after two misses): it stays a moment, so
+/// the child sees which, then shrinks away in a puff of sparkles, so the shorter phrase doesn't
+/// look like a glitch. With Reduce Motion it only fades. Never tapped, never read out: the train
+/// and the rival's row read the shorter phrase. It rests gone, like the drum's sparkle, so it
+/// can't pop back once the puff is over.
+struct PuffAway: ViewModifier {
+    let reduceMotion: Bool
+
+    @State private var hasAppeared = false
+
+    private struct Values {
+        /// How small a lost card shrinks as it goes.
+        static let goneScale: CGFloat = 0.2
+        var scale: CGFloat = Values.goneScale
+        var opacity: Double = 0
+    }
+
+    /// How long a lost card stays before it goes, and how long going takes (seconds).
+    private static let stay = 0.6
+    private static let vanish = 0.6
+    private static let sparkleSize: CGFloat = 40
+
+    func body(content: Content) -> some View {
+        content
+            .keyframeAnimator(initialValue: Values(), trigger: hasAppeared) { [reduceMotion] view, values in
+                view
+                    .scaleEffect(reduceMotion ? 1 : values.scale)
+                    .opacity(values.opacity)
+            } keyframes: { _ in
+                KeyframeTrack(\.scale) {
+                    MoveKeyframe(1)
+                    LinearKeyframe(1, duration: Self.stay)
+                    CubicKeyframe(Values.goneScale, duration: Self.vanish)
+                }
+                KeyframeTrack(\.opacity) {
+                    MoveKeyframe(1)
+                    LinearKeyframe(1, duration: Self.stay)
+                    LinearKeyframe(0, duration: Self.vanish)
+                }
+            }
+            .overlay { sparkles }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear { hasAppeared = true }
+    }
+
+    /// The puff: sparkles bursting as the card goes; none with Reduce Motion.
+    private var sparkles: some View {
+        Image(systemName: "sparkles")
+            .font(.system(size: Self.sparkleSize, weight: .bold))
+            .foregroundStyle(Theme.star)
+            .keyframeAnimator(initialValue: Values(), trigger: hasAppeared) { [reduceMotion] view, values in
+                view
+                    .scaleEffect(values.scale * 2)
+                    .opacity(reduceMotion ? 0 : values.opacity)
+            } keyframes: { _ in
+                KeyframeTrack(\.scale) {
+                    LinearKeyframe(Values.goneScale, duration: Self.stay)
+                    SpringKeyframe(1, duration: Self.vanish, spring: .snappy)
+                }
+                KeyframeTrack(\.opacity) {
+                    LinearKeyframe(0, duration: Self.stay)
+                    LinearKeyframe(1, duration: Self.vanish / 3)
+                    LinearKeyframe(0, duration: Self.vanish * 2 / 3)
+                }
+            }
     }
 }
 

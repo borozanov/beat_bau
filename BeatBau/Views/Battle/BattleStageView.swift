@@ -29,6 +29,7 @@ struct BattleStageView: View {
                     cue: store.rivalCue,
                     reaction: reaction,
                     isJoyful: store.isIntroJoyful,
+                    isMakingItShorter: store.isShowingShorter,
                     hasJoined: isWon
                 )
                 AvatarView(avatar: dancer.avatar, skin: dancer.skin, cue: store.dancerCue)
@@ -86,6 +87,8 @@ private struct RivalFigure: View {
     let reaction: Battle.Reaction?
     /// The intro's happy end: the star shows, without the reaction's jump.
     let isJoyful: Bool
+    /// The phrase just got shorter: the wand shows while the rival counts in to it.
+    let isMakingItShorter: Bool
     let hasJoined: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -99,7 +102,10 @@ private struct RivalFigure: View {
             .offset(x: hasJoined ? Self.joinDistance : 0)
             .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.55), value: hasJoined)
             .overlay(alignment: .top) {
-                JoyStar(isShowing: reaction == .amazed || isJoyful)
+                ZStack {
+                    JoyStar(isShowing: reaction == .amazed || isJoyful)
+                    ShorterWand(isShowing: isMakingItShorter)
+                }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("battle.rival")
@@ -111,7 +117,7 @@ private struct RivalFigure: View {
         switch reaction {
         case .amazed?: Text("battle.rival.amazed")
         case .wobble?: Text("battle.rival.wobble")
-        case nil: Text(verbatim: "")
+        case nil: isMakingItShorter ? Text("battle.rival.shorter") : Text(verbatim: "")
         }
     }
 }
@@ -155,6 +161,30 @@ struct JoyStar: View {
             .font(.system(size: Self.size, weight: .heavy))
             .foregroundStyle(Theme.star)
             .shadow(color: .white, radius: 3)
+            .scaleEffect(isShowing ? 1 : 0.5)
+            .opacity(isShowing ? 1 : 0)
+            .animation(.snappy(duration: 0.2), value: isShowing)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A magic wand over the rival while it counts in to a phrase that just got shorter: Rex makes it
+/// easier. A plain wand with no circle round it, so it never looks like a button; its stars
+/// twinkle, except with Reduce Motion.
+struct ShorterWand: View {
+    let isShowing: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let size: CGFloat = 36
+
+    var body: some View {
+        Image(systemName: "wand.and.stars")
+            .font(.system(size: Self.size, weight: .heavy))
+            .foregroundStyle(Theme.star)
+            .shadow(color: .white, radius: 3)
+            .symbolEffect(.variableColor.iterative, isActive: isShowing && !reduceMotion)
             .scaleEffect(isShowing ? 1 : 0.5)
             .opacity(isShowing ? 1 : 0)
             .animation(.snappy(duration: 0.2), value: isShowing)

@@ -103,6 +103,23 @@ struct BattleStoreTests {
         try finishPerformance()
     }
 
+    /// Plays the first count-in beat of the performance that just started.
+    private func hearCountIn() {
+        transport.currentFrame = 0
+        player.tick()
+    }
+
+    /// Two misses in round 1 with the same cards: the phrase is two counts shorter, and the rival's
+    /// count-in to it has started.
+    private func missTwiceInFirstRound(_ store: BattleStore) async throws {
+        try await openToFirstTurn(store)
+        try await playCopy(store, [.clap, .jump, .clap, .jump])
+        try finishPerformance()
+        store.playAnswer()
+        try finishPerformance()
+        await store.playReaction()
+    }
+
     // MARK: - Opening
 
     @Test func test_init_whenOpened_waitsForStart() throws {
@@ -1158,6 +1175,94 @@ struct BattleStoreTests {
 
         // Assert
         #expect(store.battle.round.kind != .copy && store.rivalCards == nil)
+    }
+
+    // MARK: - The shorter phrase, shown (owner's play-test)
+
+    @Test func test_isShowingShorter_whileTheRivalCountsInToTheShorterPhrase_isTrue() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await missTwiceInFirstRound(store)
+
+        // Act
+        hearCountIn()
+
+        // Assert
+        #expect(store.isShowingShorter)
+    }
+
+    /// Before the first count-in beat is heard the lost wagons already show, so the train never
+    /// flickers shorter for a frame.
+    @Test func test_isShowingShorter_beforeTheCountInIsHeard_isTrue() async throws {
+        // Arrange
+        let store = try makeStore()
+
+        // Act
+        try await missTwiceInFirstRound(store)
+
+        // Assert
+        #expect(store.isShowingShorter && store.droppedAnswerSlots.count == 2)
+    }
+
+    @Test func test_isShowingShorter_onceTheRivalDances_isFalse() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await missTwiceInFirstRound(store)
+
+        // Act
+        hear(count: 0)
+
+        // Assert
+        #expect(!store.isShowingShorter)
+    }
+
+    @Test func test_isShowingShorter_whileCountingInAfterAnOrdinaryMiss_isFalse() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await openToFirstTurn(store)
+        try await playCopy(store, [.clap, .clap, .clap, .clap])
+
+        // Act
+        hearCountIn()
+
+        // Assert
+        #expect(!store.isShowingShorter)
+    }
+
+    @Test func test_droppedAnswerSlots_whileCountingIn_areTheChildsLostCards() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await missTwiceInFirstRound(store)
+
+        // Act
+        hearCountIn()
+
+        // Assert
+        #expect(store.droppedAnswerSlots == [.clap, .jump])
+    }
+
+    @Test func test_droppedRivalCards_whileCountingIn_areTheRivalsLostMoves() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await missTwiceInFirstRound(store)
+
+        // Act
+        hearCountIn()
+
+        // Assert
+        #expect(store.droppedRivalCards.map(\.id) == [.stomp, .clap])
+    }
+
+    @Test func test_droppedRivalCards_onceTheRivalDances_areEmpty() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await missTwiceInFirstRound(store)
+
+        // Act
+        hear(count: 0)
+
+        // Assert
+        #expect(store.droppedRivalCards.isEmpty && store.droppedAnswerSlots.isEmpty)
     }
 
     // MARK: - The right cards ticked
