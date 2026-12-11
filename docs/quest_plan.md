@@ -235,6 +235,7 @@ The owner played the slice and found four problems; all four are fixed on the br
 | (third look) ▶ waited for a 5-6-7-8 with nothing to get ready for | ▶ in a Copy round starts the child's dancer at once; the drum keeps its count-in |
 | (third look) After the win the tutorial was gone for good | Once per app launch instead: the launch's first battle shows it, the next ones in that launch open with "Jetzt du!" (`QuestSession`, never saved) |
 | (third look) The shorter phrase after two misses looked like a glitch | While Rex counts in, the lost wagons and his lost cards puff away in sparkles and a magic wand twinkles over him (no circle, not a button) |
+| (simulator run) A quick double tap on the X skipped the tutorial and closed the battle | The X rests, dimmed, while "Jetzt du!" shows (I-028) |
 | (second look) A "try again" sign over Rex looked like a button that did nothing | Removed: the orange hint and Rex dancing again say it; the amazed star has no circle round it |
 
 From research (prompt fading, pictures and sound after every action, small choices for 4–6

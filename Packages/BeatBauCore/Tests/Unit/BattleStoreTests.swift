@@ -984,6 +984,83 @@ struct BattleStoreTests {
         #expect(store.battle.phase == .childTurn && !store.isPlaying)
     }
 
+    // MARK: - The X rests while "Jetzt du!" shows (I-028)
+
+    @Test func test_isCloseEnabled_duringTheIntro_isTrue() throws {
+        // Arrange
+        let store = try makeStore()
+
+        // Act
+        store.start()
+
+        // Assert
+        #expect(store.isCloseEnabled)
+    }
+
+    @Test func test_isCloseEnabled_afterTheXSkipsTheIntro_isFalse() throws {
+        // Arrange: a quick second tap on the X must not close the battle.
+        let store = try makeStore()
+        store.start()
+
+        // Act
+        store.skipIntro()
+
+        // Assert
+        #expect(!store.isCloseEnabled)
+    }
+
+    @Test func test_isCloseEnabled_whenTheIntroEndsByItself_isFalse() throws {
+        // Arrange: a tap meant to skip, just as the intro ends, must not close the battle.
+        let store = try makeStore()
+        store.start()
+
+        // Act
+        try finishPerformance()
+
+        // Assert
+        #expect(!store.isCloseEnabled)
+    }
+
+    @Test func test_isCloseEnabled_whenJetztDuEnds_isTrue() async throws {
+        // Arrange
+        let store = try makeStore()
+        store.start()
+        store.skipIntro()
+
+        // Act
+        await store.playReady()
+
+        // Assert
+        #expect(store.isCloseEnabled)
+    }
+
+    @Test func test_isCloseEnabled_atARematchsJetztDu_isFalse() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await winFirstTwoRounds(store)
+        try await playCopy(store, Self.copySix)
+
+        // Act
+        store.rematch()
+
+        // Assert
+        #expect(!store.isCloseEnabled)
+    }
+
+    @Test func test_isCloseEnabled_whenJetztDuIsCutShort_staysResting() async throws {
+        // Arrange: the wait is cancelled; "Jetzt du!" shows again when the screen comes back.
+        let store = try makeStore()
+        store.start()
+        store.skipIntro()
+        clock.sleepError = CancellationError()
+
+        // Act
+        await store.playReady()
+
+        // Assert
+        #expect(!store.isCloseEnabled)
+    }
+
     @Test func test_rivalCue_inTheIntrosFirstCount_dancesTheFirstMove() throws {
         // Arrange
         let store = try makeStore()

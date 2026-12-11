@@ -29,6 +29,8 @@ final class BeatBauUITests: XCTestCase {
     /// From ▶ on a right answer to the next round: the child's performance, Rex's reaction (2 s),
     /// plus slack.
     private static let nextRoundTimeout: TimeInterval = routineDuration + 2 + 20
+    /// "Jetzt du!" after the intro (2 s), plus slack.
+    private static let nowYouTimeout: TimeInterval = 2 + 10
     /// Rex's first phrase (`RivalScript.dino`, round 1): the moves, and their cards' English labels.
     private static let rexFirstPhrase = ["stomp", "clap", "stomp", "clap"]
     private static let rexFirstPhraseLabels = ["Stomp", "Clap", "Stomp", "Clap"]
@@ -208,6 +210,35 @@ final class BeatBauUITests: XCTestCase {
             element("drum", in: app).waitForExistence(timeout: Self.nextRoundTimeout),
             "The Groove round's drum never came: the copied phrase didn't win round 1"
         )
+    }
+
+    /// A quick double tap on the X during the intro skips it and stays in the battle: the X rests
+    /// while "Jetzt du!" shows (I-028). Without that, the second tap closed the battle.
+    @MainActor
+    func test_battleClose_doubleTappedDuringTheIntro_staysInTheBattle() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        element("battle", in: app).tap()
+        let close = element("battleClose", in: app)
+        let nowYou = element("battleNowYou", in: app)
+        XCTAssertTrue(
+            waitUntil(close, matches: "hittable == true", timeout: Self.launchTimeout),
+            "The battle didn't open"
+        )
+
+        // Act
+        close.doubleTap()
+
+        // Assert: "Jetzt du!" came and went, and the battle is still open.
+        XCTAssertTrue(
+            nowYou.waitForExistence(timeout: Self.startTimeout),
+            "No \"Jetzt du!\": the X didn't skip the intro, or the double tap closed the battle"
+        )
+        XCTAssertTrue(
+            waitUntil(nowYou, matches: "exists == false", timeout: Self.nowYouTimeout),
+            "\"Jetzt du!\" never went away"
+        )
+        XCTAssertTrue(close.exists, "The double tap closed the battle")
     }
 
     @MainActor

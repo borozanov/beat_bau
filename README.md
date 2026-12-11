@@ -40,7 +40,7 @@ xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfor
 ```
 
 **UI smoke tests** drive the real app on the simulator: build a routine, play it, Jetzt du!,
-relaunch and find the dancer restored and the train empty; battle Rex up to the drum, find the dino
+relaunch and find the dancer restored and the train empty; battle Rex up to the drum, double-tap the X during his intro and stay in the battle, find the dino
 locked, and keep a won dino after a relaunch (F18). They take a few minutes and need the simulator's audio
 output. Each test uses its own empty storage folder, so they never touch your own routine:
 
@@ -114,7 +114,8 @@ so a burst of merges is tested at most twice and the last merge is always tested
   opens the battle. The first battle after the app starts shows a short intro of how it goes (it
   comes back at every launch, even after a win): Rex dances two moves, their
   cards go on the train, your dancer copies them, and both jump for joy (the X skips it, ? shows
-  it again). Then "Jetzt du!" fills the stage, and Rex starts at once, with no 5-6-7-8.
+  it again). Then "Jetzt du!" fills the stage, and Rex starts at once, with no 5-6-7-8. While
+  "Jetzt du!" shows, the X is dimmed, so a quick second tap doesn't close the battle (I-028).
   Round 1 and 3 are Copy: Rex dances a phrase, and in the first battle his cards stay
   in view on his own row. Put the cards on your train (tap a card, tap a wagon to take it off),
   then ▶ (it shows once every wagon has a card): your dancer dances it at once and each right
@@ -372,8 +373,9 @@ The dino (F14)
 
 The battle (F18)
 31. Tap Rex (bottom left of the stage): does the intro make clear what to do (Rex dances two
-    moves, the cards go on, your dancer copies, both happy)? Does the X skip it? Does "Jetzt du!"
-    follow, and does Rex then start at once (no 5-6-7-8) and dance his phrase twice with his cards
+    moves, the cards go on, your dancer copies, both happy)? Does the X skip it, and does a quick
+    double tap on it keep you in the battle (the X dimmed while "Jetzt du!" shows, I-028)? Does
+    "Jetzt du!" follow, and does Rex then start at once (no 5-6-7-8) and dance his phrase twice with his cards
     lit on his row? Put cards on: does ▶ appear only once every wagon has one, does your dancer
     start at once, and do right cards get a ✓ as they are danced? Play a wrong answer:
     does Rex wobble, the first wrong card glow orange, and Rex dance it again? Does 👁 start Rex at once, without the 5-6-7-8? Does ? work? Is there no sign over Rex on a

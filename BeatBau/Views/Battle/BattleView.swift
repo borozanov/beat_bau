@@ -75,6 +75,7 @@ struct BattleView: View {
             roundCount: store.battle.script.rounds.count,
             isWon: store.battle.earnedStars != nil,
             isIntro: isIntro,
+            isCloseEnabled: store.isCloseEnabled,
             canAskForIntro: store.canAskForHelp,
             // The X skips the intro; after it, the X closes the battle.
             onClose: { isIntro ? store.skipIntro() : dismiss() },
@@ -101,18 +102,21 @@ struct BattleView: View {
     }
 }
 
-/// The X on the left (it skips the intro, then closes the battle), the rounds in the middle, and on
-/// the child's turn a ? on the right that shows how to play again.
+/// The X on the left (it skips the intro, then closes the battle; dimmed while "Jetzt du!" shows,
+/// I-028), the rounds in the middle, and on the child's turn a ? on the right that shows how to
+/// play again.
 private struct BattleTopBar: View {
     let roundIndex: Int
     let roundCount: Int
     let isWon: Bool
     let isIntro: Bool
+    let isCloseEnabled: Bool
     let canAskForIntro: Bool
     let onClose: () -> Void
     let onIntro: () -> Void
 
     private static let buttonSize: CGFloat = 60
+    private static let restingOpacity = 0.35
 
     var body: some View {
         HStack {
@@ -124,6 +128,9 @@ private struct BattleTopBar: View {
                     .background(Theme.emptySlot, in: Circle())
             }
             .buttonStyle(.plain)
+            .opacity(isCloseEnabled ? 1 : Self.restingOpacity)
+            .disabled(!isCloseEnabled)
+            .animation(.snappy(duration: 0.2), value: isCloseEnabled)
             .accessibilityLabel(isIntro ? "battle.skipIntro" : "control.close")
             .accessibilityIdentifier("battleClose")
             Spacer()
