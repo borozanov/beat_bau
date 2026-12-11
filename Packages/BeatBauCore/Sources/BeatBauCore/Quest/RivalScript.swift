@@ -38,8 +38,8 @@ public struct BattleRound: Equatable, Sendable {
 /// Why a script can't be battled. Rounds are counted from 0.
 public enum RivalScriptError: Error, Equatable {
     case noRounds
-    /// The show-off must have 1 to 8 counts.
-    case showOffLength
+    /// The victory dance must have 1 to 8 counts.
+    case victoryDanceLength
     /// A phrase must have at least one count, and shown `timesShown` times it must fit one bar.
     case phraseLength(round: Int)
     /// A Groove round must pass with 1 to 8 beats hit.
@@ -56,8 +56,9 @@ public struct RivalScript: Equatable, Sendable {
     public let avatar: AvatarID
     /// The dancer the child wins by beating the rival.
     public let reward: AvatarID
-    /// What the rival dances once before the first round, to show off.
-    public let showOff: [MoveID]
+    /// What the rival dances when it is beaten and joins the child's crew: its own move, the
+    /// prize. Never something to copy, so the child is never asked for a move without a card.
+    public let victoryDance: [MoveID]
     public let rounds: [BattleRound]
     /// The colour the rival wears; `nil` for its avatar's default.
     public let skin: SkinID?
@@ -66,14 +67,14 @@ public struct RivalScript: Equatable, Sendable {
         rival: RivalID,
         avatar: AvatarID,
         reward: AvatarID,
-        showOff: [MoveID],
+        victoryDance: [MoveID],
         rounds: [BattleRound],
         skin: SkinID? = nil
     ) {
         self.rival = rival
         self.avatar = avatar
         self.reward = reward
-        self.showOff = showOff
+        self.victoryDance = victoryDance
         self.rounds = rounds
         self.skin = skin
     }
@@ -86,8 +87,8 @@ public struct RivalScript: Equatable, Sendable {
     /// Checks the rules every battle relies on, and throws the first one broken.
     public func validate(catalog: MoveCatalog = .standard) throws {
         guard !rounds.isEmpty else { throw RivalScriptError.noRounds }
-        guard (1...Routine.slotCount).contains(showOff.count) else {
-            throw RivalScriptError.showOffLength
+        guard (1...Routine.slotCount).contains(victoryDance.count) else {
+            throw RivalScriptError.victoryDanceLength
         }
         for (index, round) in rounds.enumerated() {
             try Self.validate(round, at: index, catalog: catalog)
@@ -113,15 +114,16 @@ public struct RivalScript: Equatable, Sendable {
 }
 
 extension RivalScript {
-    /// Rex, the dino (F14): the first rival, in green. Win, and the dino and its Roar card are the
-    /// child's. Copy 4 counts, Groove 8 counts (5 beats hit pass), Copy 6 counts; core moves only.
+    /// Rex, the dino (F14): the first rival, in green. Win, and he roars and joins the crew: the
+    /// dino and its Roar card are the child's. Copy 4 counts (shown twice), Groove 8 counts (5
+    /// beats hit pass), Copy 6 counts; core moves only.
     public static let dino = RivalScript(
         rival: .dino,
         avatar: .dino,
         reward: .dino,
-        showOff: [.roar, .roar, .roar, .roar],
+        victoryDance: Array(repeating: .roar, count: Routine.slotCount),
         rounds: [
-            .copy([.stomp, .clap, .stomp, .clap]),
+            .copy([.stomp, .clap, .stomp, .clap], timesShown: 2),
             .groove([.stomp, .clap, .stomp, .clap, .jump, .clap, .spin, .clap], passHits: 5),
             .copy([.jump, .stomp, .spin, .stomp, .clap, .clap]),
         ],

@@ -7,10 +7,10 @@ struct RivalScriptTests {
     private static let copy = BattleRound.copy([.stomp, .clap])
 
     private static func script(
-        showOff: [MoveID] = [.roar],
+        victoryDance: [MoveID] = [.roar],
         rounds: [BattleRound] = [copy]
     ) -> RivalScript {
-        RivalScript(rival: .dino, avatar: .dino, reward: .dino, showOff: showOff, rounds: rounds)
+        RivalScript(rival: .dino, avatar: .dino, reward: .dino, victoryDance: victoryDance, rounds: rounds)
     }
 
     // MARK: - The rival's ID
@@ -99,12 +99,23 @@ struct RivalScriptTests {
         #expect(specials.isEmpty)
     }
 
-    @Test func test_dino_showOff_isTheRoar() {
+    @Test func test_dino_victoryDance_isTheRoar() {
         // Act
-        let showOff = Set(RivalScript.dino.showOff)
+        let moves = Set(RivalScript.dino.victoryDance)
 
         // Assert
-        #expect(showOff == [.roar])
+        #expect(moves == [.roar])
+    }
+
+    @Test func test_dino_firstPhrase_isShownTwice() {
+        // Arrange: a 4-count phrase twice fills the bar, so nobody stands still.
+        let round = RivalScript.dino.rounds[0]
+
+        // Act
+        let shown = round.phrase.count * round.timesShown
+
+        // Assert
+        #expect(shown == Routine.slotCount)
     }
 
     // MARK: - Validation
@@ -118,12 +129,12 @@ struct RivalScriptTests {
     }
 
     @Test(arguments: [0, Routine.slotCount + 1])
-    func test_validate_whenShowOffDoesNotFitTheBar_throws(length: Int) {
+    func test_validate_whenVictoryDanceDoesNotFitTheBar_throws(length: Int) {
         // Arrange
-        let script = Self.script(showOff: Array(repeating: .roar, count: length))
+        let script = Self.script(victoryDance: Array(repeating: .roar, count: length))
 
         // Act & Assert
-        #expect(throws: RivalScriptError.showOffLength) { try script.validate() }
+        #expect(throws: RivalScriptError.victoryDanceLength) { try script.validate() }
     }
 
     @Test func test_validate_whenPhraseIsEmpty_throws() {

@@ -13,7 +13,7 @@ struct BattleTests {
         rival: .dino,
         avatar: .dino,
         reward: .dino,
-        showOff: [.roar, .roar],
+        victoryDance: [.roar, .roar],
         rounds: [.copy(copyFour), .groove(groove, passHits: passHits), .copy(copySix)]
     )
 
@@ -30,7 +30,7 @@ struct BattleTests {
 
     // MARK: - Starting
 
-    @Test func test_init_whenScriptIsValid_startsWithTheShowOff() throws {
+    @Test func test_init_whenGuided_opensWithTheIntro() throws {
         // Act
         let battle = try makeBattle()
 
@@ -38,28 +38,95 @@ struct BattleTests {
         #expect(battle.phase == .intro)
     }
 
+    @Test func test_init_whenFromMemory_opensWithTheFirstPhrase() throws {
+        // Act: a rematch; the child knows how it goes.
+        let battle = try Battle(script: Self.script, guidance: .fromMemory)
+
+        // Assert
+        #expect(battle.phase == .rivalDemo)
+    }
+
     @Test func test_init_whenScriptIsInvalid_throws() {
         // Arrange
-        let script = RivalScript(rival: .dino, avatar: .dino, reward: .dino, showOff: [.roar], rounds: [])
+        let script = RivalScript(rival: .dino, avatar: .dino, reward: .dino, victoryDance: [.roar], rounds: [])
 
         // Act & Assert
         #expect(throws: RivalScriptError.noRounds) { try Battle(script: script) }
     }
 
-    @Test func test_rivalRoutine_whenShowingOff_isTheShowOff() throws {
-        // Arrange
+    // MARK: - The intro
+
+    @Test func test_rivalRoutine_inTheIntro_dancesTwoMovesThenJumpsForJoy() throws {
+        // Arrange: the first two moves of round 1, never the rival's own move.
         let battle = try makeBattle()
 
         // Act
         let routine = battle.rivalRoutine
 
         // Assert
-        #expect(routine.slots == [.roar, .roar, nil, nil, nil, nil, nil, nil])
+        #expect(routine.slots == [.stomp, .clap, nil, nil, nil, nil, .jump, .jump])
+    }
+
+    @Test func test_childRoutine_inTheIntro_copiesThemThenJumpsForJoy() throws {
+        // Arrange
+        let battle = try makeBattle()
+
+        // Act
+        let routine = battle.childRoutine
+
+        // Assert
+        #expect(routine.slots == [nil, nil, nil, nil, .stomp, .clap, .jump, .jump])
+    }
+
+    @Test func test_introMoves_whenFirstPhraseHasOneMove_showsItTwice() throws {
+        // Arrange
+        let script = RivalScript(rival: .dino, avatar: .dino, reward: .dino, victoryDance: [.roar], rounds: [.copy([.clap])])
+
+        // Act
+        let battle = try makeBattle(script: script)
+
+        // Assert
+        #expect(battle.introMoves == [.clap, .clap])
+    }
+
+    @Test func test_handle_whenIntroIsAskedForOnTheChildsTurn_showsItAgain() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+
+        // Act
+        try battle.handle(.introRequested)
+
+        // Assert
+        #expect(battle.phase == .intro)
+    }
+
+    @Test func test_handle_whenIntroIsAskedForWhileRivalDances_throws() throws {
+        // Arrange
+        var battle = try makeBattle()
+        try battle.handle(.demoEnded)
+
+        // Act & Assert
+        #expect(throws: BattleError.unexpected(.introRequested, phase: .rivalDemo)) {
+            try battle.handle(.introRequested)
+        }
+    }
+
+    @Test func test_handle_whenRepeatedIntroEnds_rivalShowsThePhraseAgainWithTheCardsKept() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        try battle.answer([.stomp, .clap])
+        try battle.handle(.introRequested)
+
+        // Act
+        try battle.handle(.demoEnded)
+
+        // Assert
+        #expect(battle.phase == .rivalDemo && battle.answer.slots == [.stomp, .clap, nil, nil])
     }
 
     // MARK: - The rival shows the phrase
 
-    @Test func test_handle_whenShowOffEnded_rivalShowsFirstPhrase() throws {
+    @Test func test_handle_whenIntroEnded_rivalShowsFirstPhrase() throws {
         // Arrange
         var battle = try makeBattle()
 
@@ -85,7 +152,7 @@ struct BattleTests {
     @Test func test_rivalRoutine_whenPhraseIsShownTwice_dancesItTwice() throws {
         // Arrange
         let script = RivalScript(
-            rival: .dino, avatar: .dino, reward: .dino, showOff: [.roar],
+            rival: .dino, avatar: .dino, reward: .dino, victoryDance: [.roar],
             rounds: [.copy([.stomp, .clap, .jump, .clap], timesShown: 2)]
         )
         var battle = try makeBattle(script: script)
@@ -247,8 +314,8 @@ struct BattleTests {
         #expect(battle.hints == 1 && battle.retries == 0)
     }
 
-    @Test func test_handle_whenWobbleEnded_childTriesAgainWithTheirCards() throws {
-        // Arrange: nothing takes the child's cards away.
+    @Test func test_handle_whenCopyWobbleEnded_rivalDancesThePhraseAgain() throws {
+        // Arrange: the child sees again what to copy.
         var battle = try battleAtFirstTurn()
         try battle.miss([.stomp, .spin, .stomp, .clap])
 
@@ -256,14 +323,114 @@ struct BattleTests {
         try battle.handle(.reactionEnded)
 
         // Assert
-        #expect(battle.phase == .childTurn && battle.answer.slots == [.stomp, .spin, .stomp, .clap])
+        #expect(battle.phase == .rivalDemo && battle.phrase == Self.copyFour)
+    }
+
+    @Test func test_handle_whenPhraseWasDancedAgain_childTriesAgainWithTheirCards() throws {
+        // Arrange: nothing takes the child's cards away, and the hint stays lit.
+        var battle = try battleAtFirstTurn()
+        try battle.miss([.stomp, .spin, .stomp, .clap])
+        try battle.handle(.reactionEnded)
+
+        // Act
+        try battle.handle(.demoEnded)
+
+        // Assert
+        #expect(battle.phase == .childTurn && battle.answer.slots == [.stomp, .spin, .stomp, .clap] && battle.hint == 1)
+    }
+
+    @Test func test_handle_whenChildAsksToWatchAgain_rivalDancesThePhraseAgain() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        try battle.answer([.stomp])
+
+        // Act
+        try battle.handle(.replayRequested)
+
+        // Assert
+        #expect(battle.phase == .rivalDemo && battle.answer.slots == [.stomp, nil, nil, nil])
+    }
+
+    @Test func test_handle_whenAskingToWatchAgainWhileChildPlays_throws() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        try battle.submit(Self.copyFour)
+
+        // Act & Assert
+        #expect(throws: BattleError.unexpected(.replayRequested, phase: .childPlays)) {
+            try battle.handle(.replayRequested)
+        }
+    }
+
+    // MARK: - The rival's cards in view
+
+    @Test func test_showsRivalCards_whenGuided_isTrue() throws {
+        // Act
+        let battle = try battleAtFirstTurn()
+
+        // Assert
+        #expect(battle.showsRivalCards)
+    }
+
+    @Test func test_showsRivalCards_inARematchBeforeAMiss_isFalse() throws {
+        // Arrange: from memory, for more stars.
+        var battle = try Battle(script: Self.script, guidance: .fromMemory)
+
+        // Act
+        try battle.handle(.demoEnded)
+
+        // Assert
+        #expect(!battle.showsRivalCards)
+    }
+
+    @Test func test_showsRivalCards_inARematchAfterAMiss_isTrue() throws {
+        // Arrange: the help comes back when it is needed.
+        var battle = try Battle(script: Self.script, guidance: .fromMemory)
+        try battle.handle(.demoEnded)
+
+        // Act
+        try battle.miss([.clap, .clap, .clap, .clap])
+
+        // Assert
+        #expect(battle.showsRivalCards)
+    }
+
+    @Test func test_showsRivalCards_inARematchAfterTheShorterPhrase_staysTrue() throws {
+        // Arrange
+        var battle = try Battle(script: Self.script, guidance: .fromMemory)
+        try battle.handle(.demoEnded)
+        try battle.missTwice([.clap, .clap, .clap, .clap])
+
+        // Act
+        try battle.handle(.reactionEnded)
+
+        // Assert
+        #expect(battle.answerCounts == 2 && battle.showsRivalCards)
+    }
+
+    @Test func test_showsRivalCards_inARematchsNextRound_isFalseAgain() throws {
+        // Arrange
+        var battle = try Battle(script: Self.script, guidance: .fromMemory)
+        try battle.handle(.demoEnded)
+        try battle.miss([.clap, .clap, .stomp, .clap])
+        try battle.retryAfterWobble()
+        try battle.clearAnswer(at: 0)
+        try battle.addToAnswer(.stomp)
+        try battle.handle(.answerSubmitted)
+        try battle.handle(.performanceEnded)
+
+        // Act
+        try battle.handle(.reactionEnded)
+
+        // Assert
+        #expect(battle.roundIndex == 1 && !battle.showsRivalCards)
     }
 
     @Test func test_clearAnswer_whenTakingTheHintedCardOff_putsTheHintOut() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
         try battle.miss([.stomp, .spin, .stomp, .clap])
-        try battle.handle(.reactionEnded)
+        try battle.retryAfterWobble()
 
         // Act
         try battle.clearAnswer(at: 1)
@@ -276,7 +443,7 @@ struct BattleTests {
         // Arrange
         var battle = try battleAtFirstTurn()
         try battle.miss([.stomp, .spin, .stomp, .clap])
-        try battle.handle(.reactionEnded)
+        try battle.retryAfterWobble()
         try battle.clearAnswer(at: 1)
         try battle.addToAnswer(.clap)
 
@@ -337,8 +504,8 @@ struct BattleTests {
         // Act
         try battle.handle(.reactionEnded)
 
-        // Assert
-        #expect(battle.phase == .childTurn && battle.answerCounts == 2)
+        // Assert: the rival dances the two counts again, no shorter.
+        #expect(battle.phase == .rivalDemo && battle.answerCounts == 2)
     }
 
     @Test func test_handle_whenSixCountPhraseIsMissedTwice_shortensToFour() throws {
@@ -376,7 +543,7 @@ struct BattleTests {
         // Arrange: a miss in round 1, then a win.
         var battle = try battleAtFirstTurn()
         try battle.miss([.clap, .clap, .stomp, .clap])
-        try battle.handle(.reactionEnded)
+        try battle.retryAfterWobble()
         try battle.clearAnswer(at: 0)
         try battle.addToAnswer(.stomp)
         try battle.handle(.answerSubmitted)
@@ -510,7 +677,7 @@ struct BattleTests {
         // Arrange
         var battle = try battleAtFirstTurn()
         try battle.miss([.clap, .clap, .stomp, .clap])
-        try battle.handle(.reactionEnded)
+        try battle.retryAfterWobble()
         try battle.clearAnswer(at: 0)
         try battle.addToAnswer(.stomp)
         try battle.handle(.answerSubmitted)
@@ -530,6 +697,38 @@ struct BattleTests {
 
         // Assert
         #expect(battle.phase == .victory(stars: 2))
+    }
+
+    @Test func test_rivalRoutine_atVictory_isTheRivalsOwnDance() throws {
+        // Arrange: the prize, never something to copy.
+        var battle = try battleAtFirstTurn()
+        try battle.winCopyRound(Self.copyFour)
+        try battle.handle(.demoEnded)
+        try battle.winGrooveRound()
+        try battle.handle(.demoEnded)
+        try battle.winCopyRound(Self.copySix)
+
+        // Act
+        let routine = battle.rivalRoutine
+
+        // Assert
+        #expect(routine.slots == [.roar, .roar, nil, nil, nil, nil, nil, nil])
+    }
+
+    @Test func test_handle_whenVictoryDanceIsInterrupted_staysWon() throws {
+        // Arrange
+        var battle = try battleAtFirstTurn()
+        try battle.winCopyRound(Self.copyFour)
+        try battle.handle(.demoEnded)
+        try battle.winGrooveRound()
+        try battle.handle(.demoEnded)
+        try battle.winCopyRound(Self.copySix)
+
+        // Act
+        try battle.handle(.interrupted)
+
+        // Assert
+        #expect(battle.phase == .victory(stars: 3))
     }
 
     @Test func test_handle_whenBattleIsWon_acceptsNoMoreEvents() throws {
@@ -643,7 +842,7 @@ struct BattleTests {
         // Arrange
         var battle = try battleAtFirstTurn()
         try battle.miss([.clap, .clap, .stomp, .clap])
-        try battle.handle(.reactionEnded)
+        try battle.retryAfterWobble()
         try battle.clearAnswer(at: 0)
         try battle.addToAnswer(.stomp)
         try battle.handle(.answerSubmitted)
@@ -664,9 +863,15 @@ struct BattleTests {
 // MARK: - Driving a battle in tests
 
 private extension Battle {
-    /// From the start to the child's turn in round 1: the show-off, then the phrase.
+    /// From the start to the child's turn in round 1: the intro, then the phrase.
     mutating func toChildTurn() throws {
         try handle(.demoEnded)
+        try handle(.demoEnded)
+    }
+
+    /// After a Copy wobble: the rival dances the phrase again, then it is the child's turn.
+    mutating func retryAfterWobble() throws {
+        try handle(.reactionEnded)
         try handle(.demoEnded)
     }
 
@@ -696,7 +901,7 @@ private extension Battle {
             try handle(.answerSubmitted)
             try handle(.performanceEnded)
             if attempt == 0 {
-                try handle(.reactionEnded)
+                try retryAfterWobble()
             }
         }
     }

@@ -5,12 +5,17 @@ import os
 
 /// One battle against a rival (F18): drives the pure `Battle` with a `PerformancePlayer`, keeps the
 /// child's answer, judges the drum on the audio clock, and records the win in the `QuestBook`.
-/// What is danced now (the cues, the lit count) lives here, so the phone and the TV agree.
+/// What is danced now (the cues, the lit counts, the cards in view) lives here
+/// (`BattleStore+NowDancing`, `BattleStore+Cards`), so the phone and the TV agree.
 ///
-/// The rounds flow by themselves: the show-off runs into the first phrase, and after the rival's
-/// reaction the next phrase starts. Nothing else starts by itself: the child presses ▶ to play an
-/// answer, and after an interruption to see the rival again. A reaction waits on the injected
-/// clock (`playReaction()`, run by the view), never on a timer or an animation.
+/// Until the rival is beaten once the battle is guided: it opens with the how-to-play intro, the
+/// rival's cards stay in view and the tray is small. Rematches are from memory.
+///
+/// The rounds flow by themselves: the intro runs into the first phrase, after the rival's reaction
+/// the next phrase (or, after a miss, the same one again) starts, and the victory starts the
+/// rival's own dance. Nothing else starts by itself: the child presses ▶ to play an answer, and
+/// after an interruption to see the rival again. A reaction waits on the injected clock
+/// (`playReaction()`, run by the view), never on a timer or an animation.
 @MainActor
 @Observable
 public final class BattleStore {
@@ -22,13 +27,14 @@ public final class BattleStore {
     public private(set) var fullTrainTaps = 0
     /// Goes up on every drum tap that lands on a beat, so the drum sparkles. Nothing shows a miss.
     public private(set) var drumSparkles = 0
+    /// The beats the drum hit in this Groove try, from count 1 (0-based); a new try starts empty.
+    public private(set) var hitBeats: Set<Int> = []
 
-    @ObservationIgnored private let player: PerformancePlayer
+    @ObservationIgnored let player: PerformancePlayer
+    @ObservationIgnored let catalog: MoveCatalog
     @ObservationIgnored private let questBook: QuestBook
     @ObservationIgnored private let clock: any Clock<Duration>
-    @ObservationIgnored private let catalog: MoveCatalog
     @ObservationIgnored private var judge: GrooveJudge?
-    @ObservationIgnored private var hitBeats: Set<Int> = []
     @ObservationIgnored private var isWinRecorded = false
     @ObservationIgnored private let logger = Logger(subsystem: "BeatBau", category: "BattleStore")
 
@@ -40,24 +46,14 @@ public final class BattleStore {
         clock: any Clock<Duration>,
         catalog: MoveCatalog = .standard
     ) throws {
-        self.battle = try Battle(script: script, catalog: catalog)
+        self.battle = try Battle(script: script, guidance: Self.guidance(for: script, in: questBook), catalog: catalog)
         self.player = player
         self.questBook = questBook
         self.clock = clock
         self.catalog = catalog
     }
 
-    // MARK: - State for the screens (the cues: `BattleStore+NowDancing`)
-
-    /// The dancer the rival dances as.
-    public var rivalAvatar: AvatarID {
-        battle.script.avatar
-    }
-
-    /// The colour the rival wears.
-    public var rivalSkin: SkinID {
-        battle.script.wornSkin
-    }
+    // MARK: - State for the screens
 
     public var playhead: PlayheadPosition? {
         player.playhead
@@ -78,19 +74,9 @@ public final class BattleStore {
         return battle.round.kind != .copy || battle.answer.isComplete
     }
 
-    /// The core moves: every phrase a child copies is made of them.
-    public var trayMoves: [MoveInfo] {
-        catalog.moves.filter(\.isCore)
-    }
-
-    /// The card for a move; a "?" card for a move this app version doesn't know.
-    public func card(for move: MoveID) -> MoveInfo {
-        catalog.card(for: move)
-    }
-
     // MARK: - Intents
 
-    /// Plays the rival's performance that is due: the show-off, or the round's phrase.
+    /// Plays the rival's performance that is due: the intro, or the round's phrase.
     public func start() {
         guard canStart else { return }
         playRival()
@@ -173,27 +159,44 @@ public final class BattleStore {
         }
         guard battle.phase == reaction else { return }
         send(.reactionEnded)
-        if battle.phase == .rivalDemo {
+        if battle.phase == .rivalDemo || isVictory {
             playRival()
         }
     }
 
-    /// After a victory: the same rival again, for more stars. The best stars are kept.
+    /// After a victory: the same rival again, for more stars, from memory. The best stars are kept.
     public func rematch() {
-        guard case .victory = battle.phase else { return }
+        guard isVictory else { return }
+        player.stop()
         do {
-            battle = try Battle(script: battle.script, catalog: catalog)
+            battle = try Battle(
+                script: battle.script,
+                guidance: Self.guidance(for: battle.script, in: questBook),
+                catalog: catalog
+            )
         } catch {
             logger.error("Could not start a rematch: \(error)")
             return
         }
         isWinRecorded = false
+        hitBeats = []
         start()
     }
 
     // MARK: - Private
 
-    private func playRival() {
+    private var isVictory: Bool {
+        if case .victory = battle.phase { return true }
+        return false
+    }
+
+    /// Guided until the rival is beaten once; from memory after that.
+    private static func guidance(for script: RivalScript, in book: QuestBook) -> Battle.Guidance {
+        book.hasBeaten(script.rival) ? .fromMemory : .guided
+    }
+
+    /// Plays the rival's performance due now (`Battle.rivalRoutine`).
+    func playRival() {
         do {
             try player.play(repeats: 1) { [weak self] end in
                 self?.rivalPerformanceEnded(end)
@@ -208,9 +211,11 @@ public final class BattleStore {
             send(.interrupted)
             return
         }
-        let wasShowingOff = battle.phase == .intro
+        // The victory dance just ends: the child chooses what comes next.
+        guard isRivalsTurn else { return }
+        let wasIntro = battle.phase == .intro
         send(.demoEnded)
-        if wasShowingOff {
+        if wasIntro {
             playRival()
         }
     }
@@ -229,7 +234,7 @@ public final class BattleStore {
 
     /// Moves the battle on and records the win the moment the last round is passed.
     @discardableResult
-    private func send(_ event: BattleEvent) -> Bool {
+    func send(_ event: BattleEvent) -> Bool {
         do {
             try battle.handle(event)
         } catch {

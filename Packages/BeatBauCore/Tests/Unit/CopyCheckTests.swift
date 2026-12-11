@@ -74,4 +74,30 @@ struct CopyCheckTests {
         // Assert
         #expect(result == .wrong(firstCount: 2))
     }
+
+    // MARK: - The cards already right
+
+    @Test func test_rightCounts_whenSomeCardsMatch_listsTheirCounts() {
+        // Act
+        let right = CopyCheck.rightCounts(answer: [.stomp, .spin, .stomp, .clap], phrase: Self.phrase)
+
+        // Assert
+        #expect(right == [0, 2, 3])
+    }
+
+    @Test func test_rightCounts_whenAnswerIsEmpty_isEmpty() {
+        // Act
+        let right = CopyCheck.rightCounts(answer: [nil, nil, nil, nil], phrase: Self.phrase)
+
+        // Assert
+        #expect(right.isEmpty)
+    }
+
+    @Test func test_rightCounts_whenAnswerIsLongerThanThePhrase_ignoresTheRest() {
+        // Act
+        let right = CopyCheck.rightCounts(answer: [.stomp, .clap, .stomp, .clap, .stomp], phrase: Self.phrase)
+
+        // Assert
+        #expect(right == [0, 1, 2, 3])
+    }
 }

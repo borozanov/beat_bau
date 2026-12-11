@@ -3,7 +3,7 @@ import Foundation
 
 /// What happens in a battle, as the battle's store reports it.
 public enum BattleEvent: Equatable, Sendable {
-    /// The rival's performance ended: the show-off or the round's phrase.
+    /// The rival's performance ended: the how-to-play intro or the round's phrase.
     case demoEnded
     /// The child pressed ▶ on their turn: in Copy with a card on every answer count, in Groove
     /// when ready to drum.
@@ -16,6 +16,10 @@ public enum BattleEvent: Equatable, Sendable {
     case reactionEnded
     /// A performance stopped before its end: the system stopped the audio, or the battle was stopped.
     case interrupted
+    /// The child asked to see the rival's phrase again, on their turn.
+    case replayRequested
+    /// The child asked for the how-to-play intro again, on their turn.
+    case introRequested
 }
 
 public enum BattleError: Error, Equatable {
@@ -29,20 +33,23 @@ public enum BattleError: Error, Equatable {
 
 /// The rules of one battle against a rival, as a pure state machine (docs/quest_plan.md §3):
 ///
-///     intro → rivalDemo → childTurn → childPlays → reaction(amazed | wobble) → … → victory(stars)
+///     [intro →] rivalDemo → childTurn → childPlays → reaction(amazed | wobble) → … → victory(stars)
 ///
-/// The rival shows off once, then each round: the rival dances the phrase, the child answers
-/// (Copy: builds it on the answer train; Groove: drums while their dancer dances it) and the
-/// rival reacts. Amazed moves on to the next round, or to the victory after the last. A wobble
-/// lets the child try again with their cards kept; in Copy the first wrong count lights up as a
-/// hint, and after two misses the rival shows the phrase two counts shorter (never shorter than
-/// two). There is no losing: no failure state, no timer, no lives.
+/// A guided battle (until the rival is beaten once) opens with the how-to-play intro: the rival
+/// dances two moves, the cards go on the train, the child's dancer copies them, and both jump for
+/// joy. Then each round: the rival dances the phrase, the child answers (Copy: builds it on the
+/// answer train; Groove: drums while their dancer dances it) and the rival reacts. Amazed moves on
+/// to the next round, or to the victory after the last, where the rival dances its own move: the
+/// prize. A wobble lets the child try again with their cards kept; in Copy the first wrong count
+/// lights up as a hint, the rival dances the phrase again, and after two misses it is two counts
+/// shorter (never shorter than two). There is no losing: no failure state, no timer, no lives.
 ///
 /// The battle's store drives it: it plays `rivalRoutine` and `childRoutine` with a
 /// `PerformancePlayer` and reports what happened with `handle(_:)`.
 public struct Battle: Equatable, Sendable {
     public enum Phase: Equatable, Sendable {
-        /// The rival shows off (`RivalScript.showOff`).
+        /// How to play, in one bar: the rival dances, the cards go on, the child's dancer copies,
+        /// both are happy. Guided battles only.
         case intro
         /// The rival dances the round's phrase.
         case rivalDemo
@@ -53,7 +60,7 @@ public struct Battle: Equatable, Sendable {
         case childPlays
         /// No music: the rival reacts to the child's turn.
         case reaction(Reaction)
-        /// The battle is won; the rival joins the child's crew.
+        /// The battle is won; the rival dances its own move and joins the child's crew.
         case victory(stars: Int)
     }
 
@@ -64,15 +71,27 @@ public struct Battle: Equatable, Sendable {
         case wobble
     }
 
+    /// How much help the battle gives: the most at first, less as the child knows the rival.
+    public enum Guidance: Equatable, Sendable {
+        /// Until the rival is beaten once: the intro, the rival's cards always in view, and a
+        /// small tray of only the moves in play.
+        case guided
+        /// Rematches, for more stars: no intro, the rival's cards hidden until a miss, the whole tray.
+        case fromMemory
+    }
+
     /// Misses in one Copy round before the rival shows a shorter phrase.
     public static let missesBeforeShorter = 2
     /// How many counts shorter the phrase gets.
     public static let shortenBy = 2
     /// The phrase never gets shorter than this.
     public static let shortestPhrase = 2
+    /// The move the rival and the child's dancer dance for joy at the end of the intro.
+    public static let joyMove = MoveID.jump
 
     public let script: RivalScript
-    public private(set) var phase = Phase.intro
+    public let guidance: Guidance
+    public private(set) var phase: Phase
     /// The round being battled, counted from 0.
     public private(set) var roundIndex = 0
     /// How many counts the child answers in this round: the phrase's length, shorter after misses.
@@ -85,19 +104,37 @@ public struct Battle: Equatable, Sendable {
     public private(set) var hints = 0
     /// Groove rounds tried again in the whole battle.
     public private(set) var retries = 0
+    /// The intro's two moves: the first two of round 1, so the intro already shows its start.
+    public let introMoves: [MoveID]
 
     private var missesThisRound = 0
-    private let showOffRoutine: Routine
+    /// A shortened phrase keeps the rival's cards in view, though the miss count starts again.
+    private var revealedAfterShortening = false
+    private let introRivalRoutine: Routine
+    private let introChildRoutine: Routine
+    private let victoryRoutine: Routine
     private var phraseRoutine: Routine
 
     /// Throws `RivalScriptError` when the script breaks a rule (`RivalScript.validate`).
-    public init(script: RivalScript, catalog: MoveCatalog = .standard) throws {
+    public init(script: RivalScript, guidance: Guidance = .guided, catalog: MoveCatalog = .standard) throws {
         try script.validate(catalog: catalog)
-        guard let first = script.rounds.first else { throw RivalScriptError.noRounds }
+        guard let first = script.rounds.first, let firstMove = first.phrase.first else {
+            throw RivalScriptError.noRounds
+        }
         self.script = script
+        self.guidance = guidance
+        self.phase = guidance == .guided ? .intro : .rivalDemo
         self.answerCounts = first.phrase.count
         self.answer = try AnswerTrain(counts: first.phrase.count)
-        self.showOffRoutine = try Self.routine(showing: script.showOff)
+        let introMoves = [firstMove, first.phrase.dropFirst().first ?? firstMove]
+        self.introMoves = introMoves
+        self.introRivalRoutine = try Self.routine(placing: [
+            (Intro.rivalCounts, introMoves), (Intro.joyCounts, [Self.joyMove, Self.joyMove]),
+        ])
+        self.introChildRoutine = try Self.routine(placing: [
+            (Intro.dancerCounts, introMoves), (Intro.joyCounts, [Self.joyMove, Self.joyMove]),
+        ])
+        self.victoryRoutine = try Self.routine(showing: script.victoryDance)
         self.phraseRoutine = try Self.routine(showing: first.phrase, times: first.timesShown)
     }
 
@@ -112,10 +149,32 @@ public struct Battle: Equatable, Sendable {
         Array(round.phrase.prefix(answerCounts))
     }
 
-    /// What the rival dances now: the show-off in the intro, otherwise the round's phrase as
-    /// often as it is shown.
+    /// What the rival dances now: its part of the intro, its own move at the victory, otherwise
+    /// the round's phrase as often as it is shown.
     public var rivalRoutine: Routine {
-        phase == .intro ? showOffRoutine : phraseRoutine
+        switch phase {
+        case .intro: introRivalRoutine
+        case .victory: victoryRoutine
+        default: phraseRoutine
+        }
+    }
+
+    /// What the child's dancer dances: its part of the intro, then on the child's turn the answer
+    /// (Copy) or the rival's phrase (Groove).
+    public var childRoutine: Routine {
+        if phase == .intro {
+            return introChildRoutine
+        }
+        switch round.kind {
+        case .copy: return answer.routine
+        case .groove: return phraseRoutine
+        }
+    }
+
+    /// Whether the rival's phrase shows as cards: always in a guided battle, and in a rematch once
+    /// the child has missed this round (the help comes back when it is needed).
+    public var showsRivalCards: Bool {
+        guidance == .guided || missesThisRound > 0 || revealedAfterShortening
     }
 
     /// The stars won, as soon as the last round is passed: already during the rival's last
@@ -128,15 +187,6 @@ public struct Battle: Equatable, Sendable {
             Stars.earned(hints: hints, retries: retries)
         default:
             nil
-        }
-    }
-
-    /// What the child's dancer dances on the child's turn: the answer (Copy) or the rival's
-    /// phrase (Groove).
-    public var childRoutine: Routine {
-        switch round.kind {
-        case .copy: answer.routine
-        case .groove: phraseRoutine
         }
     }
 
@@ -177,6 +227,10 @@ public struct Battle: Equatable, Sendable {
             phase = .childTurn
         case (.childTurn, .answerSubmitted):
             try submitAnswer()
+        case (.childTurn, .replayRequested):
+            phase = .rivalDemo
+        case (.childTurn, .introRequested):
+            phase = .intro
         case (.childPlays, .performanceEnded) where round.kind == .copy:
             judgeCopy()
         case let (.childPlays, .grooveEnded(hits)):
@@ -186,7 +240,7 @@ public struct Battle: Equatable, Sendable {
             judgeGroove(hits: hits, passHits: passHits)
         case let (.reaction(reaction), .reactionEnded):
             try moveOn(after: reaction)
-        case (.intro, .interrupted), (.rivalDemo, .interrupted):
+        case (.intro, .interrupted), (.rivalDemo, .interrupted), (.victory, .interrupted):
             // The rival dances it again when the battle goes on; nothing was missed.
             break
         case (.childPlays, .interrupted):
@@ -236,15 +290,15 @@ public struct Battle: Equatable, Sendable {
             } else {
                 phase = .victory(stars: Stars.earned(hints: hints, retries: retries))
             }
-        case .wobble:
-            let shortens = round.kind == .copy
-                && missesThisRound >= Self.missesBeforeShorter
-                && answerCounts > Self.shortestPhrase
-            if shortens {
+        case .wobble where round.kind == .copy:
+            // The rival dances the phrase again, so the child sees what to fix.
+            if missesThisRound >= Self.missesBeforeShorter, answerCounts > Self.shortestPhrase {
                 try shortenPhrase()
             } else {
-                phase = .childTurn
+                phase = .rivalDemo
             }
+        case .wobble:
+            phase = .childTurn
         }
     }
 
@@ -256,6 +310,7 @@ public struct Battle: Equatable, Sendable {
         phraseRoutine = try Self.routine(showing: round.phrase, times: round.timesShown)
         hint = nil
         missesThisRound = 0
+        revealedAfterShortening = false
         phase = .rivalDemo
     }
 
@@ -266,6 +321,7 @@ public struct Battle: Equatable, Sendable {
         phraseRoutine = try Self.routine(showing: phrase, times: round.timesShown)
         hint = nil
         missesThisRound = 0
+        revealedAfterShortening = true
         phase = .rivalDemo
     }
 
@@ -282,5 +338,30 @@ public struct Battle: Equatable, Sendable {
             try routine.place(move, at: count)
         }
         return routine
+    }
+
+    /// Moves placed on the given counts; the rest of the bar is empty.
+    private static func routine(placing parts: [(counts: Range<Int>, moves: [MoveID])]) throws -> Routine {
+        var routine = Routine()
+        for part in parts {
+            for (count, move) in zip(part.counts, part.moves) {
+                try routine.place(move, at: count)
+            }
+        }
+        return routine
+    }
+}
+
+extension Battle {
+    /// The how-to-play intro, one bar on the music: which counts do what.
+    public enum Intro {
+        /// The rival dances the two moves.
+        public static let rivalCounts = 0..<2
+        /// The two cards go on the train, one per count.
+        public static let cardCounts = 2..<4
+        /// The child's dancer dances them.
+        public static let dancerCounts = 4..<6
+        /// Both dance for joy.
+        public static let joyCounts = 6..<8
     }
 }

@@ -21,4 +21,12 @@ public enum CopyCheck {
         }
         return .match
     }
+
+    /// The counts whose card is already right, so they can be ticked as the child's dancer dances
+    /// them: a child sees what they got right, not only what to fix.
+    public static func rightCounts(answer: [MoveID?], phrase: [MoveID]) -> Set<Int> {
+        Set(zip(answer, phrase).enumerated().compactMap { count, pair in
+            pair.0 == pair.1 ? count : nil
+        })
+    }
 }
