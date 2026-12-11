@@ -6,7 +6,8 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-11 (F18 after the owner's first play-test: guided battles with the
+> Last updated: 2026-12-11 (I-027: the stomp and the roar are stamps that finish in their own count: §4.4,
+> §4.7, §4.8, §11, §12. Before that, the same day, F18 after the owner's first play-test: guided battles with the
 > how-to-play intro, the rival's cards in view, a replay after a miss, the rival's move as the prize,
 > the locked avatar greyscale: §5, §8, §11, §12.
 > Before that, 2026-12-10 (F18, the Quest slice, steps 1–6 on `feature/f18_quest_vertical_slice`:
@@ -249,7 +250,8 @@ audio frame ─► BeatClock ─► PlayheadPosition ─► Routine.cue(at: play
                                    Performer.transition(for: cue, by: dancer)             [AvatarKit, pure]
                                                        │  PoseTransition: Pose (own animation → special's fallback
                                                        │  → neutral), curve, duration = half a beat
-                                                       │  (a mechanical move: a quarter beat, then it holds)
+                                                       │  (a mechanical move: a quarter beat, then it holds;
+                                                       │   a stamp's off-beat: the same, easing in)
                                                        ▼
                                    AvatarView animates to it over that half-beat,          [AvatarKit, SwiftUI]
                                    turning the short way (half a turn, the spin, forward)
@@ -266,8 +268,11 @@ the half-beat until the next cue, so the body is always moving and never freezes
 keyframes (I-016). Accent moves ease out of the beat; flowing moves ease in and out.
 **Mechanical** moves (the robot dance, F13) are the one exception: they snap into each keyframe
 at an even speed in half of the half-beat (`Performer.mechanicalSnapDivisor`) and hold still for
-the rest, on the beat and off it, like a robot. The duration still comes from the cue's
-`beatDuration`, so the one-clock rule holds.
+the rest, on the beat and off it, like a robot. **Stamps** (the stomp and the roar, I-027) lift on
+the beat like an accent, then stamp down in half of the off-beat's half-beat, easing in
+(`Performer.stampDivisor`), and hold still: the foot has landed a quarter of a beat before the
+next count, whatever move it is. The duration still comes from the cue's `beatDuration`, so the
+one-clock rule holds.
 
 **Turning (F13).** `AvatarView` moves into each pose's spin by `Pose.shortestTurn(after:)`:
 the equivalent angle nearest the last one, so a dancer turned to the side turns straight back
@@ -292,7 +297,9 @@ spin turns forward on every beat. A turned move doesn't lean: a mirrored lean wo
 backwards on every other count. No new
 field in the cue and nothing in the app: a routine stays a list of move IDs. A move's keyframes
 are tuned for this: from one beat's off-beat into the next beat's mirrored pose stays within the
-calm limit (I-016), and the stomp lifts on the off-beat the foot that lands on the next count.
+calm limit (I-016). A stamp (the stomp, the roar) finishes in its own count (I-027): it lifts a
+foot on the beat and stamps it down early in the off-beat, so it reads next to any move; on the
+next count the other foot does the same.
 
 ### 4.5 Extension points (what "a new avatar" or "a new skin" costs)
 
@@ -351,10 +358,11 @@ this move (`MotionSet.robot`).
 🟢 **The second special move (F14)** is the dino's `roar` ("Brüllen" / "Roar", 🦖), also seen
 from the side: the dino turns 60°, like the robot, so its stride and its arms show while its face
 stays in view. Its arms are dino hands, T-rex style, swung forward. Off the beat they tuck up in
-front of the chest and the back knee comes up; on the beat that foot stamps down a step ahead, the
-other foot is behind, and both clawed hands thrust forward ("rawr!"). On the next count the other
-foot stamps (F1), so the dino stomps forward, always facing the same way. No lean (§4.4). It is
-an accent, like `stomp`, its fallback, which every other dancer dances instead. A playful roar,
+front of the chest and a knee comes up on the beat; early in the off-beat that foot stamps down a
+step ahead, the other foot is behind, and both clawed hands thrust forward ("rawr!"), so the roar
+has finished before the next count (I-027). On the next count the other foot stamps (F1), so the
+dino stomps forward, always facing the same way. No lean (§4.4). It is a stamp (§4.4), like
+`stomp`, its fallback, which every other dancer dances instead. A playful roar,
 not a scary one. The dino's motion set is the standard one plus this move (`MotionSet.dino`).
 
 **Where the badge shows:** only on cards in the train, the one place a special card can sit
@@ -767,7 +775,7 @@ is ignored, so it can't point outside `Application Support/`.
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
 | **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with or without the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now), SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), audio response and warm-up rules, the UI tests' storage folder, the battle's store (F18: the show-off running into the phrase, the cues for the rival and the child's dancer, the answer and ▶, a wrong answer's hint, the shorter phrase shown at once, the drum on and off the beat and a beat counted once, a reaction waited on the test clock and a cancelled wait, a full win, the win saved once the moment the last round is passed and a failed save, a rematch, interruptions during the rival's and the child's turns, a transport that won't start, the answer wagon lit while the rival shows the phrase), Quest progress and ownership (F18: the best stars never go down, `quest.json` v1 with unknown rivals kept and newer or invalid versions refused, `quest.json` at launch, a win saved once and still counted when saving fails, the starters and the dino after a win, every avatar within reach, `DancerStore` refusing a locked dancer and falling back to the starter at launch), the Quest rules (F18: the answer train, the Copy check, judging drum taps inside and outside the window, twice on a beat, in the count-in and with the touch's own delay, every battle transition with hints, the phrase two counts shorter after two misses and never under two, Groove retries, interruptions and the victory, the stars, the rival scripts and their checks, the rival's colour, the UI tests' quest seed only in a test's own folder, guided and from-memory battles: the intro's routines, cards and joy, skipping and replaying it, the rival's cards in view or hidden until a miss, the replay after a miss and on request, the right cards ticked, the guided tray, the drum's demo and dots, the victory dance and the prize) |
-| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down, falling back to stomp), legs that keep their depth, the dino's leg width as it turns, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's and the dino's motion sets), full-body and portrait framing (the dino's fins and bumps), labels from the package catalog |
+| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; stamps lift on the beat and land early in the off-beat; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height and both feet down by the end of its count, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down by the end of its count, falling back to stomp), legs that keep their depth, the dino's leg width as it turns, catalog and avatar rules (picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's and the dino's motion sets), full-body and portrait framing (the dino's fins and bumps), labels from the package catalog |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system, `quest.json` included (F18) |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
 | **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards → clear all and bring the cards back → play (runs the whole routine on the audio clock, then stops) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer → the battle (F18): copy Rex's first phrase on the answer train and reach the drum (a UI test can't drum on the audio clock: Groove is unit-tested), the dino locked in the picker without a win and its battle opened from there, and with `-questSeed dino` the dino picked and kept after a relaunch without the seed. Real audio; each test has its own storage folder (§9) and waits until the splash is gone (a card can be tapped) before it starts (I-023) |
@@ -845,3 +853,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-10 | The battle's screens (F18, step 5): a full-screen cover opened from the rival's face on the stage (bottom left; the TV button kept bottom right) or a locked dancer in the picker; one `AudioTransport` shared with the studio, which stops first; the drum fires on touch-down; reactions are state-triggered keyframe animations with a sign that stays under Reduce Motion; the answer train reuses the studio's wagons (`WagonSlot`); its own TV picture (`TVBattleView`); `-questSeed` for UI tests. Built before Gate A at the owner's request | 🟢 Built |
 | 2026-12-11 | Guided battles after the first play-test (F18): the how-to-play intro replaces the rival's show-off; the rival's own move is the prize (its victory dance), never a phrase; the rival's cards stay in view in the first battle and come back after a miss in rematches; a Copy miss always replays the phrase; 👁 and ? on the child's turn, the X skips the intro; right cards ticked; the Groove demo with beat dots; a small first tray; the locked avatar greyscale | 🟢 Built |
 | 2026-12-11 | 👁's replay skips the count-in (the child asked, so the rival starts at once; the replay after a miss keeps it); the wobble's "try again" arrow removed: in a white circle it looked like a button that did nothing, and the orange hint and the replay already say it; the amazed star is a plain star with no circle (owner's play-test) | 🟢 Built |
+| 2026-12-11 | A stamp finishes in its own count (I-027): the stomp and the roar lift a foot on the beat and stamp it down early in the off-beat (`MotionStyle.stamp`, `Performer.stampDivisor`), so they read next to any move. Rejected: looking ahead to the next count's move to lift the foot before the beat (the stamp would stay exactly on the beat, but the cue would carry the next move, every caller would change, and a jump into a stomp would land on one foot) | 🟢 Built |

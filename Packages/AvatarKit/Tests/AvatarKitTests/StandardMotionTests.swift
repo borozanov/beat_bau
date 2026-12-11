@@ -10,8 +10,11 @@ struct StandardMotionTests {
 
     private static let coreMoves: [MoveID] = [.clap, .jump, .spin, .stomp, .wave, .sway, .stepTouch, .shake]
 
-    /// How high a stomp lifts its foot on the off-beat, in figure units (the figure is 1 tall):
+    /// How high a stomp lifts its foot on the beat, in figure units (the figure is 1 tall):
     /// high enough to read as a stomp from across the room.
+
+    /// Both feet down: a hair's difference between them is fine.
+    static let groundedFootTolerance = 0.005
     static let minimumStompFootLift = 0.07
 
     static func largestJointTravel(_ animation: MoveAnimation) -> Double {
@@ -56,31 +59,52 @@ struct StandardMotionTests {
         #expect(travel <= Self.maxJointTravel)
     }
 
-    @Test func test_standardStomp_whenOnTheOffBeat_liftsOneFootClearOfTheGround() throws {
+    /// A stomp finishes in its own count (I-027): the foot comes up on the beat and stamps down
+    /// on the off-beat, so it reads next to any move, not only next to another stomp.
+    @Test func test_standardStomp_whenDanced_isAStamp() throws {
+        // Arrange / Act
+        let stomp = try #require(MotionSet.standard.animation(for: .stomp))
+
+        // Assert
+        #expect(stomp.style == .stamp)
+    }
+
+    @Test func test_standardStomp_whenOnTheBeat_liftsOneFootClearOfTheGround() throws {
         // Arrange
         let stomp = try #require(MotionSet.standard.animation(for: .stomp))
 
         // Act
-        let legs = HumanoidSkeleton(pose: stomp.offBeat)
+        let legs = HumanoidSkeleton(pose: stomp.onBeat)
         let footLift = abs(legs.leftLeg.tip.y - legs.rightLeg.tip.y)
 
         // Assert
         #expect(footLift >= Self.minimumStompFootLift)
     }
 
-    /// Two stomps in a row: the foot lifted on the off-beat comes down on the next count, which is
-    /// danced on the other side, so the body leans over that foot as it lands.
-    @Test func test_standardStomp_whenNextCountIsTheOtherSide_leansOverTheLiftedFoot() throws {
+    /// The stamp has landed before the next count starts, whatever that count is.
+    @Test func test_standardStomp_whenOnTheOffBeat_bothFeetAreDown() throws {
         // Arrange
         let stomp = try #require(MotionSet.standard.animation(for: .stomp))
+
+        // Act
         let legs = HumanoidSkeleton(pose: stomp.offBeat)
+
+        // Assert
+        #expect(abs(legs.leftLeg.tip.y - legs.rightLeg.tip.y) < Self.groundedFootTolerance && stomp.offBeat.lift == 0)
+    }
+
+    /// The body leans over the foot that was lifted on the beat as it stamps down.
+    @Test func test_standardStomp_whenOnTheOffBeat_leansOverTheFootThatStamped() throws {
+        // Arrange
+        let stomp = try #require(MotionSet.standard.animation(for: .stomp))
+        let legs = HumanoidSkeleton(pose: stomp.onBeat)
         let liftsLeftFoot = legs.leftLeg.tip.y < legs.rightLeg.tip.y
 
         // Act
-        let landingTilt = stomp.onBeat.mirrored().tilt
+        let stampTilt = stomp.offBeat.tilt
 
         // Assert: a positive tilt leans towards the character's left.
-        #expect((landingTilt > 0) == liftsLeftFoot)
+        #expect((stampTilt > 0) == liftsLeftFoot)
     }
 
     @Test func test_standardJump_whenOnTheOffBeat_isOnTheGround() throws {

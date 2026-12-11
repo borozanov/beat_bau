@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-10 (I-026: a docs check; I-016 to I-020 added to the overview, the merges of I-021, I-022, I-023 and I-025 recorded, I-023 done). Before that, the same day (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
+> Last updated: 2026-12-11 (I-027: a stomp didn't finish in its count, so after a jump nothing stamped; fixed on `feature/f18_quest_vertical_slice`). Before that, 2026-12-10 (I-026: a docs check; I-016 to I-020 added to the overview, the merges of I-021, I-022, I-023 and I-025 recorded, I-023 done). Before that, the same day (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
 
 ## Overview
 
@@ -48,6 +48,7 @@
 | I-024 | low | open | Audio | The audio code uses APIs that the iOS 27 and tvOS 27 SDKs deprecate | Apple TV research, 2026-12-10 (`docs/apple-tv.md` §3) |
 | I-025 | low | done | Avatar | A leg swung forward loses its depth, so a turn doesn't show the step | Building F14 (the dino's roar), 2026-12-10 |
 | I-026 | low | done | Docs | Kept documents out of date: issues missing from the overview, merges not recorded, a removed code name, a stale summary | Docs check, 2026-12-10 |
+| I-027 | low | done | Avatar | A stomp doesn't finish in its count: after a jump nothing stamps, before another move the raised foot never comes down | Owner's play-test of F18, 2026-12-11 |
 
 ---
 
@@ -237,3 +238,9 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Where:** `issues/todo.md`, `README.md` ("Known limitations"), `.claude/project.md` (roadmap summary), `docs/ROADMAP.md` (§3.1).
 - **Seen as:** I-016 to I-020 had sections but no overview rows; I-021, I-022, I-023 and I-025 still said their commits would be recorded once merged, though all four were merged (#18, #21, #28, #31); I-023 was still `in progress` though UI smoke had passed on `main`; the README pointed at `AvatarView.beatSpring`, which no longer exists; the roadmap summary called F8 "next" long after it was built; the F8 plan named `Routine.append(_:)`, built as `add(_:)`.
 - **Fix:** each spot brought up to date. All links, IDs and the README's 30 device-check steps already matched.
+
+### I-027 · low · done — A stomp doesn't finish in its count
+- **Status (done, on `feature/f18_quest_vertical_slice`; the commit is recorded once merged):** unit-tested (AvatarKit 174, 6 new); checked in simulator frames of jump, stomp, clap, stomp, jump, roar, spin, roar danced by the dino.
+- **Where:** `Packages/AvatarKit/Sources/AvatarKit/Motion/` (`StandardMotion.swift`, `DinoMotion.swift`, `Performer.swift`, `MoveAnimation.swift`), `Rendering/AvatarView.swift`.
+- **Seen as:** in the owner's play-test of the Dance-Off (F18), a stomp next to a jump had no time to finish, for Rex and for the child's dancer. The stomp was built for stomping again (F1): on its beat the foot was already down, and a foot came up only in the off-beat, ready for a next stomp. After a jump nothing stamped (the landing crouch and the stomp's pose are nearly the same); before any other move the raised foot never stamped, the next move pulled it down. The dino's roar was built the same way.
+- **Fix:** a new motion style, the stamp (`MotionStyle.stamp`): the foot comes up on the beat (easing out over the half-beat) and stamps down early in the off-beat (easing in, in half of the half-beat, `Performer.stampDivisor`), then holds still. So it has landed a quarter of a beat before the next count, whatever that is. The stomp and the roar are re-authored as stamps: lifted on the beat, stamped on the off-beat, the stomp leaning over the stamping foot, the roar's claws thrusting forward with the stamp. Two in a row still alternate feet (F1). The stamp lands at three quarters of the count, not exactly on the next beat: the owner chose a move that finishes in its own count over a look-ahead to the next move, which would have changed the cue (2026-12-11).

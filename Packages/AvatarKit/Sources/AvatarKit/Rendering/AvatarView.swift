@@ -40,6 +40,7 @@ public struct AvatarView: View {
         case .easeOut: return .easeOut(duration: seconds)
         case .easeInOut: return .easeInOut(duration: seconds)
         case .linear: return .linear(duration: seconds)
+        case .easeIn: return .easeIn(duration: seconds)
         }
     }
 }

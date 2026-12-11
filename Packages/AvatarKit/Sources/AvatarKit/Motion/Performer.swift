@@ -8,6 +8,8 @@ enum MotionCurve: Equatable, Sendable {
     case easeInOut
     /// An even speed that stops dead: a machine's step.
     case linear
+    /// Slow at the start, fastest at the end: a foot falling into a stamp.
+    case easeIn
 }
 
 /// The pose to move into for a cue, and how: over `duration`, along `curve`.
@@ -26,6 +28,8 @@ struct PoseTransition: Equatable, Sendable {
 /// Each transition lasts the whole half-beat, so the body is always on its way to the next
 /// keyframe and never freezes in between, at any tempo. A mechanical move is the exception: it
 /// snaps into the keyframe in part of the half-beat and holds still for the rest, like a robot.
+/// So is a stamp's off-beat: the foot comes down in part of the half-beat and the body holds
+/// still for the rest, so the stamp has landed before the next count (I-027).
 ///
 /// Moves switch sides every beat (F1): a move is danced as authored on even beats and mirrored on
 /// odd ones, so two stomps in a row stamp one foot, then the other, and a sway goes left, then
@@ -37,6 +41,9 @@ struct Performer: Sendable {
     /// A mechanical move snaps into its keyframe in this part of the half-beat (1 / divisor)
     /// and holds still for the rest. A whole number, so the duration stays exact.
     static let mechanicalSnapDivisor = 2
+    /// A stamp comes down in this part of the off-beat (1 / divisor) and holds still for the rest:
+    /// with 2 it lands at three quarters of the count. A whole number, so the duration stays exact.
+    static let stampDivisor = 2
 
     let catalog: MoveCatalog
 
@@ -61,6 +68,9 @@ struct Performer: Sendable {
                 return PoseTransition(pose: pose, curve: .linear, duration: halfBeat / Self.mechanicalSnapDivisor)
             }
             if beat.isOffBeat {
+                if animation.style == .stamp {
+                    return PoseTransition(pose: animation.offBeat, curve: .easeIn, duration: halfBeat / Self.stampDivisor)
+                }
                 return PoseTransition(pose: animation.offBeat, curve: .easeInOut, duration: halfBeat)
             }
             return PoseTransition(pose: animation.onBeat, curve: Self.onBeatCurve(animation.style), duration: halfBeat)
@@ -72,11 +82,11 @@ struct Performer: Sendable {
         !beat.isMultiple(of: 2)
     }
 
-    /// An accent bursts out on the beat; the relax on the off-beat is smooth, except for a
-    /// mechanical move, which steps both ways.
+    /// An accent bursts out on the beat, and so does a stamp's lift; the relax on the off-beat is
+    /// smooth, except for a mechanical move, which steps both ways, and a stamp, which falls.
     private static func onBeatCurve(_ style: MotionStyle) -> MotionCurve {
         switch style {
-        case .accent: .easeOut
+        case .accent, .stamp: .easeOut
         case .flowing: .easeInOut
         case .mechanical: .linear
         }

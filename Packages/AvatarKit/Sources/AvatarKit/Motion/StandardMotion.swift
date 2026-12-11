@@ -70,20 +70,22 @@ private enum StandardMoves {
         )
     }()
 
-    /// On the beat a foot has just stamped and the body leans over it; on the off-beat the other
-    /// foot comes up, ready to stamp on the next count, which is danced on the other side (F1).
-    /// Hand-tuned rather than `partlyBack` for the leg: the foot goes all the way up, or the
-    /// stomp doesn't read; the arms and the lean only go partly.
+    /// A stamp that finishes in its own count (I-027): on the beat one foot comes up, knee high,
+    /// fists up, the body over the standing leg; early in the off-beat it stamps down, fists down,
+    /// the body leaning over it, and holds. So it reads next to any move, not only next to another
+    /// stomp. The next stomp is danced on the other side (F1): one foot, then the other.
+    /// Hand-tuned rather than `partlyBack`: the foot goes all the way up and all the way down, or
+    /// the stomp doesn't read.
     private static let stomp: MoveAnimation = {
         let fistUp = Limb(upper: 45, lower: 100)
         let fistDown = Limb(upper: 35, lower: 70)
         let raisedLeg = Limb(upper: 55, lower: -100)
         let plantedLeg = Limb(upper: 22, lower: -30)
-        let onBeat = Pose(leftArm: fistDown, rightArm: fistDown, leftLeg: plantedLeg, rightLeg: plantedLeg, tilt: -3)
-        let away = Pose(leftArm: fistUp, rightArm: fistUp, leftLeg: raisedLeg, rightLeg: plantedLeg, tilt: -4)
-        var offBeat = partlyBack(from: onBeat, toward: away)
-        offBeat.leftLeg = raisedLeg
-        return MoveAnimation(offBeat: offBeat, onBeat: onBeat, style: .accent)
+        return MoveAnimation(
+            offBeat: Pose(leftArm: fistDown, rightArm: fistDown, leftLeg: plantedLeg, rightLeg: plantedLeg, tilt: 3),
+            onBeat: Pose(leftArm: fistUp, rightArm: fistUp, leftLeg: raisedLeg, rightLeg: plantedLeg, tilt: -3),
+            style: .stamp
+        )
     }()
 
     /// One hand waves; on the next count the other one does (F1). The waving arm stays low

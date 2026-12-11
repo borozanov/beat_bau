@@ -18,13 +18,13 @@ struct DinoMotionTests {
         #expect(dinoStandard == standard)
     }
 
-    /// A roar is a hit, like the stomp it falls back to: it bursts out on the beat.
-    @Test func test_roar_whenDanced_isAnAccent() throws {
+    /// A roar is a stamp, like the stomp it falls back to: it finishes in its own count (I-027).
+    @Test func test_roar_whenDanced_isAStamp() throws {
         // Arrange / Act
         let roar = try Self.roar()
 
         // Assert
-        #expect(roar.style == .accent)
+        #expect(roar.style == .stamp)
     }
 
     /// The same calm-for-children rule as the standard moves (I-016): one clear action per beat.
@@ -51,52 +51,57 @@ struct DinoMotionTests {
         #expect(travel <= StandardMotionTests.maxJointTravel)
     }
 
-    /// Ready to stamp: one foot comes up on the off-beat, as high as a stomp's.
-    @Test func test_roar_whenOnTheOffBeat_liftsOneFootClearOfTheGround() throws {
+    /// Ready to stamp: one foot comes up on the beat, as high as a stomp's.
+    @Test func test_roar_whenOnTheBeat_liftsOneFootClearOfTheGround() throws {
         // Arrange
         let roar = try Self.roar()
 
         // Act
-        let legs = HumanoidSkeleton(pose: roar.offBeat)
+        let legs = HumanoidSkeleton(pose: roar.onBeat)
         let footLift = abs(legs.leftLeg.tip.y - legs.rightLeg.tip.y)
 
         // Assert
         #expect(footLift >= StandardMotionTests.minimumStompFootLift)
     }
 
-    /// The stamp: on the beat both feet are down, one stepped forward and one behind.
-    @Test func test_roar_whenOnTheBeat_bothFeetAreOnTheGround() throws {
+    /// The stamp: on the off-beat both feet are down, one stepped forward and one behind, before
+    /// the next count starts.
+    @Test func test_roar_whenOnTheOffBeat_bothFeetAreOnTheGround() throws {
         // Arrange
         let roar = try Self.roar()
 
         // Act
-        let legs = HumanoidSkeleton(pose: roar.onBeat)
+        let legs = HumanoidSkeleton(pose: roar.offBeat)
 
         // Assert: neither foot is lifted (a hair's difference from the stride is fine).
-        #expect(abs(legs.leftLeg.tip.y - legs.rightLeg.tip.y) < 0.005 && roar.onBeat.lift == 0)
+        #expect(abs(legs.leftLeg.tip.y - legs.rightLeg.tip.y) < StandardMotionTests.groundedFootTolerance && roar.offBeat.lift == 0)
     }
 
-    /// Seen from the side, the roar is a stomping stride: on the beat one foot has stepped
-    /// forward and the other is behind.
-    @Test func test_roar_whenOnTheBeat_stepsOneFootForwardAndOneBack() throws {
+    /// Seen from the side, the roar is a stomping stride: the foot lifted on the beat stamps down
+    /// a step ahead, and the other is behind.
+    @Test func test_roar_whenOnTheOffBeat_stampsTheLiftedFootAhead() throws {
         // Arrange
         let roar = try Self.roar()
+        let lifted = HumanoidSkeleton(pose: roar.onBeat)
+        let liftsRightFoot = lifted.rightLeg.tip.y < lifted.leftLeg.tip.y
 
         // Act
-        let legs = HumanoidSkeleton(pose: roar.onBeat)
+        let legs = HumanoidSkeleton(pose: roar.offBeat)
+        let front = liftsRightFoot ? legs.rightLeg : legs.leftLeg
+        let back = liftsRightFoot ? legs.leftLeg : legs.rightLeg
 
         // Assert: depth is how far in front of the body's plane a point is.
-        #expect(legs.leftLeg.tipDepth > 0 && legs.rightLeg.tipDepth < 0)
+        #expect(front.tipDepth > 0 && back.tipDepth < 0)
     }
 
-    /// Dino hands: on the off-beat the arms are tucked up in front of the chest, T-rex style,
-    /// the hands above the elbows.
-    @Test func test_roar_whenOnTheOffBeat_tucksItsDinoHandsUpInFront() throws {
+    /// Dino hands: on the beat the arms are tucked up in front of the chest, T-rex style, the
+    /// hands above the elbows, ready for the "rawr".
+    @Test func test_roar_whenOnTheBeat_tucksItsDinoHandsUpInFront() throws {
         // Arrange
         let roar = try Self.roar()
 
         // Act
-        let arms = HumanoidSkeleton(pose: roar.offBeat)
+        let arms = HumanoidSkeleton(pose: roar.onBeat)
 
         // Assert: y grows downwards; depth is in front of the body.
         for arm in [arms.leftArm, arms.rightArm] {
@@ -104,13 +109,13 @@ struct DinoMotionTests {
         }
     }
 
-    /// "Rawr!" on the beat: both clawed hands thrust forward, about level with the shoulders.
-    @Test func test_roar_whenOnTheBeat_thrustsItsClawsForward() throws {
+    /// "Rawr!" with the stamp: both clawed hands thrust forward, about level with the shoulders.
+    @Test func test_roar_whenOnTheOffBeat_thrustsItsClawsForward() throws {
         // Arrange
         let roar = try Self.roar()
 
         // Act
-        let arms = HumanoidSkeleton(pose: roar.onBeat)
+        let arms = HumanoidSkeleton(pose: roar.offBeat)
 
         // Assert
         for arm in [arms.leftArm, arms.rightArm] {

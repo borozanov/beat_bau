@@ -89,14 +89,16 @@ so a burst of merges is tested at most twice and the last merge is always tested
   particular count, drag it there.
 - **Rearrange:** drag a card from one count to another; two cards swap places.
 - **Sides:** put the same card on two counts in a row and the dancer switches sides: a stomp
-  with one foot, then the other; a wave with one hand, then the other.
+  with one foot, then the other; a wave with one hand, then the other. A stomp lifts a foot and
+  stamps it down within its own count, so it looks finished next to any card.
 - **Remove:** tap a filled count, or drag its card off the train.
 - **The robot's own move:** with the robot as the dancer, the shelf has one more card, 🤖, the
   robot dance: it turns to the side and its stiff arms snap from pose to pose. Choose another dancer and the card stays
   on the train with a small robot face in its corner; the other dancer shakes instead.
 - **The dino's own move:** with the dino as the dancer, the shelf has one more card, 🦖, the
   roar: the dino turns to the side, tucks up its little clawed hands and lifts a knee, then
-  stamps a step forward and thrusts its claws out ("rawr!"), the other foot on the next count.
+  stamps a step forward and thrusts its claws out ("rawr!"), all within its count; the other
+  foot on the next count.
   Choose another dancer and the card stays on the train with a small dino face; the other dancer
   stomps instead.
 - **Clear all:** the bin next to play takes every card off the train. It then turns into an
@@ -357,6 +359,8 @@ The dino (F14)
     behind? Put 🦖 on two counts in a row: does it turn to the side, tuck up its clawed hands, then
     stamp forward with the other foot each count and thrust its claws out? Switch to another
     dancer: is the dino face on the train card clear, and does the stomp look right in its place?
+    Put a stomp and 🦖 between a jump and a clap: does each lift a foot and stamp it down before
+    the next card lights up (I-027)?
     Since F18 the dino is locked until Rex is beaten: win the battle first (step 34), or check a
     build from before F18.
 
@@ -382,4 +386,5 @@ The battle (F18)
     the picker grey and faint with Rex's face, and does a tap on it open the battle?
 35. Interruptions and Reduce Motion: a call or Siri while Rex dances (▶ shows him again; nothing
     starts by itself), the phone locked while your dancer dances (back to your turn, cards kept).
-    With Reduce Motion on: no wobble, hop or sparkle burst, but the star or arrow over Rex shows.
+    With Reduce Motion on: no wobble, hop or sparkle burst, but the star over Rex shows when he is
+    amazed (a wrong answer shows the orange card, nothing over Rex).
