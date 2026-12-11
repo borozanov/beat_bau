@@ -23,8 +23,8 @@ final class BeatBauUITests: XCTestCase {
     private static let audioClockLead: TimeInterval = 0.1
     /// The routine, plus slack for a busy CI machine.
     private static let performanceTimeout: TimeInterval = routineDuration + 15
-    /// Opening a battle to the child's turn: Rex's show-off, then his phrase, each a count-in and
-    /// one 8-count, plus slack.
+    /// Opening a battle to the child's turn: Rex's intro (a count-in and one 8-count), "Jetzt du!"
+    /// (2 s), then his phrase (one 8-count), plus slack.
     private static let battleTurnTimeout: TimeInterval = 2 * routineDuration + 20
     /// From ▶ on a right answer to the next round: the child's performance, Rex's reaction (2 s),
     /// plus slack.

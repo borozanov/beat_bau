@@ -4,7 +4,9 @@
 
 A kids' dance studio where the child is the choreographer. Put picture cards on an
 8-count "beat train", watch the character dance them to music, then dance along in
-"Jetzt du!" mode. No scores, no levels, no failure state. German first, English second.
+"Jetzt du!" mode, or battle Rex the dino in a Dance-Off and win him (F18). Goals and progress,
+but never a failure screen: BeatBau judges memory and keeping the beat, never the child's body
+or taste. German first, English second.
 Everything runs on the device: no network, no accounts, no analytics, no third-party code.
 
 **Roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md) · **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Issues:** [issues/todo.md](issues/todo.md)
