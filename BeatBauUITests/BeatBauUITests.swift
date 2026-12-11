@@ -292,7 +292,7 @@ final class BeatBauUITests: XCTestCase {
         ]
     }
 
-    /// Waits until the battle's tray takes taps: Rex has shown off and danced his phrase.
+    /// Waits until the battle's tray takes taps: the intro is over and Rex has danced his phrase.
     @MainActor
     private func waitForChildsTurn(in app: XCUIApplication) {
         XCTAssertTrue(

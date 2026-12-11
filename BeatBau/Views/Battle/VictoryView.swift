@@ -2,11 +2,13 @@ import AvatarKit
 import BeatBauCore
 import SwiftUI
 
-/// After the win (F18): the stars earned, then two choices. Dance with the rival (back to the
-/// studio with its dancer, now the child's) or battle it again for more stars. The best stars are
-/// kept, so a rematch can only add.
+/// After the win (F18): the stars earned and the prize, the rival's own move card (the rival dances
+/// it on the stage), then two choices. Dance with the rival (back to the studio with its dancer,
+/// now the child's) or battle it again for more stars. The best stars are kept, so a rematch can
+/// only add.
 struct VictoryPanel: View {
     let stars: Int
+    let prize: MoveInfo?
     let rivalAvatar: AvatarID
     let rivalSkin: SkinID
     let onDanceWithRival: () -> Void
@@ -15,11 +17,26 @@ struct VictoryPanel: View {
     private static let starSize: CGFloat = 54
     private static let faceSize: CGFloat = 96
     private static let rematchSize: CGFloat = 76
+    private static let prizeSize: CGFloat = 96
 
     var body: some View {
         VStack(spacing: Theme.spacing * 2) {
             StarsView(count: stars, size: Self.starSize)
                 .accessibilityIdentifier("victoryStars")
+            if let prize {
+                MoveCardView(move: prize)
+                    .frame(width: Self.prizeSize, height: Self.prizeSize)
+                    .overlay(alignment: .topTrailing) {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 28, weight: .bold))
+                            .foregroundStyle(Theme.star)
+                            .offset(x: 14, y: -14)
+                            .accessibilityHidden(true)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("battle.prize \(Text(prize.label))"))
+                    .accessibilityIdentifier("victoryPrize")
+            }
             HStack(spacing: Theme.spacing * 3) {
                 Button(action: onDanceWithRival) {
                     AvatarPortrait(avatar: rivalAvatar, skin: rivalSkin)
@@ -88,6 +105,7 @@ struct RivalButton: View {
 
     private static let size: CGFloat = 72
     private static let starSize: CGFloat = 13
+    private static let badgeSize: CGFloat = 28
 
     var body: some View {
         Button(action: action) {
@@ -96,6 +114,16 @@ struct RivalButton: View {
                 .background(Color.white.opacity(0.85))
                 .clipShape(Circle())
                 .overlay { Circle().strokeBorder(Theme.highlight, lineWidth: 4) }
+                // A trophy, so the face reads "a battle to win", not "a dancer to pick".
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: "trophy.fill")
+                        .font(.system(size: Self.badgeSize * 0.55, weight: .bold))
+                        .foregroundStyle(Theme.ink)
+                        .frame(width: Self.badgeSize, height: Self.badgeSize)
+                        .background(Theme.highlight, in: Circle())
+                        .overlay { Circle().strokeBorder(.white, lineWidth: 2) }
+                        .offset(x: 4, y: -4)
+                }
                 .overlay(alignment: .bottom) {
                     if let stars {
                         StarsView(count: stars, size: Self.starSize)

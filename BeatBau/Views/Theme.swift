@@ -48,8 +48,12 @@ enum Theme {
     // The battle (F18).
     /// The first wrong card after a wrong answer: a warm orange, never a red ✗.
     static let hint = Color.orange
+    /// A card the child got right, ticked as their dancer dances it.
+    static let right = Color(red: 0.20, green: 0.70, blue: 0.35)
     /// The drum pad in a Groove round.
     static let drum = Color(red: 0.95, green: 0.45, blue: 0.35)
+    /// The rival's own row of cards, above the child's train.
+    static let rivalRow = Color(red: 0.88, green: 0.96, blue: 0.88)
     /// An earned star; the ones still to win are faint.
     static let star = highlight
     static let missingStar = ink.opacity(0.15)

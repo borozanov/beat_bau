@@ -5,7 +5,7 @@ import SwiftUI
 /// Who dances, and in which colour. Opened from the dancer button on the stage. Every tap
 /// changes the dancer straight away and saves it, so the stage behind shows the result.
 /// Pictures only: the avatar and colour names are for VoiceOver. A dancer still to be won (F18)
-/// shows calmly as a silhouette with its rival's face; a tap on it offers the battle, never a
+/// shows calmly, grey and faint, with its rival's face; a tap on it offers the battle, never a
 /// purchase.
 struct DancerPickerView: View {
     let dancerStore: DancerStore
@@ -29,8 +29,8 @@ struct DancerPickerView: View {
     /// Spaced so that, on an iPhone in portrait, the fifth colour peeks in at the edge.
     private static let swatchSpacing: CGFloat = 12
     private static let closeSize: CGFloat = 60
-    /// A dancer still to be won shows faintly, in the ink colour.
-    private static let lockedOpacity = 0.35
+    /// A dancer still to be won shows grey and faint.
+    private static let lockedOpacity = 0.4
     /// The face of the rival who gives a locked dancer.
     private static let rivalFaceSize: CGFloat = 34
 
@@ -115,8 +115,8 @@ struct DancerPickerView: View {
             }
         } label: {
             AvatarView(avatar: preview.avatar, skin: preview.skin, cue: isSelected ? Self.wave : .idle)
-                // Still to be won: a soft silhouette.
-                .colorMultiply(isOwned ? .white : Theme.ink)
+                // Still to be won: grey, faint, so it is plainly not one to pick yet.
+                .grayscale(isOwned ? 0 : 1)
                 .opacity(isOwned ? 1 : Self.lockedOpacity)
                 .overlay(alignment: .bottomTrailing) {
                     if let rival = OwnedAvatars.rivals.first(where: { $0.reward == avatar.id }), !isOwned {

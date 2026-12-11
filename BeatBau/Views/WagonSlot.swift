@@ -17,6 +17,8 @@ struct WagonSlot: View {
     var isHovered = false
     /// The first wrong card after a wrong answer (the battle): look here again.
     var isHinted = false
+    /// A right card in the battle, ticked as the child's dancer dances it.
+    var isRight = false
     /// A card being dragged away shows faintly; one still flying here is hidden.
     var cardOpacity: Double = 1
 
@@ -47,6 +49,16 @@ struct WagonSlot: View {
         .overlay {
             Self.shape.strokeBorder(borderColor, lineWidth: Wagon.borderWidth)
         }
+        .overlay(alignment: .topTrailing) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: Wagon.tickSize, weight: .bold))
+                .foregroundStyle(.white, Theme.right)
+                .padding(Wagon.tickInset)
+                .scaleEffect(isRight ? 1 : 0.3)
+                .opacity(isRight ? 1 : 0)
+                .animation(.snappy(duration: 0.2), value: isRight)
+                .accessibilityHidden(true)
+        }
         .cardCell()
         .background(alignment: .bottom) { Undercarriage() }
         .scaleEffect(isLit ? Wagon.litScale : (isHovered || isHinted ? Wagon.raisedScale : 1))
@@ -58,6 +70,7 @@ struct WagonSlot: View {
     private var borderColor: Color {
         if isLit { return Theme.highlight }
         if isHovered { return Theme.accent }
+        if isRight { return Theme.right }
         return isHinted ? Theme.hint : .clear
     }
 }
@@ -72,6 +85,8 @@ enum Wagon {
     static let borderWidth: CGFloat = 6
     static let litScale: CGFloat = 1.08
     static let raisedScale: CGFloat = 1.05
+    static let tickSize: CGFloat = 22
+    static let tickInset: CGFloat = 2
     static let wheelRadius: CGFloat = 7
     static let wheelInset: CGFloat = 12
     static let trackHeight: CGFloat = 3

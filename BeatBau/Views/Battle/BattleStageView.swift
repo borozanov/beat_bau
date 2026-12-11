@@ -4,19 +4,14 @@ import SwiftUI
 
 /// The rival on the left and the child's dancer on the right, on the stage; the count-in over
 /// them. Between performances the rival reacts: amazed when the child passes a round, a funny
-/// wobble when not. After the win it hops over to the child's side and both wave. Also the TV's
-/// picture of the battle, larger. With Reduce Motion nothing moves; a small sign still shows the
-/// reaction.
+/// wobble when not. At the end of the intro both are happy (a star over each). After the win the
+/// rival dances its own move, hops over to the child's side, and both wave. Also the TV's picture
+/// of the battle, larger. With Reduce Motion nothing moves; the signs still show.
 struct BattleStageView: View {
     let store: BattleStore
     let dancer: DancerSelection
     /// The 5-6-7-8 over the stage; the TV draws it bigger.
     var countInSize: CGFloat = 110
-
-    /// After the win both wave, still: nothing plays, so there is no beat to follow.
-    private static let wave = StageCue.dance(
-        DanceBeat(move: .wave, beat: 0, isOffBeat: false, beatDuration: PerformancePlayer.beatDuration)
-    )
 
     var body: some View {
         let isWon = isVictory
@@ -28,11 +23,15 @@ struct BattleStageView: View {
                 RivalFigure(
                     avatar: store.rivalAvatar,
                     skin: store.rivalSkin,
-                    cue: isWon ? Self.wave : store.rivalCue,
+                    cue: store.rivalCue,
                     reaction: reaction,
+                    isJoyful: store.isIntroJoyful,
                     hasJoined: isWon
                 )
-                AvatarView(avatar: dancer.avatar, skin: dancer.skin, cue: isWon ? Self.wave : store.dancerCue)
+                AvatarView(avatar: dancer.avatar, skin: dancer.skin, cue: store.dancerCue)
+                    .overlay(alignment: .top) {
+                        ReactionSign(reaction: store.isIntroJoyful ? .amazed : nil)
+                    }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("battle.dancer")
             }
@@ -72,6 +71,8 @@ private struct RivalFigure: View {
     let skin: SkinID
     let cue: StageCue
     let reaction: Battle.Reaction?
+    /// The intro's happy end: the star shows, without the reaction's jump.
+    let isJoyful: Bool
     let hasJoined: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -85,7 +86,7 @@ private struct RivalFigure: View {
             .offset(x: hasJoined ? Self.joinDistance : 0)
             .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.55), value: hasJoined)
             .overlay(alignment: .top) {
-                ReactionSign(reaction: reaction)
+                ReactionSign(reaction: reaction ?? (isJoyful ? .amazed : nil))
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("battle.rival")
@@ -104,7 +105,7 @@ private struct RivalFigure: View {
 
 /// A small sign over the rival while it reacts: a star when amazed, a "try again" arrow when it
 /// wobbles. It shows with Reduce Motion too, so the reaction is never only motion.
-private struct ReactionSign: View {
+struct ReactionSign: View {
     let reaction: Battle.Reaction?
 
     private static let size: CGFloat = 44

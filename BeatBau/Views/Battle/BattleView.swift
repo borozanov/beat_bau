@@ -66,19 +66,26 @@ struct BattleView: View {
     }
 
     private var topBar: some View {
-        BattleTopBar(
+        let isIntro = store.battle.phase == .intro
+        return BattleTopBar(
             roundIndex: store.battle.roundIndex,
             roundCount: store.battle.script.rounds.count,
             isWon: store.battle.earnedStars != nil,
-            onClose: { dismiss() }
+            isIntro: isIntro,
+            canAskForIntro: store.canAskForHelp,
+            // The X skips the intro; after it, the X closes the battle.
+            onClose: { isIntro ? store.skipIntro() : dismiss() },
+            onIntro: store.showIntro
         )
     }
 
     private var actionRow: some View {
         BattleActionRow(
             canStart: store.canStart,
+            canWatchAgain: store.canAskForHelp,
             canPlayAnswer: store.canPlayAnswer,
             onStart: store.start,
+            onWatchAgain: store.watchAgain,
             onPlayAnswer: store.playAnswer
         )
     }
@@ -91,14 +98,18 @@ struct BattleView: View {
     }
 }
 
-/// Close on the left, the rounds in the middle.
+/// The X on the left (it skips the intro, then closes the battle), the rounds in the middle, and on
+/// the child's turn a ? on the right that shows how to play again.
 private struct BattleTopBar: View {
     let roundIndex: Int
     let roundCount: Int
     let isWon: Bool
+    let isIntro: Bool
+    let canAskForIntro: Bool
     let onClose: () -> Void
+    let onIntro: () -> Void
 
-    private static let closeSize: CGFloat = 60
+    private static let buttonSize: CGFloat = 60
 
     var body: some View {
         HStack {
@@ -106,17 +117,28 @@ private struct BattleTopBar: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 26, weight: .heavy))
                     .foregroundStyle(Theme.ink)
-                    .frame(width: Self.closeSize, height: Self.closeSize)
+                    .frame(width: Self.buttonSize, height: Self.buttonSize)
                     .background(Theme.emptySlot, in: Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("control.close")
+            .accessibilityLabel(isIntro ? "battle.skipIntro" : "control.close")
             .accessibilityIdentifier("battleClose")
             Spacer()
             RoundDots(roundIndex: roundIndex, roundCount: roundCount, isWon: isWon)
             Spacer()
-            // Keeps the dots centred.
-            Color.clear.frame(width: Self.closeSize, height: 1)
+            Button(action: onIntro) {
+                Image(systemName: "questionmark")
+                    .font(.system(size: 26, weight: .heavy))
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: Self.buttonSize, height: Self.buttonSize)
+                    .background(Theme.emptySlot, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .opacity(canAskForIntro ? 1 : 0)
+            .disabled(!canAskForIntro)
+            .accessibilityHidden(!canAskForIntro)
+            .accessibilityLabel("battle.help")
+            .accessibilityIdentifier("battleHelp")
         }
     }
 }
@@ -150,38 +172,49 @@ struct RoundDots: View {
     }
 }
 
-/// The one big button between the stage and the board: ▶ to see the rival (after an
-/// interruption) or ▶ to dance the answer (once it is complete). Nothing shows otherwise.
+/// The big buttons between the stage and the board: ▶ to see the rival (after an interruption);
+/// on the child's turn 👁 to see the rival again and ▶ to dance the answer (once it is complete).
 private struct BattleActionRow: View {
     let canStart: Bool
+    let canWatchAgain: Bool
     let canPlayAnswer: Bool
     let onStart: () -> Void
+    let onWatchAgain: () -> Void
     let onPlayAnswer: () -> Void
 
     private static let size: CGFloat = 76
 
     var body: some View {
-        ZStack {
+        HStack(spacing: Theme.spacing * 3) {
             if canStart {
                 playButton(color: Theme.accent, label: "battle.watch", identifier: "battleWatch", action: onStart)
-            } else if canPlayAnswer {
+            }
+            if canWatchAgain {
+                playButton(
+                    symbol: "eye.fill", color: Theme.accent, label: "battle.watch",
+                    identifier: "battleWatchAgain", action: onWatchAgain
+                )
+            }
+            if canPlayAnswer {
                 playButton(color: .green, label: "battle.playAnswer", identifier: "battlePlay", action: onPlayAnswer)
             }
         }
         .frame(maxWidth: .infinity)
         .frame(height: Self.size)
         .animation(.snappy(duration: 0.2), value: canStart)
+        .animation(.snappy(duration: 0.2), value: canWatchAgain)
         .animation(.snappy(duration: 0.2), value: canPlayAnswer)
     }
 
     private func playButton(
+        symbol: String = "play.fill",
         color: Color,
         label: LocalizedStringKey,
         identifier: String,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Image(systemName: "play.fill")
+            Image(systemName: symbol)
                 .font(.system(size: 34, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: Self.size, height: Self.size)
@@ -205,19 +238,31 @@ private struct BattleBoard: View {
         if case let .victory(stars) = store.battle.phase {
             VictoryPanel(
                 stars: stars,
+                prize: store.prizeCard,
                 rivalAvatar: store.rivalAvatar,
                 rivalSkin: store.rivalSkin,
                 onDanceWithRival: onDanceWithRival,
                 onRematch: store.rematch
             )
-        } else if store.battle.round.kind == .copy {
+        } else if store.battle.round.kind == .copy || store.battle.phase == .intro {
             VStack(spacing: Theme.spacing) {
+                if let cards = store.rivalCards {
+                    RivalCardsView(
+                        cards: cards,
+                        litCount: store.litRivalCount,
+                        rivalAvatar: store.rivalAvatar,
+                        rivalSkin: store.rivalSkin
+                    )
+                }
                 AnswerTrainView(store: store, columns: columns)
                 BattleTrayView(store: store, columns: columns, isOpen: isChildsTurn)
             }
         } else {
             DrumPadView(
                 sparkles: store.drumSparkles,
+                demoBeat: store.demoDrumBeat,
+                filledBeats: store.filledBeats,
+                currentBeat: store.litCount,
                 isActive: store.battle.phase == .childPlays,
                 isOnBeat: store.isOnBeat,
                 onTap: store.drumTap
