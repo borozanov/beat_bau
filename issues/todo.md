@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-11 (I-028: a quick second tap on the battle's X after skipping Rex's intro closed the battle; fixed on `feature/f18_quest_vertical_slice`). Before that, the same day (I-027: a stomp didn't finish in its count, so after a jump nothing stamped; fixed on `feature/f18_quest_vertical_slice`). Before that, 2026-12-10 (I-026: a docs check; I-016 to I-020 added to the overview, the merges of I-021, I-022, I-023 and I-025 recorded, I-023 done). Before that, the same day (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
+> Last updated: 2026-12-11 (I-029: the dino's body and legs had no outline, so they ran into each other; fixed on `bugfix/i029_dino_outlines`). Before that, the same day (I-028: a quick second tap on the battle's X after skipping Rex's intro closed the battle; fixed on `feature/f18_quest_vertical_slice`). Before that, the same day (I-027: a stomp didn't finish in its count, so after a jump nothing stamped; fixed on `feature/f18_quest_vertical_slice`). Before that, 2026-12-10 (I-026: a docs check; I-016 to I-020 added to the overview, the merges of I-021, I-022, I-023 and I-025 recorded, I-023 done). Before that, the same day (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
 
 ## Overview
 
@@ -50,6 +50,7 @@
 | I-026 | low | done | Docs | Kept documents out of date: issues missing from the overview, merges not recorded, a removed code name, a stale summary | Docs check, 2026-12-10 |
 | I-027 | low | done | Avatar | A stomp doesn't finish in its count: after a jump nothing stamps, before another move the raised foot never comes down | Owner's play-test of F18, 2026-12-11 |
 | I-028 | low | done | Battle | A quick second tap on the X after skipping Rex's intro closes the battle | Simulator run of F18, 2026-12-11 |
+| I-029 | low | done | Avatar | The dino's body and legs have no outline, so the body runs into the legs and the legs into each other | Owner's look at the dino, 2026-12-11 |
 
 ---
 
@@ -251,3 +252,9 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Where:** `Packages/BeatBauCore/Sources/BeatBauCore/Store/BattleStore+Help.swift` (`isCloseEnabled`), `BeatBau/Views/Battle/BattleView.swift` (`BattleTopBar`).
 - **Seen as:** in a simulator run of the Dance-Off (F18), one tap on the X arrived twice: the first skipped Rex's how-to-play intro, the second closed the battle, and the child was back in the studio. The X has two jobs, skip the intro, then close, and it switched between them at once. A child's double tap, or a tap meant to skip just as the intro ends by itself, did the same. Nothing was lost (the battle opens again from Rex), but it looked like the game threw the child out.
 - **Fix:** the X rests while "Jetzt du!" shows (`BattleStore.isCloseEnabled`, false in `Battle.Phase.ready`): dimmed, and a tap does nothing, for the 2 seconds before Rex dances. Decided from the battle's phase, so no timer, and it covers both the double tap and the tap as the intro ends. When a battle opens with "Jetzt du!" (a rematch, a later battle in the launch), the X also waits those 2 seconds. Rejected: ignoring taps for about half a second after the skip, which misses the tap as the intro ends (owner's choice, 2026-12-11).
+
+### I-029 · low · done — The dino's body and legs have no outline
+- **Status (done, on `bugfix/i029_dino_outlines`; the commit is recorded once merged):** unit-tested (AvatarKit 175: the edge colour darker than the dino in all six colours); checked in simulator frames from the front, side on (the roar), from behind (the spin) and mid-jump, in yellow and in Rex's green.
+- **Where:** `Packages/AvatarKit/Sources/AvatarKit/Rendering/DinoDrawing.swift`.
+- **Seen as:** the owner asked for outlines on the dino. Only the arms and the tail had the thin darker edge, so the big body ran into the legs and the legs into each other, all in the same colour.
+- **Fix:** the body and the legs get the same thin edge (`edgeWidth`) in the skin's second colour, a darker shade of the first (`DinoDrawing.edgeColor(of:)`, now shared by the arms, the legs, the body and the tail). Like the arms', each part is drawn a little wider in that colour first, then filled. The body's edge shows across the tops of the legs and, facing the viewer, across the tail where it comes out from behind; from behind, the tail covers it. The feet cover the ends of the legs' edges, so they have none, and the head stays without an outline (the owner's choice, 2026-12-11).

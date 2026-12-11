@@ -9,7 +9,8 @@ import SwiftUI
 ///
 /// Drawn back to front like the dog: legs and feet, the body, the head, the arms. The tail sweeps
 /// out from behind the body; seen from behind (mid-spin) it is in front of it, and a row of bumps
-/// runs down the dino's back.
+/// runs down the dino's back. A thin darker edge runs round the arms, the legs, the body and the
+/// tail (I-029); the head and the feet have none.
 struct DinoDrawing {
     let skeleton: HumanoidSkeleton
     /// The body's lean in degrees.
@@ -32,9 +33,15 @@ struct DinoDrawing {
 
     /// The legs' width facing the viewer (or facing away).
     static let baseLegWidth = 0.09
-    /// A thin edge in the darker colour round the arms and along the tail, so they still show
-    /// where they cross the dino's big body and its legs, which are the same colour.
+    /// A thin edge in the darker colour round the arms, the legs and the body and along the tail,
+    /// so each still shows where it crosses another part in the same colour (I-029).
     private static let edgeWidth = 0.007
+
+    /// The edge's colour: the skin's second colour, a darker shade of the first, so it reads as an
+    /// edge in every colour (`DinoDrawingTests`).
+    static func edgeColor(of skin: Skin) -> Color {
+        skin.secondary
+    }
 
     /// The legs' width as drawn: the base width facing the viewer or away, and wider towards
     /// side on, where a thigh is seen from its widest side. The legs are drawn without the
@@ -99,7 +106,11 @@ struct DinoDrawing {
         // The foot's sole sits where Bau's round foot touches the ground, like the dog's paws.
         let footDrop = HumanoidSkeleton.Proportion.footRadius - Limbs.footHalfHeight
         for leg in [skeleton.leftLeg, skeleton.rightLeg] {
-            Sketch.stroke([leg.root, leg.joint, leg.tip].map(unsquashed), width: width, color: skin.primary, in: legs)
+            let points = [leg.root, leg.joint, leg.tip].map(unsquashed)
+            // The edge first and the leg over it, like the arms'. The foot covers the edge's end,
+            // so the foot has none.
+            Sketch.stroke(points, width: width + 2 * Self.edgeWidth, color: Self.edgeColor(of: skin), in: legs)
+            Sketch.stroke(points, width: width, color: skin.primary, in: legs)
             let tip = unsquashed(leg.tip)
             let foot = CGPoint(x: tip.x, y: tip.y + footDrop)
             Sketch.ellipse(at: foot, radiusX: Limbs.footHalfWidth * growth, radiusY: Limbs.footHalfHeight, color: skin.primary, in: legs)
@@ -112,8 +123,8 @@ struct DinoDrawing {
 
     private func drawArms(_ arms: [HumanoidSkeleton.LimbPoints], in context: GraphicsContext) {
         for arm in arms {
-            Sketch.limb(arm, width: Limbs.armWidth + 2 * Self.edgeWidth, color: skin.secondary, in: context)
-            Sketch.circle(at: arm.tip, radius: Limbs.pawRadius + Self.edgeWidth, color: skin.secondary, in: context)
+            Sketch.limb(arm, width: Limbs.armWidth + 2 * Self.edgeWidth, color: Self.edgeColor(of: skin), in: context)
+            Sketch.circle(at: arm.tip, radius: Limbs.pawRadius + Self.edgeWidth, color: Self.edgeColor(of: skin), in: context)
             Sketch.limb(arm, width: Limbs.armWidth, color: skin.primary, in: context)
             Sketch.circle(at: arm.tip, radius: Limbs.pawRadius, color: skin.primary, in: context)
             drawClaws(on: arm, in: context)
@@ -202,7 +213,13 @@ struct DinoDrawing {
         ]
     }
 
+    /// The body's edge shows all round it, also across the tops of the legs, which it covers, and
+    /// (facing the viewer) across the tail where it comes out from behind.
     private func drawBody(in body: GraphicsContext, isFacingFront: Bool) {
+        Sketch.ellipse(
+            at: Torso.center, radiusX: Torso.halfWidth + Self.edgeWidth, radiusY: Torso.halfHeight + Self.edgeWidth,
+            color: Self.edgeColor(of: skin), in: body
+        )
         Sketch.ellipse(at: Torso.center, radiusX: Torso.halfWidth, radiusY: Torso.halfHeight, color: skin.primary, in: body)
         if isFacingFront {
             Sketch.ellipse(
@@ -224,7 +241,7 @@ struct DinoDrawing {
         // darker line shows outside, like the arms'. Trimmed at both ends, so it starts where the
         // tail leaves the body: seen from behind, it doesn't cross the dino's back.
         body.stroke(
-            Torso.tailEdges.trimmedPath(from: Torso.tailEdgeTrim, to: 1 - Torso.tailEdgeTrim), with: .color(skin.secondary),
+            Torso.tailEdges.trimmedPath(from: Torso.tailEdgeTrim, to: 1 - Torso.tailEdgeTrim), with: .color(Self.edgeColor(of: skin)),
             style: StrokeStyle(lineWidth: 2 * Self.edgeWidth, lineCap: .round, lineJoin: .round)
         )
         body.fill(Torso.tail, with: .color(skin.primary))

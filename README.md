@@ -365,7 +365,8 @@ The dino (F14)
 30. Pick the dino in every colour: does it look cute, not scary, on the stage, in the picker and in
     the round face at the top left (fins and bumps inside the circle)? Play a routine with a spin:
     do its snout and fins turn with its head, its legs stay thick, and its outlined tail show from
-    behind? Put 🦖 on two counts in a row: does it turn to the side, tuck up its clawed hands, then
+    behind? Do its arms, legs, body and tail have a thin darker edge, and its head and feet none
+    (I-029)? Put 🦖 on two counts in a row: does it turn to the side, tuck up its clawed hands, then
     stamp forward with the other foot each count and thrust its claws out? Switch to another
     dancer: is the dino face on the train card clear, and does the stomp look right in its place?
     Put a stomp and 🦖 between a jump and a clap: does each lift a foot and stamp it down before
