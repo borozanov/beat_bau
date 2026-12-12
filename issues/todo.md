@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-11 (the merges recorded: I-026 in #33, I-027 and I-028 in #34 with F18, I-029 in #35). Before that, the same day (I-029: the dino's body and legs had no outline, so they ran into each other; fixed on `bugfix/i029_dino_outlines`). Before that, the same day (I-028: a quick second tap on the battle's X after skipping Rex's intro closed the battle; fixed on `feature/f18_quest_vertical_slice`). Before that, the same day (I-027: a stomp didn't finish in its count, so after a jump nothing stamped; fixed on `feature/f18_quest_vertical_slice`). Before that, 2026-12-10 (I-026: a docs check; I-016 to I-020 added to the overview, the merges of I-021, I-022, I-023 and I-025 recorded, I-023 done). Before that, the same day (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
+> Last updated: 2026-12-12 (I-030: the drum round never gets easier, so a child who can't keep the beat can't finish the battle; planned, not built). Before that, 2026-12-11 (the merges recorded: I-026 in #33, I-027 and I-028 in #34 with F18, I-029 in #35). Before that, the same day (I-029: the dino's body and legs had no outline, so they ran into each other; fixed on `bugfix/i029_dino_outlines`). Before that, the same day (I-028: a quick second tap on the battle's X after skipping Rex's intro closed the battle; fixed on `feature/f18_quest_vertical_slice`). Before that, the same day (I-027: a stomp didn't finish in its count, so after a jump nothing stamped; fixed on `feature/f18_quest_vertical_slice`). Before that, 2026-12-10 (I-026: a docs check; I-016 to I-020 added to the overview, the merges of I-021, I-022, I-023 and I-025 recorded, I-023 done). Before that, the same day (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
 
 ## Overview
 
@@ -51,6 +51,7 @@
 | I-027 | low | done | Avatar | A stomp doesn't finish in its count: after a jump nothing stamps, before another move the raised foot never comes down | Owner's play-test of F18, 2026-12-11 |
 | I-028 | low | done | Battle | A quick second tap on the X after skipping Rex's intro closes the battle | Simulator run of F18, 2026-12-11 |
 | I-029 | low | done | Avatar | The dino's body and legs have no outline, so the body runs into the legs and the legs into each other | Owner's look at the dino, 2026-12-11 |
+| I-030 | medium | open | Battle | The drum round never gets easier, so a child who can't keep the beat can't finish the battle or win the dino | Owner's test with 3-year-olds and the positioning research, 2026-12-12 |
 
 ---
 
@@ -258,3 +259,23 @@ today's behaviour. Security, memory and performance: nothing found.
 - **Where:** `Packages/AvatarKit/Sources/AvatarKit/Rendering/DinoDrawing.swift`.
 - **Seen as:** the owner asked for outlines on the dino. Only the arms and the tail had the thin darker edge, so the big body ran into the legs and the legs into each other, all in the same colour.
 - **Fix:** the body and the legs get the same thin edge (`edgeWidth`) in the skin's second colour, a darker shade of the first (`DinoDrawing.edgeColor(of:)`, now shared by the arms, the legs, the body and the tail). Like the arms', each part is drawn a little wider in that colour first, then filled. The body's edge shows across the tops of the legs and, facing the viewer, across the tail where it comes out from behind; from behind, the tail covers it. The feet cover the ends of the legs' edges, so they have none, and the head stays without an outline (the owner's choice, 2026-12-11).
+
+### I-030 · medium · open — The drum round never gets easier
+- **Status (open; planned 2026-12-12, not built):** the owner asked for it after the first test with 3-year-olds. It's planned only; nothing is built yet.
+- **Where:**
+  - `Packages/BeatBauCore/Sources/BeatBauCore/Quest/Battle.swift` (`judgeGroove`);
+  - `Quest/GrooveJudge.swift` (`window`, `tapLatency`);
+  - `Quest/RivalScript.swift` (Rex's `passHits: 5`);
+  - the drum view's dots (`DrumPadView`).
+- **Seen as:**
+  - **The gap:** a card round gets easier after misses (two misses take two moves off the dance, down to two). The drum round doesn't: the child needs 5 of 8 taps within ±180 ms of the beat on every try, however many tries it takes.
+  - **Who gets stuck:** many 3–4-year-olds can't keep a beat yet, even with an adult (positioning research, 2026-12-12). Mashing already passes, because a beat hit twice counts once. So the children who get stuck are the ones who tap slowly or only now and then, or stop to watch the dancer.
+  - **The result:** they can never finish the battle or win the dino.
+  - **One more cause:** the touch delay (`tapLatency`) is still zero, because it hasn't been measured on devices.
+- **Fix (planned):**
+  - **Gentler from the start:** 4 of 8 hits on the first try instead of 5, and a window of ±220 ms instead of ±180, tuned on a real phone. Keep the window under a third of a beat, or almost any tap counts and the drum stops being about the beat.
+  - **Easier after each missed try:** one hit fewer each time (3, then 2), never below 2. That matches the card rounds' shortest dance of 2.
+  - **Show the goal:** show only the dots still needed. When the round gets easier, a dot puffs away, like the cards of a shorter dance.
+  - **Stars:** unchanged. A retry still costs a star.
+  - **Latency:** measure `tapLatency` on devices (device checks 32–33).
+  - **Tests:** pure unit tests in BeatBauCore. A miss lowers the goal, the goal never drops below 2, and a pass after easing still wins the round.
