@@ -8,8 +8,9 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-12 (F1: the plan for more cards, §3.3: the moves weighed, six recommended,
-> a scrolling tray; built after Gate B, §3. Before that, 2026-12-11, F18 merged in #34; device checks
+> Last updated: 2026-12-12 (F20, two-beat moves at 90 BPM, saved as an idea after the first test
+> with 3-year-olds, §5. Before that, the same day, F1: the plan for more cards, §3.3: the moves
+> weighed, six recommended, a scrolling tray; built after Gate B, §3. Before that, 2026-12-11, F18 merged in #34; device checks
 > 31–35 left, §3, §7. Before that, the same day, F18: step 7's docs done and the slice's pull request opened; device checks 31–35 left,
 > §3, §7. Before that, the same day, F18: changes after the owner's first play-test: the how-to-play intro, Rex's
 > cards in view, a replay after a miss, the Roar as the prize, the locked dino greyscale, right cards
@@ -289,6 +290,7 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 | F4 routine gallery: save and load dances locally on the phone (several saved routines) | App Store | New routine format (v3, a list); also the place to offer kept copies back. Asked for on 2026-12-09; matters more since F11, because every launch starts with an empty train |
 | F5 art: character and card art, or polished shapes | App Store | Needs D4 |
 | F19 **sound effects**: a pop when a card lands, a thump on each drum hit, Rex's roar, a boing on the wobble, a cheer on the win, a pick sound in the picker (added 2026-12-11, owner's OK) | After F18 | Kids under 5 can't read; sound after every action is half the feedback. A second `AVAudioPlayerNode` on the same engine behind an injected effect player; effects that land on a beat scheduled on the sample clock. Size S–M |
+| F20 **two-beat moves**: the music stays at 90 BPM, but certain moves last two beats, so a young child can follow (added 2026-12-12, owner's idea after the first test with 3-year-olds) | Not scheduled; the move-hold test with 3–4-year-olds and a parent decides which moves and when | The positioning research (2026-12-12) found 90 BPM isn't too fast. It is slower than a 3-year-old's natural beat (about 120 BPM), and slowing down is what young children find hardest. What's too fast is a new whole-body move every 0.67 s. Candidates for two beats: the big moves that take time to do and land (spin, jump; later Hampelmann and Ducken from F1); small ones (clap, wave) stay one beat. Open: how the train shows a two-beat card (one card across two wagons, so an 8-count holds fewer cards), whether a whole-routine setting (each card held for 2 or 4 beats) is better, and what it means for the saved routine (§9 in `docs/ARCHITECTURE.md`), Copy rounds and the drum |
 | F17 **Apple TV app**: BeatBau on the Apple TV itself, played with the Siri Remote (tvOS 27: Apple TV 4K 2nd generation and later), from the same target and bundle ID | After the alpha, if F9's evaluation goes well | See below. D14: AirPlay (F9) first |
 | F15–F16 **avatars with special moves**: a penguin and a unicorn, each with a move of its own (F14, the dino, moved into the alpha: D13) | After the alpha, one at a time | See below. D12: the order is taken from what families ask for; after D13 each is a rival to win |
 | D8 skin tones and hair for the boy and the girl | App Store | Recommended before the App Store: children should find themselves |
