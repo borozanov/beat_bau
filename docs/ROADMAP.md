@@ -8,8 +8,9 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-11 (F18 merged in #34; device checks 31–35 left, §3, §7. Before that, the
-> same day, F18: step 7's docs done and the slice's pull request opened; device checks 31–35 left,
+> Last updated: 2026-12-12 (F1: the plan for more cards, §3.3: the moves weighed, six recommended,
+> a scrolling tray; built after Gate B, §3. Before that, 2026-12-11, F18 merged in #34; device checks
+> 31–35 left, §3, §7. Before that, the same day, F18: step 7's docs done and the slice's pull request opened; device checks 31–35 left,
 > §3, §7. Before that, the same day, F18: changes after the owner's first play-test: the how-to-play intro, Rex's
 > cards in view, a replay after a miss, the Roar as the prize, the locked dino greyscale, right cards
 > ticked, the Groove demo; F19, sound effects, added, §3, §5.
@@ -101,7 +102,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | ID | Item | Size | Status | Notes |
 |---|---|---|---|---|
 | F8 | **Tap a card to add it to the train**: one tap puts the card on the first empty count | M | **built** on `feature/f8_tap_to_fill` | Replaces tap-tap (pick a card, then tap counts). The card flies to its count with a selection haptic; a full train shakes and nothing changes; tapping a filled count still removes it; drag and drop is unchanged (place anywhere, swap, drag off to remove). The picked-card mode and its purple frame go away. Plan: §3.1 |
-| F1 | **Sided moves and more cards** (about 12–16) | M | sided moves **built** on `feature/f1_sided_moves`; more cards **wait for Gate B** (D13: moves become things a child wins) | **Sided moves (decided 2026-12-09):** no left/right cards. A one-sided move (stomp, wave, sway, shake, step-touch, the robot dance) switches sides every count: danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so stomp-stomp stamps one foot, then the other. Clap, jump and spin look the same on both sides. The stomp lifts its foot all the way up now (about three times higher), for every dancer. Left/right cards were left out: about six more cards for a tray that has no room, and children of 6–8 often don't know left from right yet. **More cards** (new moves, not left/right copies) make the tray scroll or grow: decide with F8's tray. Since F13 a narrow tray already takes a fifth column for a dancer's own card (`TrayLayout`); a scrolling tray must not fight the card drag (device check 7) |
+| F1 | **Sided moves and more cards** (about 12–16) | M | sided moves **built** on `feature/f1_sided_moves`; more cards **planned** (§3.3, 2026-12-12) and **wait for Gate B** (D13: moves may become things a child wins), which also picks the moves | **Sided moves (decided 2026-12-09):** no left/right cards. A one-sided move (stomp, wave, sway, shake, step-touch, the robot dance) switches sides every count: danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so stomp-stomp stamps one foot, then the other. Clap, jump and spin look the same on both sides. The stomp lifts its foot all the way up now (about three times higher), for every dancer. Left/right cards were left out: about six more cards for a tray that has no room, and children of 6–8 often don't know left from right yet. **More cards** (new moves, not left/right copies): the tray scrolls sideways (decided 2026-12-12); six moves recommended, three the same on both sides and three that switch sides (§3.3). Since F13 a narrow tray already takes a fifth column for a dancer's own card (`TrayLayout`); a scrolling tray must not fight the card drag (device check 7) |
 | F2 | **Dancer behaviours**: idle bounce, getting ready during the count-in, celebrating at the end | M | open | Adds `.finished` to `StageCue`. Stays in the alpha after D13: behaviours make the dancer and the rival feel alive in a battle. F18's own reactions (wobble, amazed, hop over) don't wait for it |
 | F3 | **Music**: 2–3 tracks or tempos | M | **waits for Gate B** (D13) | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …). After D13 each Quest world gets its own track; the slice (F18) uses today's |
 | F10 | **Splash screen**: Bau hopping above the app's name for at least 3 s at launch | S | **built** on `feature/f10_splash_screen` | A SwiftUI view over the studio, which gets ready underneath; still with Reduce Motion; once per launch. R5 still needs the system launch screen and the icon |
@@ -164,6 +165,83 @@ buys nothing, so the Kids Category asks for no parental gate; a child can't do h
 lit, it tells a parent at a glance that the TV is on. If the family round (R8) shows children
 tapping it a lot, make it quieter rather than hide it. Still open: keeping the phone awake
 (step 4) and which TVs to test with (step 2).
+
+#### 3.3 F1 plan: more cards (planned 2026-12-12; built after Gate B)
+
+F1's second half takes the shelf from today's 8 core moves to about 14. It waits for Gate B, which
+decides whether new moves sit on every shelf from the start or are won from rivals (D13). The motion,
+card and tray work below is the same either way; won moves would also need move ownership, an item
+of its own. Decided now: a full tray **scrolls sideways**. Decided at Gate B: the final moves, their
+pictures and labels.
+
+**What a move must pass.** Most of it is set by the rig and the rules:
+1. **It reads from the front.** A limb's forward swing is depth the viewer can't see, so a forward
+   kick, a marching knee or a swimming stroke shows only as a shorter limb. The body leans sideways
+   but doesn't bend forward. Hands are circles: no fingers. The arms can't reach the knees.
+2. **It stays calm** (I-016): no joint swings more than 120° between the off-beat and the beat, nor
+   into the next count, which `Performer` dances mirrored (F1).
+3. **It looks unlike every other card on the beat**, so Copy rounds test memory, not guessing.
+4. **Children of 4–8 know it**, and the German name is short.
+5. **It works on all seven dancers.** The dino's body covers its upper legs; the girl and the cat
+   wear dresses.
+6. **It doesn't take a future rival's move** (the penguin's waddle, the unicorn's gallop).
+7. **It's safe at home:** no high kicks.
+
+Today's 8 all stay at standing height, and none holds its arms out level. Those are the gaps. The
+candidates were sketched with the rig's own maths (travel = the largest joint swing in a count,
+limit 120°):
+
+| Card | ID | Sides | Verdict | Why | Travel |
+|---|---|---|---|---|---|
+| ⭐ Hampelmann / Star jump | `starJump` | same | **Take** | An X: arms up and out, legs apart, a small hop; unlike jump's narrow "I" | 105° |
+| 🐢 or 🦆 Ducken / Get small | `duck` | same | **Take** | The only low move: knees out, hip down, hands on the head | 90° |
+| 💪 Muskeln / Strong | `strong` | same | **Take** | Upper arms level, forearms up: a shape no card has | 75° |
+| ✈️ Flugzeug / Airplane | `airplane` | one | **Take** | Arms straight and level, banking with a lean; sway's arms are up | 28° |
+| 💃 Hüftschwung / Hip bump | `hipBump` | one | **Take** | Hands on the hips, hips out, upper body leaning the other way | 10° |
+| 👉 Zeigen / Disco point | `point` | one | **Take** | A straight arm thrusts up and out, the other hand on the hip; wave's arm is bent | 115° |
+| 🐦 or 🦋 Flattern / Flap | `flap` | same | Alternative | Arms out like wings, flapping; level arms like Flugzeug, so one of the two | 56° |
+| 🦵 Kicken / Side kick | `kick` | one | Alternative | A straight leg out to the side, foot knee-high; close to stomp | 47° |
+| 🦒 Riesenschritt / Side lunge | `lunge` | one | Alternative | A big step to the side, knee bent, both feet down; close to step-touch | 65° |
+
+**Recommended: the six "Take" moves, 14 cards in all.** Three are the same on both sides, three
+switch sides. They fill the gaps: low, wide, level arms, hands on hips, strength. Left out: the
+march (from the front it reads as a weaker stomp), "hands up" (jump without the hop) and swimming
+(its strokes go forward, which can't be seen).
+
+**Checks for each dancer** (simulator frames, as for I-029):
+- The dino in Ducken: its knees vanish under the belly, so it may look like sitting.
+- The dresses in Hampelmann and Ducken.
+- The robot: Muskeln must not look like its own robot dance.
+- Every one-sided move must read as the same move when mirrored.
+
+**Build order** (branch `feature/f1_more_cards`, test-first, one commit per step):
+1. **Spike: drag in a scrolling tray.**
+   - The card drag (`CardDrag.swift`, a `DragGesture` with an 8 pt minimum) would swallow every swipe
+     that starts on a card.
+   - A pure rule in `CardDragState` judges the first movement: mostly upward picks up the card (the
+     train is always above the tray); mostly sideways scrolls. The view attaches the drag with
+     `simultaneousGesture` and disables scrolling while a card is carried.
+   - Prove it on a device (check 7). If it fights, a short press picks a card up from the tray;
+     tap-to-fill stays the main way.
+2. **AvatarKit.** Add the moves to `MoveID`, `MoveCatalog.standard`, the package's string catalog
+   (de and en) and `StandardMotion`. Every dancer shares `MotionSet.standard`, so all seven dance them.
+   - `StandardMotionTests.coreMoves` comes from the catalog, so the calm tests cover every new move.
+   - Pose tests for each move, and for each one-sided move, that the next count goes the other way.
+3. **BeatBauCore: `TrayLayout`.**
+   - Always 2 rows. A wide board holds 16 cards.
+   - A narrow board keeps today's rules up to 10 cards, then scrolls, showing 4 columns and a peek of
+     the next.
+   - Cards fill column by column, so today's 8 keep their places, then the dancer's own move, then
+     the new ones.
+   - Tests for 8–17 cards.
+4. **App.** `MoveTrayView` scrolls like the dancer picker (`.viewAligned`, not lazy, so VoiceOver
+   and the UI tests reach every card). The battle tray uses the same arrangement (a rematch offers
+   every core move).
+5. **UI tests:** swipe and tap a new card; drag one up from a scrolled tray.
+6. **Docs:** ARCHITECTURE §4.7, §8, §11, §12; README; device checks for each new move on every
+   dancer, and for scroll versus drag on the smallest iPhone.
+
+Saved routines need no change: an older build shows a new move as a "?" card (I-001).
 
 ### Release items the alpha needs
 
