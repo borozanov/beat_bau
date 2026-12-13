@@ -1,13 +1,19 @@
 # GEMINI.md — BeatBau
 
-Instructions for Gemini (Gemini CLI) working in this repository. **One set of rules binds every
-agent here.** They live in `CLAUDE.md` and `.claude/project.md`, imported below, and they bind you
-exactly as they bind Claude. Where they say "Claude", read "the agent".
+Instructions for Gemini working in this repository, in Gemini CLI or Antigravity CLI (`agy`).
+**One set of rules binds every agent here.** They live in `CLAUDE.md` and `.claude/project.md`,
+imported below, and they bind you exactly as they bind Claude. Where they say "Claude", read
+"the agent".
 
 > **This file is a kept document, tracked in git.** Keep the rules themselves in `CLAUDE.md`, not
 > here, so the two agents never drift apart. This file only adds what is specific to Gemini (R12).
 
+<!-- Two include forms, so both Gemini tools load the same rules once. Gemini CLI uses the first
+line (it reaches .claude/project.md through CLAUDE.md). Antigravity CLI (agy) pulls in a file
+only with its link form, the two lines after it. Each tool ignores the other's form (R12). -->
 @./CLAUDE.md
+@[CLAUDE.md](./CLAUDE.md)
+@[.claude/project.md](./.claude/project.md)
 
 ## Working next to Claude
 
