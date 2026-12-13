@@ -6,3 +6,5 @@ DerivedData/
 .claude/settings.local.json
 .build/
 .swiftpm/
+__pycache__/
+*.pyc
