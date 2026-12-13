@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-12 (I-030: the drum round never gets easier, so a child who can't keep the beat can't finish the battle; planned, not built). Before that, 2026-12-11 (the merges recorded: I-026 in #33, I-027 and I-028 in #34 with F18, I-029 in #35). Before that, the same day (I-029: the dino's body and legs had no outline, so they ran into each other; fixed on `bugfix/i029_dino_outlines`). Before that, the same day (I-028: a quick second tap on the battle's X after skipping Rex's intro closed the battle; fixed on `feature/f18_quest_vertical_slice`). Before that, the same day (I-027: a stomp didn't finish in its count, so after a jump nothing stamped; fixed on `feature/f18_quest_vertical_slice`). Before that, 2026-12-10 (I-026: a docs check; I-016 to I-020 added to the overview, the merges of I-021, I-022, I-023 and I-025 recorded, I-023 done). Before that, the same day (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
+> Last updated: 2026-12-13 (I-031: commits and pull requests credited Claude, so Claude showed as a contributor on the owner's GitHub; stopped on `bugfix/i031_no_ai_credit`). Before that, 2026-12-12 (I-030: the drum round never gets easier, so a child who can't keep the beat can't finish the battle; planned, not built). Before that, 2026-12-11 (the merges recorded: I-026 in #33, I-027 and I-028 in #34 with F18, I-029 in #35). Before that, the same day (I-029: the dino's body and legs had no outline, so they ran into each other; fixed on `bugfix/i029_dino_outlines`). Before that, the same day (I-028: a quick second tap on the battle's X after skipping Rex's intro closed the battle; fixed on `feature/f18_quest_vertical_slice`). Before that, the same day (I-027: a stomp didn't finish in its count, so after a jump nothing stamped; fixed on `feature/f18_quest_vertical_slice`). Before that, 2026-12-10 (I-026: a docs check; I-016 to I-020 added to the overview, the merges of I-021, I-022, I-023 and I-025 recorded, I-023 done). Before that, the same day (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
 
 ## Overview
 
@@ -52,6 +52,7 @@
 | I-028 | low | done | Battle | A quick second tap on the X after skipping Rex's intro closes the battle | Simulator run of F18, 2026-12-11 |
 | I-029 | low | done | Avatar | The dino's body and legs have no outline, so the body runs into the legs and the legs into each other | Owner's look at the dino, 2026-12-11 |
 | I-030 | medium | open | Battle | The drum round never gets easier, so a child who can't keep the beat can't finish the battle or win the dino | Owner's test with 3-year-olds and the positioning research, 2026-12-12 |
+| I-031 | medium | done | Repo | Commits and pull requests credit Claude, so Claude shows as a contributor on the owner's GitHub | Owner, 2026-12-13 |
 
 ---
 
@@ -279,3 +280,17 @@ today's behaviour. Security, memory and performance: nothing found.
   - **Stars:** unchanged. A retry still costs a star.
   - **Latency:** measure `tapLatency` on devices (device checks 32–33).
   - **Tests:** pure unit tests in BeatBauCore. A miss lowers the goal, the goal never drops below 2, and a pass after easing still wins the round.
+
+### I-031 · medium · done — Commits and pull requests credit Claude
+- **Status (done, on `bugfix/i031_no_ai_credit`; the commit is recorded once merged):** checked in `git log` and the GitHub contributors list. History is left as it is, by the owner's choice (2026-12-13).
+- **Where:** git history on `main`, pull request descriptions, Claude Code's attribution setting, `CLAUDE.md` §5.
+- **Seen as:**
+  - The owner found Claude listed as a contributor on his GitHub repository.
+  - 133 of 176 commits on `main` carried a `Co-Authored-By: Claude …` trailer. Claude Code adds it by default; nothing in this repository asked for it.
+  - 22 commits from Claude Code cloud sessions (2026-12-08 and 09) were authored and committed as "Claude". That is what puts `claude` in the contributors list.
+  - 36 pull request descriptions (#1 to #41) ended with "🤖 Generated with Claude Code".
+- **Fix:**
+  - `CLAUDE.md` §5 now has a rule for every agent: commits are authored by the owner's own git identity, never by an AI. A session whose identity is an AI stops and asks. No AI credit appears in commit messages or pull requests.
+  - `.claude/settings.json` (new) turns Claude Code's attribution off for every Claude session on this repository, cloud sessions included. The owner's personal settings turn it off in all his projects.
+  - The "Generated with Claude Code" line was removed from the 36 pull request descriptions.
+  - History is not rewritten. That would need a force-push of a public `main`, so the 22 old commits keep "Claude" as author, and `claude` stays in the contributors list.
