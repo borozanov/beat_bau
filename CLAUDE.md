@@ -148,6 +148,12 @@ run, `retry-no-mac.yml` re-runs it once.
   5. Kept documents updated (`ARCHITECTURE.md`, `ROADMAP.md` status, `issues/todo.md`, README).
 - **Ask first.** Commits and the push need the user's go-ahead (global rules). Never push to
   `main` directly, never force-push a shared branch, never merge a pull request yourself.
+- **No AI credit in git (I-031).** Every commit is authored and committed by the owner's own git
+  identity, never as "Claude" or another AI. If a session's git identity is an AI (cloud sessions
+  start as Claude), stop and ask the owner which identity to use. Commit messages and pull request
+  descriptions carry no AI credit: no `Co-Authored-By` trailer, no "Generated with …" line, no
+  session link. `.claude/settings.json` turns Claude Code's attribution off. This binds every
+  agent here, Gemini too.
 - Open the pull request only after the final push, with the tracker ID in the title
   (`F1: Sided moves`, `I-015: Wrong text title`).
 - If CI fails after the push, fix it locally, verify with the steps above, and push the fix
