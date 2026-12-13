@@ -2,7 +2,8 @@
 
 Instructions for Claude working in this repository. They add to the global
 `~/.claude/CLAUDE.md` (workflow, engineering standards, test rules); where they are more
-specific, these win.
+specific, these win. Gemini works here too: `GEMINI.md` imports this file, so these rules bind
+both agents (R12).
 
 > **This file is a kept document, tracked in git.** When a rule here changes (workflow,
 > branch naming, where code goes, which files to read), update this file in the same commit
@@ -124,6 +125,10 @@ piece of work belongs to.
 
 Branch from an up-to-date `main` unless the user says otherwise. One item per branch.
 Commit messages reference the item (`Fixes I-015`, `F1: …`), as the trackers already expect.
+
+**Another agent works here too (Gemini, `GEMINI.md`).** Before starting, check the open pull
+requests, local branches and worktrees. Never edit files another open branch or worktree is
+changing, and never touch a worktree you didn't create: it may hold uncommitted work.
 
 ## 5. Commits, pushing and CI
 
