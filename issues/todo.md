@@ -16,7 +16,7 @@
 >   the unit tests to `Packages/BeatBauCore/Tests/Unit/`. Reading audio notifications stayed in
 >   the app (`BeatBau/Audio/AudioSessionEvent+Notification.swift`, tests in `BeatBauTests/Platform/`).
 >
-> Last updated: 2026-12-13 (I-031: commits and pull requests credited Claude, so Claude showed as a contributor on the owner's GitHub; stopped on `bugfix/i031_no_ai_credit`). Before that, 2026-12-12 (I-030: the drum round never gets easier, so a child who can't keep the beat can't finish the battle; planned, not built). Before that, 2026-12-11 (the merges recorded: I-026 in #33, I-027 and I-028 in #34 with F18, I-029 in #35). Before that, the same day (I-029: the dino's body and legs had no outline, so they ran into each other; fixed on `bugfix/i029_dino_outlines`). Before that, the same day (I-028: a quick second tap on the battle's X after skipping Rex's intro closed the battle; fixed on `feature/f18_quest_vertical_slice`). Before that, the same day (I-027: a stomp didn't finish in its count, so after a jump nothing stamped; fixed on `feature/f18_quest_vertical_slice`). Before that, 2026-12-10 (I-026: a docs check; I-016 to I-020 added to the overview, the merges of I-021, I-022, I-023 and I-025 recorded, I-023 done). Before that, the same day (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
+> Last updated: 2026-12-14 (I-032: the UI smoke tests fail now and then on CI, so `main` goes red on most merges; logged, cause not yet found). Before that, 2026-12-13 (I-031: commits and pull requests credited Claude, so Claude showed as a contributor on the owner's GitHub; stopped on `bugfix/i031_no_ai_credit`). Before that, 2026-12-12 (I-030: the drum round never gets easier, so a child who can't keep the beat can't finish the battle; planned, not built). Before that, 2026-12-11 (the merges recorded: I-026 in #33, I-027 and I-028 in #34 with F18, I-029 in #35). Before that, the same day (I-029: the dino's body and legs had no outline, so they ran into each other; fixed on `bugfix/i029_dino_outlines`). Before that, the same day (I-028: a quick second tap on the battle's X after skipping Rex's intro closed the battle; fixed on `feature/f18_quest_vertical_slice`). Before that, the same day (I-027: a stomp didn't finish in its count, so after a jump nothing stamped; fixed on `feature/f18_quest_vertical_slice`). Before that, 2026-12-10 (I-026: a docs check; I-016 to I-020 added to the overview, the merges of I-021, I-022, I-023 and I-025 recorded, I-023 done). Before that, the same day (I-025: a leg swung forward lost its depth under the hip; found and fixed with F14, the dino's roar). Before that, the same day (I-024: the audio code uses APIs the iOS 27 and tvOS 27 SDKs deprecate; found in the Apple TV research, for after the alpha). Before that, 2026-12-09 (I-023: UI smoke tests tap under the launch splash and can miss the count-in, fixed on `bugfix/i023_ui_smoke_timing`)
 
 ## Overview
 
@@ -53,6 +53,7 @@
 | I-029 | low | done | Avatar | The dino's body and legs have no outline, so the body runs into the legs and the legs into each other | Owner's look at the dino, 2026-12-11 |
 | I-030 | medium | open | Battle | The drum round never gets easier, so a child who can't keep the beat can't finish the battle or win the dino | Owner's test with 3-year-olds and the positioning research, 2026-12-12 |
 | I-031 | medium | done | Repo | Commits and pull requests credit Claude, so Claude shows as a contributor on the owner's GitHub | Owner, 2026-12-13 |
+| I-032 | medium | open | UI tests | The UI smoke tests fail now and then on CI, a different test each time, so `main` goes red on most merges | CI runs on `main` since #34; review of #44, 2026-12-14 |
 
 ---
 
@@ -294,3 +295,25 @@ today's behaviour. Security, memory and performance: nothing found.
   - `.claude/settings.json` (new) turns Claude Code's attribution off for every Claude session on this repository, cloud sessions included. The owner's personal settings turn it off in all his projects.
   - The "Generated with Claude Code" line was removed from the 36 pull request descriptions.
   - History is not rewritten. That would need a force-push of a public `main`, so the 22 old commits keep "Claude" as author, and `claude` stays in the contributors list.
+
+### I-032 · medium · open — The UI smoke tests fail now and then on CI
+- **Status (open; logged 2026-12-14, cause not yet found):** found in the review of #44 (R10, one warm simulator). The fix goes on its own branch, `bugfix/i032_<short_description>`.
+- **Where:** `BeatBauUITests/BeatBauUITests.swift` (`startTimeout` 5 s, `launchTimeout` 15 s), the UI stage of `.github/workflows/ci.yml`.
+- **Seen as:**
+  - The UI tests run only after a merge to `main`, or by hand. They failed on 5 of 7 merges, a different test each time; the same tests pass locally and in some CI runs.
+
+    | Merge | Run | Failed |
+    |---|---|---|
+    | #34 | 48873921489 | see the log |
+    | #36 | 48880752729 | see the log |
+    | #39 | 49026336678 | `test_battle_whenFirstPhraseIsCopied_movesOnToTheDrum` |
+    | #40 | 49169362868 | `test_play_withCardOnTrain_playsWholeRoutineThenStops` ("Playback didn't start") |
+    | #41 | 49170906721 | the same, and `test_relaunch_afterDinoWasWonAndPicked_keepsTheDino` ("The studio didn't appear") |
+
+  - The last green run on a merge was #35's (48879944959). A run started by hand on #44 (49246214657) passed all 12 UI tests.
+  - The two tests that failed in #41's run are the 8th and 9th in XCTest's alphabetical order, and earlier tests launched the app on the same device first. So the simulator was already warm when they failed; a cold start, which #44 addresses, is not the cause.
+- **Suspects (not proven):**
+  - On the CI machine, the audio engine may start slowly before the first play (compare I-022 and I-014).
+  - The relaunch may take longer than 15 s when the app loads saved files.
+- **To find it:** failed runs upload their result bundles as artifacts (`TestResults-run-…`, kept for 14 days), with each test step's timing.
+- **Fix:** not decided. Find the cause first. Don't raise a timeout without saying what a child would actually wait for, and why the test still checks something real. Prove the fix with at least two green runs started by hand.

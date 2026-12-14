@@ -101,10 +101,13 @@ that need the simulator go into `BeatBauTests` (`Integration/`, `Platform/`).
 - `changes` (Linux): a pull request that changes only docs (`*.md`, `docs/`, `issues/`) skips
   the Mac job; pushes to `main` and runs on demand always run it.
 - `mac`: **one** `xcode-27` machine (Xcode 27.2, iPhone 18 Pro iOS 27.2) runs the stages as steps,
-  in order: 1. `swift test` for both packages (no simulator); 2. `BeatBauTests`, only after both
+  in order: 1. unit tests for the CI scripts (`unittest`) and `swift test` for both packages (no simulator); 2. `BeatBauTests`, only after all
   unit steps passed; 3. `BeatBauUITests` on the same machine, only on pushes to `main` and on
   demand (not on pull requests). One machine, not one per stage: GitHub's Xcode 27 pool often
   runs dry, and each extra job is one more request that can wait 15 minutes and fail (R10).
+  One simulator for stages 2 and 3: "Boot the simulator" finds it (`.github/scripts/find_simulator.py`)
+  and boots it once, with its own time limit; both stages run on it by its id, with no parallel
+  clones, so the UI tests start on a running simulator (a cold one timed out twice, R10).
 - `passed` (Linux): **CI passed**, green when every job passed or was skipped on purpose. It's
   required on `main` (R10, ruleset "main: CI passed"; the owner, as repository admin, may
   bypass it); a new job goes into its `needs`. Outside contributors' runs wait for approval.
