@@ -58,9 +58,9 @@ To see the English version on a German device (or the reverse), add the launch a
 Every pull request (and every push to `main`) runs `.github/workflows/ci.yml`. One Mac, GitHub's
 `xcode-27` runner with Xcode 27.2, runs the stages one after the other:
 
-1. **Unit:** `swift test` for AvatarKit and BeatBauCore, with no simulator.
+1. **Unit:** the CI scripts and `swift test` for AvatarKit and BeatBauCore, with no simulator.
 2. **Integration:** the app's tests on the iPhone 18 Pro (iOS 27.2) simulator. It starts only
-   after both unit stages passed. The simulator is booted once before it, in a step of its own.
+   after all unit steps passed. The simulator is booted once before it, in a step of its own.
 3. **UI smoke:** on the same simulator, still running, after integration, on every push to `main` and on demand
    (Actions → CI → Run workflow, on any branch), but not on pull requests: it keeps the Mac
    several more minutes. When a UI test fails, the job log shows its message and each step

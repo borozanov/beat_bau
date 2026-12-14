@@ -101,7 +101,7 @@ that need the simulator go into `BeatBauTests` (`Integration/`, `Platform/`).
 - `changes` (Linux): a pull request that changes only docs (`*.md`, `docs/`, `issues/`) skips
   the Mac job; pushes to `main` and runs on demand always run it.
 - `mac`: **one** `xcode-27` machine (Xcode 27.2, iPhone 18 Pro iOS 27.2) runs the stages as steps,
-  in order: 1. `swift test` for both packages (no simulator); 2. `BeatBauTests`, only after both
+  in order: 1. unit tests for the CI scripts (`unittest`) and `swift test` for both packages (no simulator); 2. `BeatBauTests`, only after all
   unit steps passed; 3. `BeatBauUITests` on the same machine, only on pushes to `main` and on
   demand (not on pull requests). One machine, not one per stage: GitHub's Xcode 27 pool often
   runs dry, and each extra job is one more request that can wait 15 minutes and fail (R10).

@@ -109,12 +109,17 @@ jobs:
           swift --version
 
       # Stage 1: unit tests, no simulator.
+      - name: Unit tests (CI scripts)
+        timeout-minutes: 2
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+
+      # Each unit step runs even if an earlier one failed, so one run reports every unit suite.
       - name: Unit tests (AvatarKit)
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         working-directory: Packages/AvatarKit
         timeout-minutes: 10
         run: swift test
 
-      # Runs even when AvatarKit's tests failed, so one run reports both packages.
       - name: Unit tests (BeatBauCore)
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         working-directory: Packages/BeatBauCore
@@ -126,7 +131,7 @@ jobs:
       # 4 to 7 minutes from that step's start to its first test, and twice on 2026-12-10 longer
       # than XCTest waits (an app launch timed out after 5 minutes; the test runner never
       # connected within 10). Booting in a step of its own, with its own limit, makes a slow
-      # start fail here, as a boot, not as a test. Only when both unit steps passed.
+      # start fail here, as a boot, not as a test. Only when all unit steps passed.
       - name: Boot the simulator
         timeout-minutes: 10
         shell: bash
