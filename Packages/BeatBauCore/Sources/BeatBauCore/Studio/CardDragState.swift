@@ -67,20 +67,25 @@ public final class CardDragState {
         session = nil
     }
 
-    /// Starts the tapped tray card flying to a slot. It lands on the slot's frame shrunk by
-    /// `cardInset` on every side, where the slot draws its card. Returns `nil`, and nothing
-    /// flies, when the tray card's or the slot's place on screen isn't known yet. A new flight
-    /// replaces one still in the air; that card simply shows in its slot.
+    /// Starts the tapped tray card flying to the counts it was added to: one count, or both of a
+    /// long card's pair (F20). It lands on their frames joined and shrunk by `cardInset` on every
+    /// side, where the wagon draws its card. Returns `nil`, and nothing flies, when the tray card's
+    /// or a count's place on screen isn't known yet. A new flight replaces one still in the air;
+    /// that card simply shows in its wagon.
     @discardableResult
-    public func startFlight(move: MoveID, toSlot slot: Int, cardInset: CGFloat) -> Flight? {
-        guard let start = trayCardFrames[move], let slotFrame = slotFrames[slot] else { return nil }
+    public func startFlight(move: MoveID, toCounts counts: Range<Int>, cardInset: CGFloat) -> Flight? {
+        let countFrames = counts.compactMap { slotFrames[$0] }
+        guard let start = trayCardFrames[move], let first = countFrames.first, countFrames.count == counts.count else {
+            return nil
+        }
+        let wagonFrame = countFrames.dropFirst().reduce(first) { $0.union($1) }
         flightsStarted += 1
         let flight = Flight(
             id: flightsStarted,
             move: move,
-            slot: slot,
+            slot: counts.lowerBound,
             start: start,
-            destination: slotFrame.insetBy(dx: cardInset, dy: cardInset)
+            destination: wagonFrame.insetBy(dx: cardInset, dy: cardInset)
         )
         self.flight = flight
         return flight

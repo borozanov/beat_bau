@@ -349,6 +349,29 @@ struct StudioStoreTests {
         #expect(store.routine == before)
     }
 
+    @Test func test_cardCounts_whenCountIsHalfOfWave_isTheWholePair() {
+        // Arrange
+        let store = makeStore()
+        store.tapTrayCard(.wave)
+
+        // Act
+        let counts = store.cardCounts(covering: 1)
+
+        // Assert
+        #expect(counts == 0..<2)
+    }
+
+    @Test func test_cardCounts_whenCountIsEmpty_isNil() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let counts = store.cardCounts(covering: 3)
+
+        // Assert
+        #expect(counts == nil)
+    }
+
     @Test func test_dropTarget_whenWaveHoversCountTwo_isTheFirstPair() {
         // Arrange
         let store = makeStore()

@@ -12,6 +12,9 @@ struct MoveCardView: View {
     var badge: AvatarID?
     /// The colour the badge's avatar wears: the dancer's, so it looks as it would if chosen.
     var badgeSkin: SkinID = .sunny
+    /// On the tray: a long move (F20) shows two small coupled wagons, so a child sees before
+    /// tapping that it takes two counts. In the train the wagon itself shows it.
+    var showsLength = false
 
     private static let badgeSize: CGFloat = 24
     private static let badgeInset: CGFloat = 3
@@ -48,12 +51,44 @@ struct MoveCardView: View {
                     .accessibilityHidden(true)
             }
         }
+        .overlay(alignment: .topLeading) {
+            if showsLength, move.length.counts > 1 {
+                LengthMark(counts: move.length.counts)
+                    .padding(Self.badgeInset)
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(move.label))
+        .accessibilityValue(showsLength && move.length.counts > 1 ? Text("tray.longMove") : Text(verbatim: ""))
     }
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
+    }
+}
+
+/// Small coupled wagons on a tray card, one per count a long move takes (F20). No text: it has to
+/// read for children who can't read yet.
+private struct LengthMark: View {
+    let counts: Int
+
+    private static let wagonWidth: CGFloat = 9
+    private static let wagonHeight: CGFloat = 7
+    private static let coupling: CGFloat = 2
+    private static let corner: CGFloat = 2
+    private static let padding: CGFloat = 3
+
+    var body: some View {
+        HStack(spacing: Self.coupling) {
+            ForEach(0..<counts, id: \.self) { _ in
+                RoundedRectangle(cornerRadius: Self.corner, style: .continuous)
+                    .fill(Theme.ink)
+                    .frame(width: Self.wagonWidth, height: Self.wagonHeight)
+            }
+        }
+        .padding(Self.padding)
+        .background(.white, in: RoundedRectangle(cornerRadius: Self.corner * 2, style: .continuous))
+        .accessibilityHidden(true)
     }
 }
 

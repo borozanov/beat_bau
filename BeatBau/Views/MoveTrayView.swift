@@ -26,7 +26,7 @@ struct MoveTrayView: View {
             columns: trayColumns,
             columnSpacing: trayColumns > columns ? Shelf.crowdedSpacing : Theme.spacing
         ) { move in
-            MoveCardView(move: move)
+            MoveCardView(move: move, showsLength: true)
                 .cardCell()
                 .shadow(color: Theme.raisedCardShadow, radius: Shelf.shadowRadius, y: Shelf.shadowDrop)
                 .onGeometryChange(for: CGRect.self) { proxy in
@@ -57,13 +57,13 @@ struct MoveTrayView: View {
         .sensoryFeedback(.impact(flexibility: .soft), trigger: store.fullTrainTaps)
     }
 
-    /// Adds the card to the first free count and sends a copy flying there from the tapped
-    /// card. With Reduce Motion on, the card just appears in its count.
+    /// Adds the card to the first free count (a long card to the first free pair) and sends a
+    /// copy flying there from the tapped card. With Reduce Motion on, the card just appears.
     private func add(_ move: MoveID) {
-        guard let slot = store.tapTrayCard(move) else { return }
+        guard let slot = store.tapTrayCard(move), let counts = store.cardCounts(covering: slot) else { return }
         cardsAdded += 1
         if !reduceMotion {
-            dragState.startFlight(move: move, toSlot: slot, cardInset: Wagon.cardInset)
+            dragState.startFlight(move: move, toCounts: counts, cardInset: Wagon.cardInset)
         }
     }
 }

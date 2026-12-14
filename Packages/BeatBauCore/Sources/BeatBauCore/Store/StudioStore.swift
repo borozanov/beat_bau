@@ -111,6 +111,12 @@ public final class StudioStore {
         edit { try $0.clear(at: index) }
     }
 
+    /// The counts the card on `count` covers: one, or both of a long card's pair (F20). `nil` for
+    /// an empty count.
+    public func cardCounts(covering count: Int) -> Range<Int>? {
+        routine.placement(covering: count)?.counts
+    }
+
     /// The counts a dragged card would land on over `count`: a long card lifts its whole pair.
     /// `nil` off the train.
     public func dropTarget(for move: MoveID, hovering count: Int?) -> Range<Int>? {

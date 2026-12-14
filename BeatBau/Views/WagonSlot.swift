@@ -3,11 +3,17 @@ import SwiftUI
 
 /// One count of a train, drawn as a wagon on a track that carries at most one move card. An empty
 /// wagon has a dashed outline, so it reads as "a card goes here". Shared by the studio's beat
-/// train and the battle's answer train (F18), so both look like the same toy.
+/// train and the battle's answer train (F18), so both look like the same toy. A long card (F20) is
+/// one wagon over two counts: both numbers, wheels under each half, and two dots that fill one
+/// per beat while it is danced.
 struct WagonSlot: View {
-    /// The count's number, from 1.
+    /// The count's number, from 1; a long wagon's first count.
     let number: Int
     let card: MoveInfo?
+    /// How many counts the wagon covers: 1, or 2 for a long card.
+    var span = 1
+    /// While lit: which of a long wagon's counts is being danced, from 0. Fills its beat dots.
+    var litCountInMove: Int?
     /// The face of the avatar whose own move the card is, when someone else dances it.
     var badge: AvatarID?
     var badgeSkin: SkinID = .sunny
@@ -39,12 +45,23 @@ struct WagonSlot: View {
                     .opacity(cardOpacity)
                     .transition(.scale.combined(with: .opacity))
             }
-            Text(verbatim: "\(number)")
-                .font(Theme.label(18))
-                .foregroundStyle(Theme.ink.opacity(card == nil ? 0.45 : 0.8))
-                .padding(.leading, 8)
-                .padding(.top, 4)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            HStack(spacing: Theme.spacing) {
+                ForEach(0..<span, id: \.self) { offset in
+                    Text(verbatim: "\(number + offset)")
+                        .font(Theme.label(18))
+                        .foregroundStyle(Theme.ink.opacity(card == nil ? 0.45 : 0.8))
+                        .padding(.leading, 8)
+                        .padding(.top, 4)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                }
+            }
+            if span > 1 {
+                // In the top corner, clear of the card's picture, level with the count numbers.
+                BeatDots(count: span, filled: litCountInMove.map { $0 + 1 } ?? 0)
+                    .padding(.top, Wagon.dotInset)
+                    .padding(.trailing, Wagon.dotInset + Wagon.cardInset)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            }
         }
         .overlay {
             Self.shape.strokeBorder(borderColor, lineWidth: Wagon.borderWidth)
@@ -60,7 +77,11 @@ struct WagonSlot: View {
                 .accessibilityHidden(true)
         }
         .cardCell()
-        .background(alignment: .bottom) { Undercarriage() }
+        .background(alignment: .bottom) {
+            HStack(spacing: Theme.spacing) {
+                ForEach(0..<span, id: \.self) { _ in Undercarriage() }
+            }
+        }
         .scaleEffect(isLit ? Wagon.litScale : (isHovered || isHinted ? Wagon.raisedScale : 1))
         .animation(.spring(response: 0.18, dampingFraction: 0.6), value: isLit)
         .animation(.snappy(duration: 0.15), value: isHovered)
@@ -95,6 +116,30 @@ enum Wagon {
     /// Room between rows (and under the last one) for the wheels and the track.
     static let rowSpacing: CGFloat = Theme.spacing + undercarriageDrop
     static let bottomPadding: CGFloat = Theme.spacing + undercarriageDrop
+    /// A long wagon's beat dots (F20).
+    static let dotSize: CGFloat = 10
+    static let dotSpacing: CGFloat = 6
+    static let dotRim: CGFloat = 2
+    static let dotInset: CGFloat = 8
+}
+
+/// A long wagon's beats as dots, one per count: the danced ones fill, so a child sees the move
+/// still going on its second beat (F20). Decoration only; VoiceOver reads the wagon.
+private struct BeatDots: View {
+    let count: Int
+    let filled: Int
+
+    var body: some View {
+        HStack(spacing: Wagon.dotSpacing) {
+            ForEach(0..<count, id: \.self) { index in
+                Circle()
+                    .fill(index < filled ? Theme.ink : Color.white)
+                    .overlay { Circle().strokeBorder(Theme.ink, lineWidth: Wagon.dotRim) }
+                    .frame(width: Wagon.dotSize, height: Wagon.dotSize)
+            }
+        }
+        .accessibilityHidden(true)
+    }
 }
 
 /// Two wheels peeking out under the wagon, on a track that runs on under the next wagon, so a

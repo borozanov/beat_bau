@@ -4,7 +4,8 @@ import SwiftUI
 
 /// The 8-count timeline, drawn as a train: each count is a wagon on a track that carries at most
 /// one move card. An empty wagon has a dashed outline, so it reads as "a card goes here"; the
-/// tray below looks like a shelf of raised cards instead (I-015).
+/// tray below looks like a shelf of raised cards instead (I-015). A long card (F20) is one wagon
+/// over its pair of counts (`TrainLayout`).
 struct BeatTrainView: View {
     let store: StudioStore
     /// Who dances: a special card of another avatar shows that avatar's badge.
@@ -14,13 +15,17 @@ struct BeatTrainView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private struct Slot: Identifiable {
-        let id: Int
-    }
-
     var body: some View {
-        CardGrid(items: (0..<Routine.slotCount).map(Slot.init), columns: columns, rowSpacing: Wagon.rowSpacing) { slot in
-            slotView(slot.id)
+        let rows = TrainLayout.rows(for: store.routine, columns: columns)
+        Grid(horizontalSpacing: Theme.spacing, verticalSpacing: Wagon.rowSpacing) {
+            ForEach(rows.indices, id: \.self) { row in
+                GridRow {
+                    ForEach(rows[row]) { wagon in
+                        wagonView(wagon)
+                            .gridCellColumns(wagon.counts.count)
+                    }
+                }
+            }
         }
         .padding(.horizontal, Theme.spacing)
         .padding(.top, Theme.spacing)
@@ -30,36 +35,63 @@ struct BeatTrainView: View {
         .fullTrainShake(trigger: store.fullTrainTaps, reduceMotion: reduceMotion)
     }
 
-    private func slotView(_ index: Int) -> some View {
-        let move = store.routine.move(at: index).map(store.card(for:))
+    private func wagonView(_ wagon: TrainLayout.Wagon) -> some View {
+        let first = wagon.counts.lowerBound
+        let move = wagon.move.map(store.card(for:))
+        let isLit = store.litCounts == wagon.counts
         return WagonSlot(
-            number: index + 1,
+            number: first + 1,
             card: move,
+            span: wagon.counts.count,
+            litCountInMove: isLit ? store.countInLitMove : nil,
             badge: move?.badge(for: dancer.avatar),
             badgeSkin: dancer.skin,
-            isLit: store.litCount == index,
-            isHovered: dragState.hoveredSlot == index,
-            cardOpacity: cardOpacity(at: index)
+            isLit: isLit,
+            isHovered: hoveredCounts?.overlaps(wagon.counts) == true,
+            cardOpacity: cardOpacity(at: first)
         )
         .contentShape(WagonSlot.shape)
         .onGeometryChange(for: CGRect.self) { proxy in
             proxy.frame(in: .named(CardDragState.coordinateSpace))
         } action: { frame in
-            dragState.setFrame(frame, forSlot: index)
+            register(frame, for: wagon.counts)
         }
         .onTapGesture {
-            store.tapSlot(index)
+            store.tapSlot(first)
         }
-        .modifier(SlotDrag(move: move?.id, index: index, dragState: dragState, store: store))
+        .modifier(SlotDrag(move: move?.id, index: first, dragState: dragState, store: store))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("slot.count \(index + 1)"))
+        .accessibilityLabel(spokenCounts(wagon.counts))
         .accessibilityValue(spokenValue(for: move))
         .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier("slot-\(index + 1)")
+        .accessibilityIdentifier("slot-\(first + 1)")
     }
 }
 
 extension BeatTrainView {
+    /// The counts a dragged card would land on: its pair for a long card, so the whole pair lifts.
+    private var hoveredCounts: Range<Int>? {
+        guard let session = dragState.session else { return nil }
+        return store.dropTarget(for: session.move, hovering: dragState.hoveredSlot)
+    }
+
+    /// Each count gets its part of the wagon's frame, so dragging over either half of a long wagon
+    /// finds its count. The halves leave out the gap a grid column would have between them.
+    private func register(_ frame: CGRect, for counts: Range<Int>) {
+        let span = CGFloat(counts.count)
+        let width = (frame.width - Theme.spacing * (span - 1)) / span
+        for (offset, count) in counts.enumerated() {
+            let x = frame.minX + CGFloat(offset) * (width + Theme.spacing)
+            dragState.setFrame(CGRect(x: x, y: frame.minY, width: width, height: frame.height), forSlot: count)
+        }
+    }
+
+    /// "Count 3", or "Counts 1 and 2" for a long wagon.
+    private func spokenCounts(_ counts: Range<Int>) -> Text {
+        guard counts.count > 1 else { return Text("slot.count \(counts.lowerBound + 1)") }
+        return Text("slot.countPair \(counts.lowerBound + 1) \(counts.upperBound)")
+    }
+
     /// The card's name for VoiceOver, and whose own move it is when another dancer dances it.
     private func spokenValue(for move: MoveInfo?) -> Text {
         guard let move else { return Text(verbatim: "") }

@@ -55,6 +55,38 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertEqual(slotValues(in: app), ["Clap", "Jump", "Clap", "", "", "", "", ""])
     }
 
+    /// The wave is a long card (F20): one wagon over counts 1 and 2.
+    @MainActor
+    func test_tapWave_whenTrainIsEmpty_coversCountsOneAndTwoInOneWagon() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+
+        // Act
+        add("card-wave", in: app)
+
+        // Assert
+        let wagon = element("slot-1", in: app)
+        XCTAssertEqual("\(wagon.label): \(wagon.value as? String ?? "")", "Counts 1 and 2: Wave")
+    }
+
+    /// Tapping a long wagon takes the whole card off: both counts are empty wagons again (F20).
+    @MainActor
+    func test_tapWaveWagon_whenOnTrain_leavesEightEmptyWagons() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        add("card-wave", in: app)
+
+        // Act
+        element("slot-1", in: app).tap()
+
+        // Assert
+        let emptyWagons = (1...8).filter { slot in
+            let wagon = element("slot-\(slot)", in: app)
+            return wagon.exists && (wagon.value as? String ?? "").isEmpty
+        }
+        XCTAssertEqual(emptyWagons.count, 8)
+    }
+
     @MainActor
     func test_tapTrayCard_whenTrainIsFull_keepsItsCards() {
         // Arrange
