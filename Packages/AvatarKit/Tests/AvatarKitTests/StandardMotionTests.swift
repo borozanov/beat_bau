@@ -17,6 +17,9 @@ struct StandardMotionTests {
     static let groundedFootTolerance = 0.005
     static let minimumStompFootLift = 0.07
 
+    /// How far a sway leans its upper body on the beat, in degrees (I-033).
+    static let minimumSwayLean = 18.0
+
     static func largestJointTravel(_ animation: MoveAnimation) -> Double {
         largestJointTravel(from: animation.offBeat, to: animation.onBeat)
     }
@@ -105,6 +108,30 @@ struct StandardMotionTests {
 
         // Assert: a positive tilt leans towards the character's left.
         #expect((stampTilt > 0) == liftsLeftFoot)
+    }
+
+    /// The sway reads as a lean to the side from across the room (I-033: 10° hardly showed).
+    @Test func test_standardSway_whenOnTheBeat_leansClearlyToTheSide() throws {
+        // Arrange
+        let sway = try #require(MotionSet.standard.animation(for: .sway))
+
+        // Act
+        let lean = abs(sway.onBeat.tilt)
+
+        // Assert
+        #expect(lean >= Self.minimumSwayLean)
+    }
+
+    /// The hips follow the lean: the body shifts the same way the upper body leans.
+    @Test func test_standardSway_whenOnTheBeat_shiftsTowardsTheLean() throws {
+        // Arrange
+        let sway = try #require(MotionSet.standard.animation(for: .sway))
+
+        // Act
+        let pose = sway.onBeat
+
+        // Assert
+        #expect(pose.sway != 0 && (pose.sway > 0) == (pose.tilt > 0))
     }
 
     @Test func test_standardJump_whenOnTheOffBeat_isOnTheGround() throws {
