@@ -311,4 +311,249 @@ struct RoutineTests {
             try JSONDecoder().decode(Routine.self, from: json)
         }
     }
+
+    // MARK: - Long cards (F20)
+
+    @Test func test_add_whenLongCardOnEmptyTrain_coversCountsOneAndTwo() throws {
+        // Arrange
+        var routine = Routine()
+
+        // Act
+        try routine.add(.wave, length: .two)
+
+        // Assert
+        #expect(routine.slots == [.wave, .wave, nil, nil, nil, nil, nil, nil])
+    }
+
+    @Test func test_add_whenFirstPairHasOneCard_usesNextFreePair() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.clap, at: 1)
+
+        // Act
+        let start = try routine.add(.wave, length: .two)
+
+        // Assert
+        #expect(start == 2)
+    }
+
+    @Test func test_add_whenEveryPairHasACard_throwsFull() throws {
+        // Arrange
+        var routine = Routine()
+        for count in [0, 3, 4, 7] {
+            try routine.place(.clap, at: count)
+        }
+
+        // Act / Assert
+        #expect(throws: RoutineError.full) {
+            try routine.add(.wave, length: .two)
+        }
+    }
+
+    @Test func test_add_whenNoFreePair_leavesRoutineUnchanged() throws {
+        // Arrange
+        var routine = Routine()
+        for count in [0, 3, 4, 7] {
+            try routine.place(.clap, at: count)
+        }
+        let before = routine
+
+        // Act
+        _ = try? routine.add(.wave, length: .two)
+
+        // Assert
+        #expect(routine == before)
+    }
+
+    @Test func test_place_whenLongCardOnSecondCountOfPair_snapsToThePair() throws {
+        // Arrange
+        var routine = Routine()
+
+        // Act
+        try routine.place(.wave, length: .two, at: 5)
+
+        // Assert
+        #expect(routine.placements == [Placement(move: .wave, start: 4, length: .two)])
+    }
+
+    @Test func test_place_whenLongCardOnFilledPair_replacesBothCards() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.clap, at: 2)
+        try routine.place(.stomp, at: 3)
+
+        // Act
+        try routine.place(.wave, length: .two, at: 2)
+
+        // Assert
+        #expect(routine.slots == [nil, nil, .wave, .wave, nil, nil, nil, nil])
+    }
+
+    @Test func test_place_whenOneCountCardOnHalfOfLongCard_replacesTheWholeLongCard() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 0)
+
+        // Act
+        try routine.place(.clap, at: 1)
+
+        // Assert
+        #expect(routine.slots == [nil, .clap, nil, nil, nil, nil, nil, nil])
+    }
+
+    @Test func test_clear_whenSecondCountOfLongCard_takesBothCountsOff() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 6)
+
+        // Act
+        try routine.clear(at: 7)
+
+        // Assert
+        #expect(routine.isEmpty)
+    }
+
+    @Test func test_moveCard_whenLongCardToEmptyCount_snapsToItsPair() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 0)
+
+        // Act
+        try routine.moveCard(from: 1, to: 5)
+
+        // Assert
+        #expect(routine.placements == [Placement(move: .wave, start: 4, length: .two)])
+    }
+
+    @Test func test_moveCard_whenLongCardOntoTwoCards_swapsThemIntoItsOldPair() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 0)
+        try routine.place(.clap, at: 2)
+        try routine.place(.stomp, at: 3)
+
+        // Act
+        try routine.moveCard(from: 0, to: 3)
+
+        // Assert
+        #expect(routine.slots == [.clap, .stomp, .wave, .wave, nil, nil, nil, nil])
+    }
+
+    @Test func test_moveCard_whenOneCountCardOntoLongCard_throwsDoesNotFit() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 0)
+        try routine.place(.clap, at: 4)
+
+        // Act / Assert
+        #expect(throws: RoutineError.doesNotFit) {
+            try routine.moveCard(from: 4, to: 1)
+        }
+    }
+
+    @Test func test_moveCard_whenItDoesNotFit_leavesRoutineUnchanged() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 0)
+        try routine.place(.clap, at: 4)
+        let before = routine
+
+        // Act
+        _ = try? routine.moveCard(from: 4, to: 1)
+
+        // Assert
+        #expect(routine == before)
+    }
+
+    @Test func test_moveCard_whenLongCardOntoItsOwnPair_changesNothing() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 2)
+        let before = routine
+
+        // Act
+        try routine.moveCard(from: 2, to: 3)
+
+        // Assert
+        #expect(routine == before)
+    }
+
+    @Test func test_dropTarget_whenLongCardOverCountThree_isPairThreeFour() {
+        // Arrange / Act
+        let target = Routine.dropTarget(for: .two, at: 2)
+
+        // Assert
+        #expect(target == 2..<4)
+    }
+
+    @Test func test_dropTarget_whenCountIsOffTheTrain_isNil() {
+        // Arrange / Act
+        let target = Routine.dropTarget(for: .two, at: 8)
+
+        // Assert
+        #expect(target == nil)
+    }
+
+    @Test func test_codable_whenLongCardRoundTripped_keepsItLong() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 2)
+
+        // Act
+        let decoded = try JSONDecoder().decode(Routine.self, from: try JSONEncoder().encode(routine))
+
+        // Assert
+        #expect(decoded == routine)
+    }
+
+    @Test func test_encode_whenLongCard_alsoWritesItsMoveOnBothCountsForOlderBuilds() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 0)
+
+        // Act
+        let json = try #require(String(data: try JSONEncoder().encode(routine), encoding: .utf8))
+
+        // Assert
+        #expect(json.contains(#""slots":["wave","wave",null"#))
+    }
+
+    @Test func test_decode_whenPlacementsDisagreeWithSlots_readsSlotsAsOneCountCards() throws {
+        // Arrange
+        let json = Data("""
+        {"placements":[{"move":"wave","start":0,"length":2}],"slots":["clap",null,null,null,null,null,null,null],"repeatCount":1}
+        """.utf8)
+
+        // Act
+        let routine = try JSONDecoder().decode(Routine.self, from: json)
+
+        // Assert
+        #expect(routine.placements == [Placement(move: .clap, start: 0)])
+    }
+
+    @Test func test_decode_whenPlacementLengthIsUnknown_readsSlotsAndKeepsEveryMove() throws {
+        // Arrange
+        let json = Data("""
+        {"placements":[{"move":"wave","start":0,"length":4}],"slots":["wave","wave","wave","wave",null,null,null,null],"repeatCount":1}
+        """.utf8)
+
+        // Act
+        let routine = try JSONDecoder().decode(Routine.self, from: json)
+
+        // Assert
+        #expect(routine.slots == [.wave, .wave, .wave, .wave, nil, nil, nil, nil])
+    }
+
+    @Test func test_decode_whenLongPlacementIsMisaligned_readsSlotsInstead() throws {
+        // Arrange
+        let json = Data("""
+        {"placements":[{"move":"wave","start":1,"length":2}],"slots":[null,"wave","wave",null,null,null,null,null],"repeatCount":1}
+        """.utf8)
+
+        // Act
+        let routine = try JSONDecoder().decode(Routine.self, from: json)
+
+        // Assert
+        #expect(routine.placements == [Placement(move: .wave, start: 1), Placement(move: .wave, start: 2)])
+    }
 }
