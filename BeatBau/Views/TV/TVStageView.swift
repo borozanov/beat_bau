@@ -71,7 +71,7 @@ struct TVDancerView: View {
 }
 
 /// The eight counts in a row, each with its card's picture; the count being danced is lit, as on
-/// the phone's train.
+/// the phone's train. A long card (F20) is one picture over its two counts, lit for both beats.
 struct TVCountStrip: View {
     let store: StudioStore
 
@@ -84,19 +84,22 @@ struct TVCountStrip: View {
 
     var body: some View {
         GeometryReader { proxy in
-            HStack(spacing: Self.spacing) {
-                ForEach(0..<Routine.slotCount, id: \.self) { index in
-                    count(at: index, emojiSize: proxy.size.height * Self.emojiFraction)
+            Grid(horizontalSpacing: Self.spacing) {
+                GridRow {
+                    ForEach(TrainLayout.wagons(for: store.routine)) { wagon in
+                        count(wagon, emojiSize: proxy.size.height * Self.emojiFraction)
+                            .gridCellColumns(wagon.counts.count)
+                    }
                 }
             }
         }
     }
 
-    private func count(at index: Int, emojiSize: CGFloat) -> some View {
-        let isLit = store.litCount == index
+    private func count(_ wagon: TrainLayout.Wagon, emojiSize: CGFloat) -> some View {
+        let isLit = store.litCounts == wagon.counts
         let shape = RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
         return Group {
-            if let move = store.routine.move(at: index) {
+            if let move = wagon.move {
                 MoveCardView(move: store.card(for: move), showsLabel: false, emojiSize: emojiSize)
             } else {
                 shape

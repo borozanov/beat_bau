@@ -271,6 +271,140 @@ struct StudioStoreTests {
         #expect(repository.saved.last == store.routine)
     }
 
+    // MARK: - Long cards (F20)
+
+    @Test func test_tapTrayCard_whenWave_coversTheFirstPair() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let landedOn = store.tapTrayCard(.wave)
+
+        // Assert
+        #expect(landedOn == 0 && store.routine.slots == [.wave, .wave, nil, nil, nil, nil, nil, nil])
+    }
+
+    @Test func test_tapTrayCard_whenWaveHasNoFreePair_countsTheTapSoTheTrainCanShake() {
+        // Arrange: counts 2, 4, 6 and 8 are free, but no pair is.
+        let store = makeStore()
+        for count in [0, 2, 4, 6] {
+            store.drop(.clap, from: .tray, onSlot: count)
+        }
+
+        // Act
+        let landedOn = store.tapTrayCard(.wave)
+
+        // Assert
+        #expect(landedOn == nil && store.fullTrainTaps == 1)
+    }
+
+    @Test func test_tapSlot_whenSecondCountOfWave_takesTheWholeCardOff() {
+        // Arrange
+        let store = makeStore()
+        store.tapTrayCard(.wave)
+
+        // Act
+        store.tapSlot(1)
+
+        // Assert
+        #expect(store.routine.isEmpty)
+    }
+
+    @Test func test_drop_whenWaveFromTrayOnCountSix_snapsToFiveAndSix() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.drop(.wave, from: .tray, onSlot: 5)
+
+        // Assert
+        #expect(store.routine.placements == [Placement(move: .wave, start: 4, length: .two)])
+    }
+
+    @Test func test_drop_whenWaveFromSlotOntoTwoCards_swapsThem() {
+        // Arrange
+        let store = makeStore()
+        store.tapTrayCard(.wave)
+        store.drop(.clap, from: .tray, onSlot: 2)
+        store.drop(.stomp, from: .tray, onSlot: 3)
+
+        // Act
+        store.drop(.wave, from: .slot(1), onSlot: 2)
+
+        // Assert
+        #expect(store.routine.slots == [.clap, .stomp, .wave, .wave, nil, nil, nil, nil])
+    }
+
+    @Test func test_drop_whenCardDoesNotFitWhereTheOtherWas_leavesRoutine() {
+        // Arrange: a clap dropped on the wave would push the wave onto count 5 alone.
+        let store = makeStore()
+        store.tapTrayCard(.wave)
+        store.drop(.clap, from: .tray, onSlot: 4)
+        let before = store.routine
+
+        // Act
+        store.drop(.clap, from: .slot(4), onSlot: 0)
+
+        // Assert
+        #expect(store.routine == before)
+    }
+
+    @Test func test_cardCounts_whenCountIsHalfOfWave_isTheWholePair() {
+        // Arrange
+        let store = makeStore()
+        store.tapTrayCard(.wave)
+
+        // Act
+        let counts = store.cardCounts(covering: 1)
+
+        // Assert
+        #expect(counts == 0..<2)
+    }
+
+    @Test func test_cardCounts_whenCountIsEmpty_isNil() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let counts = store.cardCounts(covering: 3)
+
+        // Assert
+        #expect(counts == nil)
+    }
+
+    @Test func test_dropTarget_whenWaveHoversCountTwo_isTheFirstPair() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let target = store.dropTarget(for: .wave, hovering: 1)
+
+        // Assert
+        #expect(target == 0..<2)
+    }
+
+    @Test func test_dropTarget_whenClapHoversCountTwo_isJustThatCount() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let target = store.dropTarget(for: .clap, hovering: 1)
+
+        // Assert
+        #expect(target == 1..<2)
+    }
+
+    @Test func test_dropTarget_whenNotOverTheTrain_isNil() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let target = store.dropTarget(for: .wave, hovering: nil)
+
+        // Assert
+        #expect(target == nil)
+    }
+
     @Test func test_drop_whenNothingChanges_doesNotSave() {
         // Arrange
         let store = makeStore()
@@ -412,13 +546,13 @@ struct StudioStoreTests {
         // Arrange
         let store = try makeStoreWithCards()
         store.clearAll()
-        store.drop(.wave, from: .tray, onSlot: 3)
+        store.drop(.sway, from: .tray, onSlot: 3)
 
         // Act
         store.undoClearAll()
 
         // Assert
-        #expect(store.routine.slots == [nil, nil, nil, .wave, nil, nil, nil, nil])
+        #expect(store.routine.slots == [nil, nil, nil, .sway, nil, nil, nil, nil])
     }
 
     @Test func test_cycleRepeat_afterClearAll_endsUndo() throws {

@@ -7,8 +7,13 @@ struct MoveCatalogTests {
     private static let dino = AvatarID(rawValue: "dino")
     private static let roar = MoveID(rawValue: "dinoRoar")
 
-    private static func move(_ id: MoveID, owner: AvatarID? = nil, fallback: MoveID? = nil) -> MoveInfo {
-        MoveInfo(id: id, emoji: "x", label: "x", tint: .gray, owner: owner, fallback: fallback)
+    private static func move(
+        _ id: MoveID,
+        owner: AvatarID? = nil,
+        fallback: MoveID? = nil,
+        length: MoveLength = .one
+    ) -> MoveInfo {
+        MoveInfo(id: id, emoji: "x", label: "x", tint: .gray, owner: owner, fallback: fallback, length: length)
     }
 
     // MARK: - Standard catalog
@@ -194,6 +199,35 @@ struct MoveCatalogTests {
         #expect(card == MoveCatalog.placeholder(for: unknown))
     }
 
+    // MARK: - Length (F20)
+
+    @Test func test_length_whenWave_isTwoCounts() throws {
+        // Arrange / Act
+        let wave = try #require(MoveCatalog.standard.info(.wave))
+
+        // Assert
+        #expect(wave.length == .two)
+    }
+
+    @Test func test_length_whenStandardMoveOtherThanWave_isOneCount() {
+        // Arrange
+        let others = MoveCatalog.standard.moves.filter { $0.id != .wave }
+
+        // Act
+        let longOnes = others.filter { $0.length != .one }
+
+        // Assert
+        #expect(longOnes.isEmpty)
+    }
+
+    @Test func test_length_whenMoveIsUnknown_isOneCount() {
+        // Arrange / Act
+        let card = MoveCatalog.standard.card(for: MoveID(rawValue: "moonwalk"))
+
+        // Assert
+        #expect(card.length == .one)
+    }
+
     // MARK: - Tray
 
     @Test func test_trayMoves_whenDancerOwnsSpecialMove_includesIt() {
@@ -256,6 +290,20 @@ struct MoveCatalogTests {
 
         // Assert
         #expect(issues == [.fallbackIsNotCore(Self.roar)])
+    }
+
+    @Test func test_issues_whenSpecialMoveLastsLongerThanItsFallback_reportsFallbackLengthDiffers() {
+        // Arrange
+        let catalog = MoveCatalog(moves: [
+            Self.move(.clap),
+            Self.move(Self.roar, owner: Self.dino, fallback: .clap, length: .two),
+        ])
+
+        // Act
+        let issues = catalog.issues()
+
+        // Assert
+        #expect(issues == [.fallbackLengthDiffers(Self.roar)])
     }
 
     @Test func test_issues_whenCoreMoveHasFallback_reportsIt() {

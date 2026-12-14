@@ -295,6 +295,42 @@ struct PerformerTests {
         #expect(pose == Self.clapAnimation.onBeat)
     }
 
+    // MARK: - Long moves keep their side (F20)
+
+    @Test func test_pose_whenSecondCountOfLongMoveOnAnOddBeat_staysOnStartingSide() {
+        // Arrange
+        let secondCount = StageCue.dance(DanceBeat(
+            move: .clap, beat: 5, isOffBeat: false, beatDuration: .milliseconds(600), countInMove: 1
+        ))
+
+        // Act
+        let pose = performer.pose(for: secondCount, by: Self.dinoDancer)
+
+        // Assert
+        #expect(pose == Self.clapAnimation.onBeat)
+    }
+
+    @Test func test_pose_whenLongMoveStartsOnAnOddBeat_staysMirroredOnItsSecondCount() {
+        // Arrange
+        let secondCount = StageCue.dance(DanceBeat(
+            move: .clap, beat: 4, isOffBeat: true, beatDuration: .milliseconds(600), countInMove: 1
+        ))
+
+        // Act
+        let pose = performer.pose(for: secondCount, by: Self.dinoDancer)
+
+        // Assert
+        #expect(pose == Self.clapAnimation.offBeat.mirrored())
+    }
+
+    @Test func test_moveStartBeat_whenFirstCount_isTheBeatItself() {
+        // Arrange
+        let beat = DanceBeat(move: .clap, beat: 7, isOffBeat: false, beatDuration: .milliseconds(600))
+
+        // Act / Assert
+        #expect(beat.moveStartBeat == 7)
+    }
+
     @Test func test_pose_whenCountIsEmptyOnAnOddBeat_returnsNeutral() {
         // Arrange / Act
         let pose = performer.pose(for: Self.dance(nil, beat: 3), by: Self.dinoDancer)

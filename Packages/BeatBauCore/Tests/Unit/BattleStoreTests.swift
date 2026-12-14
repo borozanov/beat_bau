@@ -381,6 +381,18 @@ struct BattleStoreTests {
         #expect(landedOn == 0 && store.battle.answer.slots == [.stomp, nil, nil, nil])
     }
 
+    @Test func test_tapTrayCard_whenWave_coversAPairOfAnswerCounts() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await openToFirstTurn(store)
+
+        // Act
+        store.tapTrayCard(.wave)
+
+        // Assert
+        #expect(store.battle.answer.slots == [.wave, .wave, nil, nil])
+    }
+
     @Test func test_tapTrayCard_whenAnswerIsFull_countsTheTapSoTheTrainCanShake() async throws {
         // Arrange
         let store = try makeStore()
@@ -430,7 +442,7 @@ struct BattleStoreTests {
         #expect(moves.map(\.id) == [.clap, .jump, .stomp])
     }
 
-    @Test func test_trayMoves_inARematch_offersEveryCoreMove() throws {
+    @Test func test_trayMoves_inARematch_offersEveryCoreOneCountMove() throws {
         // Arrange
         repository.stored = QuestProgress(beaten: [.dino: 1])
         let store = try BattleStore(script: Self.script, player: player, questBook: QuestBook(repository: repository), session: session, clock: clock)
@@ -438,8 +450,8 @@ struct BattleStoreTests {
         // Act
         let moves = store.trayMoves
 
-        // Assert
-        #expect(moves.map(\.id) == MoveCatalog.standard.moves.filter(\.isCore).map(\.id))
+        // Assert: the long wave stays out, since no phrase can hold it yet (F20).
+        #expect(moves.map(\.id) == MoveCatalog.standard.moves.filter { $0.isCore && $0.length == .one }.map(\.id))
     }
 
     @Test func test_canPlayAnswer_whenACountIsEmpty_isFalse() async throws {

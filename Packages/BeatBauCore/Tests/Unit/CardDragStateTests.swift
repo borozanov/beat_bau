@@ -103,7 +103,7 @@ struct CardDragStateTests {
         let state = withFrames()
 
         // Act
-        let flight = try #require(state.startFlight(move: .clap, toSlot: 2, cardInset: Self.cardInset))
+        let flight = try #require(state.startFlight(move: .clap, toCounts: 2..<3, cardInset: Self.cardInset))
 
         // Assert
         #expect(flight.start == Self.trayCardFrame)
@@ -114,7 +114,7 @@ struct CardDragStateTests {
         let state = withFrames()
 
         // Act
-        let flight = try #require(state.startFlight(move: .clap, toSlot: 2, cardInset: Self.cardInset))
+        let flight = try #require(state.startFlight(move: .clap, toCounts: 2..<3, cardInset: Self.cardInset))
 
         // Assert
         #expect(flight.destination == CGRect(x: 5, y: 5, width: 50, height: 50))
@@ -125,7 +125,30 @@ struct CardDragStateTests {
         let state = withFrames()
 
         // Act
-        state.startFlight(move: .clap, toSlot: 5, cardInset: Self.cardInset)
+        state.startFlight(move: .clap, toCounts: 5..<6, cardInset: Self.cardInset)
+
+        // Assert
+        #expect(state.flight == nil)
+    }
+
+    @Test func test_startFlight_whenLongCard_landsOnBothCountsJoined() throws {
+        // Arrange: count 4 sits right of count 3 with a 10 pt gap (F20).
+        let state = withFrames()
+        state.setFrame(Self.slotFrame.offsetBy(dx: 70, dy: 0), forSlot: 3)
+
+        // Act
+        let flight = try #require(state.startFlight(move: .clap, toCounts: 2..<4, cardInset: Self.cardInset))
+
+        // Assert
+        #expect(flight.destination == CGRect(x: 5, y: 5, width: 120, height: 50))
+    }
+
+    @Test func test_startFlight_whenOneCountOfALongCardIsUnknown_doesNotFly() {
+        // Arrange
+        let state = withFrames()
+
+        // Act
+        state.startFlight(move: .clap, toCounts: 2..<4, cardInset: Self.cardInset)
 
         // Assert
         #expect(state.flight == nil)
@@ -136,7 +159,7 @@ struct CardDragStateTests {
         let state = withFrames()
 
         // Act
-        state.startFlight(move: .stomp, toSlot: 2, cardInset: Self.cardInset)
+        state.startFlight(move: .stomp, toCounts: 2..<3, cardInset: Self.cardInset)
 
         // Assert
         #expect(state.flight == nil)
@@ -147,7 +170,7 @@ struct CardDragStateTests {
         let state = withFrames()
 
         // Act
-        state.startFlight(move: .clap, toSlot: 2, cardInset: Self.cardInset)
+        state.startFlight(move: .clap, toCounts: 2..<3, cardInset: Self.cardInset)
 
         // Assert
         #expect(state.isFlying(toSlot: 2))
@@ -156,7 +179,7 @@ struct CardDragStateTests {
     @Test func test_land_whenFlightIsCurrent_endsIt() throws {
         // Arrange
         let state = withFrames()
-        let flight = try #require(state.startFlight(move: .clap, toSlot: 2, cardInset: Self.cardInset))
+        let flight = try #require(state.startFlight(move: .clap, toCounts: 2..<3, cardInset: Self.cardInset))
 
         // Act
         state.land(flight)
@@ -169,8 +192,8 @@ struct CardDragStateTests {
         // Arrange
         let state = withFrames()
         state.setFrame(Self.slotFrame.offsetBy(dx: 70, dy: 0), forSlot: 3)
-        let first = try #require(state.startFlight(move: .clap, toSlot: 2, cardInset: Self.cardInset))
-        state.startFlight(move: .jump, toSlot: 3, cardInset: Self.cardInset)
+        let first = try #require(state.startFlight(move: .clap, toCounts: 2..<3, cardInset: Self.cardInset))
+        state.startFlight(move: .jump, toCounts: 3..<4, cardInset: Self.cardInset)
 
         // Act
         state.land(first)

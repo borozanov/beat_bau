@@ -91,8 +91,12 @@ so a burst of merges is tested at most twice and the last merge is always tested
   particular count, drag it there.
 - **Rearrange:** drag a card from one count to another; two cards swap places.
 - **Sides:** put the same card on two counts in a row and the dancer switches sides: a stomp
-  with one foot, then the other; a wave with one hand, then the other. A stomp lifts a foot and
+  with one foot, then the other; a sway left, then right. A stomp lifts a foot and
   stamps it down within its own count, so it looks finished next to any card.
+- **Long cards:** the wave (two small wagons on its card) lasts two counts: one wagon over
+  counts 1–2, 3–4, 5–6 or 7–8, lit for both beats while the dancer waves one hand. A tap puts
+  it on the first free pair; dragged, it lands on the pair under your finger and swaps with the
+  cards there.
 - **Remove:** tap a filled count, or drag its card off the train.
 - **The robot's own move:** with the robot as the dancer, the shelf has one more card, 🤖, the
   robot dance: it turns to the side and its stiff arms snap from pose to pose. Choose another dancer and the card stays

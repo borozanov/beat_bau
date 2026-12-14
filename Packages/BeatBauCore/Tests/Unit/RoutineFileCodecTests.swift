@@ -26,18 +26,53 @@ struct RoutineFileCodecTests {
         #expect(contents == RoutineFileContents(routine: routine, version: RoutineFileCodec.currentVersion, legacySkin: nil))
     }
 
-    /// Golden file: the exact v2 bytes. A change here is a format change (see §9 of the architecture doc).
+    /// Golden file: the exact v2 bytes. A change here is a format change (see §9 of the architecture
+    /// doc). F20 added `placements`, an optional field, so the version stays 2.
     @Test func test_encode_whenRoutine_writesExactVersionTwoFormat() throws {
         // Arrange
         var routine = Routine(repeatCount: .twice)
         try routine.place(.clap, at: 0)
-        let expected = #"{"routine":{"repeatCount":2,"slots":["clap",null,null,null,null,null,null,null]},"schemaVersion":2}"#
+        let expected = #"{"routine":{"placements":[{"length":1,"move":"clap","start":0}],"repeatCount":2,"slots":["clap",null,null,null,null,null,null,null]},"schemaVersion":2}"#
 
         // Act
         let json = String(decoding: try RoutineFileCodec.encode(routine), as: UTF8.self)
 
         // Assert
         #expect(json == expected)
+    }
+
+    @Test func test_decode_whenVersionTwoFileFromBeforePlacements_readsEveryCard() throws {
+        // Arrange
+        let data = Data(#"{"routine":{"repeatCount":2,"slots":["jump",null,null,null,null,null,null,"clap"]},"schemaVersion":2}"#.utf8)
+
+        // Act
+        let contents = try RoutineFileCodec.decode(data)
+
+        // Assert
+        #expect(contents.routine == (try Self.routine()))
+    }
+
+    @Test func test_decode_whenVersionTwoFileFromBeforePlacements_needsNoMigration() throws {
+        // Arrange
+        let data = Data(#"{"routine":{"repeatCount":2,"slots":["jump",null,null,null,null,null,null,"clap"]},"schemaVersion":2}"#.utf8)
+
+        // Act
+        let contents = try RoutineFileCodec.decode(data)
+
+        // Assert
+        #expect(!contents.needsMigration)
+    }
+
+    @Test func test_decode_whenEncodedLongCard_keepsItLong() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 4)
+
+        // Act
+        let contents = try RoutineFileCodec.decode(try RoutineFileCodec.encode(routine))
+
+        // Assert
+        #expect(contents.routine.placement(covering: 5) == Placement(move: .wave, start: 4, length: .two))
     }
 
     @Test func test_decode_whenLegacyFile_returnsRoutine() throws {

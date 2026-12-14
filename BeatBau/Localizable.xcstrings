@@ -513,6 +513,22 @@
         }
       }
     },
+    "slot.countPair %lld %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählzeiten %1$lld und %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counts %1$lld and %2$lld"
+          }
+        }
+      }
+    },
     "slot.otherDancersMove %@ %@": {
       "localizations": {
         "de": {
@@ -541,6 +557,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Puts the card on the next free count of the train."
+          }
+        }
+      }
+    },
+    "tray.longMove": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zwei Zählzeiten lang"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "two counts long"
           }
         }
       }

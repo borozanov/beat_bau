@@ -29,14 +29,15 @@ public struct AnswerTrain: Equatable, Sendable {
         slots.allSatisfy { $0 != nil }
     }
 
-    /// Puts a card on the first empty count and returns that count. Throws `RoutineError.full`,
-    /// and changes nothing, when every answer count already has a card.
+    /// Puts a card on the first free spot for its length and returns its first count: the first
+    /// empty count, or for a long card (F20) the first free pair inside the answer. Throws
+    /// `RoutineError.full`, and changes nothing, when there is none.
     @discardableResult
-    public mutating func add(_ move: MoveID) throws -> Int {
-        guard let index = routine.firstEmptySlot, index < counts else {
+    public mutating func add(_ move: MoveID, length: MoveLength = .one) throws -> Int {
+        guard let start = routine.firstFreeStart(for: length), start + length.counts <= counts else {
             throw RoutineError.full
         }
-        return try routine.add(move)
+        return try routine.add(move, length: length)
     }
 
     /// Takes the card off a count. Throws `RoutineError.slotOutOfRange` past the answer.
@@ -46,6 +47,7 @@ public struct AnswerTrain: Equatable, Sendable {
     }
 
     /// Makes the answer shorter (the phrase got shorter); the cards on the counts that remain stay.
+    /// A long card cut by the new end comes off whole, as tapping either of its counts would.
     /// Throws `RoutineError.slotOutOfRange` unless the new length is 1 to the current one.
     public mutating func shorten(to newCounts: Int) throws {
         guard (1...counts).contains(newCounts) else {

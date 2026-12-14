@@ -213,13 +213,13 @@ public struct Battle: Equatable, Sendable {
 
     // MARK: - The answer
 
-    /// Puts a card on the first empty answer count and returns that count. Throws
-    /// `BattleError.answerIsClosed` outside the child's turn in a Copy round, and
-    /// `RoutineError.full` when every answer count has a card.
+    /// Puts a card on the first free answer spot for its length and returns its first count.
+    /// Throws `BattleError.answerIsClosed` outside the child's turn in a Copy round, and
+    /// `RoutineError.full` when there is no room for it.
     @discardableResult
-    public mutating func addToAnswer(_ move: MoveID) throws -> Int {
+    public mutating func addToAnswer(_ move: MoveID, length: MoveLength = .one) throws -> Int {
         try requireOpenAnswer()
-        return try answer.add(move)
+        return try answer.add(move, length: length)
     }
 
     /// Takes the card off an answer count; taking the hinted card off puts the hint out.

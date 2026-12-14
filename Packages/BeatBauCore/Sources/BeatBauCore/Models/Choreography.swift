@@ -17,11 +17,13 @@ extension Routine {
         case .countIn:
             return .countIn(beat: position.absoluteBeat, beatDuration: beatDuration)
         case .routine:
+            let placement = placement(covering: position.count)
             return .dance(DanceBeat(
-                move: move(at: position.count),
+                move: placement?.move,
                 beat: position.absoluteBeat,
                 isOffBeat: position.isOffBeat,
-                beatDuration: beatDuration
+                beatDuration: beatDuration,
+                countInMove: placement.map { position.count - $0.start } ?? 0
             ))
         }
     }

@@ -108,6 +108,87 @@ struct StudioStoreNowDancingTests {
         #expect(card == nil)
     }
 
+    // MARK: - A long card (F20)
+
+    /// A store with a wave on counts 1–2 and a clap on count 3.
+    private func makeStoreWithWave() -> StudioStore {
+        let store = StudioStore(transport: transport, repository: repository, ticker: ticker)
+        store.tapTrayCard(.wave)
+        store.tapTrayCard(.clap)
+        return store
+    }
+
+    @Test func test_litCounts_whenOnSecondCountOfWave_isBothCounts() {
+        // Arrange
+        let store = makeStoreWithWave()
+        play(store, atFrame: Self.countInFrames + Self.framesPerBeat)
+
+        // Act
+        let lit = store.litCounts
+
+        // Assert
+        #expect(lit == 0..<2)
+    }
+
+    @Test func test_litCounts_whenOnOneCountCard_isJustThatCount() {
+        // Arrange
+        let store = makeStoreWithWave()
+        play(store, atFrame: Self.countInFrames + 2 * Self.framesPerBeat)
+
+        // Act
+        let lit = store.litCounts
+
+        // Assert
+        #expect(lit == 2..<3)
+    }
+
+    @Test func test_countInLitMove_whenOnSecondCountOfWave_isOne() {
+        // Arrange
+        let store = makeStoreWithWave()
+        play(store, atFrame: Self.countInFrames + Self.framesPerBeat)
+
+        // Act
+        let count = store.countInLitMove
+
+        // Assert
+        #expect(count == 1)
+    }
+
+    @Test func test_countInLitMove_whenStopped_isNil() {
+        // Arrange
+        let store = makeStoreWithWave()
+
+        // Act
+        let count = store.countInLitMove
+
+        // Assert
+        #expect(count == nil)
+    }
+
+    @Test func test_upcomingCard_whenOnFirstCountOfWave_isTheCardAfterTheWave() {
+        // Arrange
+        let store = makeStoreWithWave()
+        play(store, atFrame: Self.countInFrames)
+
+        // Act
+        let card = store.upcomingCard
+
+        // Assert
+        #expect(card?.id == .clap)
+    }
+
+    @Test func test_upcomingCard_whenOnSecondCountOfWave_isTheCardAfterTheWave() {
+        // Arrange
+        let store = makeStoreWithWave()
+        play(store, atFrame: Self.countInFrames + Self.framesPerBeat)
+
+        // Act
+        let card = store.upcomingCard
+
+        // Assert
+        #expect(card?.id == .clap)
+    }
+
     // MARK: - upcomingCard
 
     @Test func test_upcomingCard_whenNextCountHasCard_isThatCard() {
