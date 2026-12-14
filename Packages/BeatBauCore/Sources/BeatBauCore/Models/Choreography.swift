@@ -23,7 +23,8 @@ extension Routine {
                 beat: position.absoluteBeat,
                 isOffBeat: position.isOffBeat,
                 beatDuration: beatDuration,
-                countInMove: placement.map { position.count - $0.start } ?? 0
+                countInMove: placement.map { position.count - $0.start } ?? 0,
+                moveLength: placement?.length ?? .one
             ))
         }
     }

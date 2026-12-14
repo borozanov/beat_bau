@@ -295,13 +295,22 @@ struct PerformerTests {
         #expect(pose == Self.clapAnimation.onBeat)
     }
 
-    // MARK: - Long moves keep their side (F20)
+    // MARK: - Long moves switch sides once per move (F20)
 
-    @Test func test_pose_whenSecondCountOfLongMoveOnAnOddBeat_staysOnStartingSide() {
-        // Arrange
-        let secondCount = StageCue.dance(DanceBeat(
-            move: .clap, beat: 5, isOffBeat: false, beatDuration: .milliseconds(600), countInMove: 1
+    private static func long(beat: Int, countInMove: Int, isOffBeat: Bool = false) -> StageCue {
+        .dance(DanceBeat(
+            move: .clap,
+            beat: beat,
+            isOffBeat: isOffBeat,
+            beatDuration: .milliseconds(600),
+            countInMove: countInMove,
+            moveLength: .two
         ))
+    }
+
+    @Test func test_pose_whenSecondCountOfFirstLongMove_staysOnTheAuthoredSide() {
+        // Arrange: counts 1–2, after the four-beat count-in.
+        let secondCount = Self.long(beat: 5, countInMove: 1)
 
         // Act
         let pose = performer.pose(for: secondCount, by: Self.dinoDancer)
@@ -310,11 +319,20 @@ struct PerformerTests {
         #expect(pose == Self.clapAnimation.onBeat)
     }
 
-    @Test func test_pose_whenLongMoveStartsOnAnOddBeat_staysMirroredOnItsSecondCount() {
+    @Test func test_pose_whenFirstCountOfTheNextLongMove_switchesSides() {
+        // Arrange: counts 3–4, right after a long move on 1–2.
+        let firstCount = Self.long(beat: 6, countInMove: 0)
+
+        // Act
+        let pose = performer.pose(for: firstCount, by: Self.dinoDancer)
+
+        // Assert
+        #expect(pose == Self.clapAnimation.onBeat.mirrored())
+    }
+
+    @Test func test_pose_whenSecondCountOfTheNextLongMove_staysOnItsOtherSide() {
         // Arrange
-        let secondCount = StageCue.dance(DanceBeat(
-            move: .clap, beat: 4, isOffBeat: true, beatDuration: .milliseconds(600), countInMove: 1
-        ))
+        let secondCount = Self.long(beat: 7, countInMove: 1, isOffBeat: true)
 
         // Act
         let pose = performer.pose(for: secondCount, by: Self.dinoDancer)
@@ -323,12 +341,22 @@ struct PerformerTests {
         #expect(pose == Self.clapAnimation.offBeat.mirrored())
     }
 
-    @Test func test_moveStartBeat_whenFirstCount_isTheBeatItself() {
+    @Test func test_moveNumber_whenOneCountMove_isTheBeat() {
         // Arrange
         let beat = DanceBeat(move: .clap, beat: 7, isOffBeat: false, beatDuration: .milliseconds(600))
 
         // Act / Assert
-        #expect(beat.moveStartBeat == 7)
+        #expect(beat.moveNumber == 7)
+    }
+
+    @Test func test_moveNumber_whenSecondCountOfLongMove_countsPairs() {
+        // Arrange
+        let beat = DanceBeat(
+            move: .clap, beat: 7, isOffBeat: false, beatDuration: .milliseconds(600), countInMove: 1, moveLength: .two
+        )
+
+        // Act / Assert
+        #expect(beat.moveNumber == 3)
     }
 
     @Test func test_pose_whenCountIsEmptyOnAnOddBeat_returnsNeutral() {

@@ -54,7 +54,7 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 34 | Win: Rex dances the Roar with the 🦖 prize, hops over, stars, "Dance with Rex" gives the studio with the dino and 🦖; relaunch: still yours, stars on Rex's face; rematch from memory, "Jetzt du!" first; after a relaunch the first battle shows the intro again; before: the dino grey and faint, opens the battle |  |  |  |       |
 | 35 | Battle interruptions (call while Rex dances: ▶ shows him again; lock while the child dances: back to the turn, cards kept) and Reduce Motion (no wobble or hop; the star over Rex shows when he is amazed) |  |  |  |       |
 | 36 | Long wave (F20): the tray's wave shows two small wagons; a tap flies it onto wagons 1–2 as one; a full pair-less train (cards on 1, 3, 5, 7) shakes; tapping either half takes it off |  |  |  |       |
-| 37 | Long wave playing: the pair stays lit for both beats, its dots fill one per beat, the dancer waves the same hand twice, for every dancer; Jetzt du! shows the card after the wave as next; the TV strip draws the wave over two counts |  |  |  |       |
+| 37 | Long wave playing: the pair stays lit for both beats, its dots fill one per beat, the dancer waves the same hand twice, and a second wave right after it the other hand, for every dancer; Jetzt du! shows the card after the wave as next; the TV strip draws the wave over two counts |  |  |  |       |
 | 38 | Long wave dragged: over either half the whole pair lifts; onto two cards they swap; a clap dropped on a wave whose other half has no room flies back; VoiceOver reads "Counts 1 and 2: Wave" (de: "Zählzeiten 1 und 2") |  |  |  |       |
 
 ## Offsets measured (step 4)
