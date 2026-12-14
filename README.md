@@ -94,7 +94,8 @@ so a burst of merges is tested at most twice and the last merge is always tested
   with one foot, then the other; a sway left, then right. A stomp lifts a foot and
   stamps it down within its own count, so it looks finished next to any card.
 - **Long cards:** the wave (two small wagons on its card) lasts two counts: one wagon over
-  counts 1–2, 3–4, 5–6 or 7–8, lit for both beats while the dancer waves one hand. A tap puts
+  counts 1–2, 3–4, 5–6 or 7–8, lit for both beats while the dancer waves one hand; the next
+  wave uses the other hand. A tap puts
   it on the first free pair; dragged, it lands on the pair under your finger and swaps with the
   cards there.
 - **Remove:** tap a filled count, or drag its card off the train.

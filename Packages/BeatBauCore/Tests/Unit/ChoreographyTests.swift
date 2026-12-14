@@ -115,7 +115,7 @@ struct ChoreographyTests {
         let cue = routine.cue(at: position(count: 2, absoluteBeat: 6), beatDuration: Self.beatDuration)
 
         // Assert
-        #expect(cue == .dance(DanceBeat(move: .wave, beat: 6, isOffBeat: false, beatDuration: Self.beatDuration, countInMove: 0)))
+        #expect(cue == .dance(DanceBeat(move: .wave, beat: 6, isOffBeat: false, beatDuration: Self.beatDuration, countInMove: 0, moveLength: .two)))
     }
 
     @Test func test_cue_whenOnSecondCountOfLongCard_isCountOneOfTheMove() throws {
@@ -127,6 +127,6 @@ struct ChoreographyTests {
         let cue = routine.cue(at: position(count: 3, absoluteBeat: 7), beatDuration: Self.beatDuration)
 
         // Assert
-        #expect(cue == .dance(DanceBeat(move: .wave, beat: 7, isOffBeat: false, beatDuration: Self.beatDuration, countInMove: 1)))
+        #expect(cue == .dance(DanceBeat(move: .wave, beat: 7, isOffBeat: false, beatDuration: Self.beatDuration, countInMove: 1, moveLength: .two)))
     }
 }
