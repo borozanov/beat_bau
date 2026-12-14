@@ -2,9 +2,10 @@
 #   changes - on Linux: does a pull request change anything but docs? If not, the Mac job is
 #             skipped (R10).
 #   mac     - one Xcode 27 machine runs the stages in order, as steps (R10, see the job):
-#             1. unit        - AvatarKit and BeatBauCore with `swift test`. No simulator.
+#             1. unit        - the CI scripts with `unittest`, AvatarKit and BeatBauCore with
+#                              `swift test`. No simulator.
 #             2. integration - the app's tests on the iPhone simulator (real iOS file system,
-#                              iOS-only APIs). Only after both unit steps passed, so the
+#                              iOS-only APIs). Only after all unit steps passed, so the
 #                              simulator isn't started for code that is already broken.
 #                              The simulator is booted once, before this stage.
 #             3. ui          - the UI smoke tests on the same simulator, already running. Only
