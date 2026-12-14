@@ -55,11 +55,11 @@ struct CatDrawing {
     }
 
     /// Upper arm and sleeve first, then forearm and paw, so a paw in front of the shoulder
-    /// stays visible.
+    /// stays visible. The sleeve has a thin darker edge, like the dress (I-034); the arm has none.
     private func drawArms(_ arms: [HumanoidSkeleton.LimbPoints], in context: GraphicsContext) {
         for arm in arms {
             Sketch.stroke([arm.root, arm.joint], width: Limbs.armWidth, color: look.fur, in: context)
-            Garment.sleeve(on: arm, width: Garment.puffedSleeveWidth, color: skin.primary, in: context)
+            Garment.sleeve(on: arm, width: Garment.puffedSleeveWidth, color: skin.primary, edge: skin.shade, in: context)
             Sketch.stroke([arm.joint, arm.tip], width: Limbs.armWidth, color: look.fur, in: context)
             Sketch.circle(at: arm.tip, radius: Limbs.pawRadius, color: look.white, in: context)
         }
@@ -87,7 +87,7 @@ struct CatDrawing {
 
     private func drawBody(in body: GraphicsContext) {
         Sketch.stroke(Torso.neck, width: Torso.neckWidth, color: look.fur, in: body)
-        body.fill(Garment.dress, with: .color(skin.primary))
+        Garment.drawDress(color: skin.primary, edge: skin.shade, in: body)
     }
 
     private func drawTail(in body: GraphicsContext) {

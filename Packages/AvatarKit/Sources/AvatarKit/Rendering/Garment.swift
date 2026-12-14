@@ -34,9 +34,24 @@ enum Garment {
         body.fill(Path(roundedRect: rect, cornerRadius: cornerRadius), with: .color(color))
     }
 
-    /// A short sleeve over the top of the upper arm. Drawn after the arm, in the figure's frame.
-    static func sleeve(on arm: HumanoidSkeleton.LimbPoints, width: Double, color: Color, in context: GraphicsContext) {
+    /// The dress with a thin edge in `edge` round it (I-034): the outline is stroked on the
+    /// dress's outline and the fill covers its inner half, so `Sketch.edgeWidth` shows outside.
+    static func drawDress(color: Color, edge: Color, in body: GraphicsContext) {
+        body.stroke(dress, with: .color(edge), style: StrokeStyle(lineWidth: 2 * Sketch.edgeWidth, lineJoin: .round))
+        body.fill(dress, with: .color(color))
+    }
+
+    /// The T-shirt with a thin edge in `edge` round it (I-034).
+    static func drawTShirt(color: Color, edge: Color, in body: GraphicsContext) {
+        let outline = tShirt.insetBy(dx: -Sketch.edgeWidth, dy: -Sketch.edgeWidth)
+        fill(outline, cornerRadius: tShirtCorner + Sketch.edgeWidth, color: edge, in: body)
+        fill(tShirt, cornerRadius: tShirtCorner, color: color, in: body)
+    }
+
+    /// A short sleeve over the top of the upper arm, with a thin edge in `edge` so it stands out
+    /// from the clothes in the same colour (I-034). Drawn after the arm, in the figure's frame.
+    static func sleeve(on arm: HumanoidSkeleton.LimbPoints, width: Double, color: Color, edge: Color, in context: GraphicsContext) {
         let end = Sketch.point(sleeveLength, from: arm.root, to: arm.joint)
-        Sketch.stroke([arm.root, end], width: width, color: color, in: context)
+        Sketch.outlinedStroke([arm.root, end], width: width, color: color, edge: edge, in: context)
     }
 }

@@ -55,11 +55,11 @@ struct DogDrawing {
     }
 
     /// Upper arm and sleeve first, then forearm and paw, so a paw in front of the shoulder
-    /// stays visible.
+    /// stays visible. The sleeve has a thin darker edge, like the T-shirt (I-034); the arm has none.
     private func drawArms(_ arms: [HumanoidSkeleton.LimbPoints], in context: GraphicsContext) {
         for arm in arms {
             Sketch.stroke([arm.root, arm.joint], width: Limbs.armWidth, color: look.fur, in: context)
-            Garment.sleeve(on: arm, width: Garment.sleeveWidth, color: skin.primary, in: context)
+            Garment.sleeve(on: arm, width: Garment.sleeveWidth, color: skin.primary, edge: skin.shade, in: context)
             Sketch.stroke([arm.joint, arm.tip], width: Limbs.armWidth, color: look.fur, in: context)
             Sketch.circle(at: arm.tip, radius: Limbs.pawRadius, color: look.muzzle, in: context)
         }
@@ -94,7 +94,7 @@ struct DogDrawing {
 
     private func drawBody(in body: GraphicsContext, isFacingFront: Bool) {
         Garment.fill(Garment.hips, cornerRadius: Garment.hipsCorner, color: look.fur, in: body)
-        Garment.fill(Garment.tShirt, cornerRadius: Garment.tShirtCorner, color: skin.primary, in: body)
+        Garment.drawTShirt(color: skin.primary, edge: skin.shade, in: body)
         if isFacingFront {
             body.fill(Torso.neckerchief, with: .color(skin.secondary))
         }
