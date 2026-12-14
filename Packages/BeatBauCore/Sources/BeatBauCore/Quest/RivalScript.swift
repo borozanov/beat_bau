@@ -46,6 +46,8 @@ public enum RivalScriptError: Error, Equatable {
     case passHits(round: Int)
     /// A Copy phrase uses core moves only, so every dancer's tray has its cards.
     case notCoreMove(round: Int, MoveID)
+    /// A phrase is danced count by count, so it can't hold a long move (F20) yet.
+    case longMove(round: Int, MoveID)
 }
 
 /// A rival's battle, as data: who it is, what the child wins, and its rounds (docs/quest_plan.md
@@ -99,6 +101,9 @@ public struct RivalScript: Equatable, Sendable {
         let shownCounts = round.phrase.count * round.timesShown
         guard !round.phrase.isEmpty, round.timesShown >= 1, shownCounts <= Routine.slotCount else {
             throw RivalScriptError.phraseLength(round: index)
+        }
+        if let long = round.phrase.first(where: { catalog.card(for: $0).length != .one }) {
+            throw RivalScriptError.longMove(round: index, long)
         }
         switch round.kind {
         case .copy:

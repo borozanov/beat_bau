@@ -157,4 +157,41 @@ struct AnswerTrainTests {
         // Act & Assert
         #expect(throws: RoutineError.slotOutOfRange(3)) { try train.shorten(to: 3) }
     }
+
+    // MARK: - Long cards (F20)
+
+    @Test func test_add_whenLongCardFitsInAPair_coversBothCounts() throws {
+        // Arrange
+        var train = try AnswerTrain(counts: 4)
+
+        // Act
+        try train.add(.wave, length: .two)
+
+        // Assert
+        #expect(train.slots == [.wave, .wave, nil, nil])
+    }
+
+    @Test func test_add_whenOnlyTheLastCountOfAnOddAnswerIsFree_throwsFullForALongCard() throws {
+        // Arrange: three counts, the first pair taken; count 3 has no partner inside the answer.
+        var train = try AnswerTrain(counts: 3)
+        try train.add(.clap)
+        try train.add(.stomp)
+
+        // Act / Assert
+        #expect(throws: RoutineError.full) { try train.add(.wave, length: .two) }
+    }
+
+    @Test func test_shorten_whenNewEndCutsALongCard_takesItOffWhole() throws {
+        // Arrange
+        var train = try AnswerTrain(counts: 4)
+        try train.add(.clap)
+        try train.add(.stomp)
+        try train.add(.wave, length: .two)
+
+        // Act
+        try train.shorten(to: 3)
+
+        // Assert
+        #expect(train.slots == [.clap, .stomp, nil])
+    }
 }

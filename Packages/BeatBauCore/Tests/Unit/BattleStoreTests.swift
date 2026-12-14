@@ -381,6 +381,18 @@ struct BattleStoreTests {
         #expect(landedOn == 0 && store.battle.answer.slots == [.stomp, nil, nil, nil])
     }
 
+    @Test func test_tapTrayCard_whenWave_coversAPairOfAnswerCounts() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await openToFirstTurn(store)
+
+        // Act
+        store.tapTrayCard(.wave)
+
+        // Assert
+        #expect(store.battle.answer.slots == [.wave, .wave, nil, nil])
+    }
+
     @Test func test_tapTrayCard_whenAnswerIsFull_countsTheTapSoTheTrainCanShake() async throws {
         // Arrange
         let store = try makeStore()

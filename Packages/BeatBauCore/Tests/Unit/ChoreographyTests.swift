@@ -103,4 +103,30 @@ struct ChoreographyTests {
         // Assert
         #expect(move == nil)
     }
+
+    // MARK: - Long cards (F20)
+
+    @Test func test_cue_whenOnFirstCountOfLongCard_isCountZeroOfTheMove() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 2)
+
+        // Act
+        let cue = routine.cue(at: position(count: 2, absoluteBeat: 6), beatDuration: Self.beatDuration)
+
+        // Assert
+        #expect(cue == .dance(DanceBeat(move: .wave, beat: 6, isOffBeat: false, beatDuration: Self.beatDuration, countInMove: 0)))
+    }
+
+    @Test func test_cue_whenOnSecondCountOfLongCard_isCountOneOfTheMove() throws {
+        // Arrange
+        var routine = Routine()
+        try routine.place(.wave, length: .two, at: 2)
+
+        // Act
+        let cue = routine.cue(at: position(count: 3, absoluteBeat: 7), beatDuration: Self.beatDuration)
+
+        // Assert
+        #expect(cue == .dance(DanceBeat(move: .wave, beat: 7, isOffBeat: false, beatDuration: Self.beatDuration, countInMove: 1)))
+    }
 }

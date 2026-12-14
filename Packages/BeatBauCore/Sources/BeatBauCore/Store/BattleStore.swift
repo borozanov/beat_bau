@@ -103,7 +103,7 @@ public final class BattleStore {
     @discardableResult
     public func tapTrayCard(_ move: MoveID) -> Int? {
         do {
-            return try battle.addToAnswer(move)
+            return try battle.addToAnswer(move, length: catalog.card(for: move).length)
         } catch RoutineError.full {
             fullTrainTaps += 1
         } catch {

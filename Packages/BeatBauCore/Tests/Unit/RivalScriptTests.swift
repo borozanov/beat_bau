@@ -179,6 +179,19 @@ struct RivalScriptTests {
         #expect(throws: RivalScriptError.notCoreMove(round: 0, .roar)) { try script.validate() }
     }
 
+    @Test func test_validate_whenPhraseHasLongMove_throwsLongMove() {
+        // Arrange: a phrase is danced count by count, so a long wave can't be in it yet (F20).
+        let script = Self.script(rounds: [.copy([.stomp, .wave])])
+
+        // Act & Assert
+        #expect(throws: RivalScriptError.longMove(round: 0, .wave)) { try script.validate() }
+    }
+
+    @Test func test_validate_whenRex_passes() throws {
+        // Arrange / Act / Assert
+        try RivalScript.dino.validate()
+    }
+
     @Test(arguments: [0, BeatClock.countsPerBar + 1])
     func test_validate_whenGroovePassIsOutOfReach_throws(passHits: Int) {
         // Arrange
