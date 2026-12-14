@@ -135,10 +135,12 @@ extension MoveCatalog {
         core(.wave, "👋", localized("move.wave"), Color(red: 0.99, green: 0.74, blue: 0.86), length: .two),
         core(.sway, "🌴", localized("move.sway"), Color(red: 0.56, green: 0.88, blue: 0.80)),
         core(.stepTouch, "👟", localized("move.stepTouch"), Color(red: 0.78, green: 0.72, blue: 0.98)),
-        core(.shake, "🫨", localized("move.shake"), Color(red: 1.00, green: 0.88, blue: 0.45)),
+        // Long (F20): a shake keeps going, and over one count it was over before a child joined in (owner, 2026-12-14).
+        core(.shake, "🫨", localized("move.shake"), Color(red: 1.00, green: 0.88, blue: 0.45), length: .two),
+        // Long because its stand-in, the shake, is: a card keeps its length whoever dances it.
         special(
             .robotDance, "🤖", localized("move.robotDance"), Color(red: 0.74, green: 0.82, blue: 0.92),
-            owner: .robot, fallback: .shake
+            owner: .robot, fallback: .shake, length: .two
         ),
         special(
             .roar, "🦖", localized("move.roar"), Color(red: 0.55, green: 0.83, blue: 0.58),
@@ -163,9 +165,10 @@ extension MoveCatalog {
         _ label: LocalizedStringResource,
         _ tint: Color,
         owner: AvatarID,
-        fallback: MoveID
+        fallback: MoveID,
+        length: MoveLength = .one
     ) -> MoveInfo {
-        MoveInfo(id: id, emoji: emoji, label: label, tint: tint, owner: owner, fallback: fallback)
+        MoveInfo(id: id, emoji: emoji, label: label, tint: tint, owner: owner, fallback: fallback, length: length)
     }
 }
 
