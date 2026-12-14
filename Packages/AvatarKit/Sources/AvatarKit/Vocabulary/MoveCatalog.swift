@@ -1,5 +1,15 @@
 import SwiftUI
 
+/// How many counts a move lasts on the train (F20). A long move is one card over a pair of counts
+/// (1–2, 3–4, 5–6, 7–8), danced over two beats.
+public enum MoveLength: Int, Codable, CaseIterable, Sendable {
+    case one = 1
+    case two = 2
+
+    /// The counts it covers.
+    public var counts: Int { rawValue }
+}
+
 /// What the app needs to show a move as a card. How an avatar dances it is internal.
 public struct MoveInfo: Identifiable, Equatable, Sendable {
     public let id: MoveID
@@ -11,6 +21,26 @@ public struct MoveInfo: Identifiable, Equatable, Sendable {
     public let owner: AvatarID?
     /// For a special move: the core move other avatars dance instead.
     public let fallback: MoveID?
+    /// How many counts the move lasts (F20).
+    public let length: MoveLength
+
+    init(
+        id: MoveID,
+        emoji: String,
+        label: LocalizedStringResource,
+        tint: Color,
+        owner: AvatarID?,
+        fallback: MoveID?,
+        length: MoveLength = .one
+    ) {
+        self.id = id
+        self.emoji = emoji
+        self.label = label
+        self.tint = tint
+        self.owner = owner
+        self.fallback = fallback
+        self.length = length
+    }
 
     public var isCore: Bool { owner == nil }
 
@@ -29,6 +59,9 @@ enum CatalogIssue: Equatable {
     case missingFallback(MoveID)
     case fallbackIsNotCore(MoveID)
     case coreMoveHasFallback(MoveID)
+    /// Another avatar dances the fallback in the special move's place, so both must last as
+    /// many counts (F20).
+    case fallbackLengthDiffers(MoveID)
 }
 
 /// All moves that exist, core and special.
@@ -69,6 +102,8 @@ public struct MoveCatalog: Sendable {
                 issues.append(.missingFallback(move.id))
             case let (false, fallback?) where info(fallback)?.isCore != true:
                 issues.append(.fallbackIsNotCore(move.id))
+            case let (false, fallback?) where info(fallback)?.length != move.length:
+                issues.append(.fallbackLengthDiffers(move.id))
             default:
                 break
             }
@@ -96,7 +131,8 @@ extension MoveCatalog {
         core(.jump, "🐸", localized("move.jump"), Color(red: 0.62, green: 0.87, blue: 0.48)),
         core(.spin, "🌀", localized("move.spin"), Color(red: 0.52, green: 0.80, blue: 0.98)),
         core(.stomp, "🦶", localized("move.stomp"), Color(red: 1.00, green: 0.66, blue: 0.55)),
-        core(.wave, "👋", localized("move.wave"), Color(red: 0.99, green: 0.74, blue: 0.86)),
+        // Long (F20): a wave over one count was too short for young children (owner, 2026-12-14).
+        core(.wave, "👋", localized("move.wave"), Color(red: 0.99, green: 0.74, blue: 0.86), length: .two),
         core(.sway, "🌴", localized("move.sway"), Color(red: 0.56, green: 0.88, blue: 0.80)),
         core(.stepTouch, "👟", localized("move.stepTouch"), Color(red: 0.78, green: 0.72, blue: 0.98)),
         core(.shake, "🫨", localized("move.shake"), Color(red: 1.00, green: 0.88, blue: 0.45)),
@@ -110,8 +146,14 @@ extension MoveCatalog {
         ),
     ])
 
-    private static func core(_ id: MoveID, _ emoji: String, _ label: LocalizedStringResource, _ tint: Color) -> MoveInfo {
-        MoveInfo(id: id, emoji: emoji, label: label, tint: tint, owner: nil, fallback: nil)
+    private static func core(
+        _ id: MoveID,
+        _ emoji: String,
+        _ label: LocalizedStringResource,
+        _ tint: Color,
+        length: MoveLength = .one
+    ) -> MoveInfo {
+        MoveInfo(id: id, emoji: emoji, label: label, tint: tint, owner: nil, fallback: nil, length: length)
     }
 
     /// A move of one avatar's own; every other avatar dances `fallback`, a core move, instead.

@@ -34,7 +34,9 @@ struct PoseTransition: Equatable, Sendable {
 /// Moves switch sides every beat (F1): a move is danced as authored on even beats and mirrored on
 /// odd ones, so two stomps in a row stamp one foot, then the other, and a sway goes left, then
 /// right. A move that is the same on both sides looks the same on every beat. The count-in has an
-/// even number of beats, so the first count always leads with the authored side.
+/// even number of beats, so the first count always leads with the authored side. A long move
+/// (F20) keeps the side of the count it started on for both its counts, so a long wave waves the
+/// same hand twice; its second count repeats the move's keyframes.
 struct Performer: Sendable {
     /// How long settling into the neutral pose takes when there is no tempo (stopped).
     static let idleDuration = Duration.milliseconds(300)
@@ -62,7 +64,7 @@ struct Performer: Sendable {
             guard let move = beat.move, let authored = animation(for: move, by: dancer) else {
                 return PoseTransition(pose: .neutral, curve: .easeInOut, duration: halfBeat)
             }
-            let animation = Self.dancesOtherSide(onBeat: beat.beat) ? authored.mirrored() : authored
+            let animation = Self.dancesOtherSide(onBeat: beat.moveStartBeat) ? authored.mirrored() : authored
             if animation.style == .mechanical {
                 let pose = beat.isOffBeat ? animation.offBeat : animation.onBeat
                 return PoseTransition(pose: pose, curve: .linear, duration: halfBeat / Self.mechanicalSnapDivisor)

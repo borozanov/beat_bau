@@ -21,11 +21,20 @@ public struct DanceBeat: Equatable, Sendable {
     public let isOffBeat: Bool
     /// How long one beat lasts, so an avatar can scale its motion to the tempo.
     public let beatDuration: Duration
+    /// Which count of the move this beat is, from 0: always 0 for a one-count move, 0 then 1 for
+    /// a long move (F20). A long move is danced on the side of the count it started on.
+    public let countInMove: Int
 
-    public init(move: MoveID?, beat: Int, isOffBeat: Bool, beatDuration: Duration) {
+    public init(move: MoveID?, beat: Int, isOffBeat: Bool, beatDuration: Duration, countInMove: Int = 0) {
         self.move = move
         self.beat = beat
         self.isOffBeat = isOffBeat
         self.beatDuration = beatDuration
+        self.countInMove = countInMove
+    }
+
+    /// The beat the move started on, counted like `beat`.
+    public var moveStartBeat: Int {
+        beat - countInMove
     }
 }
