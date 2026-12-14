@@ -99,11 +99,19 @@ private enum StandardMoves {
         )
     }()
 
+    /// How far the sway leans its upper body, in degrees: far enough to read as a lean to the side
+    /// from across the room (I-033; it was 10°).
+    static let swayLean = 20.0
+
+    /// How far the sway shifts the body sideways, as a fraction of the figure height, so the hips
+    /// follow the lean (I-033; it was 0.05).
+    static let swayShift = 0.08
+
     private static let sway: MoveAnimation = {
         let highArm = Limb(upper: 165, lower: 10)
         let lowArm = Limb(upper: 135, lower: 10)
-        let onBeat = Pose(leftArm: lowArm, rightArm: highArm, tilt: 10, sway: 0.05)
-        let away = Pose(leftArm: highArm, rightArm: lowArm, tilt: -10, sway: -0.05)
+        let onBeat = Pose(leftArm: lowArm, rightArm: highArm, tilt: swayLean, sway: swayShift)
+        let away = Pose(leftArm: highArm, rightArm: lowArm, tilt: -swayLean, sway: -swayShift)
         return MoveAnimation(
             offBeat: partlyBack(from: onBeat, toward: away),
             onBeat: onBeat,
