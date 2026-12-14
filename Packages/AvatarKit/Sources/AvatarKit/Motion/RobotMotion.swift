@@ -19,7 +19,8 @@ private enum RobotMoves {
     /// Hand-tuned, seen from the side (F13): the robot turns `facing`, and off the beat both arms
     /// stick straight out in front. On the beat the upper arms open out a little (`beatReach`), one
     /// forearm points up and the other down, bent at right angles at the elbows, with a small lean.
-    /// The next count swaps the forearms and it keeps facing the same way (F1). Stiff legs.
+    /// The card lasts two counts (F20) with the same forearms; the next robot dance swaps them and
+    /// it keeps facing the same way (F1). Stiff legs.
     /// Mechanical, so it snaps from pose to pose and holds.
     static let robotDance: MoveAnimation = {
         let stiffLeg = Limb(upper: 14, lower: 0)

@@ -201,17 +201,21 @@ struct MoveCatalogTests {
 
     // MARK: - Length (F20)
 
-    @Test func test_length_whenWave_isTwoCounts() throws {
+    /// The long moves (F20): the wave, the shake, and the robot dance, which stands in with the shake.
+    private static let longMoves: [MoveID] = [.wave, .shake, .robotDance]
+
+    @Test(arguments: longMoves)
+    func test_length_whenLongMove_isTwoCounts(id: MoveID) throws {
         // Arrange / Act
-        let wave = try #require(MoveCatalog.standard.info(.wave))
+        let move = try #require(MoveCatalog.standard.info(id))
 
         // Assert
-        #expect(wave.length == .two)
+        #expect(move.length == .two)
     }
 
-    @Test func test_length_whenStandardMoveOtherThanWave_isOneCount() {
+    @Test func test_length_whenStandardMoveIsNotLong_isOneCount() {
         // Arrange
-        let others = MoveCatalog.standard.moves.filter { $0.id != .wave }
+        let others = MoveCatalog.standard.moves.filter { !Self.longMoves.contains($0.id) }
 
         // Act
         let longOnes = others.filter { $0.length != .one }
