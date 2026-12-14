@@ -82,33 +82,49 @@ public final class StudioStore {
         player.upcomingPosition
     }
 
+    /// The position `beats` beats after the playhead, or `nil` when stopped or past the last beat.
+    func position(beatsAhead beats: Int) -> PlayheadPosition? {
+        player.position(beatsAhead: beats)
+    }
+
     // MARK: - Building the routine
 
-    /// Tapping a tray card adds it to the first empty count and returns that count, so the
-    /// view can show the card landing there. When every count has a card, nothing changes,
-    /// `fullTrainTaps` goes up and it returns `nil`. Drag a card to put it on a chosen count.
+    /// Tapping a tray card adds it to the first free spot for its length (the first empty count,
+    /// or for a long card the first free pair, F20) and returns its first count, so the view can
+    /// show the card landing there. When there is no room, nothing changes, `fullTrainTaps` goes
+    /// up and it returns `nil`. Drag a card to put it on a chosen count.
     @discardableResult
     public func tapTrayCard(_ move: MoveID) -> Int? {
-        guard routine.firstEmptySlot != nil else {
+        let length = card(for: move).length
+        guard routine.firstFreeStart(for: length) != nil else {
             fullTrainTaps += 1
             return nil
         }
         var landedOn: Int?
-        edit { landedOn = try $0.add(move) }
+        edit { landedOn = try $0.add(move, length: length) }
         return landedOn
     }
 
-    /// Tapping a filled count takes its card off the train; an empty count does nothing.
+    /// Tapping a filled count takes its card off the train, both counts of a long one; an empty
+    /// count does nothing.
     public func tapSlot(_ index: Int) {
         edit { try $0.clear(at: index) }
     }
 
-    /// Finishes a drag. Dropping a slot card outside the train removes it;
-    /// dropping a tray card outside the train does nothing.
+    /// The counts a dragged card would land on over `count`: a long card lifts its whole pair.
+    /// `nil` off the train.
+    public func dropTarget(for move: MoveID, hovering count: Int?) -> Range<Int>? {
+        count.flatMap { Routine.dropTarget(for: card(for: move).length, at: $0) }
+    }
+
+    /// Finishes a drag. Dropping a slot card outside the train removes it; dropping a tray card
+    /// outside the train does nothing. A long card lands on the pair under the finger. A slot
+    /// card swaps with the cards it lands on; when they don't fit where it was, nothing changes
+    /// and the card goes back (`RoutineError.doesNotFit`).
     public func drop(_ move: MoveID, from origin: DragOrigin, onSlot target: Int?) {
         switch (origin, target) {
         case let (.tray, target?):
-            edit { try $0.place(move, at: target) }
+            edit { try $0.place(move, length: card(for: move).length, at: target) }
         case (.tray, nil):
             break
         case let (.slot(source), target?):

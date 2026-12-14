@@ -344,6 +344,31 @@ struct PerformancePlayerTests {
 
     // MARK: - The next beat
 
+    @Test func test_positionBeatsAhead_whenTwoBeatsFromCountOne_isCountThree() throws {
+        // Arrange
+        let player = makePlayer()
+        try player.play(repeats: 1)
+        transport.currentFrame = Self.countInFrames
+        player.tick()
+
+        // Act
+        let position = player.position(beatsAhead: 2)
+
+        // Assert
+        #expect(position?.section == .routine && position?.count == 2)
+    }
+
+    @Test func test_positionBeatsAhead_whenStopped_isNil() {
+        // Arrange
+        let player = makePlayer()
+
+        // Act
+        let position = player.position(beatsAhead: 2)
+
+        // Assert
+        #expect(position == nil)
+    }
+
     @Test func test_upcomingPosition_whenCountingInOnEight_isFirstRoutineCount() throws {
         // Arrange
         let player = makePlayer()

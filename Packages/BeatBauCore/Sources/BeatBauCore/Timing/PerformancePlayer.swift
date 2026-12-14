@@ -55,8 +55,13 @@ public final class PerformancePlayer {
 
     /// The position one beat after the playhead, or `nil` when stopped or on the last beat.
     public var upcomingPosition: PlayheadPosition? {
+        position(beatsAhead: 1)
+    }
+
+    /// The position `beats` beats after the playhead, or `nil` when stopped or past the last beat.
+    public func position(beatsAhead beats: Int) -> PlayheadPosition? {
         guard let playhead, let activeClock else { return nil }
-        return activeClock.position(atBeat: playhead.absoluteBeat + 1)
+        return activeClock.position(atBeat: playhead.absoluteBeat + beats)
     }
 
     /// Warms up the audio, so the first play starts without delay.
