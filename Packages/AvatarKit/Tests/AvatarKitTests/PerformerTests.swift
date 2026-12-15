@@ -415,13 +415,27 @@ struct PerformerTests {
         #expect(pose == animation.onBeat)
     }
 
-    /// Danced on both sides, the spin still turns forward: half a turn every half-beat, beat after
-    /// beat (`shortestTurn` sends exactly half a turn forward).
-    @Test func test_transition_whenStandardSpinDancedOnTwoBeats_keepsTurningForwardHalfATurn() {
+    /// A long card's cue (F20): `move` on its `countInMove`, from the beat the card started on.
+    private static func longCard(_ move: MoveID, beat: Int, countInMove: Int, isOffBeat: Bool = false) -> StageCue {
+        .dance(DanceBeat(
+            move: move,
+            beat: beat,
+            isOffBeat: isOffBeat,
+            beatDuration: .milliseconds(600),
+            countInMove: countInMove,
+            moveLength: .two
+        ))
+    }
+
+    /// Two long spins in a row, on both sides, still turn forward: a quarter turn every half-beat,
+    /// one full turn per card (`shortestTurn` sends a quarter turn forward).
+    @Test func test_transition_whenTwoLongSpinsAreDanced_keepsTurningForwardAQuarterTurn() {
         // Arrange
         let standard = Performer(catalog: .standard)
-        let cues = [(0, false), (0, true), (1, false), (1, true), (2, false)].map { beat, isOffBeat in
-            Self.dance(.spin, isOffBeat: isOffBeat, beat: beat)
+        let cues = (0..<4).flatMap { beat in
+            [false, true].map { isOffBeat in
+                Self.longCard(.spin, beat: beat, countInMove: beat % 2, isOffBeat: isOffBeat)
+            }
         }
 
         // Act
@@ -434,17 +448,41 @@ struct PerformerTests {
         }
 
         // Assert
-        #expect(turns == [180, 180, 180, 180, 180])
+        #expect(turns == Array(repeating: 90, count: 8))
     }
 
-    @Test func test_transition_whenStandardSpinGoesFromBeatToOffBeat_turnsHalfAFullTurn() throws {
+    /// The jump's second count is its landing, not a second jump (F20).
+    @Test func test_pose_whenSecondCountOfLongJump_landsOnTheGround() throws {
         // Arrange
-        let spin = try #require(MotionSet.standard.animation(for: .spin))
+        let standard = Performer(catalog: .standard)
+        let landing = try #require(MotionSet.standard.animation(for: .jump, countInMove: 1))
 
         // Act
-        let turn = spin.offBeat.shortestTurn(after: spin.onBeat.spin).spin - spin.onBeat.spin
+        let pose = standard.pose(for: Self.longCard(.jump, beat: 1, countInMove: 1), by: .bau)
 
         // Assert
-        #expect(turn == 180)
+        #expect(pose == landing.onBeat && pose.lift == 0)
+    }
+
+    /// A long move without a second count of its own dances its first one again (the wave).
+    @Test func test_pose_whenLongMoveHasNoSecondCount_dancesTheFirstCountAgain() {
+        // Arrange: the test dancer's motion set has no second counts.
+        let first = performer.pose(for: Self.long(beat: 0, countInMove: 0), by: Self.dinoDancer)
+
+        // Act
+        let second = performer.pose(for: Self.long(beat: 1, countInMove: 1), by: Self.dinoDancer)
+
+        // Assert
+        #expect(second == first)
+    }
+
+    /// The robot and the dino add their own moves to the standard set and keep its second counts.
+    @Test(arguments: [MotionSet.robot, MotionSet.dino].map(\.secondCounts.keys).map(Set.init))
+    func test_adding_whenAvatarAddsItsOwnMove_keepsTheStandardSecondCounts(keys: Set<MoveID>) {
+        // Arrange / Act
+        let standardKeys = Set(MotionSet.standard.secondCounts.keys)
+
+        // Assert
+        #expect(keys == standardKeys)
     }
 }

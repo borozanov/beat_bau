@@ -58,6 +58,8 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 38 | Long wave dragged: over either half the whole pair lifts; onto two cards they swap; a clap dropped on a wave whose other half has no room flies back; VoiceOver reads "Counts 1 and 2: Wave" (de: "Zählzeiten 1 und 2") |  |  |  |       |
 | 39 | Long shake (F20): the tray's shake shows two small wagons and fills a pair like the wave; playing, the dancer shakes one way for both beats and a second shake right after it the other way; with the robot, its 🤖 card is long too and keeps the same forearms for both beats |  |  |  |       |
 | 40 | Outlines (I-034): in every colour, the cat's dress and puffed sleeves, the dog's T-shirt and sleeves, and the boy's T-shirt and the girl's dress and sleeves have a thin edge in a darker shade of the clothes; the boy's T-shirt edge is a darker yellow (or pink, blue…), not denim; arms, paws and heads have no edge |  |  |  |       |
+| 41 | Long spin and jump (F20): the tray's jump and spin show two small wagons and fill a pair; playing, the jump goes up on the first count and lands with a ta-da (knees bent, arms wide) on the second; the spin turns once, smoothly and always the same way, over its two counts; two spins in a row keep turning forward; the robot and the dino dance both |  |  |  |       |
+| 42 | A battle with long cards (F20): the intro's joy is one long jump; round 2 the dancer jumps and spins long while you drum; round 3 Rex's row shows jump and spin twice as wide, lit for both counts; the tray's jump and spin go on a free pair of the answer train; a wrong card lights the whole wagon; after two misses the phrase gets shorter on a whole card (six counts to four) |  |  |  |       |
 
 ## Offsets measured (step 4)
 

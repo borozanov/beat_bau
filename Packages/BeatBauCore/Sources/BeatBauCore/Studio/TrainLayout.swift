@@ -19,11 +19,17 @@ public enum TrainLayout {
     /// The wagons, row by row. With an odd or zero number of columns every row still starts on a
     /// new count, and a long card that wouldn't fit stays whole at the end of its row.
     public static func rows(for routine: Routine, columns: Int) -> [[Wagon]] {
+        rows(of: wagons(for: routine), columns: columns)
+    }
+
+    /// These wagons, row by row, by the same rule (the battle's answer train, which can be shorter
+    /// than a bar).
+    public static func rows(of wagons: [Wagon], columns: Int) -> [[Wagon]] {
         let perRow = max(columns, 1)
         var rows: [[Wagon]] = []
         var row: [Wagon] = []
         var countsInRow = 0
-        for wagon in wagons(for: routine) {
+        for wagon in wagons {
             if countsInRow > 0, countsInRow + wagon.counts.count > perRow {
                 rows.append(row)
                 row = []
@@ -40,12 +46,22 @@ public enum TrainLayout {
 
     /// The wagons from count 1 to 8.
     public static func wagons(for routine: Routine) -> [Wagon] {
+        wagons(of: routine.placements, in: 0..<Routine.slotCount)
+    }
+
+    /// The wagons over `counts`: one per card on them, one per empty count. A card that only
+    /// partly lies in `counts` is left out, its counts shown empty.
+    public static func wagons(of placements: [Placement], in counts: Range<Int>) -> [Wagon] {
         var wagons: [Wagon] = []
-        var count = 0
-        while count < Routine.slotCount {
-            let counts = routine.placement(covering: count)?.counts ?? count..<(count + 1)
-            wagons.append(Wagon(counts: counts, move: routine.move(at: count)))
-            count = counts.upperBound
+        var count = counts.lowerBound
+        while count < counts.upperBound {
+            if let card = placements.first(where: { $0.start == count && $0.counts.upperBound <= counts.upperBound }) {
+                wagons.append(Wagon(counts: card.counts, move: card.move))
+                count = card.counts.upperBound
+            } else {
+                wagons.append(Wagon(counts: count..<(count + 1), move: nil))
+                count += 1
+            }
         }
         return wagons
     }

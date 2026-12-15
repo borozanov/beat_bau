@@ -7,8 +7,10 @@ import Testing
 @MainActor
 struct BattleStoreTests {
     private static let copyFour: [MoveID] = [.stomp, .clap, .stomp, .clap]
-    private static let groove: [MoveID] = [.stomp, .clap, .stomp, .clap, .jump, .clap, .spin, .clap]
-    private static let copySix: [MoveID] = [.jump, .stomp, .spin, .stomp, .clap, .clap]
+    private static let groove: [MoveID] = [.stomp, .clap, .stomp, .clap, .sway, .clap, .stepTouch, .clap]
+    /// One-count moves only, so the count-by-count rules are tested on their own; long cards (F20)
+    /// have tests of their own.
+    private static let copySix: [MoveID] = [.sway, .stomp, .stepTouch, .stomp, .clap, .clap]
     private static let passHits = 5
     private static let script = RivalScript(
         rival: .dino,
@@ -114,7 +116,7 @@ struct BattleStoreTests {
     /// count-in to it has started.
     private func missTwiceInFirstRound(_ store: BattleStore) async throws {
         try await openToFirstTurn(store)
-        try await playCopy(store, [.clap, .jump, .clap, .jump])
+        try await playCopy(store, [.clap, .sway, .clap, .sway])
         try finishPerformance()
         store.playAnswer()
         try finishPerformance()
@@ -291,14 +293,14 @@ struct BattleStoreTests {
         // Arrange
         let store = try makeStore()
         try await openToFirstTurn(store)
-        answer(store, [.jump, .clap, .stomp, .clap])
+        answer(store, [.sway, .clap, .stomp, .clap])
         store.playAnswer()
 
         // Act
         hearWithoutCountIn(count: 0)
 
         // Assert
-        #expect(store.dancerCue == .dance(DanceBeat(move: .jump, beat: 0, isOffBeat: false, beatDuration: PerformancePlayer.beatDuration)))
+        #expect(store.dancerCue == .dance(DanceBeat(move: .sway, beat: 0, isOffBeat: false, beatDuration: PerformancePlayer.beatDuration)))
     }
 
     @Test func test_litCount_whileDancing_isTheCountBeingDanced() async throws {
@@ -341,7 +343,7 @@ struct BattleStoreTests {
         // Arrange
         let script = RivalScript(
             rival: .dino, avatar: .dino, reward: .dino, victoryDance: [.roar],
-            rounds: [.copy([.stomp, .clap, .jump, .clap], timesShown: 2)]
+            rounds: [.copy([.stomp, .clap, .sway, .clap], timesShown: 2)]
         )
         let store = try BattleStore(script: script, player: player, questBook: book, session: session, clock: clock)
         try await openToFirstPhrase(store)
@@ -442,7 +444,7 @@ struct BattleStoreTests {
         #expect(moves.map(\.id) == [.clap, .jump, .stomp])
     }
 
-    @Test func test_trayMoves_inARematch_offersEveryCoreOneCountMove() throws {
+    @Test func test_trayMoves_inARematch_offersEveryCoreMove() throws {
         // Arrange
         repository.stored = QuestProgress(beaten: [.dino: 1])
         let store = try BattleStore(script: Self.script, player: player, questBook: QuestBook(repository: repository), session: session, clock: clock)
@@ -450,8 +452,8 @@ struct BattleStoreTests {
         // Act
         let moves = store.trayMoves
 
-        // Assert: the long wave stays out, since no phrase can hold it yet (F20).
-        #expect(moves.map(\.id) == MoveCatalog.standard.moves.filter { $0.isCore && $0.length == .one }.map(\.id))
+        // Assert: long cards too, since a phrase can hold them (F20).
+        #expect(moves.map(\.id) == MoveCatalog.standard.moves.filter(\.isCore).map(\.id))
     }
 
     @Test func test_canPlayAnswer_whenACountIsEmpty_isFalse() async throws {
@@ -513,7 +515,7 @@ struct BattleStoreTests {
         // Arrange
         let store = try makeStore()
         try await openToFirstTurn(store)
-        answer(store, [.stomp, .clap, .jump, .clap])
+        answer(store, [.stomp, .clap, .sway, .clap])
         store.playAnswer()
 
         // Act
@@ -529,7 +531,7 @@ struct BattleStoreTests {
         try await openToFirstTurn(store)
 
         // Act
-        try await playCopy(store, [.stomp, .clap, .jump, .clap])
+        try await playCopy(store, [.stomp, .clap, .sway, .clap])
 
         // Assert
         #expect(store.battle.phase == .rivalDemo && store.isPlaying)
@@ -539,13 +541,13 @@ struct BattleStoreTests {
         // Arrange
         let store = try makeStore()
         try await openToFirstTurn(store)
-        try await playCopy(store, [.stomp, .clap, .jump, .clap])
+        try await playCopy(store, [.stomp, .clap, .sway, .clap])
 
         // Act
         try finishPerformance()
 
         // Assert
-        #expect(store.battle.phase == .childTurn && store.battle.answer.slots == [.stomp, .clap, .jump, .clap])
+        #expect(store.battle.phase == .childTurn && store.battle.answer.slots == [.stomp, .clap, .sway, .clap])
     }
 
     @Test func test_playReaction_afterTheSecondMiss_rivalShowsTheShorterPhraseAtOnce() async throws {
@@ -859,7 +861,7 @@ struct BattleStoreTests {
         // Arrange
         let store = try makeStore()
         try await openToFirstTurn(store)
-        answer(store, [.stomp, .spin, .stomp, .clap])
+        answer(store, [.stomp, .stepTouch, .stomp, .clap])
         store.playAnswer()
         transport.isPlaying = false
 
@@ -867,14 +869,14 @@ struct BattleStoreTests {
         player.tick()
 
         // Assert
-        #expect(store.battle.phase == .childTurn && store.battle.answer.slots == [.stomp, .spin, .stomp, .clap])
+        #expect(store.battle.phase == .childTurn && store.battle.answer.slots == [.stomp, .stepTouch, .stomp, .clap])
     }
 
     @Test func test_stop_whileChildsDancerPerforms_goesBackToTheTurnWithoutAMiss() async throws {
         // Arrange: the app went to the background.
         let store = try makeStore()
         try await openToFirstTurn(store)
-        answer(store, [.stomp, .spin, .stomp, .clap])
+        answer(store, [.stomp, .stepTouch, .stomp, .clap])
         store.playAnswer()
 
         // Act
@@ -1233,7 +1235,7 @@ struct BattleStoreTests {
         try await openToFirstTurn(store)
 
         // Act
-        try await playCopy(store, [.stomp, .clap, .jump, .clap])
+        try await playCopy(store, [.stomp, .clap, .sway, .clap])
 
         // Assert
         #expect(store.battle.phase == .rivalDemo && transport.startedClocks.last?.countInBeats == BeatClock.countInBeatCount)
@@ -1379,7 +1381,7 @@ struct BattleStoreTests {
         hearCountIn()
 
         // Assert
-        #expect(store.droppedAnswerSlots == [.clap, .jump])
+        #expect(store.droppedAnswerSlots == [.clap, .sway])
     }
 
     @Test func test_droppedRivalCards_whileCountingIn_areTheRivalsLostMoves() async throws {
@@ -1412,7 +1414,7 @@ struct BattleStoreTests {
         // Arrange: counts 1, 3 and 4 are right; the dancer is on count 2.
         let store = try makeStore()
         try await openToFirstTurn(store)
-        answer(store, [.stomp, .spin, .stomp, .clap])
+        answer(store, [.stomp, .stepTouch, .stomp, .clap])
         store.playAnswer()
 
         // Act
@@ -1426,7 +1428,7 @@ struct BattleStoreTests {
         // Arrange
         let store = try makeStore()
         try await openToFirstTurn(store)
-        answer(store, [.stomp, .spin, .stomp, .clap])
+        answer(store, [.stomp, .stepTouch, .stomp, .clap])
         store.playAnswer()
 
         // Act
@@ -1528,5 +1530,61 @@ struct BattleStoreTests {
 
         // Assert
         #expect(store.battle.phase == .ready && !store.isPlaying)
+    }
+
+    // MARK: - Long cards (F20)
+
+    /// A store whose only round is a Copy of `phrase`.
+    private func makeStore(copying phrase: [MoveID]) throws -> BattleStore {
+        let script = RivalScript(rival: .dino, avatar: .dino, reward: .dino, victoryDance: [.roar], rounds: [.copy(phrase)])
+        return try BattleStore(script: script, player: player, questBook: book, session: session, clock: clock)
+    }
+
+    @Test func test_rivalCards_whenPhraseHasALongCard_showItOnce() async throws {
+        // Arrange
+        let store = try makeStore(copying: [.stomp, .clap, .jump])
+        try await openToFirstTurn(store)
+
+        // Act
+        let cards = store.rivalCards
+
+        // Assert
+        #expect(cards?.map(\.id) == [.stomp, .clap, .jump])
+    }
+
+    @Test func test_litRivalCard_onTheSecondCountOfALongCard_staysOnThatCard() async throws {
+        // Arrange
+        let store = try makeStore(copying: [.stomp, .clap, .jump])
+        try await openToFirstPhrase(store)
+
+        // Act: count 4, the long jump's second count.
+        hearWithoutCountIn(count: 3)
+
+        // Assert
+        #expect(store.litRivalCount == 3 && store.litRivalCard == 2)
+    }
+
+    @Test func test_answerWagons_whenALongCardIsOn_isOneWagonOverItsPair() async throws {
+        // Arrange
+        let store = try makeStore(copying: [.stomp, .clap, .jump])
+        try await openToFirstTurn(store)
+
+        // Act
+        store.tapTrayCard(.jump)
+
+        // Assert
+        #expect(store.answerWagons.map(\.counts) == [0..<2, 2..<3, 3..<4] && store.answerWagons.first?.move == .jump)
+    }
+
+    @Test func test_answerWagons_inTheIntro_areOneCountEach() async throws {
+        // Arrange
+        let store = try makeStore()
+        store.start()
+
+        // Act
+        hearWithoutCountIn(count: 3)
+
+        // Assert
+        #expect(store.answerWagons.allSatisfy { $0.counts.count == 1 } && store.answerWagons.count == Battle.Intro.cardCounts.count)
     }
 }

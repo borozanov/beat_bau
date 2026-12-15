@@ -36,9 +36,17 @@ extension BattleStore {
         isShowingShorter ? battle.droppedAnswer : []
     }
 
-    /// The rival's cards the phrase lost, puffing away while `isShowingShorter`.
+    /// The wagons the phrase lost, with the child's cards, puffing away while `isShowingShorter`:
+    /// a long card (F20) is one wagon over its pair.
+    public var droppedAnswerWagons: [TrainLayout.Wagon] {
+        guard isShowingShorter else { return [] }
+        let lost = battle.answerCounts..<(battle.answerCounts + battle.droppedAnswer.count)
+        return TrainLayout.wagons(of: battle.droppedAnswerPlacements, in: lost)
+    }
+
+    /// The rival's cards the phrase lost, one per card, puffing away while `isShowingShorter`.
     public var droppedRivalCards: [MoveInfo] {
-        isShowingShorter ? battle.droppedPhrase.map(card(for:)) : []
+        isShowingShorter ? battle.droppedPhrasePlacements.map { card(for: $0.move) } : []
     }
 
     /// The prize: the rival's own move, whose card the child wins with the rival. Shown at the

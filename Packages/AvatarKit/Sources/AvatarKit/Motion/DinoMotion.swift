@@ -2,9 +2,7 @@ import Foundation
 
 /// The dino dances every standard move like everyone else, plus its own roar (F14).
 extension MotionSet {
-    static let dino = MotionSet(
-        animations: MotionSet.standard.animations.merging([.roar: DinoMoves.roar]) { standard, _ in standard }
-    )
+    static let dino = MotionSet.standard.adding([.roar: DinoMoves.roar])
 }
 
 private enum DinoMoves {

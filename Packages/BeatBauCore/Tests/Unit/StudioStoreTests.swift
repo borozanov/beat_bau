@@ -93,7 +93,7 @@ struct StudioStoreTests {
         store.tapTrayCard(.clap)
 
         // Act
-        let slot = store.tapTrayCard(.jump)
+        let slot = store.tapTrayCard(.sway)
 
         // Assert
         #expect(slot == 1)
@@ -108,10 +108,10 @@ struct StudioStoreTests {
         store.tapSlot(1)
 
         // Act
-        store.tapTrayCard(.jump)
+        store.tapTrayCard(.sway)
 
         // Assert
-        #expect(store.routine.slots == [.clap, .jump, .clap, nil, nil, nil, nil, nil])
+        #expect(store.routine.slots == [.clap, .sway, .clap, nil, nil, nil, nil, nil])
     }
 
     @Test func test_tapTrayCard_whenCardIsAdded_savesRoutine() {
@@ -226,13 +226,13 @@ struct StudioStoreTests {
     @Test func test_drop_whenSlotCardLandsOnOtherSlot_movesCard() {
         // Arrange
         let store = makeStore()
-        store.drop(.spin, from: .tray, onSlot: 0)
+        store.drop(.stepTouch, from: .tray, onSlot: 0)
 
         // Act
-        store.drop(.spin, from: .slot(0), onSlot: 5)
+        store.drop(.stepTouch, from: .slot(0), onSlot: 5)
 
         // Assert
-        #expect(store.routine.slots == [nil, nil, nil, nil, nil, .spin, nil, nil])
+        #expect(store.routine.slots == [nil, nil, nil, nil, nil, .stepTouch, nil, nil])
     }
 
     @Test func test_drop_whenSlotCardLandsOutsideTrain_clearsSlot() {
@@ -770,7 +770,7 @@ struct StudioStoreTests {
     @Test func test_stageCue_whenPlayheadIsOnPlacedMove_dancesThatMove() {
         // Arrange
         let store = makeStore()
-        store.drop(.jump, from: .tray, onSlot: 0)
+        store.drop(.sway, from: .tray, onSlot: 0)
         store.play()
         transport.currentFrame = Self.countInFrames
 
@@ -779,7 +779,7 @@ struct StudioStoreTests {
 
         // Assert
         #expect(store.stageCue == .dance(DanceBeat(
-            move: .jump, beat: BeatClock.countInBeatCount, isOffBeat: false,
+            move: .sway, beat: BeatClock.countInBeatCount, isOffBeat: false,
             beatDuration: StudioStore.beatDuration
         )))
     }

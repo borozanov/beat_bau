@@ -62,6 +62,63 @@ struct StandardMotionTests {
         #expect(travel <= Self.maxJointTravel)
     }
 
+    /// The long moves with a second count of their own (F20).
+    private static let secondCountMoves: [MoveID] = [.jump, .spin]
+
+    /// A long move's second count is as calm as any move, inside the count and coming from the
+    /// first count, which is danced on the same side (F20).
+    @Test(arguments: secondCountMoves)
+    func test_standardSecondCount_whenComingFromTheFirstCount_noJointSwingsMoreThanMax(move: MoveID) throws {
+        // Arrange
+        let first = try #require(MotionSet.standard.animation(for: move, countInMove: 0))
+        let second = try #require(MotionSet.standard.animation(for: move, countInMove: 1))
+
+        // Act
+        let travel = max(
+            Self.largestJointTravel(from: first.offBeat, to: second.onBeat),
+            Self.largestJointTravel(second)
+        )
+
+        // Assert
+        #expect(travel <= Self.maxJointTravel)
+    }
+
+    /// The long spin turns once over its two counts, a quarter turn per keyframe (F20).
+    @Test func test_standardSpin_overItsTwoCounts_turnsAQuarterTurnPerKeyframe() throws {
+        // Arrange
+        let first = try #require(MotionSet.standard.animation(for: .spin, countInMove: 0))
+        let second = try #require(MotionSet.standard.animation(for: .spin, countInMove: 1))
+
+        // Act
+        let turns = [first.onBeat, first.offBeat, second.onBeat, second.offBeat].map(\.spin)
+
+        // Assert
+        #expect(turns == [90, 180, 270, 360])
+    }
+
+    /// The long jump lands on its second count and stands on both feet before the next card.
+    @Test func test_standardJumpLanding_whenOnTheOffBeat_standsOnBothFeet() throws {
+        // Arrange
+        let landing = try #require(MotionSet.standard.animation(for: .jump, countInMove: 1))
+
+        // Act
+        let legs = HumanoidSkeleton(pose: landing.offBeat)
+
+        // Assert
+        #expect(abs(legs.leftLeg.tip.y - legs.rightLeg.tip.y) < Self.groundedFootTolerance && landing.onBeat.lift == 0)
+    }
+
+    /// The wave and the shake repeat their animation on their second count: no second count.
+    @Test(arguments: [MoveID.wave, .shake])
+    func test_standardSecondCount_whenMoveRepeats_isTheFirstCount(move: MoveID) throws {
+        // Arrange / Act
+        let first = MotionSet.standard.animation(for: move, countInMove: 0)
+        let second = MotionSet.standard.animation(for: move, countInMove: 1)
+
+        // Assert
+        #expect(second == first)
+    }
+
     /// A stomp finishes in its own count (I-027): the foot comes up on the beat and stamps down
     /// on the off-beat, so it reads next to any move, not only next to another stomp.
     @Test func test_standardStomp_whenDanced_isAStamp() throws {

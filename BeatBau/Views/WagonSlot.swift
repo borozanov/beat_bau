@@ -30,6 +30,12 @@ struct WagonSlot: View {
 
     static let shape = RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
 
+    /// "Count 3", or "Counts 1 and 2" for a long wagon (F20): the studio's train and the battle's.
+    static func spokenCounts(_ counts: Range<Int>) -> Text {
+        guard counts.count > 1 else { return Text("slot.count \(counts.lowerBound + 1)") }
+        return Text("slot.countPair \(counts.lowerBound + 1) \(counts.upperBound)")
+    }
+
     var body: some View {
         ZStack {
             Self.shape.fill(card == nil ? Theme.emptyWagon : Theme.wagon)

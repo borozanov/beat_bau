@@ -62,7 +62,7 @@ struct Performer: Sendable {
             return PoseTransition(pose: .neutral, curve: .easeInOut, duration: beatDuration / 2)
         case let .dance(beat):
             let halfBeat = beat.beatDuration / 2
-            guard let move = beat.move, let authored = animation(for: move, by: dancer) else {
+            guard let move = beat.move, let authored = animation(for: move, countInMove: beat.countInMove, by: dancer) else {
                 return PoseTransition(pose: .neutral, curve: .easeInOut, duration: halfBeat)
             }
             let animation = Self.dancesOtherSide(onBeat: beat.moveNumber) ? authored.mirrored() : authored
@@ -95,11 +95,13 @@ struct Performer: Sendable {
         }
     }
 
-    private func animation(for move: MoveID, by dancer: AvatarDefinition) -> MoveAnimation? {
-        if let own = dancer.motion.animation(for: move) {
+    /// The dancer's animation for this count of the move, or of its fallback (a special move
+    /// another dancer owns): a long move's second count may have its own (F20).
+    private func animation(for move: MoveID, countInMove: Int, by dancer: AvatarDefinition) -> MoveAnimation? {
+        if let own = dancer.motion.animation(for: move, countInMove: countInMove) {
             return own
         }
         guard let fallback = catalog.info(move)?.fallback else { return nil }
-        return dancer.motion.animation(for: fallback)
+        return dancer.motion.animation(for: fallback, countInMove: countInMove)
     }
 }

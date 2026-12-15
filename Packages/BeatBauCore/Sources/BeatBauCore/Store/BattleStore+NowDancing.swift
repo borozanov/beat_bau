@@ -68,8 +68,9 @@ extension BattleStore {
         }
     }
 
-    /// The rival's phrase as cards, when it shows: in the intro its two moves; in a Copy round
-    /// while the battle keeps them in view (`Battle.showsRivalCards`). `nil` hides the row.
+    /// The rival's phrase as cards, one per card (a long card, F20, once), when it shows: in the
+    /// intro its two moves; in a Copy round while the battle keeps them in view
+    /// (`Battle.showsRivalCards`). `nil` hides the row.
     public var rivalCards: [MoveInfo]? {
         switch battle.phase {
         case .intro:
@@ -78,7 +79,26 @@ extension BattleStore {
             return nil
         default:
             guard battle.round.kind == .copy, battle.showsRivalCards else { return nil }
-            return battle.phrase.map(card(for:))
+            return battle.phrasePlacements.map { card(for: $0.move) }
+        }
+    }
+
+    /// The rival's card being danced now, counted in `rivalCards`: a long card (F20) stays lit
+    /// for both its counts.
+    public var litRivalCard: Int? {
+        guard let count = litRivalCount else { return nil }
+        guard battle.phase == .rivalDemo else { return count }
+        return battle.phrasePlacements.firstIndex { $0.counts.contains(count) }
+    }
+
+    /// The answer train's wagons: in the intro the two cards going on one per count, as if tapped;
+    /// otherwise the child's answer, a long card (F20) one wagon over its pair.
+    public var answerWagons: [TrainLayout.Wagon] {
+        guard battle.phase == .intro else {
+            return TrainLayout.wagons(of: battle.answer.routine.placements, in: 0..<battle.answerCounts)
+        }
+        return answerSlots.enumerated().map { count, move in
+            TrainLayout.Wagon(counts: count..<(count + 1), move: move)
         }
     }
 

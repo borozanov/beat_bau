@@ -6,67 +6,85 @@ import SwiftUI
 /// train as in the studio. Tap a card on the tray to fill the next free wagon, tap a wagon to take
 /// its card off. While the child's dancer dances it, each wagon lights up, and a right card gets a
 /// green ✓; after a wrong answer the first wrong card glows orange (never red) until it is changed
-/// or tried again. In the intro the two cards go on by themselves.
+/// or tried again. In the intro the two cards go on by themselves. A long card (F20) is one wagon
+/// over its pair of counts, as in the studio (`TrainLayout`).
 struct AnswerTrainView: View {
     let store: BattleStore
     let columns: Int
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private struct Count: Identifiable {
-        let id: Int
-    }
-
     var body: some View {
-        let slots = store.answerSlots
+        let wagons = store.answerWagons
         // The wagons a shorter phrase lost stay at the end for its count-in, puffing away.
-        let dropped = store.droppedAnswerSlots
-        let wagonCount = slots.count + dropped.count
-        CardGrid(
-            items: (0..<wagonCount).map(Count.init),
-            columns: min(columns, wagonCount),
-            rowSpacing: Wagon.rowSpacing
-        ) { count in
-            if count.id < slots.count {
-                wagon(count.id, card: slots[count.id].map(store.card(for:)))
-            } else {
-                droppedWagon(count.id, card: dropped[count.id - slots.count].map(store.card(for:)))
+        let dropped = store.droppedAnswerWagons
+        let counts = (wagons + dropped).reduce(0) { $0 + $1.counts.count }
+        let rows = TrainLayout.rows(of: wagons + dropped, columns: min(columns, counts))
+        let firstDropped = dropped.first?.counts.lowerBound ?? Int.max
+        Grid(horizontalSpacing: Theme.spacing, verticalSpacing: Wagon.rowSpacing) {
+            ForEach(rows.indices, id: \.self) { row in
+                GridRow {
+                    ForEach(rows[row]) { wagon in
+                        Group {
+                            if wagon.counts.lowerBound < firstDropped {
+                                wagonView(wagon)
+                            } else {
+                                droppedWagon(wagon)
+                            }
+                        }
+                        .gridCellColumns(wagon.counts.count)
+                    }
+                }
             }
         }
         .padding(.horizontal, Theme.spacing)
         .padding(.top, Theme.spacing)
         .padding(.bottom, Wagon.bottomPadding)
         .background(Theme.panel, in: RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
-        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: slots)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: wagons)
         .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: dropped.count)
         .fullTrainShake(trigger: store.fullTrainTaps, reduceMotion: reduceMotion)
     }
 
     /// A wagon the shorter phrase lost, with the child's card still on it, puffing away.
-    private func droppedWagon(_ index: Int, card: MoveInfo?) -> some View {
-        WagonSlot(number: index + 1, card: card, isLit: false, isHinted: false, isRight: false)
-            .modifier(PuffAway(reduceMotion: reduceMotion))
+    private func droppedWagon(_ wagon: TrainLayout.Wagon) -> some View {
+        WagonSlot(
+            number: wagon.counts.lowerBound + 1,
+            card: wagon.move.map(store.card(for:)),
+            span: wagon.counts.count,
+            isLit: false,
+            isHinted: false,
+            isRight: false
+        )
+        .modifier(PuffAway(reduceMotion: reduceMotion))
     }
 
-    private func wagon(_ index: Int, card: MoveInfo?) -> some View {
-        let isHinted = store.battle.hint == index
-        let isRight = store.rightAnswerCounts.contains(index)
+    /// A long wagon lights for both its counts, its dots filling one per beat; the hint and the
+    /// tick light the whole wagon.
+    private func wagonView(_ wagon: TrainLayout.Wagon) -> some View {
+        let first = wagon.counts.lowerBound
+        let card = wagon.move.map(store.card(for:))
+        let isHinted = store.battle.hint.map(wagon.counts.contains) ?? false
+        let isRight = store.rightAnswerCounts.contains(first)
+        let countInLitMove = store.litAnswerCount.flatMap { wagon.counts.contains($0) ? $0 - first : nil }
         return WagonSlot(
-            number: index + 1,
+            number: first + 1,
             card: card,
-            isLit: store.litAnswerCount == index,
+            span: wagon.counts.count,
+            litCountInMove: countInLitMove,
+            isLit: countInLitMove != nil,
             isHinted: isHinted,
             isRight: isRight
         )
         .contentShape(WagonSlot.shape)
         .onTapGesture {
-            store.tapSlot(index)
+            store.tapSlot(first)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("slot.count \(index + 1)"))
+        .accessibilityLabel(WagonSlot.spokenCounts(wagon.counts))
         .accessibilityValue(spokenValue(card: card, isHinted: isHinted, isRight: isRight))
         .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier("answer-\(index + 1)")
+        .accessibilityIdentifier("answer-\(first + 1)")
     }
 
     private func spokenValue(card: MoveInfo?, isHinted: Bool, isRight: Bool) -> Text {
@@ -78,10 +96,11 @@ struct AnswerTrainView: View {
 
 /// The rival's phrase as cards, on a row of its own above the child's train, with the rival's face:
 /// what to copy, in view. Shown in a guided battle, and in a rematch once the child has missed.
-/// The card the rival is dancing lights up.
+/// The card the rival is dancing lights up. A long card (F20) is twice as wide, like its wagon.
 struct RivalCardsView: View {
     let cards: [MoveInfo]
-    let litCount: Int?
+    /// The card being danced, counted in `cards`.
+    let litCard: Int?
     let rivalAvatar: AvatarID
     let rivalSkin: SkinID
     /// The cards a shorter phrase lost, at the end of the row, puffing away during its count-in.
@@ -100,20 +119,26 @@ struct RivalCardsView: View {
                 .frame(width: Self.faceSize, height: Self.faceSize)
                 .background(.white)
                 .clipShape(Circle())
-            ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
-                let isLit = litCount == index
-                MoveCardView(move: card, showsLabel: false, emojiSize: Theme.emojiSize * 0.8)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
-                            .strokeBorder(Theme.highlight, lineWidth: Self.litBorder)
-                            .opacity(isLit ? 1 : 0)
+            Grid(horizontalSpacing: Theme.spacing) {
+                GridRow {
+                    ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
+                        let isLit = litCard == index
+                        MoveCardView(move: card, showsLabel: false, emojiSize: Theme.emojiSize * 0.8)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
+                                    .strokeBorder(Theme.highlight, lineWidth: Self.litBorder)
+                                    .opacity(isLit ? 1 : 0)
+                            }
+                            .scaleEffect(isLit ? Self.litScale : 1)
+                            .animation(.spring(response: 0.18, dampingFraction: 0.6), value: isLit)
+                            .gridCellColumns(card.length.counts)
                     }
-                    .scaleEffect(isLit ? Self.litScale : 1)
-                    .animation(.spring(response: 0.18, dampingFraction: 0.6), value: isLit)
-            }
-            ForEach(Array(droppedCards.enumerated()), id: \.offset) { _, card in
-                MoveCardView(move: card, showsLabel: false, emojiSize: Theme.emojiSize * 0.8)
-                    .modifier(PuffAway(reduceMotion: reduceMotion))
+                    ForEach(Array(droppedCards.enumerated()), id: \.offset) { _, card in
+                        MoveCardView(move: card, showsLabel: false, emojiSize: Theme.emojiSize * 0.8)
+                            .modifier(PuffAway(reduceMotion: reduceMotion))
+                            .gridCellColumns(card.length.counts)
+                    }
+                }
             }
         }
         .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: droppedCards.count)
@@ -220,7 +245,7 @@ struct BattleTrayView: View {
         let tapped = store.introTappedMove
         CardGrid(items: store.trayMoves, columns: columns) { move in
             let isTapped = tapped == move.id
-            MoveCardView(move: move)
+            MoveCardView(move: move, showsLength: true)
                 .cardCell()
                 .shadow(color: Theme.raisedCardShadow, radius: Self.shadowRadius, y: Self.shadowDrop)
                 .overlay(alignment: .bottomTrailing) {

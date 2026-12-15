@@ -4,8 +4,10 @@ import Testing
 
 struct BattleTests {
     private static let copyFour: [MoveID] = [.stomp, .clap, .stomp, .clap]
-    private static let groove: [MoveID] = [.stomp, .clap, .stomp, .clap, .jump, .clap, .spin, .clap]
-    private static let copySix: [MoveID] = [.jump, .stomp, .spin, .stomp, .clap, .clap]
+    private static let groove: [MoveID] = [.stomp, .clap, .stomp, .clap, .sway, .clap, .stepTouch, .clap]
+    /// One-count moves only, so the count-by-count rules are tested on their own; long cards (F20)
+    /// have tests of their own.
+    private static let copySix: [MoveID] = [.sway, .stomp, .stepTouch, .stomp, .clap, .clap]
     private static let passHits = 5
 
     /// Like the dino's script, but the tests' own, so tuning the dino doesn't change them.
@@ -212,7 +214,7 @@ struct BattleTests {
         // Arrange
         let script = RivalScript(
             rival: .dino, avatar: .dino, reward: .dino, victoryDance: [.roar],
-            rounds: [.copy([.stomp, .clap, .jump, .clap], timesShown: 2)]
+            rounds: [.copy([.stomp, .clap, .sway, .clap], timesShown: 2)]
         )
         var battle = try makeBattle(script: script)
         try battle.toFirstPhrase()
@@ -221,7 +223,7 @@ struct BattleTests {
         let routine = battle.rivalRoutine
 
         // Assert
-        #expect(routine.slots == [.stomp, .clap, .jump, .clap, .stomp, .clap, .jump, .clap])
+        #expect(routine.slots == [.stomp, .clap, .sway, .clap, .stomp, .clap, .sway, .clap])
     }
 
     @Test func test_handle_whenPhraseEnded_isTheChildsTurn() throws {
@@ -340,7 +342,7 @@ struct BattleTests {
     @Test func test_handle_whenWrongAnswerWasDanced_rivalWobbles() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
-        try battle.submit([.stomp, .clap, .jump, .clap])
+        try battle.submit([.stomp, .clap, .sway, .clap])
 
         // Act
         try battle.handle(.performanceEnded)
@@ -352,7 +354,7 @@ struct BattleTests {
     @Test func test_handle_whenWrongAnswerWasDanced_lightsFirstWrongCount() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
-        try battle.submit([.stomp, .spin, .jump, .clap])
+        try battle.submit([.stomp, .stepTouch, .sway, .clap])
 
         // Act
         try battle.handle(.performanceEnded)
@@ -364,7 +366,7 @@ struct BattleTests {
     @Test func test_handle_whenWrongAnswerWasDanced_countsAHint() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
-        try battle.submit([.stomp, .spin, .jump, .clap])
+        try battle.submit([.stomp, .stepTouch, .sway, .clap])
 
         // Act
         try battle.handle(.performanceEnded)
@@ -376,7 +378,7 @@ struct BattleTests {
     @Test func test_handle_whenCopyWobbleEnded_rivalDancesThePhraseAgain() throws {
         // Arrange: the child sees again what to copy.
         var battle = try battleAtFirstTurn()
-        try battle.miss([.stomp, .spin, .stomp, .clap])
+        try battle.miss([.stomp, .stepTouch, .stomp, .clap])
 
         // Act
         try battle.handle(.reactionEnded)
@@ -388,14 +390,14 @@ struct BattleTests {
     @Test func test_handle_whenPhraseWasDancedAgain_childTriesAgainWithTheirCards() throws {
         // Arrange: nothing takes the child's cards away, and the hint stays lit.
         var battle = try battleAtFirstTurn()
-        try battle.miss([.stomp, .spin, .stomp, .clap])
+        try battle.miss([.stomp, .stepTouch, .stomp, .clap])
         try battle.handle(.reactionEnded)
 
         // Act
         try battle.handle(.demoEnded)
 
         // Assert
-        #expect(battle.phase == .childTurn && battle.answer.slots == [.stomp, .spin, .stomp, .clap] && battle.hint == 1)
+        #expect(battle.phase == .childTurn && battle.answer.slots == [.stomp, .stepTouch, .stomp, .clap] && battle.hint == 1)
     }
 
     @Test func test_handle_whenChildAsksToWatchAgain_rivalDancesThePhraseAgain() throws {
@@ -488,7 +490,7 @@ struct BattleTests {
     @Test func test_clearAnswer_whenTakingTheHintedCardOff_putsTheHintOut() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
-        try battle.miss([.stomp, .spin, .stomp, .clap])
+        try battle.miss([.stomp, .stepTouch, .stomp, .clap])
         try battle.retryAfterWobble()
 
         // Act
@@ -501,7 +503,7 @@ struct BattleTests {
     @Test func test_handle_whenFixedAnswerIsSubmitted_putsTheHintOut() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
-        try battle.miss([.stomp, .spin, .stomp, .clap])
+        try battle.miss([.stomp, .stepTouch, .stomp, .clap])
         try battle.retryAfterWobble()
         try battle.clearAnswer(at: 1)
         try battle.addToAnswer(.clap)
@@ -810,19 +812,19 @@ struct BattleTests {
     @Test func test_handle_whenChildsPerformanceIsInterrupted_goesBackToTheirTurnWithTheirCards() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
-        try battle.submit([.stomp, .spin, .stomp, .clap])
+        try battle.submit([.stomp, .stepTouch, .stomp, .clap])
 
         // Act
         try battle.handle(.interrupted)
 
         // Assert
-        #expect(battle.phase == .childTurn && battle.answer.slots == [.stomp, .spin, .stomp, .clap])
+        #expect(battle.phase == .childTurn && battle.answer.slots == [.stomp, .stepTouch, .stomp, .clap])
     }
 
     @Test func test_handle_whenChildsPerformanceIsInterrupted_countsNoMiss() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
-        try battle.submit([.stomp, .spin, .stomp, .clap])
+        try battle.submit([.stomp, .stepTouch, .stomp, .clap])
 
         // Act
         try battle.handle(.interrupted)
@@ -923,19 +925,19 @@ struct BattleTests {
     @Test func test_droppedAnswer_whenThePhraseGetsShorter_holdsTheCardsOnTheLostCounts() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
-        try battle.missTwice([.clap, .jump, .clap, .jump])
+        try battle.missTwice([.clap, .sway, .clap, .sway])
 
         // Act
         try battle.handle(.reactionEnded)
 
         // Assert
-        #expect(battle.droppedAnswer == [.clap, .jump])
+        #expect(battle.droppedAnswer == [.clap, .sway])
     }
 
     @Test func test_droppedPhrase_whenThePhraseGetsShorter_isTheRivalsLostMoves() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
-        try battle.missTwice([.clap, .jump, .clap, .jump])
+        try battle.missTwice([.clap, .sway, .clap, .sway])
 
         // Act
         try battle.handle(.reactionEnded)
@@ -947,7 +949,7 @@ struct BattleTests {
     @Test func test_droppedAnswer_whenTheShorterPhraseEnds_isEmpty() throws {
         // Arrange
         var battle = try battleAtFirstTurn()
-        try battle.missTwice([.clap, .jump, .clap, .jump])
+        try battle.missTwice([.clap, .sway, .clap, .sway])
         try battle.handle(.reactionEnded)
 
         // Act
@@ -967,6 +969,108 @@ struct BattleTests {
 
         // Assert
         #expect(battle.droppedAnswer.isEmpty)
+    }
+
+    // MARK: - Long cards (F20)
+
+    /// A battle whose only round is `phrase` as a Copy, at the child's turn.
+    private func battleAtTurn(copying phrase: [MoveID]) throws -> Battle {
+        let script = RivalScript(rival: .dino, avatar: .dino, reward: .dino, victoryDance: [.roar], rounds: [.copy(phrase)])
+        var battle = try Battle(script: script)
+        try battle.toChildTurn()
+        return battle
+    }
+
+    @Test func test_answerCounts_whenPhraseHasALongCard_countsItsCounts() throws {
+        // Act: stomp, clap, then a long jump on counts 3–4.
+        let battle = try battleAtTurn(copying: [.stomp, .clap, .jump])
+
+        // Assert
+        #expect(battle.answerCounts == 4 && battle.phrase == [.stomp, .clap, .jump, .jump])
+    }
+
+    @Test func test_rivalRoutine_whenPhraseHasALongCard_dancesItOnceOverItsPair() throws {
+        // Arrange
+        let battle = try battleAtTurn(copying: [.stomp, .clap, .jump])
+
+        // Act
+        let jump = battle.rivalRoutine.placement(covering: 3)
+
+        // Assert
+        #expect(jump == Placement(move: .jump, start: 2, length: .two))
+    }
+
+    @Test func test_judge_whenTheLongCardIsAnsweredWithTheLongCard_rivalIsAmazed() throws {
+        // Arrange
+        var battle = try battleAtTurn(copying: [.stomp, .clap, .jump])
+        try battle.answer([.stomp, .clap, .jump])
+
+        // Act
+        try battle.handle(.answerSubmitted)
+        try battle.handle(.performanceEnded)
+
+        // Assert
+        #expect(battle.phase == .reaction(.amazed))
+    }
+
+    @Test func test_judge_whenOneCountCardsStandWhereTheLongCardBelongs_hintsItsFirstCount() throws {
+        // Arrange: two claps where the long jump belongs.
+        var battle = try battleAtTurn(copying: [.stomp, .clap, .jump])
+        try battle.answer([.stomp, .clap, .clap, .clap])
+
+        // Act
+        try battle.handle(.answerSubmitted)
+        try battle.handle(.performanceEnded)
+
+        // Assert
+        #expect(battle.phase == .reaction(.wobble) && battle.hint == 2)
+    }
+
+    @Test func test_shorten_whenTheCutWouldSplitALongCard_dropsThatCardToo() throws {
+        // Arrange: stomp, clap, spin on counts 3–4, clap: 5 counts. Two counts shorter would end
+        // halfway through the spin.
+        var battle = try battleAtTurn(copying: [.stomp, .clap, .spin, .clap])
+
+        // Act
+        try battle.missTwice([.clap, .clap, .clap, .clap, .clap])
+        try battle.handle(.reactionEnded)
+
+        // Assert
+        #expect(battle.answerCounts == 2 && battle.phrase == [.stomp, .clap])
+    }
+
+    @Test func test_droppedPhrasePlacements_whenALongCardIsLost_holdItWhole() throws {
+        // Arrange
+        var battle = try battleAtTurn(copying: [.stomp, .clap, .spin, .clap])
+
+        // Act
+        try battle.missTwice([.clap, .clap, .clap, .clap, .clap])
+        try battle.handle(.reactionEnded)
+
+        // Assert
+        #expect(battle.droppedPhrasePlacements.map(\.move) == [.spin, .clap] && battle.droppedPhrase == [.spin, .spin, .clap])
+    }
+
+    @Test func test_droppedAnswerPlacements_whenTheChildsLongCardIsLost_holdItWhole() throws {
+        // Arrange: the child's long spin is on counts 3–4, which the shorter phrase loses.
+        var battle = try battleAtTurn(copying: [.stomp, .clap, .spin, .clap])
+
+        // Act
+        try battle.missTwice([.clap, .clap, .spin, .stomp])
+        try battle.handle(.reactionEnded)
+
+        // Assert
+        #expect(battle.droppedAnswerPlacements == [
+            Placement(move: .spin, start: 2, length: .two), Placement(move: .stomp, start: 4),
+        ])
+    }
+
+    @Test func test_rivalRoutine_inTheIntro_jumpsForJoyOnceOverTheLastTwoCounts() throws {
+        // Act: the joy is the jump, a long card (F20).
+        let battle = try makeBattle()
+
+        // Assert
+        #expect(battle.rivalRoutine.placement(covering: 6) == Placement(move: .jump, start: 6, length: .two))
     }
 }
 
@@ -993,9 +1097,10 @@ private extension Battle {
         try handle(.demoEnded)
     }
 
+    /// Taps the cards on, each as long as it lasts (a long card, F20, on the next free pair).
     mutating func answer(_ moves: [MoveID]) throws {
         for move in moves {
-            try addToAnswer(move)
+            try addToAnswer(move, length: MoveCatalog.standard.card(for: move).length)
         }
     }
 

@@ -201,8 +201,9 @@ struct MoveCatalogTests {
 
     // MARK: - Length (F20)
 
-    /// The long moves (F20): the wave, the shake, and the robot dance, which stands in with the shake.
-    private static let longMoves: [MoveID] = [.wave, .shake, .robotDance]
+    /// The long moves (F20): the jump, the spin, the wave, the shake, and the robot dance, which
+    /// stands in with the shake.
+    private static let longMoves: [MoveID] = [.jump, .spin, .wave, .shake, .robotDance]
 
     @Test(arguments: longMoves)
     func test_length_whenLongMove_isTwoCounts(id: MoveID) throws {

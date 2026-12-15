@@ -2,9 +2,7 @@ import Foundation
 
 /// The robot dances every standard move like everyone else, plus its own robot dance.
 extension MotionSet {
-    static let robot = MotionSet(
-        animations: MotionSet.standard.animations.merging([.robotDance: RobotMoves.robotDance]) { standard, _ in standard }
-    )
+    static let robot = MotionSet.standard.adding([.robotDance: RobotMoves.robotDance])
 }
 
 private enum RobotMoves {

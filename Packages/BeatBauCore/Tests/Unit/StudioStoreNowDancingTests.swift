@@ -18,10 +18,10 @@ struct StudioStoreNowDancingTests {
     private let ticker = TickerDouble()
     private let repository = RepositoryDouble()
 
-    /// A store with a jump on count 1 and a clap on count 2; counts 3 to 8 are empty.
+    /// A store with a sway on count 1 and a clap on count 2; counts 3 to 8 are empty.
     private func makeStore() -> StudioStore {
         let store = StudioStore(transport: transport, repository: repository, ticker: ticker)
-        store.drop(.jump, from: .tray, onSlot: 0)
+        store.drop(.sway, from: .tray, onSlot: 0)
         store.drop(.clap, from: .tray, onSlot: 1)
         return store
     }
@@ -81,7 +81,7 @@ struct StudioStoreNowDancingTests {
         let card = store.currentCard
 
         // Assert
-        #expect(card?.id == .jump)
+        #expect(card?.id == .sway)
     }
 
     @Test func test_currentCard_whenOnEmptyCount_isNil() {
@@ -212,7 +212,7 @@ struct StudioStoreNowDancingTests {
         let card = store.upcomingCard
 
         // Assert
-        #expect(card?.id == .jump)
+        #expect(card?.id == .sway)
     }
 
     @Test func test_upcomingCard_whenStopped_isNil() {

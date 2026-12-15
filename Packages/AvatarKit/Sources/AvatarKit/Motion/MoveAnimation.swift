@@ -32,9 +32,35 @@ struct MoveAnimation: Equatable, Sendable {
 
 /// Every move one avatar can dance: all core moves plus its own special moves.
 struct MotionSet: Sendable {
+    /// Each move's animation; a long move (F20) dances it on both its counts unless
+    /// `secondCounts` has one of its own.
     let animations: [MoveID: MoveAnimation]
+    /// A long move's second count, where it isn't the first one again (F20): the spin's second
+    /// half-turn, the jump's landing. The wave and the shake repeat theirs, so they have none.
+    let secondCounts: [MoveID: MoveAnimation]
 
+    init(animations: [MoveID: MoveAnimation], secondCounts: [MoveID: MoveAnimation] = [:]) {
+        self.animations = animations
+        self.secondCounts = secondCounts
+    }
+
+    /// The move's animation on its first count.
     func animation(for move: MoveID) -> MoveAnimation? {
         animations[move]
+    }
+
+    /// The move's animation on this count of it: `countInMove` 0 is the first count, 1 the second
+    /// of a long move.
+    func animation(for move: MoveID, countInMove: Int) -> MoveAnimation? {
+        if countInMove > 0, let second = secondCounts[move] {
+            return second
+        }
+        return animations[move]
+    }
+
+    /// This set plus an avatar's own moves, keeping every second count: the robot's dance, the
+    /// dino's roar. A move already in the set keeps its animation.
+    func adding(_ own: [MoveID: MoveAnimation]) -> MotionSet {
+        MotionSet(animations: animations.merging(own) { existing, _ in existing }, secondCounts: secondCounts)
     }
 }
