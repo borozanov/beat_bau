@@ -53,12 +53,13 @@ struct ChildDrawing {
     }
 
     /// Upper arm and sleeve first, then forearm and hand, so a hand in front of the shoulder
-    /// stays visible.
+    /// stays visible. The sleeve has a thin darker edge, like the dress and the T-shirt (I-034);
+    /// the arm has none.
     private func drawArms(_ arms: [HumanoidSkeleton.LimbPoints], in context: GraphicsContext) {
         let sleeveWidth = look.clothes == .dress ? Garment.puffedSleeveWidth : Garment.sleeveWidth
         for arm in arms {
             Sketch.stroke([arm.root, arm.joint], width: Limbs.armWidth, color: look.skinTone, in: context)
-            Garment.sleeve(on: arm, width: sleeveWidth, color: skin.primary, in: context)
+            Garment.sleeve(on: arm, width: sleeveWidth, color: skin.primary, edge: skin.shade, in: context)
             Sketch.stroke([arm.joint, arm.tip], width: Limbs.armWidth, color: look.skinTone, in: context)
             Sketch.circle(at: arm.tip, radius: Limbs.handRadius, color: look.skinTone, in: context)
         }
@@ -78,9 +79,9 @@ struct ChildDrawing {
         switch look.clothes {
         case .shirtAndShorts:
             Garment.fill(Garment.hips, cornerRadius: Garment.hipsCorner, color: skin.secondary, in: body)
-            Garment.fill(Garment.tShirt, cornerRadius: Garment.tShirtCorner, color: skin.primary, in: body)
+            Garment.drawTShirt(color: skin.primary, edge: skin.shade, in: body)
         case .dress:
-            body.fill(Garment.dress, with: .color(skin.primary))
+            Garment.drawDress(color: skin.primary, edge: skin.shade, in: body)
             Garment.fill(Torso.sash, cornerRadius: Torso.sashCorner, color: skin.secondary, in: body)
         }
     }

@@ -35,7 +35,7 @@ struct DinoDrawing {
     static let baseLegWidth = 0.09
     /// A thin edge in the darker colour round the arms, the legs and the body and along the tail,
     /// so each still shows where it crosses another part in the same colour (I-029).
-    private static let edgeWidth = 0.007
+    private static let edgeWidth = Sketch.edgeWidth
 
     /// The edge's colour: the skin's second colour, a darker shade of the first, so it reads as an
     /// edge in every colour (`DinoDrawingTests`).

@@ -12,6 +12,17 @@ enum Sketch {
         static let smileWidth = 0.014
     }
 
+    /// The width of the thin darker edge round a part that would otherwise run into another in
+    /// the same colour: the dino's body and limbs (I-029), and clothes (I-034). A part is drawn this much wider in the edge colour first, then filled.
+    static let edgeWidth = 0.007
+
+    /// A line through `points` with an edge round it: the line `edgeWidth` wider on each side in
+    /// `edge` first, then the line itself.
+    static func outlinedStroke(_ points: [CGPoint], width: Double, color: Color, edge: Color, in context: GraphicsContext) {
+        stroke(points, width: width + 2 * edgeWidth, color: edge, in: context)
+        stroke(points, width: width, color: color, in: context)
+    }
+
     /// A context whose origin is `origin`, turned with the body's lean (`tilt`, in degrees),
     /// the same way the skeleton turns the upper body. Draw a head or torso in it as if upright.
     static func frame(_ context: GraphicsContext, at origin: CGPoint, tilt: Double) -> GraphicsContext {

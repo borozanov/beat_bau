@@ -11,10 +11,23 @@ struct Skin: Equatable, Sendable {
     let secondary: Color
     /// Eyes and smile.
     let ink: Color
+    /// A darker shade of the main colour, for the thin edge round clothes (I-034). It is
+    /// the second colour unless a skin swaps that for something else (the boy's shorts), which
+    /// keeps the shade.
+    let shade: Color
 
-    /// The same skin with another second colour, for example the boy's shorts.
+    init(id: SkinID, label: LocalizedStringResource, primary: Color, secondary: Color, ink: Color, shade: Color? = nil) {
+        self.id = id
+        self.label = label
+        self.primary = primary
+        self.secondary = secondary
+        self.ink = ink
+        self.shade = shade ?? secondary
+    }
+
+    /// The same skin with another second colour, for example the boy's shorts. The shade stays.
     func with(secondary: Color) -> Skin {
-        Skin(id: id, label: label, primary: primary, secondary: secondary, ink: ink)
+        Skin(id: id, label: label, primary: primary, secondary: secondary, ink: ink, shade: shade)
     }
 }
 
