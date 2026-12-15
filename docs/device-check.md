@@ -56,6 +56,7 @@ Build / commit tested: `__________`  Date: `__________`  Tester: `__________`
 | 36 | Long wave (F20): the tray's wave shows two small wagons; a tap flies it onto wagons 1–2 as one; a full pair-less train (cards on 1, 3, 5, 7) shakes; tapping either half takes it off |  |  |  |       |
 | 37 | Long wave playing: the pair stays lit for both beats, its dots fill one per beat, the dancer waves the same hand twice, and a second wave right after it the other hand, for every dancer; Jetzt du! shows the card after the wave as next; the TV strip draws the wave over two counts |  |  |  |       |
 | 38 | Long wave dragged: over either half the whole pair lifts; onto two cards they swap; a clap dropped on a wave whose other half has no room flies back; VoiceOver reads "Counts 1 and 2: Wave" (de: "Zählzeiten 1 und 2") |  |  |  |       |
+| 39 | Long shake (F20): the tray's shake shows two small wagons and fills a pair like the wave; playing, the dancer shakes one way for both beats and a second shake right after it the other way; with the robot, its 🤖 card is long too and keeps the same forearms for both beats |  |  |  |       |
 | 40 | Outlines (I-034): in every colour, the cat's dress and puffed sleeves, the dog's T-shirt and sleeves, and the boy's T-shirt and the girl's dress and sleeves have a thin edge in a darker shade of the clothes; the boy's T-shirt edge is a darker yellow (or pink, blue…), not denim; arms, paws and heads have no edge |  |  |  |       |
 
 ## Offsets measured (step 4)

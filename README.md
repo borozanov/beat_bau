@@ -93,9 +93,10 @@ so a burst of merges is tested at most twice and the last merge is always tested
 - **Sides:** put the same card on two counts in a row and the dancer switches sides: a stomp
   with one foot, then the other; a sway left, then right. A stomp lifts a foot and
   stamps it down within its own count, so it looks finished next to any card.
-- **Long cards:** the wave (two small wagons on its card) lasts two counts: one wagon over
-  counts 1–2, 3–4, 5–6 or 7–8, lit for both beats while the dancer waves one hand; the next
-  wave uses the other hand. A tap puts
+- **Long cards:** the wave and the shake (two small wagons on their cards; the robot's dance too,
+  as it stands in with the shake) last two counts: one wagon over counts 1–2, 3–4, 5–6 or 7–8,
+  lit for both beats while the dancer keeps one side, waving one hand or shaking one way; the
+  next long card uses the other side. A tap puts
   it on the first free pair; dragged, it lands on the pair under your finger and swaps with the
   cards there.
 - **Remove:** tap a filled count, or drag its card off the train.
@@ -211,7 +212,8 @@ dino's belly stay the same in every colour.
 
 One-sided moves switch sides every count (F1): stomp, wave, sway, shake, step-touch, the robot
 dance and the roar are danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so two stomps in a row
-stamp one foot and then the other. Clap, jump and spin look the same on both sides.
+stamp one foot and then the other. A long card (wave, shake, robot dance) keeps one side for both its
+counts, and the next one takes the other side. Clap, jump and spin look the same on both sides.
 
 The robot also has a move of its own, the robot dance (F13), the first **special move**: it
 belongs to one dancer, and every other dancer dances a core move instead (shake). A special
