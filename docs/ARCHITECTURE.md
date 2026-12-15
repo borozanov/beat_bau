@@ -6,7 +6,8 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-15 (F20: spin and jump long, a long move's second count of its own
+> Last updated: 2026-12-15 (I-035: the spin's quarter turns in §4.4's "Turning" and the timing
+> diagram, after a docs check). Before that, the same day (F20: spin and jump long, a long move's second count of its own
 > (`MotionSet.secondCounts`), battles with long cards (`PhraseLayout`): §4.4, §8, §11, §12). Before
 > that, 2026-12-14 (I-034: a thin darker edge round the clothes of the cat, the dog, the boy and the
 > girl, in `Skin.shade`: §4.8, §11, §12).
@@ -280,7 +281,7 @@ audio frame ─► BeatClock ─► PlayheadPosition ─► Routine.cue(at: play
                                                        │   a stamp's off-beat: the same, easing in)
                                                        ▼
                                    AvatarView animates to it over that half-beat,          [AvatarKit, SwiftUI]
-                                   turning the short way (half a turn, the spin, forward)
+                                   turning the short way (the spin, a quarter turn at a time, forward)
                                                        │
                                                        ▼
                                    CharacterFigure draws HumanoidSkeleton + Figure + Skin  [AvatarKit, SwiftUI]
@@ -302,8 +303,8 @@ one-clock rule holds.
 
 **Turning (F13).** `AvatarView` moves into each pose's spin by `Pose.shortestTurn(after:)`:
 the equivalent angle nearest the last one, so a dancer turned to the side turns straight back
-rather than all the way round; exactly half a turn goes forward, so the spin (half a turn every
-half-beat) always turns the same way. A limb can swing forward out of the body's plane
+rather than all the way round; exactly half a turn goes forward. The spin, a long card (F20), turns
+a quarter turn every half-beat, never more than half a turn ahead, so it always turns the same way. A limb can swing forward out of the body's plane
 (`Limb.forward`, 0 out to the side, 90 straight ahead). Facing the viewer that reach is hidden;
 `HumanoidSkeleton.turned(by:)` moves each joint sideways by its depth as the body turns
 (`Turn.depthShift`), so an arm pointing ahead points across the screen once the dancer is turned.

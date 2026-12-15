@@ -266,7 +266,8 @@ second: every other dancer stomps instead.
   the child presses play again. Playback never resumes by itself, on purpose: music should not
   start by surprise after a call. If the system's audio services restart, the next play uses a
   fresh audio engine.
-- **Spin** turns one full circle on the beat and back on the off-beat.
+- **Spin** is a long card (F20): it turns one full circle over its two beats, a quarter turn at a
+  time, always the same way.
 - **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot, the dino); card pictures are emoji.
 - **One look per child.** The boy and the girl each have one skin tone and hair colour for now
   (decision D8 in the plan).

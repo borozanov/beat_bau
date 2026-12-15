@@ -216,8 +216,8 @@ alongside. Building the dino first and the rest after it would take 5–6 weeks.
 |---|---|---|---|
 | Intro | — | The first two moves of round 1, copied, then a jump for joy (first battle only) | — |
 | 1 | Copy | 4 counts, e.g. stomp · clap · stomp · clap, shown twice | The answer equals the phrase |
-| 2 | Groove | 8 counts of Rex's moves; the child's dancer performs them | Taps on at least 5 of 8 beats |
-| 3 | Copy | 6 counts, e.g. jump · stomp · spin · stomp · clap · clap | The answer equals the phrase |
+| 2 | Groove | 8 counts of Rex's moves, e.g. stomp · clap · stomp · clap · jump · spin (jump and spin long, F20); the child's dancer performs them | Taps on at least 5 of 8 beats |
+| 3 | Copy | 6 counts, e.g. jump · stomp · clap · spin (four cards, jump and spin long, F20) | The answer equals the phrase |
 
 The Groove window starts at **±180 ms** (at 90 BPM one beat is about 667 ms) and is a named
 constant, tuned on the devices. Rex's Roar is his **victory dance**, 8 counts, never a phrase.
