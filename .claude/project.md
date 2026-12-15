@@ -139,6 +139,10 @@ In short:
   F14 the dino as the first rival, F18 the Quest vertical slice (steps 1–7 built before Gate A:
   a child can battle Rex and win the dino, with UI tests, reworked after the first play-test; merged in #34, device checks 31–35 left); then Gate B decides what comes
   next. F1's more cards and F3 music wait for Gate B.
+- **Two-beat moves (F20, D15, built, merged in #46–#51):** after the first test with 3-year-olds,
+  the wave, the shake (and the robot dance with it), the jump and the spin are long cards over a
+  pair of counts, in the studio and in battles; clap, stomp and sway stay one beat; step-touch
+  waits for the move-hold test.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin, F16 unicorn, each with a move of its own, after the alpha.
 - **Later:** F4 gallery, F5 art, F17 Apple TV app (`docs/apple-tv.md`), F15–F16 new avatars, D8 skin tones, Kids Category listing;
