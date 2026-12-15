@@ -128,8 +128,11 @@ public struct MoveCatalog: Sendable {
 extension MoveCatalog {
     public static let standard = MoveCatalog(moves: [
         core(.clap, "👏", localized("move.clap"), Color(red: 1.00, green: 0.80, blue: 0.36)),
-        core(.jump, "🐸", localized("move.jump"), Color(red: 0.62, green: 0.87, blue: 0.48)),
-        core(.spin, "🌀", localized("move.spin"), Color(red: 0.52, green: 0.80, blue: 0.98)),
+        // Long (F20): a jump needs time to land, and a whole turn in one count was too fast to follow
+        // (owner, 2026-12-15). Up on the first count, a "ta-da" landing on the second; the spin turns
+        // once over both.
+        core(.jump, "🐸", localized("move.jump"), Color(red: 0.62, green: 0.87, blue: 0.48), length: .two),
+        core(.spin, "🌀", localized("move.spin"), Color(red: 0.52, green: 0.80, blue: 0.98), length: .two),
         core(.stomp, "🦶", localized("move.stomp"), Color(red: 1.00, green: 0.66, blue: 0.55)),
         // Long (F20): a wave over one count was too short for young children (owner, 2026-12-14).
         core(.wave, "👋", localized("move.wave"), Color(red: 0.99, green: 0.74, blue: 0.86), length: .two),

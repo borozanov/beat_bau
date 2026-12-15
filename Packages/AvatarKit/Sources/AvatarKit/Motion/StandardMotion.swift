@@ -19,6 +19,9 @@ private enum StandardMoves {
         .sway: sway,
         .stepTouch: stepTouch,
         .shake: shake,
+    ], secondCounts: [
+        .jump: jumpLanding,
+        .spin: spinSecondHalf,
     ])
 
     /// How far the off-beat goes back towards a move's full "away" pose: 0 stays on the
@@ -44,6 +47,7 @@ private enum StandardMoves {
     }()
 
     /// Hand-tuned rather than `partlyBack`: the dancer must land (lift 0) between jumps.
+    /// A long card (F20): up on its first count, the landing (`jumpLanding`) on its second.
     private static let jump: MoveAnimation = {
         let readyArm = Limb(upper: 90, lower: 25)
         let softKnee = Limb(upper: 25, lower: -45)
@@ -56,19 +60,38 @@ private enum StandardMoves {
         )
     }()
 
-    /// One full turn per beat, always the same way: half a turn to face away on the beat,
-    /// the other half to face the front again by the next beat. `Pose.continuingSpin(after:)`
-    /// keeps every turn going forward. Hand-tuned: the turn itself must stay whole. The swirl
-    /// stays on through both keyframes, so it fades in and out only at the move's edges.
-    private static let spin: MoveAnimation = {
+    /// The long jump's second count (F20): a "ta-da" landing on the beat, knees bent and arms
+    /// out wide, then standing up on the off-beat, ready for the next card.
+    private static let jumpLanding: MoveAnimation = {
+        let taDaArm = Limb(upper: 125, lower: 10)
+        let landingKnee = Limb(upper: 32, lower: -60)
+        let standingArm = Limb(upper: 60, lower: 15)
+        let standingLeg = Limb(upper: 10, lower: -8)
+        return MoveAnimation(
+            offBeat: Pose(leftArm: standingArm, rightArm: standingArm, leftLeg: standingLeg, rightLeg: standingLeg),
+            onBeat: Pose(leftArm: taDaArm, rightArm: taDaArm, leftLeg: landingKnee, rightLeg: landingKnee),
+            style: .accent
+        )
+    }()
+
+    /// One full turn over the long card's two counts (F20), always the same way, a quarter turn
+    /// at a time: side on by the first beat, facing away by its off-beat, the other side on by
+    /// the second beat, the front again by its off-beat. A quarter turn is never more than half
+    /// a turn ahead, so `Pose.shortestTurn(after:)` keeps every step going forward. Hand-tuned:
+    /// the turn itself must stay whole. The swirl stays on through all four keyframes, so it
+    /// fades in and out only at the move's edges.
+    private static let spin = spinQuarterTurns(onBeat: 90, offBeat: 180)
+    private static let spinSecondHalf = spinQuarterTurns(onBeat: 270, offBeat: 360)
+
+    private static func spinQuarterTurns(onBeat onBeatTurn: Double, offBeat offBeatTurn: Double) -> MoveAnimation {
         let restingWideArm = Limb(upper: 95, lower: 25)
         let wideArm = Limb(upper: 120, lower: 30)
         return MoveAnimation(
-            offBeat: Pose(leftArm: restingWideArm, rightArm: restingWideArm, spin: 360, swirl: 1),
-            onBeat: Pose(leftArm: wideArm, rightArm: wideArm, lift: 0.02, spin: 180, swirl: 1),
+            offBeat: Pose(leftArm: restingWideArm, rightArm: restingWideArm, spin: offBeatTurn, swirl: 1),
+            onBeat: Pose(leftArm: wideArm, rightArm: wideArm, lift: 0.02, spin: onBeatTurn, swirl: 1),
             style: .flowing
         )
-    }()
+    }
 
     /// A stamp that finishes in its own count (I-027): on the beat one foot comes up, knee high,
     /// fists up, the body over the standing leg; early in the off-beat it stamps down, fists down,

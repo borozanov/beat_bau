@@ -48,11 +48,11 @@ final class BeatBauUITests: XCTestCase {
 
         // Act
         add("card-clap", in: app)
-        add("card-jump", in: app)
+        add("card-sway", in: app)
         add("card-clap", in: app)
 
         // Assert
-        XCTAssertEqual(slotValues(in: app), ["Clap", "Jump", "Clap", "", "", "", "", ""])
+        XCTAssertEqual(slotValues(in: app), ["Clap", "Sway", "Clap", "", "", "", "", ""])
     }
 
     /// The wave is a long card (F20): one wagon over counts 1 and 2.
@@ -96,7 +96,7 @@ final class BeatBauUITests: XCTestCase {
         }
 
         // Act
-        add("card-jump", in: app)
+        add("card-sway", in: app)
 
         // Assert
         XCTAssertEqual(slotValues(in: app), Array(repeating: "Clap", count: 8))
@@ -107,7 +107,7 @@ final class BeatBauUITests: XCTestCase {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
         add("card-clap", in: app)
-        add("card-jump", in: app)
+        add("card-sway", in: app)
         let clearAll = element("clearAll", in: app)
 
         // Act
@@ -119,7 +119,7 @@ final class BeatBauUITests: XCTestCase {
         // Assert
         XCTAssertEqual(slotsAfterClear, Array(repeating: "", count: 8))
         XCTAssertEqual(labelAfterClear, "Bring the cards back")
-        XCTAssertEqual(slotValues(in: app), ["Clap", "Jump", "", "", "", "", "", ""])
+        XCTAssertEqual(slotValues(in: app), ["Clap", "Sway", "", "", "", "", "", ""])
     }
 
     // MARK: - Play

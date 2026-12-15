@@ -85,7 +85,23 @@ struct RivalScriptTests {
         let rounds = RivalScript.dino.rounds
 
         // Assert
-        #expect(rounds.map(\.kind) == expected && rounds.map(\.phrase.count) == [4, 8, 6])
+        let counts = rounds.map { PhraseLayout.countTotal(of: PhraseLayout.placements(of: $0.phrase, catalog: .standard)) }
+        #expect(rounds.map(\.kind) == expected && counts == [4, 8, 6])
+    }
+
+    @Test func test_dino_phrases_holdJumpAndSpinAsLongCards() {
+        // Arrange: jump and spin are long (F20); fewer cards in round 3 (owner, 2026-12-15).
+        let expected: [[MoveID]] = [
+            [.stomp, .clap, .stomp, .clap],
+            [.stomp, .clap, .stomp, .clap, .jump, .spin],
+            [.jump, .stomp, .clap, .spin],
+        ]
+
+        // Act
+        let phrases = RivalScript.dino.rounds.map(\.phrase)
+
+        // Assert
+        #expect(phrases == expected)
     }
 
     @Test func test_dino_rounds_useCoreMovesOnly() {
@@ -179,12 +195,45 @@ struct RivalScriptTests {
         #expect(throws: RivalScriptError.notCoreMove(round: 0, .roar)) { try script.validate() }
     }
 
-    @Test func test_validate_whenPhraseHasLongMove_throwsLongMove() {
-        // Arrange: a phrase is danced count by count, so a long wave can't be in it yet (F20).
-        let script = Self.script(rounds: [.copy([.stomp, .wave])])
+    @Test func test_validate_whenLongCardStartsOnAnEvenCount_throwsMisaligned() {
+        // Arrange: after one stomp a long wave would start on count 2 (F20); the train has no room
+        // for it there.
+        let script = Self.script(rounds: [Self.copy, .copy([.stomp, .wave])])
 
         // Act & Assert
-        #expect(throws: RivalScriptError.longMove(round: 0, .wave)) { try script.validate() }
+        #expect(throws: RivalScriptError.misaligned(round: 1, .wave)) { try script.validate() }
+    }
+
+    @Test func test_validate_whenLongCardSitsOnAPair_passes() throws {
+        // Arrange: stomp, clap, then a long wave on counts 3–4.
+        let script = Self.script(rounds: [Self.copy, .copy([.stomp, .clap, .wave])])
+
+        // Act & Assert
+        try script.validate()
+    }
+
+    @Test func test_validate_whenLongCardIsMisalignedTheSecondTimeShown_throwsMisaligned() {
+        // Arrange: wave and clap take 3 counts, so the second wave would start on count 4.
+        let script = Self.script(rounds: [Self.copy, .copy([.wave, .clap], timesShown: 2)])
+
+        // Act & Assert
+        #expect(throws: RivalScriptError.misaligned(round: 1, .wave)) { try script.validate() }
+    }
+
+    @Test func test_validate_whenLongCardsTakeMoreThanTheBar_throwsPhraseLength() {
+        // Arrange: five long waves are ten counts, though only five cards.
+        let script = Self.script(rounds: [Self.copy, .copy(Array(repeating: .wave, count: 5))])
+
+        // Act & Assert
+        #expect(throws: RivalScriptError.phraseLength(round: 1)) { try script.validate() }
+    }
+
+    @Test func test_validate_whenFirstPhraseOpensWithALongCard_throwsIntroNeedsShortMoves() {
+        // Arrange: the intro shows the first two cards going on the train one per count.
+        let script = Self.script(rounds: [.copy([.wave, .stomp, .clap])])
+
+        // Act & Assert
+        #expect(throws: RivalScriptError.introNeedsShortMoves) { try script.validate() }
     }
 
     @Test func test_validate_whenRex_passes() throws {

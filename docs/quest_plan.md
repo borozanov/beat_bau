@@ -140,11 +140,13 @@ without being prompted.
    the moves in play and one more) and presses ▶: their dancer performs it at once (nothing to
    get ready for, so no count-in), each right card gets a ✓. Right: Rex is amazed. Wrong: a funny wobble, the first wrong card lights up orange,
    and Rex dances the phrase again; try again. 👁 shows Rex again at any time, at once (no count-in).
-4. **Round 2, Groove (8 counts):** Rex dances the phrase while a finger taps the drum on every
+4. **Round 2, Groove (8 counts: stomp clap stomp clap · jump · spin, the jump and the spin long
+   cards over two counts each, F20):** Rex dances the phrase while a finger taps the drum on every
    beat and eight dots fill: that is the idea. Then ▶, the 5-6-7-8 to get ready, and the child's
    dancer performs it while the child taps the big drum on every beat. A sparkle and a filled dot on every hit; nothing on a miss.
    Enough hits pass.
-5. **Round 3, Copy (6 counts):** the final.
+5. **Round 3, Copy (6 counts):** the final: jump · stomp clap · spin, four cards on six counts
+   (the jump and the spin are long, F20; fewer cards to remember, owner's choice 2026-12-15).
 6. **Victory:** Rex dances his Roar, the prize: its card shows, it is the child's now. Rex hops
    over and joins the crew: the dino is in the dancer picker and the Roar card in the tray when
    the child dances as the dino. 1–3 stars by hints and retries. "Dance with Rex": back to the

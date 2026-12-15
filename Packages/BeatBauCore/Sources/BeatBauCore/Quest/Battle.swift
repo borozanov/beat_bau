@@ -109,6 +109,8 @@ public struct Battle: Equatable, Sendable {
     /// away while the rival counts in to the shorter phrase, so it doesn't look like a glitch.
     /// Empty otherwise, and again once the shorter phrase has been danced.
     public private(set) var droppedAnswer: [MoveID?] = []
+    /// The same lost cards on the counts they had, so a long card (F20) puffs away as one wagon.
+    public private(set) var droppedAnswerPlacements: [Placement] = []
     /// Hints shown in the whole battle (each wrong Copy answer shows one).
     public private(set) var hints = 0
     /// Groove rounds tried again in the whole battle.
@@ -119,6 +121,9 @@ public struct Battle: Equatable, Sendable {
     private var missesThisRound = 0
     /// A shortened phrase keeps the rival's cards in view, though the miss count starts again.
     private var revealedAfterShortening = false
+    /// Each round's phrase on the bar, shown once: its cards from count 1, a long card (F20) on a
+    /// pair (`PhraseLayout`). Laid out once, with the catalog, when the battle starts.
+    private let roundPlacements: [[Placement]]
     private let introRivalRoutine: Routine
     private let introChildRoutine: Routine
     private let victoryRoutine: Routine
@@ -137,21 +142,28 @@ public struct Battle: Equatable, Sendable {
         guard let first = script.rounds.first, let firstMove = first.phrase.first else {
             throw RivalScriptError.noRounds
         }
+        let roundPlacements = script.rounds.map { PhraseLayout.placements(of: $0.phrase, catalog: catalog) }
+        let firstCounts = PhraseLayout.countTotal(of: roundPlacements[0])
         self.script = script
         self.guidance = guidance
         self.phase = showsIntro ? .intro : .ready
-        self.answerCounts = first.phrase.count
-        self.answer = try AnswerTrain(counts: first.phrase.count)
+        self.roundPlacements = roundPlacements
+        self.answerCounts = firstCounts
+        self.answer = try AnswerTrain(counts: firstCounts)
+        // The intro's moves are one count each (`RivalScriptError.introNeedsShortMoves`); the joy is
+        // the jump, which fills the intro's last counts as one long card (F20).
         let introMoves = [firstMove, first.phrase.dropFirst().first ?? firstMove]
         self.introMoves = introMoves
+        let joyLength = catalog.card(for: Self.joyMove).length
+        let joy = Array(repeating: Self.joyMove, count: Intro.joyCounts.count / joyLength.counts)
         self.introRivalRoutine = try Self.routine(placing: [
-            (Intro.rivalCounts, introMoves), (Intro.joyCounts, [Self.joyMove, Self.joyMove]),
-        ])
+            (Intro.rivalCounts.lowerBound, introMoves), (Intro.joyCounts.lowerBound, joy),
+        ], catalog: catalog)
         self.introChildRoutine = try Self.routine(placing: [
-            (Intro.dancerCounts, introMoves), (Intro.joyCounts, [Self.joyMove, Self.joyMove]),
-        ])
-        self.victoryRoutine = try Self.routine(showing: script.victoryDance)
-        self.phraseRoutine = try Self.routine(showing: first.phrase, times: first.timesShown)
+            (Intro.dancerCounts.lowerBound, introMoves), (Intro.joyCounts.lowerBound, joy),
+        ], catalog: catalog)
+        self.victoryRoutine = try PhraseLayout.routine(of: PhraseLayout.placements(of: script.victoryDance, catalog: catalog))
+        self.phraseRoutine = try PhraseLayout.routine(of: PhraseLayout.repeated(roundPlacements[0], times: first.timesShown))
     }
 
     // MARK: - What is danced
@@ -160,14 +172,27 @@ public struct Battle: Equatable, Sendable {
         script.rounds[roundIndex]
     }
 
-    /// The phrase the child answers now: the round's phrase, shortened after misses.
+    /// The phrase the child answers now, count by count (a long card on both its counts): the
+    /// round's phrase, shortened after misses.
     public var phrase: [MoveID] {
-        Array(round.phrase.prefix(answerCounts))
+        PhraseLayout.counts(of: phrasePlacements)
     }
 
-    /// The rival's moves the phrase lost just now (`droppedAnswer`'s counts); empty otherwise.
+    /// The phrase the child answers now, as cards on the bar.
+    public var phrasePlacements: [Placement] {
+        PhraseLayout.wholeCards(of: roundPlacements[roundIndex], within: answerCounts)
+    }
+
+    /// The rival's moves the phrase lost just now (`droppedAnswer`'s counts), count by count;
+    /// empty otherwise.
     public var droppedPhrase: [MoveID] {
-        Array(round.phrase.dropFirst(answerCounts).prefix(droppedAnswer.count))
+        PhraseLayout.counts(of: droppedPhrasePlacements)
+    }
+
+    /// The rival's cards the phrase lost just now, on the counts they had; empty otherwise.
+    public var droppedPhrasePlacements: [Placement] {
+        let lost = answerCounts..<(answerCounts + droppedAnswer.count)
+        return roundPlacements[roundIndex].filter { lost.contains($0.start) }
     }
 
     /// What the rival dances now: its part of the intro, its own move at the victory, otherwise
@@ -248,6 +273,7 @@ public struct Battle: Equatable, Sendable {
             phase = .rivalDemo
         case (.rivalDemo, .demoEnded):
             droppedAnswer = []
+            droppedAnswerPlacements = []
             phase = .childTurn
         case (.childTurn, .answerSubmitted):
             try submitAnswer()
@@ -328,23 +354,27 @@ public struct Battle: Equatable, Sendable {
 
     private mutating func startRound(_ index: Int) throws {
         let round = script.rounds[index]
+        let placements = roundPlacements[index]
         roundIndex = index
-        answerCounts = round.phrase.count
-        answer = try AnswerTrain(counts: round.phrase.count)
-        phraseRoutine = try Self.routine(showing: round.phrase, times: round.timesShown)
+        answerCounts = PhraseLayout.countTotal(of: placements)
+        answer = try AnswerTrain(counts: answerCounts)
+        phraseRoutine = try PhraseLayout.routine(of: PhraseLayout.repeated(placements, times: round.timesShown))
         hint = nil
         missesThisRound = 0
         revealedAfterShortening = false
         phase = .rivalDemo
     }
 
-    /// The rival shows the phrase again, shorter; the cards that still fit stay.
+    /// The rival shows the phrase again, shorter; the cards that still fit stay. It ends on a whole
+    /// card: a long card (F20) the cut would split goes too.
     private mutating func shortenPhrase() throws {
-        let shorter = max(Self.shortestPhrase, answerCounts - Self.shortenBy)
+        let target = max(Self.shortestPhrase, answerCounts - Self.shortenBy)
+        let shorter = PhraseLayout.countTotal(of: PhraseLayout.wholeCards(of: roundPlacements[roundIndex], within: target))
         droppedAnswer = Array(answer.slots.dropFirst(shorter))
+        droppedAnswerPlacements = answer.routine.placements.filter { $0.start >= shorter }
         answerCounts = shorter
         try answer.shorten(to: answerCounts)
-        phraseRoutine = try Self.routine(showing: phrase, times: round.timesShown)
+        phraseRoutine = try PhraseLayout.routine(of: PhraseLayout.repeated(phrasePlacements, times: round.timesShown))
         hint = nil
         missesThisRound = 0
         revealedAfterShortening = true
@@ -357,24 +387,13 @@ public struct Battle: Equatable, Sendable {
         }
     }
 
-    /// The moves from count 1, back to back `times` times; the rest of the bar is empty.
-    private static func routine(showing moves: [MoveID], times: Int = 1) throws -> Routine {
-        var routine = Routine()
-        for (count, move) in Array(repeating: moves, count: times).joined().enumerated() {
-            try routine.place(move, at: count)
+    /// Cards back to back from each part's first count, each as long as it lasts; the rest of the
+    /// bar is empty.
+    private static func routine(placing parts: [(start: Int, cards: [MoveID])], catalog: MoveCatalog) throws -> Routine {
+        let placements = parts.flatMap { part in
+            PhraseLayout.placements(of: part.cards, catalog: catalog).map { $0.starting(at: $0.start + part.start) }
         }
-        return routine
-    }
-
-    /// Moves placed on the given counts; the rest of the bar is empty.
-    private static func routine(placing parts: [(counts: Range<Int>, moves: [MoveID])]) throws -> Routine {
-        var routine = Routine()
-        for part in parts {
-            for (count, move) in zip(part.counts, part.moves) {
-                try routine.place(move, at: count)
-            }
-        }
-        return routine
+        return try PhraseLayout.routine(of: placements)
     }
 }
 

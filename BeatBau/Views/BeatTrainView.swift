@@ -61,7 +61,7 @@ struct BeatTrainView: View {
         }
         .modifier(SlotDrag(move: move?.id, index: first, dragState: dragState, store: store))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenCounts(wagon.counts))
+        .accessibilityLabel(WagonSlot.spokenCounts(wagon.counts))
         .accessibilityValue(spokenValue(for: move))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("slot-\(first + 1)")
@@ -86,11 +86,6 @@ extension BeatTrainView {
         }
     }
 
-    /// "Count 3", or "Counts 1 and 2" for a long wagon.
-    private func spokenCounts(_ counts: Range<Int>) -> Text {
-        guard counts.count > 1 else { return Text("slot.count \(counts.lowerBound + 1)") }
-        return Text("slot.countPair \(counts.lowerBound + 1) \(counts.upperBound)")
-    }
 
     /// The card's name for VoiceOver, and whose own move it is when another dancer dances it.
     private func spokenValue(for move: MoveInfo?) -> Text {

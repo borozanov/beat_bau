@@ -60,4 +60,26 @@ struct TrainLayoutTests {
         // Assert
         #expect(rows.flatMap { $0 }.count == Routine.slotCount)
     }
+
+    @Test func test_wagons_whenCountsAreShorterThanTheBar_coverOnlyThoseCounts() {
+        // Arrange: the battle's answer train, 4 counts, a long spin on 3–4.
+        let placements = [Placement(move: .clap, start: 0), Placement(move: .spin, start: 2, length: .two)]
+
+        // Act
+        let wagons = TrainLayout.wagons(of: placements, in: 0..<4)
+
+        // Assert
+        #expect(wagons.map(\.counts) == [0..<1, 1..<2, 2..<4] && wagons.map(\.move) == [.clap, nil, .spin])
+    }
+
+    @Test func test_wagons_whenALongCardReachesPastTheEnd_leavesItsCountEmpty() {
+        // Arrange: only count 4 of the range, the long spin goes on to count 5.
+        let placements = [Placement(move: .spin, start: 3, length: .two)]
+
+        // Act
+        let wagons = TrainLayout.wagons(of: placements, in: 3..<4)
+
+        // Assert
+        #expect(wagons == [TrainLayout.Wagon(counts: 3..<4, move: nil)])
+    }
 }

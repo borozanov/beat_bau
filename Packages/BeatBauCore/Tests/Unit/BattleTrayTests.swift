@@ -22,12 +22,12 @@ struct BattleTrayTests {
         let moves = BattleTray.moves(for: phrase, guidance: .fromMemory, catalog: .standard)
 
         // Assert
-        #expect(moves.map(\.id) == MoveCatalog.standard.moves.filter { $0.isCore && $0.length == .one }.map(\.id))
+        #expect(moves.map(\.id) == MoveCatalog.standard.moves.filter(\.isCore).map(\.id))
     }
 
     @Test func test_moves_whenPhraseUsesEveryCoreMove_offersExactlyThose() {
         // Arrange
-        let phrase = MoveCatalog.standard.moves.filter { $0.isCore && $0.length == .one }.map(\.id)
+        let phrase = MoveCatalog.standard.moves.filter(\.isCore).map(\.id)
 
         // Act
         let moves = BattleTray.moves(for: phrase, guidance: .guided, catalog: .standard)
@@ -47,14 +47,14 @@ struct BattleTrayTests {
         #expect(moves.allSatisfy { $0.isCore })
     }
 
-    @Test func test_moves_whenFromMemory_leavesTheLongWaveOut() {
-        // Arrange: no phrase can hold a long move yet (F20), so the wave could never be right.
+    @Test func test_moves_whenFromMemory_offersTheLongWave() {
+        // Arrange: a phrase can hold a long move (F20), so a long card can be right.
         let phrase: [MoveID] = [.stomp, .clap]
 
         // Act
         let moves = BattleTray.moves(for: phrase, guidance: .fromMemory, catalog: .standard)
 
         // Assert
-        #expect(!moves.map(\.id).contains(.wave))
+        #expect(moves.map(\.id).contains(.wave))
     }
 }

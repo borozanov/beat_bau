@@ -259,7 +259,7 @@ private struct BattleBoard: View {
                 if let cards = store.rivalCards {
                     RivalCardsView(
                         cards: cards,
-                        litCount: store.litRivalCount,
+                        litCard: store.litRivalCard,
                         rivalAvatar: store.rivalAvatar,
                         rivalSkin: store.rivalSkin,
                         droppedCards: store.droppedRivalCards
