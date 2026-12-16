@@ -2,71 +2,32 @@ import AvatarKit
 import BeatBauCore
 import SwiftUI
 
-/// After the win (F18): the stars earned and the prize, the rival's own move card (the rival dances
-/// it on the stage), then two choices. Dance with the rival (back to the studio with its dancer,
-/// now the child's) or battle it again for more stars. The best stars are kept, so a rematch can
-/// only add.
+/// After the win (F18): the stars earned and one button to finish (I-036). It makes the rival's
+/// dancer, now the child's, the child's dancer and closes the battle; the rival's own move card is
+/// on the shelf in the studio. No rematch here: the rival's face on the stage opens a new battle,
+/// from memory, for more stars, and the best stars are kept.
 struct VictoryPanel: View {
     let stars: Int
-    let prize: MoveInfo?
-    let rivalAvatar: AvatarID
-    let rivalSkin: SkinID
-    let onDanceWithRival: () -> Void
-    let onRematch: () -> Void
+    let onFinish: () -> Void
 
     private static let starSize: CGFloat = 54
-    private static let faceSize: CGFloat = 96
-    private static let rematchSize: CGFloat = 76
-    private static let prizeSize: CGFloat = 96
+    private static let finishSize: CGFloat = 96
 
     var body: some View {
         VStack(spacing: Theme.spacing * 2) {
             StarsView(count: stars, size: Self.starSize)
                 .accessibilityIdentifier("victoryStars")
-            if let prize {
-                MoveCardView(move: prize)
-                    .frame(width: Self.prizeSize, height: Self.prizeSize)
-                    .overlay(alignment: .topTrailing) {
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 28, weight: .bold))
-                            .foregroundStyle(Theme.star)
-                            .offset(x: 14, y: -14)
-                            .accessibilityHidden(true)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text("battle.prize \(Text(prize.label))"))
-                    .accessibilityIdentifier("victoryPrize")
+            Button(action: onFinish) {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 44, weight: .heavy))
+                    .foregroundStyle(.white)
+                    .frame(width: Self.finishSize, height: Self.finishSize)
+                    .background(Color.green, in: Circle())
+                    .overlay { Circle().strokeBorder(.white.opacity(0.8), lineWidth: 4) }
             }
-            HStack(spacing: Theme.spacing * 3) {
-                Button(action: onDanceWithRival) {
-                    AvatarPortrait(avatar: rivalAvatar, skin: rivalSkin)
-                        .frame(width: Self.faceSize, height: Self.faceSize)
-                        .background(.white)
-                        .clipShape(Circle())
-                        .overlay { Circle().strokeBorder(Theme.highlight, lineWidth: 5) }
-                        .overlay(alignment: .bottomTrailing) {
-                            Image(systemName: "music.note")
-                                .font(.system(size: 22, weight: .heavy))
-                                .foregroundStyle(.white)
-                                .frame(width: 40, height: 40)
-                                .background(Theme.accent, in: Circle())
-                        }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("battle.danceWithRival")
-                .accessibilityIdentifier("danceWithRival")
-
-                Button(action: onRematch) {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 32, weight: .heavy))
-                        .foregroundStyle(.white)
-                        .frame(width: Self.rematchSize, height: Self.rematchSize)
-                        .background(Theme.accent, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("battle.rematch")
-                .accessibilityIdentifier("rematch")
-            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("battle.finish")
+            .accessibilityIdentifier("finishBattle")
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.panel, in: RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))

@@ -823,56 +823,6 @@ struct BattleStoreTests {
         #expect(store.battle.phase == .victory(stars: 3) && book.hasBeaten(.dino))
     }
 
-    @Test func test_rematch_afterVictory_opensWithJetztDuFromMemory() async throws {
-        // Arrange: the child knows how it goes now.
-        let store = try makeStore()
-        try await winFirstTwoRounds(store)
-        try await playCopy(store, Self.copySix)
-
-        // Act
-        store.rematch()
-
-        // Assert
-        #expect(store.battle.phase == .ready && store.battle.guidance == .fromMemory && !store.isPlaying)
-    }
-
-    @Test func test_rematch_whenWonWithMoreStars_savesTheBetterWin() async throws {
-        // Arrange: a first win with one hint, then a rematch without help.
-        let store = try makeStore()
-        try await openToFirstTurn(store)
-        try await playCopy(store, [.clap, .clap, .stomp, .clap])
-        try finishPerformance()
-        store.tapSlot(0)
-        store.tapTrayCard(.stomp)
-        store.playAnswer()
-        try finishPerformance()
-        await store.playReaction()
-        try finishPerformance()
-        try await playGroove(store)
-        try finishPerformance()
-        try await playCopy(store, Self.copySix)
-        store.rematch()
-        try await winFirstTwoRounds(store)
-
-        // Act
-        try await playCopy(store, Self.copySix)
-
-        // Assert
-        #expect(repository.saved.map { $0.stars(for: .dino) } == [2, 3])
-    }
-
-    @Test func test_rematch_beforeVictory_changesNothing() async throws {
-        // Arrange
-        let store = try makeStore()
-        try await openToFirstTurn(store)
-
-        // Act
-        store.rematch()
-
-        // Assert
-        #expect(store.battle.phase == .childTurn)
-    }
-
     // MARK: - Interruptions
 
     @Test func test_interruption_midDemo_stopsAndWaitsForStart() async throws {
@@ -1091,19 +1041,6 @@ struct BattleStoreTests {
 
         // Assert
         #expect(store.isCloseEnabled)
-    }
-
-    @Test func test_isCloseEnabled_atARematchsJetztDu_isFalse() async throws {
-        // Arrange
-        let store = try makeStore()
-        try await winFirstTwoRounds(store)
-        try await playCopy(store, Self.copySix)
-
-        // Act
-        store.rematch()
-
-        // Assert
-        #expect(!store.isCloseEnabled)
     }
 
     @Test func test_isCloseEnabled_whenJetztDuIsCutShort_staysResting() async throws {
@@ -1554,27 +1491,6 @@ struct BattleStoreTests {
 
         // Assert
         #expect(!store.isPlaying && store.rivalCue == BattleStore.wave && store.battle.phase == .victory(stars: 3))
-    }
-
-    @Test func test_prizeCard_forTheDino_isTheRoar() throws {
-        // Act
-        let store = try makeStore()
-
-        // Assert
-        #expect(store.prizeCard?.id == .roar)
-    }
-
-    @Test func test_rematch_whileTheVictoryDancePlays_stopsItAndShowsJetztDu() async throws {
-        // Arrange
-        let store = try makeStore()
-        try await winFirstTwoRounds(store)
-        try await playCopy(store, Self.copySix)
-
-        // Act
-        store.rematch()
-
-        // Assert
-        #expect(store.battle.phase == .ready && !store.isPlaying)
     }
 
     // MARK: - Long cards (F20)

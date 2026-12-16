@@ -95,6 +95,7 @@ struct BattleView: View {
     }
 
     private func board(columns: Int) -> some View {
+        // Finishing after the win: the rival's dancer, now the child's, dances in the studio.
         BattleBoard(store: store, columns: columns) {
             dancerStore.setAvatar(store.battle.script.reward)
             dismiss()
@@ -242,18 +243,11 @@ private struct BattleActionRow: View {
 private struct BattleBoard: View {
     let store: BattleStore
     let columns: Int
-    let onDanceWithRival: () -> Void
+    let onFinish: () -> Void
 
     var body: some View {
         if case let .victory(stars) = store.battle.phase {
-            VictoryPanel(
-                stars: stars,
-                prize: store.prizeCard,
-                rivalAvatar: store.rivalAvatar,
-                rivalSkin: store.rivalSkin,
-                onDanceWithRival: onDanceWithRival,
-                onRematch: store.rematch
-            )
+            VictoryPanel(stars: stars, onFinish: onFinish)
         } else if store.battle.round.kind == .copy || store.battle.phase == .intro {
             VStack(spacing: Theme.spacing) {
                 if let cards = store.rivalCards {

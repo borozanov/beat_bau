@@ -147,10 +147,11 @@ without being prompted.
    Enough hits pass.
 5. **Round 3, Copy (6 counts):** the final: jump · stomp clap · spin, four cards on six counts
    (the jump and the spin are long, F20; fewer cards to remember, owner's choice 2026-12-15).
-6. **Victory:** Rex dances his Roar, the prize: its card shows, it is the child's now. Rex hops
-   over and joins the crew: the dino is in the dancer picker and the Roar card in the tray when
-   the child dances as the dino. 1–3 stars by hints and retries. "Dance with Rex": back to the
-   studio with the dino as the dancer.
+6. **Victory:** the child's dancer steps off and Rex, the hero now, dances his Roar alone: he
+   joins the crew, the dino is in the dancer picker and the Roar card in the tray when the child
+   dances as the dino. 1–3 stars by hints and retries, and one big green ✓ to finish: back to the
+   studio with the dino as the dancer (I-036, after the owner's play-test on 2026-12-16; before, a
+   Roar card that did nothing when tapped, "Dance with Rex" and a rematch arrow).
 7. **Later visits:** the button shows Rex's stars; a rematch can earn more stars, from memory:
    the intro only in the launch's first battle ("Jetzt du!" opens the others), Rex's cards hidden
    until a miss, every core card on the tray.
@@ -182,7 +183,8 @@ DancerStore ──reads──► AvatarOwnership (QuestProgress is the "earned" 
   out where nothing needs getting ready), then the bar, through the existing `Transport` and `BeatClock`. A Groove tap is judged by reading
   `Transport.currentFrame` when the tap arrives, so it is measured on the same clock the child
   hears, with the output latency already taken off. No `Timer`, no second clock.
-- **Rival reactions** (wobble, amazed, hop over) happen between phrases, while no music plays.
+- **Rival reactions** (wobble, amazed; after the win the child's dancer steps off) happen between
+  phrases, while no music plays.
   They are SwiftUI keyframe animations on the view around `AvatarView`, triggered by state,
   like the dancer picker's hop. So the one-clock rule (which covers what must line up with
   music) is untouched, and AvatarKit doesn't change for them.
@@ -239,6 +241,7 @@ The owner played the slice and found four problems; all four are fixed on the br
 | (third look) The shorter phrase after two misses looked like a glitch | While Rex counts in, the lost wagons and his lost cards puff away in sparkles and a magic wand twinkles over him (no circle, not a button) |
 | (simulator run) A quick double tap on the X skipped the tutorial and closed the battle | The X rests, dimmed, while "Jetzt du!" shows (I-028) |
 | (second look) A "try again" sign over Rex looked like a button that did nothing | Removed: the orange hint and Rex dancing again say it; the amazed star has no circle round it |
+| (2026-12-16) After the win: a Roar card that did nothing when tapped, a rematch nobody wanted, two dancers sharing the moment (I-036) | One green ✓ finishes the battle; no Roar card or rematch in the panel; the child's dancer steps off and Rex dances alone. The battle is in Rex's jungle now (F22) |
 
 From research (prompt fading, pictures and sound after every action, small choices for 4–6
 year-olds): a ✓ on each right card, the Groove demo with beat dots, a small first tray, and the
