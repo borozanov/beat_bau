@@ -1,5 +1,6 @@
 import AvatarKit
 import Foundation
+import WorldKit
 @testable import BeatBauCore
 
 struct StubError: Error {}
@@ -13,6 +14,8 @@ final class TransportDouble: Transport {
     var startError: (any Error)?
 
     private(set) var startedClocks: [BeatClock] = []
+    /// The world each start asked for, in order.
+    private(set) var startedMusic: [WorldMusic] = []
     private(set) var stopCount = 0
     private(set) var prepareCount = 0
 
@@ -20,9 +23,10 @@ final class TransportDouble: Transport {
         prepareCount += 1
     }
 
-    func start(clock: BeatClock) throws {
+    func start(clock: BeatClock, music: WorldMusic) throws {
         if let startError { throw startError }
         startedClocks.append(clock)
+        startedMusic.append(music)
         isPlaying = true
         currentFrame = 0
     }

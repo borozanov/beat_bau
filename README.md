@@ -34,6 +34,10 @@ cd Packages/BeatBauCore && swift test
 cd Packages/AvatarKit && swift test
 ```
 
+```bash
+cd Packages/WorldKit && swift test
+```
+
 **Integration and iOS-only tests** run on the iPhone simulator (real iOS file system, audio
 session notifications):
 
@@ -58,7 +62,7 @@ To see the English version on a German device (or the reverse), add the launch a
 Every pull request (and every push to `main`) runs `.github/workflows/ci.yml`. One Mac, GitHub's
 `xcode-27` runner with Xcode 27.2, runs the stages one after the other:
 
-1. **Unit:** the CI scripts and `swift test` for AvatarKit and BeatBauCore, with no simulator.
+1. **Unit:** the CI scripts and `swift test` for AvatarKit, BeatBauCore and WorldKit, with no simulator.
 2. **Integration:** the app's tests on the iPhone 18 Pro (iOS 27.2) simulator. It starts only
    after all unit steps passed. The simulator is booted once before it, in a step of its own.
 3. **UI smoke:** on the same simulator, still running, after integration, on every push to `main` and on demand
@@ -155,10 +159,11 @@ The full, maintained description is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 ```
 Packages/
   AvatarKit/     the dancer: moves, rig, motion, skins, figures, AvatarView (Swift package)
+  WorldKit/      how a world looks and sounds: world IDs, the world sounds (Swift package, F22)
   BeatBauCore/   platform-neutral app logic, builds and tests on macOS    (Swift package)
     Models/        Routine, DancerSelection, Choreography (playhead → StageCue), QuestProgress
     Timing/        BeatClock, PlayheadPosition, PerformancePlayer, Transport + FrameTicker protocols
-    Audio/         SoundSynth, AudioSessionEvent + response rules
+    Audio/         AudioSessionEvent + response rules, the audio warm-up
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
     Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18), QuestSession (the intro once per launch), QuestSeed (UI tests)
     Store/         StudioStore, DancerStore, SplashStore, BattleStore (@Observable, all collaborators injected)
@@ -180,7 +185,8 @@ BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relau
 
 ### How sound and picture stay together
 
-- `SoundSynth` renders one 8-count bar and one 4-beat count-in into sample arrays.
+- `WorldSound` (WorldKit) renders one 8-count bar of the place's music and one 4-beat
+  count-in into sample arrays.
 - `AudioTransport` queues them back to back on an `AVAudioPlayerNode` (count-in, then the
   bar once per repeat). Buffers follow each other on exact sample boundaries.
 - At 90 BPM and 44.1 kHz one beat is exactly 29,400 frames, so there is no rounding.

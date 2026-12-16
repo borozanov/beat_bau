@@ -1,5 +1,5 @@
 import Testing
-@testable import BeatBauCore
+@testable import WorldKit
 
 struct SoundSynthTests {
     private static let framesPerBeat = 26_460

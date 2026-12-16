@@ -2,10 +2,10 @@ import Foundation
 
 /// Renders the backing beat and the count-in clicks as plain sample arrays.
 /// Pure and deterministic: the same input always yields the same samples.
-public struct SoundSynth: Sendable {
-    public let sampleRate: Double
+struct SoundSynth: Sendable {
+    let sampleRate: Double
 
-    public init(sampleRate: Double) {
+    init(sampleRate: Double) {
         self.sampleRate = sampleRate
     }
 
@@ -24,7 +24,7 @@ public struct SoundSynth: Sendable {
 
     /// One pass through the routine: kick on every count, clap on the even counts,
     /// a hi-hat on every off-beat and a bass note per count.
-    public func bar(framesPerBeat: Int, counts: Int) -> [Float] {
+    func bar(framesPerBeat: Int, counts: Int) -> [Float] {
         var mix = [Float](repeating: 0, count: framesPerBeat * counts)
         let kick = kick()
         let clap = clap()
@@ -42,7 +42,7 @@ public struct SoundSynth: Sendable {
     }
 
     /// One click per beat; the first click is higher so the start is easy to hear.
-    public func countIn(framesPerBeat: Int, beats: Int) -> [Float] {
+    func countIn(framesPerBeat: Int, beats: Int) -> [Float] {
         var mix = [Float](repeating: 0, count: framesPerBeat * beats)
         for beat in 0..<beats {
             let frequency = beat == 0 ? Self.accentClickFrequency : Self.clickFrequency
