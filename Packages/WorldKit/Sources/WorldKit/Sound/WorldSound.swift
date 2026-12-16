@@ -5,7 +5,13 @@ public enum WorldSound {
     /// One bar of the world's beat, `framesPerBeat × counts` samples long. A world this version
     /// doesn't know sounds like the studio.
     public static func bar(for music: WorldMusic, sampleRate: Double, framesPerBeat: Int, counts: Int) -> [Float] {
-        SoundSynth(sampleRate: sampleRate).bar(framesPerBeat: framesPerBeat, counts: counts)
+        switch music.world {
+        case .jungle:
+            JungleSound(sampleRate: sampleRate).bar(framesPerBeat: framesPerBeat, counts: counts, layers: music.layers)
+        default:
+            // The studio is always fully awake: it is the toy, never a world to wake up.
+            SoundSynth(sampleRate: sampleRate).bar(framesPerBeat: framesPerBeat, counts: counts)
+        }
     }
 
     /// The 5-6-7-8 clicks before a performance, `framesPerBeat × beats` samples long; the first

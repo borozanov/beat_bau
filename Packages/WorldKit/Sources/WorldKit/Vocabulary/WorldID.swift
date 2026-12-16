@@ -13,6 +13,8 @@ public struct WorldID: RawRepresentable, Hashable, Sendable, Codable {
     /// The studio: today's stage and today's beat. Not a world to battle in, the place every
     /// child starts in.
     public static let studio = WorldID(rawValue: "studio")
+    /// The jungle, the first world: Rex the dino's (F21).
+    public static let jungle = WorldID(rawValue: "jungle")
 
     public init(from decoder: any Decoder) throws {
         rawValue = try decoder.singleValueContainer().decode(String.self)

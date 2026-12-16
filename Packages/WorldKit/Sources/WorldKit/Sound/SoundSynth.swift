@@ -1,12 +1,14 @@
 import Foundation
 
-/// Renders the backing beat and the count-in clicks as plain sample arrays.
-/// Pure and deterministic: the same input always yields the same samples.
+/// The studio's sound: the backing beat every child knows, and the count-in clicks every world
+/// uses. Pure and deterministic: the same input always yields the same samples.
 struct SoundSynth: Sendable {
     let sampleRate: Double
+    private let voices: Voices
 
     init(sampleRate: Double) {
         self.sampleRate = sampleRate
+        voices = Voices(sampleRate: sampleRate)
     }
 
     private enum Gain {
@@ -25,48 +27,37 @@ struct SoundSynth: Sendable {
     /// One pass through the routine: kick on every count, clap on the even counts,
     /// a hi-hat on every off-beat and a bass note per count.
     func bar(framesPerBeat: Int, counts: Int) -> [Float] {
-        var mix = [Float](repeating: 0, count: framesPerBeat * counts)
-        let kick = kick()
+        var mix = Mix(frames: framesPerBeat * counts)
+        let kick = voices.kick()
         let clap = clap()
-        let hat = hat()
+        let hat = voices.hat()
         for count in 0..<counts {
             let beatStart = count * framesPerBeat
-            add(kick, to: &mix, at: beatStart, gain: Gain.kick)
-            add(bass(frequency: Self.bassLine[count % Self.bassLine.count]), to: &mix, at: beatStart, gain: Gain.bass)
-            add(hat, to: &mix, at: beatStart + framesPerBeat / 2, gain: Gain.hat)
+            mix.add(kick, at: beatStart, gain: Gain.kick)
+            mix.add(bass(frequency: Self.bassLine[count % Self.bassLine.count]), at: beatStart, gain: Gain.bass)
+            mix.add(hat, at: beatStart + framesPerBeat / 2, gain: Gain.hat)
             if count % 2 == 1 {
-                add(clap, to: &mix, at: beatStart, gain: Gain.clap)
+                mix.add(clap, at: beatStart, gain: Gain.clap)
             }
         }
-        return mix.map(softClip)
+        return mix.softClipped()
     }
 
     /// One click per beat; the first click is higher so the start is easy to hear.
     func countIn(framesPerBeat: Int, beats: Int) -> [Float] {
-        var mix = [Float](repeating: 0, count: framesPerBeat * beats)
+        var mix = Mix(frames: framesPerBeat * beats)
         for beat in 0..<beats {
             let frequency = beat == 0 ? Self.accentClickFrequency : Self.clickFrequency
-            add(click(frequency: frequency), to: &mix, at: beat * framesPerBeat, gain: Gain.click)
+            mix.add(voices.click(frequency: frequency), at: beat * framesPerBeat, gain: Gain.click)
         }
-        return mix.map(softClip)
+        return mix.softClipped()
     }
 
-    // MARK: - Voices
-
-    private func kick() -> [Float] {
-        let endFrequency = 45.0
-        let sweep = 110.0
-        var phase = 0.0
-        return voice(duration: 0.28) { time in
-            let frequency = endFrequency + sweep * exp(-time * 30)
-            phase += 2 * .pi * frequency / sampleRate
-            return sin(phase) * exp(-time * 12)
-        }
-    }
+    // MARK: - The studio's own voices
 
     private func bass(frequency: Double) -> [Float] {
         let attack = 0.005
-        return voice(duration: 0.32) { time in
+        return voices.voice(duration: 0.32) { time in
             let angle = 2 * .pi * frequency * time
             let tone = sin(angle) + 0.4 * sin(2 * angle) + 0.2 * sin(3 * angle)
             return tone * min(time / attack, 1) * exp(-time * 7) * 0.6
@@ -77,7 +68,7 @@ struct SoundSynth: Sendable {
         var noise = NoiseSource()
         var lowPassed = 0.0
         let burstOffsets = [0.0, 0.012, 0.024]
-        return voice(duration: 0.2) { time in
+        return voices.voice(duration: 0.2) { time in
             let sample = noise.next()
             lowPassed += 0.25 * (sample - lowPassed)
             let bright = sample - lowPassed
@@ -86,54 +77,5 @@ struct SoundSynth: Sendable {
             }
             return bright * (bursts + 0.5 * exp(-time * 25)) * 0.6
         }
-    }
-
-    private func hat() -> [Float] {
-        var noise = NoiseSource()
-        var previous = 0.0
-        return voice(duration: 0.05) { time in
-            let sample = noise.next()
-            defer { previous = sample }
-            return (sample - previous) * 0.5 * exp(-time * 120)
-        }
-    }
-
-    private func click(frequency: Double) -> [Float] {
-        voice(duration: 0.08) { time in
-            sin(2 * .pi * frequency * time) * exp(-time * 60)
-        }
-    }
-
-    // MARK: - Helpers
-
-    private func voice(duration: Double, sample: (Double) -> Double) -> [Float] {
-        let frameCount = Int(duration * sampleRate)
-        return (0..<frameCount).map { frame in
-            Float(sample(Double(frame) / sampleRate))
-        }
-    }
-
-    /// Mixes a voice into the bar. Anything that would run past the end is dropped.
-    private func add(_ voice: [Float], to mix: inout [Float], at offset: Int, gain: Float) {
-        let available = min(voice.count, mix.count - offset)
-        guard available > 0 else { return }
-        for index in 0..<available {
-            mix[offset + index] += voice[index] * gain
-        }
-    }
-
-    private func softClip(_ sample: Float) -> Float {
-        tanh(sample)
-    }
-}
-
-/// Small deterministic white-noise generator (linear congruential), values in -1...1.
-private struct NoiseSource {
-    private var state: UInt64 = 0x2545_F491_4F6C_DD1D
-
-    mutating func next() -> Double {
-        state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
-        let top = Double(state >> 11) / Double(1 << 53)
-        return top * 2 - 1
     }
 }

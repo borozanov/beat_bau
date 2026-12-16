@@ -16,12 +16,38 @@ public struct BackdropView: View {
     }
 
     public var body: some View {
-        StudioBackdrop()
+        scenery
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var scenery: some View {
+        switch world {
+        case .jungle:
+            JungleBackdrop(layers: layers, cue: cue)
+        default:
+            // The studio is always fully awake: it is the toy, never a world to wake up.
+            StudioBackdrop()
+        }
     }
 }
 
 #Preview("Studio") {
     BackdropView(world: .studio, cue: .still)
+        .frame(width: 390, height: 300)
+}
+
+#Preview("Jungle, awake") {
+    BackdropView(world: .jungle, cue: .still)
+        .frame(width: 390, height: 300)
+}
+
+#Preview("Jungle, asleep") {
+    BackdropView(world: .jungle, layers: .asleep, cue: .still)
+        .frame(width: 390, height: 300)
+}
+
+#Preview("Jungle, bass and drums") {
+    BackdropView(world: .jungle, layers: [.bass, .drums], cue: .still)
         .frame(width: 390, height: 300)
 }
