@@ -426,7 +426,7 @@ The battle (F18)
     starts by itself), the phone locked while your dancer dances (back to your turn, cards kept).
     With Reduce Motion on: no wobble, hop or sparkle burst, but the star over Rex shows when he is
     amazed (a wrong answer shows the orange card, nothing over Rex).
-36. Places (F22): pick the jungle in the dancer picker. Does the jungle show behind the dancer,
+43. Places (F22): pick the jungle in the dancer picker. Does the jungle show behind the dancer,
     with the dancer standing on the grass, on every iPhone size and in landscape? Play: is it the
     jungle's beat (log drums, marimba, birds), and do the leaves, the volcano, the flowers and the
     fireflies move exactly on the beat, also on the TV? Pick the studio while it plays: does it
