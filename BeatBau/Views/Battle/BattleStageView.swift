@@ -20,7 +20,7 @@ struct BattleStageView: View {
     var body: some View {
         let isWon = isVictory
         ZStack {
-            BackdropView(world: .studio, cue: store.sceneCue)
+            BackdropView(world: store.world, cue: store.sceneCue)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
 
             HStack(spacing: 0) {

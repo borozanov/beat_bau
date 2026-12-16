@@ -291,6 +291,29 @@ struct BattleStoreTests {
         #expect(store.sceneCue == .beat(expected))
     }
 
+    @Test func test_start_inTheRivalsJungle_playsTheJunglesFullBand() throws {
+        // Arrange
+        let jungleScript = RivalScript(
+            rival: .dino, avatar: .dino, reward: .dino, victoryDance: [.roar],
+            rounds: [.copy(Self.copyFour)], world: .jungle
+        )
+        let store = try BattleStore(script: jungleScript, player: player, questBook: book, session: session, clock: clock)
+
+        // Act
+        store.start()
+
+        // Assert
+        #expect(transport.startedMusic == [WorldMusic(world: .jungle, layers: .all)])
+    }
+
+    @Test func test_world_isTheRivalsWorld() throws {
+        // Arrange / Act
+        let store = try makeStore()
+
+        // Assert
+        #expect(store.world == .studio)
+    }
+
     @Test func test_sceneCue_beforeTheBattleStarts_isStill() throws {
         // Arrange / Act
         let store = try makeStore()

@@ -6,7 +6,9 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-16 (F22, step 5: the studio's place, chosen in the dancer picker, saved in
+> Last updated: 2026-12-16 (F22, step 7, from the owner's play-test: Rex battles in the jungle,
+> `RivalScript.world`, its backdrop and its music fully awake: §3.1, §7). Before that, the same day
+> (F22, step 5: the studio's place, chosen in the dancer picker, saved in
 > `dancer.json` as an optional `place`, and played by `StudioStore.play(in:)`: §3.1, §5, §9, §11).
 > Before that, the same day (F22, step 4: the jungle, its sound in layers and its backdrop; the
 > synth's building blocks (`Voices`, `Mix`) shared by the studio's and the jungle's sound: §3.1, §11).
@@ -145,7 +147,7 @@ earned ownership in §5, `quest.json` in §9.
 ```
 
 🟢 **WorldKit** (F22, D16), the third local package, sits beside AvatarKit: BeatBauCore and the
-app import it, and it imports nothing of the project. Built so far (steps 1–5): `WorldID` (`"studio"`, `"jungle"`),
+app import it, and it imports nothing of the project. Built so far (steps 1–7): `WorldID` (`"studio"`, `"jungle"`),
 `WorldLayers`, `WorldMusic` and `WorldSound`, which renders a world's bar and the count-in
 (`SoundSynth`, the studio's sound, moved in from BeatBauCore unchanged); `WorldCatalog` and
 `WorldInfo`, with VoiceOver names from the package's own string catalog (de, en); `SceneCue`, what a
@@ -164,7 +166,10 @@ world's place, chosen in the dancer picker's third row (`DancerStore.places`, `s
 saved with the dancer. The views hand it to `StudioStore.play(in:)` and `togglePlayback(in:)`, as
 the tray hands over the dancer, and the studio, "Jetzt du!" and the TV draw its backdrop; a new
 place while a routine plays starts it again in the new music (`changePlace(to:)`). Every place is
-open until the worlds open in order (F21). §3.3 has the rest.
+open until the worlds open in order (F21). **A battle's world** (step 7, after the owner's
+play-test): `RivalScript.world` is where a rival battles, Rex in the jungle; `BattleStore.world`
+draws its backdrop behind both dancers (also on the TV) and every performance in the battle plays
+its music, fully awake. §3.3 has the rest.
 
 **Why the split (2026-12-07):** everything in BeatBauCore, AvatarKit and WorldKit builds and tests on a
 plain Mac with `swift test`, in about a second, with no iPhone simulator. Only code that needs
@@ -624,7 +629,8 @@ Designed now only so that Phase 1 formats don't block it.
   needed and keeps it; the count-in is the same in every world.
 - The backdrop (D16) follows the same playhead: `SceneCue(at:beatDuration:)` turns it into
   `.still` or the half beat being heard (its number from the start, off-beat, count-in), like the
-  dancer's `StageCue`. `StudioStore.sceneCue` and `BattleStore.sceneCue` publish it.
+  dancer's `StageCue`. `StudioStore.sceneCue` and `BattleStore.sceneCue` publish it. A battle
+  plays its rival's world's music (`RivalScript.world`, Rex's jungle).
 - `AudioTransport` queues them back to back on an `AVAudioPlayerNode`, sample-exact.
 - `DisplayLinkTicker` calls `PerformancePlayer.tick()` every display frame. The player reads
   `Transport.currentFrame` (player sample time, advanced by host time since the last render,

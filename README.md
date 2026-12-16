@@ -131,7 +131,8 @@ so a burst of merges is tested at most twice and the last merge is always tested
   again from the top in the new place's music. The place is kept between launches, and the TV
   shows it too.
 - **Battle Rex (Dance-Off, F18):** Rex's green face (with a trophy) at the stage's bottom left
-  opens the battle. The first battle after the app starts shows a short intro of how it goes (it
+  opens the battle. It takes place in Rex's jungle (F22): the jungle behind both dancers, and the
+  jungle's beat. The first battle after the app starts shows a short intro of how it goes (it
   comes back at every launch, even after a win): Rex dances two moves, their
   cards go on the train, your dancer copies them, and both jump for joy (the X skips it, ? shows
   it again). Then "Jetzt du!" fills the stage, and Rex starts at once, with no 5-6-7-8. While
@@ -429,5 +430,6 @@ The battle (F18)
     with the dancer standing on the grass, on every iPhone size and in landscape? Play: is it the
     jungle's beat (log drums, marimba, birds), and do the leaves, the volcano, the flowers and the
     fireflies move exactly on the beat, also on the TV? Pick the studio while it plays: does it
-    start again in the studio's beat? Does the frame rate stay smooth on the iPhone 12 Pro with the
+    start again in the studio's beat? Battle Rex: is it in the jungle, with the jungle's beat, and
+    is the drum still fair to it? Does the frame rate stay smooth on the iPhone 12 Pro with the
     jungle, the dancer and the TV picture? Relaunch: is the jungle still the place?
