@@ -1,0 +1,23 @@
+{
+  "sourceLanguage" : "de",
+  "strings" : {
+    "world.studio" : {
+      "comment" : "VoiceOver name of the studio, the place every child starts in: today's stage and beat.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanzstudio"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dance studio"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

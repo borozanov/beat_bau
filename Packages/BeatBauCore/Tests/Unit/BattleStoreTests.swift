@@ -1,5 +1,6 @@
 import AvatarKit
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 /// The battle's store with the real player and quest book over test doubles: the music is moved by
@@ -275,6 +276,27 @@ struct BattleStoreTests {
 
         // Assert
         #expect(store.rivalCue == .dance(DanceBeat(move: .clap, beat: 1, isOffBeat: false, beatDuration: PerformancePlayer.beatDuration)))
+    }
+
+    @Test func test_sceneCue_whileRivalDancesThePhrase_followsTheBeatHeard() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await openToFirstPhrase(store)
+
+        // Act
+        hearWithoutCountIn(count: 1)
+
+        // Assert
+        let expected = SceneBeat(number: 1, isOffBeat: false, isCountIn: false, beatDuration: PerformancePlayer.beatDuration)
+        #expect(store.sceneCue == .beat(expected))
+    }
+
+    @Test func test_sceneCue_beforeTheBattleStarts_isStill() throws {
+        // Arrange / Act
+        let store = try makeStore()
+
+        // Assert
+        #expect(store.sceneCue == .still)
     }
 
     @Test func test_dancerCue_whileRivalDances_isIdle() async throws {

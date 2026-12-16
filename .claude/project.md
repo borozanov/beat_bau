@@ -29,7 +29,7 @@ added there, and fixing one marks it `done` with its commit.
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
-Packages/WorldKit/     how a world looks and sounds (D16, F22): world IDs, WorldMusic, the world sounds (WorldSound); no AvatarKit
+Packages/WorldKit/     how a world looks and sounds (D16, F22): world IDs and names, WorldMusic, the world sounds (WorldSound), SceneCue; no AvatarKit
 Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (audio response and warm-up rules)

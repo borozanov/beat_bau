@@ -1,5 +1,6 @@
 import AvatarKit
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 struct ChoreographyTests {
@@ -25,6 +26,40 @@ struct ChoreographyTests {
         try routine.place(move, at: index)
         return routine
     }
+
+    // MARK: - The backdrop's cue (D16)
+
+    @Test func test_sceneCue_whenStopped_isStill() {
+        // Arrange / Act
+        let cue = SceneCue(at: nil, beatDuration: Self.beatDuration)
+
+        // Assert
+        #expect(cue == .still)
+    }
+
+    @Test func test_sceneCue_whenCountingIn_isACountInBeat() {
+        // Arrange
+        let countIn = position(section: .countIn, count: 5, absoluteBeat: 1)
+
+        // Act
+        let cue = SceneCue(at: countIn, beatDuration: Self.beatDuration)
+
+        // Assert
+        #expect(cue == .beat(SceneBeat(number: 1, isOffBeat: false, isCountIn: true, beatDuration: Self.beatDuration)))
+    }
+
+    @Test func test_sceneCue_onARoutinesOffBeat_numbersTheBeatFromTheStart() {
+        // Arrange
+        let offBeat = position(count: 2, absoluteBeat: 6, isOffBeat: true)
+
+        // Act
+        let cue = SceneCue(at: offBeat, beatDuration: Self.beatDuration)
+
+        // Assert
+        #expect(cue == .beat(SceneBeat(number: 6, isOffBeat: true, isCountIn: false, beatDuration: Self.beatDuration)))
+    }
+
+    // MARK: - The dancer's cue
 
     @Test func test_cue_whenStopped_isIdle() throws {
         // Arrange

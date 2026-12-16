@@ -17,7 +17,7 @@ let package = Package(
         .library(name: "WorldKit", targets: ["WorldKit"]),
     ],
     targets: [
-        .target(name: "WorldKit", swiftSettings: sharedSwiftSettings),
+        .target(name: "WorldKit", resources: [.process("Resources")], swiftSettings: sharedSwiftSettings),
         .testTarget(name: "WorldKitTests", dependencies: ["WorldKit"], swiftSettings: sharedSwiftSettings),
     ]
 )

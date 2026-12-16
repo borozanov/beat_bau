@@ -1,5 +1,6 @@
 import AvatarKit
 import Foundation
+import WorldKit
 
 /// Maps a playhead position onto what is happening musically. How the dancer looks
 /// is AvatarKit's job; this only says which move and which beat.
@@ -27,5 +28,22 @@ extension Routine {
                 moveLength: placement?.length ?? .one
             ))
         }
+    }
+}
+
+/// The cue for the backdrop (D16), from the same playhead as the dancer's: one clock.
+extension SceneCue {
+    /// `.still` while stopped, otherwise the half beat being heard, count-in included.
+    public init(at position: PlayheadPosition?, beatDuration: Duration) {
+        guard let position else {
+            self = .still
+            return
+        }
+        self = .beat(SceneBeat(
+            number: position.absoluteBeat,
+            isOffBeat: position.isOffBeat,
+            isCountIn: position.section == .countIn,
+            beatDuration: beatDuration
+        ))
     }
 }

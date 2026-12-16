@@ -159,7 +159,7 @@ The full, maintained description is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 ```
 Packages/
   AvatarKit/     the dancer: moves, rig, motion, skins, figures, AvatarView (Swift package)
-  WorldKit/      how a world looks and sounds: world IDs, the world sounds (Swift package, F22)
+  WorldKit/      how a world looks and sounds: world IDs and names, the world sounds, SceneCue (Swift package, F22)
   BeatBauCore/   platform-neutral app logic, builds and tests on macOS    (Swift package)
     Models/        Routine, DancerSelection, Choreography (playhead → StageCue), QuestProgress
     Timing/        BeatClock, PlayheadPosition, PerformancePlayer, Transport + FrameTicker protocols
