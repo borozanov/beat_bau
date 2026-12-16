@@ -247,7 +247,7 @@ private struct BattleBoard: View {
 
     var body: some View {
         if case let .victory(stars) = store.battle.phase {
-            VictoryPanel(stars: stars, onFinish: onFinish)
+            VictoryPanel(stars: stars, unlocked: store.unlockedMove, onFinish: onFinish)
         } else if store.battle.round.kind == .copy || store.battle.phase == .intro {
             VStack(spacing: Theme.spacing) {
                 if let cards = store.rivalCards {

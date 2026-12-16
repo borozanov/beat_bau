@@ -149,9 +149,10 @@ without being prompted.
    (the jump and the spin are long, F20; fewer cards to remember, owner's choice 2026-12-15).
 6. **Victory:** the child's dancer steps off and Rex, the hero now, dances his Roar alone: he
    joins the crew, the dino is in the dancer picker and the Roar card in the tray when the child
-   dances as the dino. 1–3 stars by hints and retries, and one big green ✓ to finish: back to the
+   dances as the dino. 1–3 stars by hints and retries; the Roar card pops in with an open padlock
+   and sparkles, a dance unlocked (shown, not a button); and one big green ✓ to finish: back to the
    studio with the dino as the dancer (I-036, after the owner's play-test on 2026-12-16; before, a
-   Roar card that did nothing when tapped, "Dance with Rex" and a rematch arrow).
+   Roar card that looked like a button and did nothing, "Dance with Rex" and a rematch arrow).
 7. **Later visits:** the button shows Rex's stars; a rematch can earn more stars, from memory:
    the intro only in the launch's first battle ("Jetzt du!" opens the others), Rex's cards hidden
    until a miss, every core card on the tray.
@@ -241,7 +242,7 @@ The owner played the slice and found four problems; all four are fixed on the br
 | (third look) The shorter phrase after two misses looked like a glitch | While Rex counts in, the lost wagons and his lost cards puff away in sparkles and a magic wand twinkles over him (no circle, not a button) |
 | (simulator run) A quick double tap on the X skipped the tutorial and closed the battle | The X rests, dimmed, while "Jetzt du!" shows (I-028) |
 | (second look) A "try again" sign over Rex looked like a button that did nothing | Removed: the orange hint and Rex dancing again say it; the amazed star has no circle round it |
-| (2026-12-16) After the win: a Roar card that did nothing when tapped, a rematch nobody wanted, two dancers sharing the moment (I-036) | One green ✓ finishes the battle; no Roar card or rematch in the panel; the child's dancer steps off and Rex dances alone. The battle is in Rex's jungle now (F22) |
+| (2026-12-16) After the win: a Roar card that did nothing when tapped, a rematch nobody wanted, two dancers sharing the moment (I-036) | One green ✓ finishes the battle; the Roar card shows as a dance unlocked (an open padlock, sparkles; not a button); no rematch in the panel; the child's dancer steps off and Rex dances alone. The battle is in Rex's jungle now (F22) |
 
 From research (prompt fading, pictures and sound after every action, small choices for 4–6
 year-olds): a ✓ on each right card, the Groove demo with beat dots, a small first tray, and the

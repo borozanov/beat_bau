@@ -1,7 +1,7 @@
 import AvatarKit
 import WorldKit
 
-/// The cards and looks a battle shows: the rival, its world, the tray.
+/// The cards and looks a battle shows: the rival, its world, the tray, the dance a win unlocks.
 extension BattleStore {
     /// The dancer the rival dances as.
     public var rivalAvatar: AvatarID {
@@ -53,5 +53,12 @@ extension BattleStore {
     /// The rival's cards the phrase lost, one per card, puffing away while `isShowingShorter`.
     public var droppedRivalCards: [MoveInfo] {
         isShowingShorter ? battle.droppedPhrasePlacements.map { card(for: $0.move) } : []
+    }
+
+    /// The dance the win unlocks: the rival's own move, whose card the child dances with the
+    /// rival's dancer from now on. The victory shows it as unlocked while the rival dances it
+    /// (I-036). `nil` for a rival without a move of its own.
+    public var unlockedMove: MoveInfo? {
+        catalog.moves.first { $0.owner == battle.script.reward }
     }
 }

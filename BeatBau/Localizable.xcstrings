@@ -306,6 +306,23 @@
         }
       }
     },
+    "battle.unlocked %@": {
+      "comment": "VoiceOver label of the card shown after winning a battle: the rival's own dance, now the child's (I-036). %@ is the move's name, e.g. Roar.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Tanz freigeschaltet: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New dance unlocked: %@"
+          }
+        }
+      }
+    },
     "battle.watch": {
       "localizations": {
         "de": {

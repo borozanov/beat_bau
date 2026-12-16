@@ -146,8 +146,9 @@ so a burst of merges is tested at most twice and the last merge is always tested
   without the count-in, at any time. Round 2 is Groove: Rex shows it with a finger tapping the drum on every beat; then press
   ▶, get ready with the 5-6-7-8, and tap the big drum on every beat while your dancer dances; a hit sparkles and fills a dot,
   5 beats of 8 pass. Win, and your dancer steps off: Rex, the hero now, dances his Roar alone,
-  1–3 stars show, and a big green ✓ finishes the battle: the dino is now yours and dances in the
-  studio, with its 🦖 card on the shelf (I-036). Rex's face on the stage opens a new battle for
+  1–3 stars show, the 🦖 Roar card pops in with an open padlock and sparkles (a new dance,
+  unlocked; it is shown, not tapped), and a big green ✓ finishes the battle: the dino is now yours
+  and dances in the studio, with its 🦖 card on the shelf (I-036). Rex's face on the stage opens a new battle for
   more stars, from memory ("Jetzt du!" opens it; the intro only in a launch's first battle). Never a
   "you lost", a timer or lives. Interrupted? ▶ shows Rex again.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
@@ -418,7 +419,8 @@ The battle (F18)
 33. Groove with the sound on a TV (Screen Mirroring on): is the drum still fair? Does the TV show
     Rex and your dancer big, the round dots, and the sparkle on each hit?
 34. Win: does your dancer step off and Rex dance his Roar alone in the middle, do the stars
-    show, and does the green ✓ (the only button) bring the studio back with the dino as the dancer
+    show, does the 🦖 card pop in with the open padlock as a dance unlocked (and does nobody expect
+    a tap on it to do something), and does the green ✓ (the only button) bring the studio back with the dino as the dancer
     and its 🦖 card on the shelf? Relaunch: is the dino still yours, and does Rex's face show the stars? Is a
     rematch from memory ("Jetzt du!", no intro, Rex's cards only after a miss)? Close the app and
     open it again: does the first battle show the intro again? Before winning, is the dino in

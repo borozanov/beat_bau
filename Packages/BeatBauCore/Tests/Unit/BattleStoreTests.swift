@@ -306,6 +306,25 @@ struct BattleStoreTests {
         #expect(transport.startedMusic == [WorldMusic(world: .jungle, layers: .all)])
     }
 
+    @Test func test_unlockedMove_forTheDino_isTheRoar() throws {
+        // Arrange / Act
+        let store = try makeStore()
+
+        // Assert
+        #expect(store.unlockedMove?.id == .roar)
+    }
+
+    @Test func test_unlockedMove_forARivalWithoutAMoveOfItsOwn_isNil() throws {
+        // Arrange: the dog has no special move.
+        let script = RivalScript(rival: .dino, avatar: .dog, reward: .dog, victoryDance: [.clap], rounds: [.copy(Self.copyFour)])
+
+        // Act
+        let store = try BattleStore(script: script, player: player, questBook: book, session: session, clock: clock)
+
+        // Assert
+        #expect(store.unlockedMove == nil)
+    }
+
     @Test func test_world_isTheRivalsWorld() throws {
         // Arrange / Act
         let store = try makeStore()
