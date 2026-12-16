@@ -6,7 +6,8 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-15 (I-035: the spin's quarter turns in §4.4's "Turning" and the timing
+> Last updated: 2026-12-16 (D16: worlds planned, a third package WorldKit for how a world looks
+> and sounds: §3.3, §9, §10, §12; the plan is `docs/worlds_plan.md`). Before that, 2026-12-15 (I-035: the spin's quarter turns in §4.4's "Turning" and the timing
 > diagram, after a docs check). Before that, the same day (F20: spin and jump long, a long move's second count of its own
 > (`MotionSet.secondCounts`), battles with long cards (`PhraseLayout`): §4.4, §8, §11, §12). Before
 > that, 2026-12-14 (I-034: a thin darker edge round the clothes of the cat, the dog, the boy and the
@@ -150,6 +151,29 @@ Before AV-1 the avatar was tangled into the app:
 | `Models/Routine.swift` | `characterColor` saved in every routine. | Appearance mixed into choreography. Fixed in AV-2. |
 | `Views/StageView.swift` | `beatSpring` decided how the body moves. | Animation feel was a view constant. |
 | `Views/CharacterFigure`, `CharacterSkeleton`, `Theme` | One hard-coded humanoid, colours in `Theme`. | No way to add a second avatar or skin. |
+
+### 3.3 🟡 Proposed: WorldKit, a package for the worlds (F22, D16, 2026-12-16)
+
+Designed and decided, not built. The plan, the contract sketch, the steps and the tests are in
+`docs/worlds_plan.md` §6–§7.
+
+```
+App target ──► BeatBauCore ──┬──► AvatarKit   how a dancer looks and moves   (unchanged)
+   │                         └──► WorldKit    how a world looks and sounds   (new)
+   └──► AvatarKit, WorldKit   (views only: AvatarView, BackdropView)
+```
+
+- **WorldKit** owns how a world looks and sounds: the world vocabulary (`WorldID`, a string
+  struct like `AvatarID`; `WorldCatalog`; `WorldLayers`, the parts of a world that wake up), the
+  backdrops (`BackdropView`, drawn in code like the dancers) and the world sounds (`WorldSound`,
+  synthesized; `SoundSynth` moves in as the studio's sound). The app tells a backdrop what happens
+  musically with a `SceneCue`, derived from the same playhead as `StageCue`: one clock. It knows
+  nothing of AvatarKit, routines, stops, progress or ownership, and it builds and tests on the Mac.
+- **The rules stay in BeatBauCore:** `WorldScript` (a world, its stops and its champion's
+  `RivalScript`), `WorldPath` (worlds open in order), `WorldMapStore`. `OwnedAvatars.rivals` comes
+  from the worlds' champions.
+- `"studio"` is today's stage and beat, so nothing changes until a child picks another place.
+- `Transport.start` learns the world and its layers; `AudioTransport` renders `WorldSound`.
 
 ## 4. 🟢 AvatarKit — the avatar module
 
@@ -778,6 +802,11 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 | `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"`, `"cat"`, `"robot"` and `"dino"`, the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
 | `quest.json` (F18) | v1: `{ "schemaVersion": 1, "beaten": { "dino": 3 } }`: each beaten rival (`RivalID`) with its best stars. A rival this version doesn't know is kept and written back; stars are brought into 1–3. Saved the moment a win is recorded | `QuestFileCodec` |
 
+🟡 **Proposed with the worlds (D16, `docs/worlds_plan.md` §6.5), both new optional fields, so no
+new version:** `quest.json` gains `worlds` (the stars of each stop passed, by world and by stop
+name; unknown worlds and stops kept), and `dancer.json` gains `place` (a `WorldID`; missing or
+unknown means the studio).
+
 The codecs are pure. They reject a file from a newer app version
 (`FileFormatError.newerVersion`) and a version no app version writes: missing where one is
 required, zero or negative (`FileFormatError.invalidVersion`). JSON is written with sorted keys,
@@ -842,6 +871,7 @@ is ignored, so it can't point outside `Application Support/`.
 | Module | May depend on | Must not depend on |
 |---|---|---|
 | AvatarKit | SwiftUI, Foundation | anything else in the project |
+| 🟡 WorldKit (D16, proposed) | SwiftUI, Foundation | anything else in the project, AvatarKit included. When it is built, BeatBauCore, its Quest rules (`WorldID`, `WorldLayers`), the app's Audio (`WorldSound`) and Views (`BackdropView`) may depend on it (`docs/worlds_plan.md` §6.6) |
 | BeatBauCore (package) | AvatarKit, Foundation, Observation, CoreGraphics, os | the app target, SwiftUI views, AVFoundation, iOS-only APIs (it must build on macOS) |
 | … Models (Routine, DancerSelection) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups | Store |
 | … Timing | Foundation; `PerformancePlayer` also Observation and os | everything else |
@@ -946,3 +976,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-11 | The dino's body and legs get the thin darker edge its arms and tail already had (I-029), in the skin's second colour (`DinoDrawing.edgeColor(of:)`, one for every part), so the body stands out from the legs and the legs from each other. Not the head or the feet (the owner's choice): the fins and bumps already frame the head, and the feet cover the legs' edges | 🟢 Built |
 | 2026-12-14 | The CI job boots one simulator in a step of its own and runs the integration and the UI tests on it by its id, with no parallel clones. Before, the integration tests ran on a clone and the UI tests started the real device cold: 4 to 7 minutes from that step's start to its first test, and on 2026-12-10 twice longer than XCTest waits (an app launch timed out after 5 minutes; the test runner never connected within 10). A slow boot now fails as a boot, with its own limit (R10) | 🟢 Built (R10) |
 | 2026-12-14 | Two-beat moves (F20, D15), the wave first: a long move is one card over a fixed pair of counts (1–2, 3–4, 5–6, 7–8). `MoveInfo.length` says which moves are long (the wave and the shake, and the robot dance as the shake is its fallback: a special move is as long as its fallback). `Routine` stores placements (move, first count, length), validated in one place, and derives the eight counts (`slots`) for `CopyCheck`, `AnswerTrain`, the cue and the TV. A drop snaps to the pair under the finger; from the tray it replaces the cards there, from the train it swaps them into the counts it left, and when they don't fit nothing moves (`RoutineError.doesNotFit`). `routine.json` stays v2: `placements` is an optional field (§9), and `slots` is still written, so an older build reads a long card on both counts and loses nothing; placements that are invalid or disagree with `slots` fall back to `slots`. `DanceBeat.countInMove` and `moveLength` keep a long move on one side for both its counts, its keyframes once per beat, and the next long move takes the other side (`moveNumber`), so waves in a row swap hands as before (owner's choice, 2026-12-14; built at first with every long wave on the authored hand). The train draws a long wagon over two grid columns (`TrainLayout`). Battles leave long moves out until a phrase can hold one. Rejected: the same card on two counts (a tap that adds two cards confuses children, and existing routines would change meaning), a whole-routine "slow" switch (slows every move and changes the music's bar), and a `routine.json` v3 (an optional field needs no new version) | 🟢 Built (F20) |
+| 2026-12-16 | Worlds (D16): a third local package, **WorldKit**, beside AvatarKit and independent of it, owns how a world looks and sounds (world IDs, backdrops moved by a `SceneCue` from the same playhead, world sounds with `SoundSynth` moved in as the studio's); the rules (the worlds' order, stops, champions, progress) stay in BeatBauCore. A champion is locked until beaten, then joins the crew; worlds open in order; `quest.json` and `dancer.json` gain optional fields, no new version (`docs/worlds_plan.md`) | 🟡 Proposed |
