@@ -1,10 +1,13 @@
 import BeatBauCore
 import SwiftUI
+import WorldKit
 
 /// How often to dance the routine, play/stop, and clearing the train. Icons only; nothing here
 /// can be "wrong", and nothing loses the child's work for good.
 struct ControlsBar: View {
     let store: StudioStore
+    /// Where the studio dances (F22): play starts the routine to this place's music.
+    let place: WorldID
 
     private static let playSize: CGFloat = 76
     private static let clearColor = Theme.ink.opacity(0.55)
@@ -21,7 +24,9 @@ struct ControlsBar: View {
     }
 
     private var playButton: some View {
-        Button(action: store.togglePlayback) {
+        Button {
+            store.togglePlayback(in: place)
+        } label: {
             Image(systemName: store.isPlaying ? "stop.fill" : "play.fill")
                 .font(.system(size: 34, weight: .bold))
                 .foregroundStyle(.white)

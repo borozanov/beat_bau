@@ -52,7 +52,7 @@ struct TVDancerView: View {
 
     var body: some View {
         ZStack {
-            BackdropView(world: .studio, cue: store.sceneCue)
+            BackdropView(world: dancerStore.dancer.place, cue: store.sceneCue)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.panelCorner * 2, style: .continuous))
 
             AvatarView(avatar: dancerStore.dancer.avatar, skin: dancerStore.dancer.skin, cue: store.stageCue)

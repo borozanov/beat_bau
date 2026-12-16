@@ -1,5 +1,6 @@
 import AvatarKit
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 @MainActor
@@ -606,12 +607,46 @@ struct StudioStoreTests {
         #expect(transport.prepareCount == 1)
     }
 
+    @Test func test_play_inTheJungle_startsTheJunglesFullBand() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.play(in: .jungle)
+
+        // Assert
+        #expect(transport.startedMusic == [WorldMusic(world: .jungle, layers: .all)])
+    }
+
+    @Test func test_changePlace_whilePlaying_startsAgainInTheNewPlace() {
+        // Arrange
+        let store = makeStore()
+        store.play(in: .studio)
+
+        // Act
+        store.changePlace(to: .jungle)
+
+        // Assert
+        #expect(transport.startedMusic == [.studio, WorldMusic(world: .jungle, layers: .all)] && store.isPlaying)
+    }
+
+    @Test func test_changePlace_whileStopped_doesNotPlay() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.changePlace(to: .jungle)
+
+        // Assert
+        #expect(transport.startedMusic.isEmpty && !store.isPlaying)
+    }
+
     @Test func test_play_whenStarted_alwaysCountsIn() {
         // Arrange
         let store = makeStore()
 
         // Act
-        store.play()
+        store.play(in: .studio)
 
         // Assert
         #expect(transport.startedClocks.last?.countInBeats == BeatClock.countInBeatCount)
@@ -622,7 +657,7 @@ struct StudioStoreTests {
         let store = makeStore(routine: Routine(repeatCount: .fourTimes))
 
         // Act
-        store.play()
+        store.play(in: .studio)
 
         // Assert
         let expected = BeatClock(sampleRate: Self.sampleRate, tempoBPM: StudioStore.tempoBPM, hasCountIn: true, repeats: 4)
@@ -635,7 +670,7 @@ struct StudioStoreTests {
         let store = makeStore()
 
         // Act
-        store.play()
+        store.play(in: .studio)
 
         // Assert
         #expect(!store.isPlaying)
@@ -646,7 +681,7 @@ struct StudioStoreTests {
         let store = makeStore()
 
         // Act
-        store.play()
+        store.play(in: .studio)
 
         // Assert
         #expect(ticker.isRunning)
@@ -655,7 +690,7 @@ struct StudioStoreTests {
     @Test func test_tick_whenAudioReachesSecondRoutineBeat_movesPlayheadThere() {
         // Arrange
         let store = makeStore()
-        store.play()
+        store.play(in: .studio)
         transport.currentFrame = Self.countInFrames + Self.framesPerBeat
 
         // Act
@@ -668,7 +703,7 @@ struct StudioStoreTests {
     @Test func test_tick_whenAudioHasNotBeenHeardYet_keepsPlayheadEmpty() {
         // Arrange
         let store = makeStore()
-        store.play()
+        store.play(in: .studio)
         transport.currentFrame = -500
 
         // Act
@@ -681,7 +716,7 @@ struct StudioStoreTests {
     @Test func test_tick_whenTransportWaitsForAudioToBeReady_staysPlaying() {
         // Arrange: a play that waits for the warm-up reports playing, with no frame yet (I-022).
         let store = makeStore()
-        store.play()
+        store.play(in: .studio)
         transport.currentFrame = nil
 
         // Act
@@ -694,7 +729,7 @@ struct StudioStoreTests {
     @Test func test_tick_whenPerformanceIsOver_stopsPlayback() {
         // Arrange
         let store = makeStore()
-        store.play()
+        store.play(in: .studio)
         transport.currentFrame = Self.countInFrames + 8 * Self.framesPerBeat
 
         // Act
@@ -707,7 +742,7 @@ struct StudioStoreTests {
     @Test func test_tick_whenAudioWasInterrupted_stopsPlayback() {
         // Arrange
         let store = makeStore()
-        store.play()
+        store.play(in: .studio)
         transport.isPlaying = false
 
         // Act
@@ -720,7 +755,7 @@ struct StudioStoreTests {
     @Test func test_stop_whenPlaying_clearsPlayhead() {
         // Arrange
         let store = makeStore()
-        store.play()
+        store.play(in: .studio)
         store.tick()
 
         // Act
@@ -733,7 +768,7 @@ struct StudioStoreTests {
     @Test func test_stop_whenPlaying_stopsTicker() {
         // Arrange
         let store = makeStore()
-        store.play()
+        store.play(in: .studio)
 
         // Act
         store.stop()
@@ -745,10 +780,10 @@ struct StudioStoreTests {
     @Test func test_togglePlayback_whenPlaying_stopsTransport() {
         // Arrange
         let store = makeStore()
-        store.play()
+        store.play(in: .studio)
 
         // Act
-        store.togglePlayback()
+        store.togglePlayback(in: .studio)
 
         // Assert
         #expect(transport.stopCount == 1)
@@ -771,7 +806,7 @@ struct StudioStoreTests {
         // Arrange
         let store = makeStore()
         store.drop(.sway, from: .tray, onSlot: 0)
-        store.play()
+        store.play(in: .studio)
         transport.currentFrame = Self.countInFrames
 
         // Act
@@ -809,7 +844,7 @@ struct StudioStoreTests {
     @Test func test_upcomingPosition_whenCountingInOnEight_isFirstRoutineCount() {
         // Arrange
         let store = makeStore()
-        store.play()
+        store.play(in: .studio)
         transport.currentFrame = 3 * Self.framesPerBeat
         store.tick()
 
@@ -823,7 +858,7 @@ struct StudioStoreTests {
     @Test func test_upcomingPosition_whenOnLastBeat_isNil() {
         // Arrange
         let store = makeStore()
-        store.play()
+        store.play(in: .studio)
         transport.currentFrame = Self.countInFrames + 7 * Self.framesPerBeat
         store.tick()
 

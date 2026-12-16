@@ -2,6 +2,7 @@ import AvatarKit
 import Foundation
 import Observation
 import os
+import WorldKit
 
 /// Where a dragged card came from.
 public enum DragOrigin: Equatable, Sendable {
@@ -172,22 +173,32 @@ public final class StudioStore {
         await player.prepare()
     }
 
-    public func togglePlayback() {
+    /// Plays the routine in `place`, or stops it.
+    public func togglePlayback(in place: WorldID) {
         if isPlaying {
             stop()
         } else {
-            play()
+            play(in: place)
         }
     }
 
-    /// Starts the routine from the top, with the count-in and the repeat setting as it is now.
-    /// The studio follows `isPlaying` and doesn't need to hear how a performance ended.
-    public func play() {
+    /// Starts the routine from the top, with the count-in and the repeat setting as it is now, to
+    /// the music of `place` (F22): a world's place always plays its full band, since the studio
+    /// is the toy, never a world to wake up. The studio follows `isPlaying` and doesn't need to
+    /// hear how a performance ended.
+    public func play(in place: WorldID) {
         do {
-            try player.play(repeats: routine.repeatCount.rawValue)
+            try player.play(repeats: routine.repeatCount.rawValue, music: WorldMusic(world: place, layers: .all))
         } catch {
             logger.error("Could not start playback: \(error)")
         }
+    }
+
+    /// The child picked another place: a routine that is playing starts again from the top in the
+    /// new place, so the music always matches the backdrop. Stopped, nothing happens.
+    public func changePlace(to place: WorldID) {
+        guard isPlaying else { return }
+        play(in: place)
     }
 
     public func stop() {

@@ -29,7 +29,7 @@ struct StudioStoreNowDancingTests {
 
     /// Plays from the top and moves the audio clock to the given frame.
     private func play(_ store: StudioStore, atFrame frame: Int64) {
-        store.play()
+        store.play(in: .studio)
         transport.currentFrame = frame
         store.tick()
     }

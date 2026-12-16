@@ -1,5 +1,6 @@
 import AvatarKit
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 /// Whether a TV shows the app's own picture (F9), as the screens report it and the TV button
@@ -67,7 +68,7 @@ struct StudioStoreTVTests {
         let store = makeStore()
         store.drop(.jump, from: .tray, onSlot: 0)
         store.tvAvailabilityChanged(true)
-        store.play()
+        store.play(in: .studio)
 
         // Act
         store.tvAvailabilityChanged(false)

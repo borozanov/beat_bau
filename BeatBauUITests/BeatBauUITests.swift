@@ -3,7 +3,8 @@ import XCTest
 /// UI smoke tests (R6 in docs/ROADMAP.md): build a routine by tapping cards (F8) → clear it and
 /// bring it back → play → Jetzt du! → choose a dancer → relaunch starts an empty train, keeps the dancer.
 /// The battle (F18): copy Rex's first phrase and reach the drum; the dino locked until won, its
-/// battle opened from the picker; a won dino picked and kept after a relaunch.
+/// battle opened from the picker; a won dino picked and kept after a relaunch. The place (F22): the
+/// jungle picked in the dancer picker and kept after a relaunch.
 ///
 /// Each test launches the app with an empty storage folder of its own (`-storageFolder`, see
 /// `StorageDirectory` in BeatBauCore), so tests never see each other's routines or the files of
@@ -219,6 +220,26 @@ final class BeatBauUITests: XCTestCase {
         )
     }
 
+    // MARK: - The place (F22)
+
+    @MainActor
+    func test_relaunch_afterJunglePicked_keepsThePlace() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        openDancerPicker(in: app)
+        element("place-jungle", in: app).tap()
+        closeDancerPicker(in: app)
+
+        // Act
+        app.terminate()
+        app.launch()
+        waitForStudio(app)
+
+        // Assert
+        openDancerPicker(in: app)
+        XCTAssertTrue(element("place-jungle", in: app).isSelected, "The jungle wasn't kept")
+    }
+
     // MARK: - The battle (F18)
 
     /// Plays the battle up to the drum: it can't go further, because a UI test can't drum on the
@@ -396,11 +417,24 @@ final class BeatBauUITests: XCTestCase {
     /// Opens the dancer picker from the stage, picks an avatar and a colour, and closes it.
     @MainActor
     private func chooseDancer(_ avatar: String, color: String, in app: XCUIApplication) {
-        element("dancer", in: app).tap()
-        let avatarCard = element(avatar, in: app)
-        XCTAssertTrue(avatarCard.waitForExistence(timeout: Self.launchTimeout), "The dancer picker didn't open")
-        avatarCard.tap()
+        openDancerPicker(in: app)
+        element(avatar, in: app).tap()
         element(color, in: app).tap()
+        closeDancerPicker(in: app)
+    }
+
+    /// Opens the dancer picker from the stage and waits until it shows.
+    @MainActor
+    private func openDancerPicker(in app: XCUIApplication) {
+        element("dancer", in: app).tap()
+        XCTAssertTrue(
+            element("dancerPickerClose", in: app).waitForExistence(timeout: Self.launchTimeout),
+            "The dancer picker didn't open"
+        )
+    }
+
+    @MainActor
+    private func closeDancerPicker(in app: XCUIApplication) {
         let close = element("dancerPickerClose", in: app)
         close.tap()
         XCTAssertTrue(

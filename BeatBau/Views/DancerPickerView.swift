@@ -1,10 +1,12 @@
 import AvatarKit
 import BeatBauCore
 import SwiftUI
+import WorldKit
 
-/// Who dances, and in which colour. Opened from the dancer button on the stage. Every tap
-/// changes the dancer straight away and saves it, so the stage behind shows the result.
-/// Pictures only: the avatar and colour names are for VoiceOver. A dancer still to be won (F18)
+/// Who dances, in which colour, and where: the place, a backdrop with its world's sound (F22).
+/// Opened from the dancer button on the stage. Every tap changes the dancer straight away and
+/// saves it, so the stage behind shows the result. Pictures only: the avatar, colour and place
+/// names are for VoiceOver. A dancer still to be won (F18)
 /// shows calmly, grey and faint, with its rival's face; a tap on it offers the battle, never a
 /// purchase.
 struct DancerPickerView: View {
@@ -33,6 +35,10 @@ struct DancerPickerView: View {
     private static let lockedOpacity = 0.4
     /// The face of the rival who gives a locked dancer.
     private static let rivalFaceSize: CGFloat = 34
+    /// A place is a small picture of its backdrop, shaped like the stage.
+    private static let placeHeight: CGFloat = 72
+    private static let compactPlaceHeight: CGFloat = 60
+    private static let placeAspectRatio: CGFloat = 1.45
 
     /// The chosen dancer waves, so the child sees who they picked. A still pose: nothing here
     /// plays music, so there is no beat to follow.
@@ -49,6 +55,7 @@ struct DancerPickerView: View {
             .padding(.horizontal, Self.edgePadding)
             avatarRow
             colorRow
+            placeRow
             Spacer(minLength: 0)
         }
         .padding(.vertical, Self.edgePadding)
@@ -175,6 +182,46 @@ struct DancerPickerView: View {
                 .id(skin.id)
             }
         }
+    }
+
+    // MARK: - Places
+
+    /// Where the studio dances: the studio and each world's place, as small pictures of their
+    /// backdrops, awake and still (nothing here plays music). Scrolls like the other rows.
+    private var placeRow: some View {
+        pickerRow(selection: dancerStore.dancer.place, spacing: Theme.spacing) {
+            ForEach(dancerStore.places) { place in
+                placeCard(place)
+                    .id(place.id)
+            }
+        }
+    }
+
+    private var placeHeight: CGFloat {
+        verticalSizeClass == .compact ? Self.compactPlaceHeight : Self.placeHeight
+    }
+
+    private func placeCard(_ place: WorldInfo) -> some View {
+        let isSelected = dancerStore.dancer.place == place.id
+        let shape = RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
+        return Button {
+            dancerStore.setPlace(place.id)
+        } label: {
+            BackdropView(world: place.id, cue: .still)
+                .frame(width: placeHeight * Self.placeAspectRatio, height: placeHeight)
+                .clipShape(shape)
+                .overlay {
+                    shape.strokeBorder(isSelected ? Theme.accent : .white.opacity(0.7), lineWidth: isSelected ? 5 : 2)
+                }
+                .contentShape(shape)
+                .pickedBounce(isPicked: isSelected, style: .pop, reduceMotion: reduceMotion)
+        }
+        .buttonStyle(.plain)
+        .animation(.snappy(duration: 0.15), value: isSelected)
+        .sensoryFeedback(.selection, trigger: isSelected) { _, isNowSelected in isNowSelected }
+        .accessibilityLabel(Text(place.label))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("place-\(place.id.rawValue)")
     }
 
     // MARK: - Close

@@ -39,7 +39,7 @@ struct StudioView: View {
                     HStack(spacing: Self.padding) {
                         VStack(spacing: Self.padding) {
                             stage
-                            ControlsBar(store: store)
+                            ControlsBar(store: store, place: dancerStore.dancer.place)
                         }
                         .frame(width: proxy.size.width * Self.wideStageFraction)
                         board(columns: columns)
@@ -48,7 +48,7 @@ struct StudioView: View {
                     VStack(spacing: Self.padding) {
                         stage
                             .frame(minHeight: Self.minimumStageHeight)
-                        ControlsBar(store: store)
+                        ControlsBar(store: store, place: dancerStore.dancer.place)
                         board(columns: columns)
                     }
                 }
@@ -64,8 +64,12 @@ struct StudioView: View {
         // The studio's registration stays under the others, so it tells the store when the TV
         // comes and goes.
         .tvStage(.studio, onAvailabilityChange: store.tvAvailabilityChanged) { tvStage }
+        // A new place while the routine plays starts it again in that place's music (F22).
+        .onChange(of: dancerStore.dancer.place) { _, place in
+            store.changePlace(to: place)
+        }
         .fullScreenCover(isPresented: $isNowYouPresented) {
-            NowYouView(store: store)
+            NowYouView(store: store, place: dancerStore.dancer.place)
                 .tvStage(.nowYou) { TVNowYouView(store: store, dancerStore: dancerStore) }
         }
         .fullScreenCover(item: $battle) { session in

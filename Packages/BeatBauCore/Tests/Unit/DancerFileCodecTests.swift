@@ -1,6 +1,7 @@
 import AvatarKit
 import Foundation
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 struct DancerFileCodecTests {
@@ -23,7 +24,40 @@ struct DancerFileCodecTests {
         let json = try JSONSerialization.jsonObject(with: try DancerFileCodec.encode(dancer)) as? [String: AnyHashable]
 
         // Assert
-        #expect(json == ["schemaVersion": 1, "avatar": "bau", "skin": "berry"])
+        #expect(json == ["schemaVersion": 1, "avatar": "bau", "skin": "berry", "place": "studio"])
+    }
+
+    @Test func test_decode_whenFileHasNoPlace_dancesInTheStudio() throws {
+        // Arrange: a file from before F22
+        let data = Data(#"{ "schemaVersion": 1, "avatar": "dog", "skin": "leaf" }"#.utf8)
+
+        // Act
+        let dancer = try DancerFileCodec.decode(data)
+
+        // Assert
+        #expect(dancer == DancerSelection(avatar: .dog, skin: .leaf, place: .studio))
+    }
+
+    @Test func test_decode_whenEncodedInTheJungle_keepsThePlace() throws {
+        // Arrange
+        let dancer = DancerSelection(avatar: .cat, skin: .grape, place: .jungle)
+
+        // Act
+        let decoded = try DancerFileCodec.decode(try DancerFileCodec.encode(dancer))
+
+        // Assert
+        #expect(decoded.place == .jungle)
+    }
+
+    @Test func test_decode_whenPlaceIsFromANewerVersion_keepsItsName() throws {
+        // Arrange
+        let data = Data(#"{ "schemaVersion": 1, "avatar": "bau", "skin": "sunny", "place": "volcanoIsland" }"#.utf8)
+
+        // Act
+        let dancer = try DancerFileCodec.decode(data)
+
+        // Assert
+        #expect(dancer.place.rawValue == "volcanoIsland")
     }
 
     @Test func test_encode_whenChildAvatar_writesItsStableID() throws {
@@ -34,7 +68,7 @@ struct DancerFileCodecTests {
         let json = try JSONSerialization.jsonObject(with: try DancerFileCodec.encode(dancer)) as? [String: AnyHashable]
 
         // Assert
-        #expect(json == ["schemaVersion": 1, "avatar": "girl", "skin": "ocean"])
+        #expect(json == ["schemaVersion": 1, "avatar": "girl", "skin": "ocean", "place": "studio"])
     }
 
     @Test func test_decode_whenFileIsFromNewerVersion_throwsUnsupportedVersion() {

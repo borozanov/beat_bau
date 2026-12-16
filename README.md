@@ -123,6 +123,13 @@ so a burst of merges is tested at most twice and the last merge is always tested
   colour stays when you switch dancer. The dino has to be won: it is locked until the child beats
   Rex, the dino, in a Dance-Off battle (F18). In the picker it shows grey and faint, with Rex's
   face; a tap on it opens the battle.
+- **Place (F22):** the dancer picker's third row is where the studio dances: the studio as it has
+  always looked, or the jungle, each a small picture of its backdrop. The jungle puts leaves, a
+  volcano, flowers and fireflies behind the dancer, and its own beat (log drums, marimba, birds)
+  plays instead of the studio's. On the beat the leaves sway, the volcano puffs, the flowers bob and
+  the fireflies take turns (still with Reduce Motion). A new place while a routine plays starts it
+  again from the top in the new place's music. The place is kept between launches, and the TV
+  shows it too.
 - **Battle Rex (Dance-Off, F18):** Rex's green face (with a trophy) at the stage's bottom left
   opens the battle. The first battle after the app starts shows a short intro of how it goes (it
   comes back at every launch, even after a win): Rex dances two moves, their
@@ -418,3 +425,9 @@ The battle (F18)
     starts by itself), the phone locked while your dancer dances (back to your turn, cards kept).
     With Reduce Motion on: no wobble, hop or sparkle burst, but the star over Rex shows when he is
     amazed (a wrong answer shows the orange card, nothing over Rex).
+36. Places (F22): pick the jungle in the dancer picker. Does the jungle show behind the dancer,
+    with the dancer standing on the grass, on every iPhone size and in landscape? Play: is it the
+    jungle's beat (log drums, marimba, birds), and do the leaves, the volcano, the flowers and the
+    fireflies move exactly on the beat, also on the TV? Pick the studio while it plays: does it
+    start again in the studio's beat? Does the frame rate stay smooth on the iPhone 12 Pro with the
+    jungle, the dancer and the TV picture? Relaunch: is the jungle still the place?
