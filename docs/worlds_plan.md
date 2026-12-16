@@ -1,0 +1,323 @@
+# BeatBau — Worlds: the Quest's map, its champions, backdrops and world sounds
+
+> Plan, 2026-12-16. **Status: designed; the owner's decisions in §1 were taken on 2026-12-16
+> (D16 in `docs/ROADMAP.md`); nothing is built.** Both phases go ahead now, before Gate B, which
+> moves later (the owner's call, 2026-12-16): first WorldKit and places (F22), then the worlds
+> themselves (F21). The public TestFlight (R8) waits for them, so families play the worlds and
+> Gate B is judged with them. The alpha holds the first two worlds, the jungle and Ice, so F21,
+> F22 and F15 (the penguin, Ice's champion) are in it.
+> It continues `docs/quest_plan.md`, whose Gate B (§3.9) names "five worlds, the map" as the
+> next plan, and builds on the Quest slice (F18): Rex's battle becomes the first world's finale.
+> Code paths refer to `main` as of `f07923b`.
+
+## Summary
+
+| What | IDs | Size | When |
+|---|---|---|---|
+| **Decisions:** the champion is locked, then joins the crew; worlds open in order; the robot postponed; worlds get a Swift package of their own | D16 | — | **done** 2026-12-16 |
+| **Phase 1: WorldKit and places.** A new package next to AvatarKit for how a world looks and sounds; the studio can dance in a place (a backdrop and its world sound); the jungle is the first place | F22 | M (2–3 weeks) | **Now** |
+| **Phase 2: worlds.** The map, worlds that open in order, stops that wake a world up, Rex's battle as the jungle's finale, progress kept in `quest.json`; then Ice, the second world, with the penguin built in parallel | F21, F15 | L (6–8 weeks, the penguin alongside) | After phase 1, **before Gate B**; the public TestFlight waits for it (§1) |
+| **Phase 3: more worlds and stops.** Candy (gingerbread man), Clouds (unicorn, F16), one at a time; Fix-it and Show stops | F16, new IDs | about 2–3 weeks per world | After the alpha |
+| **Phase 4: the Big Stage,** and Space once the robot is decided | new IDs | M | Last |
+
+Five worlds take about 4–5 months, as `docs/pivot_strategy.md` estimated for Quest v1.
+
+---
+
+## 1. Decisions (2026-12-16)
+
+| # | Decision | Options | Decided |
+|---|---|---|---|
+| **Unlock** | How a world's character becomes the child's | **Locked until beaten**, then it joins the crew / a hybrid (starters free, no padlock anywhere, a parents' switch that opens every dancer) / every dancer free, worlds give move cards and places | **Locked until beaten in its world's finale; then it joins the dance team** (the crew): its dancer in the picker, its move card in the tray. As the dino works today (F18). The positioning research (2026-12-12) advised against locks for young children; this was weighed and decided against. The lock stays calm, as today: a greyscale silhouette with the champion's face, no padlock, no price, no nudge |
+| **Boss** | Is the character the world's boss, or is there a separate boss? | The champion is the boss / a boss of its own per world | **The champion is the boss:** the world's best dancer, who hosts its stops and dances the finale. One new figure per world, and the battle is reused as built |
+| **Order** | Which worlds a child can enter | All open / in order | **In order:** a world opens when the previous world's champion is beaten. The first world is always open |
+| **Robot** | The robot as the space world's champion (and so locked), or still a starter | Locked in Space / starter, Space gets another champion | **Postponed.** The robot stays a starter; the space world waits until this is decided (§4) |
+| **Timing** | Do the worlds wait for Gate B (`docs/quest_plan.md` §3.9)? | Wait / go ahead now | **Go ahead now; Gate B moves later.** The recommendation was to wait for phase 2, since worlds multiply battles that Gate B hasn't proven yet; the owner chose to build them first (risk in §9). **The public TestFlight (R8) waits for the worlds**, so Gate B is judged on a build with them; the recommendation was to ship R8 with Rex first and add the worlds later. **It holds the first two worlds, the jungle and Ice**, so a next world waits on the path after Rex |
+| **Code** | Where worlds live | The app target and BeatBauCore / a package of their own | **A package of their own, WorldKit**, next to AvatarKit (§6). The owner's "kits" meant Swift packages |
+
+Still open: §8.
+
+---
+
+## 2. What a world is
+
+A world is one recipe, so each new one costs the same:
+
+| Part | What it is | Where it lives |
+|---|---|---|
+| **Champion** | A dancer with one special move (AvatarKit, §4.7 of `docs/ARCHITECTURE.md`) and a battle script | AvatarKit (the figure and the move), BeatBauCore (the script) |
+| **Backdrop** | The scenery behind the dancers, drawn in code like the dancers, with a few things that move on the beat | WorldKit |
+| **World sound** | The world's beat: its own instruments and bass line, in layers | WorldKit |
+| **Script** | The world's stops and its finale, as data | BeatBauCore |
+
+**The world wakes up.** A world starts asleep: the backdrop grey and still, only the kick drum
+playing. Every stop the child passes brings back one layer, of the music and of the picture at
+once: the bass, then the drums, then the melody, then the sparkle. Progress is something the child
+hears and sees, and it is given for taking part: every stop can be passed, with hints and a
+shorter phrase if needed (F18's rules). Stars still count hints and retries, and **stars never
+open anything**: there is no "12 stars to continue".
+
+**The champion** is the world's best dancer and its boss. It is met at the first stop, where it
+shows off its special move and what is wrong in its world. It hosts every stop and dances the
+finale. Beaten, it joins the crew, as Rex does today.
+
+---
+
+## 3. A world, stop by stop
+
+| Stop | What the child does | Built from | Brings back |
+|---|---|---|---|
+| **1. Meet** | The champion arrives, shows its move and what is wrong (pictures, and a spoken line once F19 brings sound) | The how-to-play intro (F18) | — |
+| **2. Copy** | Rebuilds the champion's short phrase on the answer train | Copy round (built) | The bass |
+| **3. Groove** | Taps the drum on the beat; every hit lights something in the backdrop | Groove round (built) | The drums |
+| **4. Fix-it or Show** | Fix-it: the champion's dance "broke", find the wrong card. Show: build an 8-count with the world's moves, and the champion dances the child's dance; never judged | `CopyCheck` (a diff), the studio | The melody |
+| **5. Finale** | The Dance-Off: the world's phrases mixed together, with the full band; beaten, the champion joins the crew | The battle (built) | Everything: the world is awake |
+
+- Phase 2 builds stops 1–3 and the finale; stop 4 comes in phase 3 (§7).
+- F18's rules hold everywhere: never a failure screen, a timer, lives or a purchase prompt; two
+  misses make the phrase two counts shorter; the how-to-play intro once per launch; the
+  champion's own move is the prize, never a phrase to copy.
+- A stop can be played again for more stars. A world whose champion is beaten stays open, and
+  its finale is a rematch, as Rex's is today.
+- **Later:** the crew dances behind the child in later finales (the beaten champions), and "Jetzt
+  du!" as a stop that only invites the body and judges nothing.
+
+---
+
+## 4. The worlds
+
+| # | World (de / en) | Champion → its move (fallback) | Figure | What is wrong | On the beat | World sound |
+|---|---|---|---|---|---|---|
+| 1 | 🌴 Dschungel / Jungle | Rex the dino → 🦖 Roar (stomp) | **built** (F14) | The jungle drums fell asleep | Leaves sway, the volcano puffs, fireflies | Log drums, toms, a shaker, a marimba bass |
+| 2 | ❄️ Eiswelt / Ice | The penguin → 🐧 Waddle (sway) | F15, planned, in the alpha | The northern lights went dark | The aurora pulses, snowflakes | Glockenspiel, crisp hi-hats, a soft kick |
+| 3 | 🍭 Zuckerland / Candy | The gingerbread man → 🍪 Cookie Hop (jump), proposed: stiff as a biscuit, arms out, hopping from foot to foot | new, an ID when it is next | The candy machine is stuck | Sprinkles pop, lollipops bob | Xylophone, bubbly pops, a bouncy bass |
+| 4 | 🌈 Wolkenland / Clouds | The unicorn → 🦄 Gallop (jump) | F16, planned | The rainbow lost its colours: each stop brings one back | The colours return | Harp, bells, an airy pad |
+| — | 🚀 Weltraum / Space | The robot → 🤖 Robot (shake)? | built (F12, F13), a starter today | The rocket needs dance power | Stars twinkle, the floor lights up each count | A square-wave bass, bleeps, laser zaps |
+| ★ | 🎤 Große Bühne / Big Stage | No new champion: the whole crew dances behind the child | — | — | Everything | A mix of every world |
+
+- **Space waits for the robot decision (§1).** A world added later goes at the end of the path,
+  before the Big Stage, so no child finds a new locked world in the middle of a path they have
+  already walked.
+- **The Big Stage** is the last challenge: a mix of every world's phrases, with the crew behind
+  the child. Its prize is open: perhaps Bau, the starter, learns a move of his own (§8).
+- Every champion stands on the shared skeleton and dances every core move (AvatarKit §4.5), and
+  its move passes F1's checks (`docs/ROADMAP.md` §3.3): it reads from the front, stays calm,
+  looks unlike every other card, and doesn't take a core move's place.
+
+**Difficulty is data only** (starting values, tuned after play-tests like `docs/quest_plan.md`
+§3.4):
+
+| World | Copy phrases | Groove passes with | Notes |
+|---|---|---|---|
+| 1 Jungle | 2–4 counts | 5 of 8 beats | Rex's script as it is today is the finale |
+| 2 Ice | 4–6 counts | 5 of 8 | Long cards (F20) feature: the penguin's world is slow, good for little siblings |
+| 3 Candy | 4–6 counts | 6 of 8 | Fix-it arrives here |
+| 4 Clouds | 6–8 counts | 6 of 8 | |
+| ★ Big Stage | 8 counts, mixed | 6 of 8 | |
+
+---
+
+## 5. Places: backdrops and world sounds in the studio
+
+- **A place is a backdrop with its world sound,** chosen together: one choice ("where do we
+  dance?"), not two. The default place, **Studio**, is today's stage and today's beat, so nothing
+  changes until a child picks another.
+- **A world's place is the child's once the world is open** (§1, in order), so the first world's
+  place is everyone's from the start.
+- **In the studio a place always plays its full band.** The studio is the toy, never a test; only
+  inside a world does the band grow stop by stop.
+- The chosen place is kept between launches (§6.5), shows on the TV (F9) and behind battles.
+- Picked with a button on the stage (an icon, as everywhere; the place's name is a VoiceOver label,
+  de + en), in a sheet like the dancer picker, with the same hop, pop and haptic.
+- With Reduce Motion the backdrop stands still; its colours still show the place.
+
+---
+
+## 6. Architecture (D16)
+
+The worlds change the module map: a third package. Everything else follows the rules in
+`docs/ARCHITECTURE.md` (one clock, a pure core, one composition root).
+
+### 6.1 Packages
+
+```
+App target ──► BeatBauCore ──┬──► AvatarKit   how a dancer looks and moves   (unchanged)
+   │                         └──► WorldKit    how a world looks and sounds   (new)
+   └──► AvatarKit, WorldKit   (views only: AvatarView, BackdropView)
+```
+
+**WorldKit** owns everything about how a world looks and sounds: the world vocabulary, the
+backdrops (drawn in code, like the dancers) and the world sounds (synthesized, like today's beat).
+The app talks to it through a cue and catalogs, the way it talks to AvatarKit: *the app speaks
+music, the world speaks scenery.* It does **not** know AvatarKit, routines, stops, ownership,
+progress or the clock. It builds and tests on the Mac with `swift test`, and like the other two
+packages it must build for tvOS unchanged, for the Apple TV app (F17).
+
+**The rules stay in BeatBauCore**, because they are rules, not looks: which world comes next,
+its stops, its champion, the lock, the stars. A `WorldScript` joins a `WorldID` (WorldKit) with
+the champion's `RivalScript` (AvatarKit's IDs). The two kits never know each other.
+
+Why a package and not folders in the app and in BeatBauCore: the owner's decision (§1), and the
+same reasons AvatarKit got one (`docs/ARCHITECTURE.md` §3.2, §12): a boundary the compiler
+keeps, a recipe for new content that touches one place, and fast tests on the Mac.
+
+### 6.2 WorldKit's contract (a sketch; final names when it is built)
+
+```swift
+// Vocabulary
+public struct WorldID: RawRepresentable, Hashable, Codable, Sendable   // "studio", "jungle", "ice", …
+                                                                        // a string struct: unknown IDs survive a load and a save
+public struct WorldInfo: Identifiable { id, label: LocalizedStringResource, symbol, tint }
+public enum WorldCatalog {
+    static var all: [WorldInfo]                 // the studio first, then the worlds in path order
+    static func info(for: WorldID) -> WorldInfo?
+}
+public struct WorldLayers: OptionSet, Sendable { bass, drums, melody, sparkle; static let all }
+
+// What the app tells the backdrop, derived from the audio playhead (like StageCue)
+public enum SceneCue: Equatable, Sendable {
+    case still
+    case beat(count: Int, isOffBeat: Bool, beatDuration: Duration)
+}
+
+// Rendering
+public struct BackdropView: View { init(world: WorldID, layers: WorldLayers, cue: SceneCue) }
+public struct PlaceBadge: View { init(world: WorldID) }      // for the place picker and the map
+
+// Sound: pure, deterministic sample arrays, as SoundSynth makes today
+public enum WorldSound {
+    static func bar(world: WorldID, layers: WorldLayers, sampleRate: Double, framesPerBeat: Int, counts: Int) -> [Float]
+    static func countIn(world: WorldID, sampleRate: Double, framesPerBeat: Int, beats: Int) -> [Float]
+}
+// An unknown world shows and sounds as the studio.
+```
+
+`"studio"` is today's stage gradient and today's beat (A minor, kick, clap, hi-hat, bass).
+
+### 6.3 What changes in existing code
+
+| Where | Change |
+|---|---|
+| `SoundSynth` (BeatBauCore `Audio/`) | Moves into WorldKit as the studio's sound; every world's sound sits beside it. A test proves the studio's samples are the same before and after the move |
+| `Transport.start(clock:)` | Also takes the place's world and layers. `AudioTransport` keeps the rendered bar per tempo **and** world and layers (today per tempo only), rendered off the main thread like the warm-up |
+| `Choreography` | Turns the playhead into a `SceneCue` as well as a `StageCue`: one playhead, one clock |
+| `StudioStore`, `BattleStore` | Publish the `SceneCue` and the place they play in (the studio's chosen place; a battle's world) |
+| `RivalScript.dino`, `OwnedAvatars.rivals` | Built from the worlds: each world's champion is its rival. Rex keeps `RivalID` `"dino"` (a saved ID, never renamed) |
+| BeatBauCore `Quest/` | New, pure: `WorldScript` (the world, its stops, its champion), `StopID`, `WorldPath` (world *n* opens when world *n−1*'s champion is beaten; the first is always open), the layers a world has from its stops passed |
+| New `WorldMapStore` | The map's store: which worlds are open, which stops are passed, the stars; opens a stop or a finale. It reads `QuestBook`; it knows no other store |
+| `BattleStore` | Plays a stop (one round) or a finale (all rounds); records a passed stop or a beaten champion through `QuestBook` |
+| `DancerStore` (or a small store of its own) | The studio's place, saved with the dancer |
+| `StageView` | Rex's round button becomes the map button; the studio, battle and TV stages draw a `BackdropView` behind the dancers |
+| Xcode project, CI | A local package reference to `Packages/WorldKit`; a "Unit tests (WorldKit)" step in `.github/workflows/ci.yml` |
+
+### 6.4 Timing: still one clock
+
+- The backdrop moves only on `SceneCue` changes (a beat or an off-beat), with a SwiftUI animation
+  as long as the beat, as AvatarKit's keyframes do. No `Timer`, no animation that decides when
+  something happens.
+- Something that lights up on a Groove hit is driven by the battle's state (the hit is judged on
+  the audio clock, F18), as the drum's sparkle is today.
+- A world's tempo keeps the whole-frames rule (iron rule 2). All worlds start at 90 BPM (D11); a
+  tempo per world belongs to F3.
+
+### 6.5 Saved formats (`docs/ARCHITECTURE.md` §9: new optional fields, no version bump)
+
+| File | Today | With worlds |
+|---|---|---|
+| `quest.json` | v1: `{ "schemaVersion": 1, "beaten": { "dino": 3 } }` | v1 plus an optional `worlds` field: `{ "worlds": { "jungle": { "stops": { "copy": 3, "groove": 2 } } } }`, the stars of each stop passed. Stops are named, not numbered, so a later version can add or reorder them. Unknown worlds and stops are kept and written back, as unknown rivals are |
+| `dancer.json` | v1: `{ "avatar", "skin" }` | v1 plus an optional `place` (a `WorldID`); missing or unknown means the studio, as an unknown avatar means Bau |
+
+- **A child who already beat Rex** has the jungle counted as done: the finale counts, so the next
+  world opens, and the stops can still be played for stars and layers.
+- An older build reading a newer file keeps `beaten` and drops nothing it can't show; it ignores
+  `worlds` and `place` (the accepted loss of §9: only when going back to an older build).
+
+### 6.6 Dependency rules (new rows for `docs/ARCHITECTURE.md` §10)
+
+| Module | May depend on | Must not depend on |
+|---|---|---|
+| WorldKit | SwiftUI, Foundation | anything else in the project, AvatarKit included |
+| BeatBauCore | AvatarKit, **WorldKit**, Foundation, Observation, CoreGraphics, os | (unchanged) |
+| … Quest | as today, plus WorldKit's IDs (`WorldID`, `WorldLayers`) | (unchanged) |
+| App: Audio | as today, plus `WorldSound` | (unchanged) |
+| App: Views | as today, plus WorldKit's public API (`BackdropView`, `PlaceBadge`) | (unchanged) |
+
+### 6.7 Tests
+
+| Suite | New tests |
+|---|---|
+| Unit: WorldKit | The catalog (unique IDs, the studio first, a label for every world in de and en); unknown worlds as the studio; each world sound deterministic, a bar exactly `framesPerBeat × counts` long, each layer adding sound, never louder than full scale; the studio's samples unchanged by the move; the backdrop's pure parts (what lights on which count) |
+| Unit: BeatBauCore | `WorldPath` (the first world open, the next locked until the champion is beaten, a world added at the end); layers from stops passed; `quest.json` with and without `worlds`, unknown worlds and stops kept; `dancer.json` with and without `place`; `SceneCue` from the playhead; `WorldMapStore` and `BattleStore` for a stop and a finale, with the existing doubles |
+| Integration | `quest.json` with worlds on the iOS file system and through the launch bootstrap |
+| UI smoke | The studio → a place picked → relaunch keeps it; the map → the jungle open, the next world locked; with a quest seed, the next world open |
+| Device | Does the backdrop's pulse look on the beat; frame rate with a backdrop, the dancer and the TV picture on the iPhone 12 Pro |
+
+Drawings get no unit tests beyond their pure parts, as for AvatarKit; look at them in Xcode
+previews and on the device.
+
+---
+
+## 7. Build order
+
+Each phase is one branch per item (`CLAUDE.md` §4), test-first, one commit per step.
+
+**Phase 1: WorldKit and places (F22),** branch `feature/f22_worldkit_places`.
+
+| # | Step | Tests |
+|---|---|---|
+| 1 | The package, `Packages/WorldKit`, in the project and in CI; `SoundSynth` moves in as the studio's sound; `Transport.start` takes the world and layers. **Nothing a child hears changes** | The studio's samples equal before and after; every existing suite passes unchanged |
+| 2 | `WorldID`, `WorldCatalog`, `WorldLayers`, `SceneCue`; `Choreography` gives a `SceneCue` | Catalog rules; the cue from the playhead |
+| 3 | `BackdropView` with the studio's backdrop (today's gradient: no visible change), drawn on every stage, also on the TV and in battles | Previews; UI tests pass unchanged |
+| 4 | The jungle: its backdrop and its sound in layers | Sound rules; what lights on which count |
+| 5 | The place: `place` in `dancer.json`, the place picker, the jungle open to everyone | Codec; the store; a UI test |
+| 6 | Device checks, docs (README, `docs/ARCHITECTURE.md` §3, §7–§12, `CLAUDE.md`'s "where code goes", `.claude/project.md`, the roadmap) | — |
+
+**Phase 2: worlds (F21),** branch `feature/f21_worlds`: `WorldScript`, `StopID`, `WorldPath`;
+`worlds` in `quest.json`; `WorldMapStore` and the map screen; the map button on the stage; stops
+1–3 and the finale with layers; the jungle as world 1 with Rex's script as its finale; the locked
+dino opens the jungle's map instead of its battle. Then **Ice, world 2, still in the alpha**: its
+backdrop, world sound and script, and its place in the studio once it is open. Its champion, the
+penguin (F15), is built in parallel on its own branch, `feature/f15_penguin` (AvatarKit only, as
+the dino, F14, was built beside F18), and is merged first.
+
+**Phase 3, after the alpha:** one world at a time, each a figure, a move, a backdrop, a sound and
+a script: Candy (the gingerbread man, a new ID), Clouds (F16). Fix-it and Show stops, each with an
+ID of its own.
+
+**Phase 4:** the Big Stage; Space once the robot is decided.
+
+---
+
+## 8. Open questions
+
+| # | Question | Recommendation |
+|---|---|---|
+| 1 | The worlds after the alpha: Candy, Clouds, the Big Stage | One at a time after Gate B, in the order families ask for (D12), Space when the robot is decided |
+| 2 | The robot: Space's champion (locked) or a starter? | Decide before Space is next; until then it stays a starter |
+| 3 | The package's name | WorldKit, beside AvatarKit (not "MusicKit" or "SoundKit", which sound like Apple's frameworks) |
+| 4 | The Big Stage's prize | Bau learns a move of his own: the starter everyone has gets the last reward |
+| 5 | Purchases (D5): a free first world and one unlock for the rest? | After Gate B. In-order opening leaves room for it: a world beyond the free one would show calmly, its purchase behind the parental gate (`docs/ARCHITECTURE.md` §5) |
+| 6 | How children take a locked champion | Add the research's "padlock or invitation" comparison to the paper test (M4); watch the Gate B diaries for frustration |
+
+---
+
+## 9. Risks
+
+| Risk | Limited by |
+|---|---|
+| Locked champions take the joy out of dancing for younger children (the 2026-12-12 research) | The lock stays calm (a silhouette, no padlock, no price); every stop can be passed; the Gate B diaries are watched for it |
+| Each world is a lot of content | One recipe per world; sound synthesized and backdrops drawn in code, so no artist, composer or licences are needed; one new figure per world |
+| A backdrop, the dancers and the TV picture together are too slow on older iPhones | Simple shapes, redrawn only on a cue change; a device check on the iPhone 12 Pro |
+| The backdrop looks off the beat | Driven by the same playhead as the dancer; a device check |
+| Moving `SoundSynth` changes the studio's sound by accident | Step 1 proves the studio's samples are the same |
+| A world added later breaks a path a child has walked | New worlds go at the end, before the Big Stage |
+| The public TestFlight, and with it the first families' feedback, comes later: about 8–11 weeks for phases 1 and 2 with Ice (§1) | The paper test (M4) can still run now; the owner play-tests after each phase, as after F18 |
+| The worlds are built before Gate B shows that battles bring children back (§1) | Phase 1 holds whatever Gate B decides (places make the studio richer); in phase 2, the jungle comes first and the next worlds one at a time, so each can stop if families don't take to them; the fallback, ③ Dance Code, reuses the stops' Copy and Fix-it |
+
+## 10. Kept documents this plan touches when built
+
+`README.md` (how to use it, the map and places), `docs/ARCHITECTURE.md` (§3 the module map, §7
+the scene cue, §8 the map's data flow, §9 the new fields, §10 the rules, §11 the tests, §12),
+`CLAUDE.md` and `.claude/project.md` (a WorldKit row in "where code goes", the module map, the
+`swift test` command), `docs/ROADMAP.md` (F21, F22 and the worlds' figures),
+`docs/device-check.md` (the backdrop's beat and frame rate), `.github/workflows/ci.yml`.

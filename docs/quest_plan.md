@@ -269,11 +269,14 @@ year-olds): a ✓ on each right card, the Groove demo with beat dots, a small fi
 
 The map, rivals two and three (penguin, unicorn), Counter and Fix-it rounds, purchases and the
 parental gate (D5 stays "free, no purchases" until Gate B), the victory video, the dino's own
-music, drag and drop in the battle. Each waits for Gate B.
+music, drag and drop in the battle. Each waits for Gate B. *(Changed 2026-12-16, D16: the map and
+the next rivals go ahead as worlds before Gate B, which moves later: `docs/worlds_plan.md`.)*
 
 ### 3.8 What families get and what we ask them
 
-In the public TestFlight build: the studio as today, plus the battle with Rex. Each family gets
+In the public TestFlight build: the studio as today, plus the battle with Rex (since D16,
+2026-12-16: plus the first two worlds, the jungle and Ice, `docs/worlds_plan.md`; the build waits
+for them). Each family gets
 a one-page diary for 1–2 weeks: *when did your child play, did they ask for it, battle or
 studio, what did they say about Rex, any tears or frustration?* A 15-minute call at the end:
 the paper test's questions 3, 6 and 7 again, now with a real app.
@@ -291,5 +294,6 @@ These are our own targets, not industry benchmarks:
 | Parents willing to pay for more rivals | At least 3 of 5, at about €5.99 | Rethink monetization before building worlds |
 
 **All met:** plan v1 (five worlds, the map, Counter and Fix-it, the purchase behind the parental
-gate). **Mixed:** fix the weakest signal with one more iteration. **Mostly missed:** fall back to
+gate); the worlds are planned in `docs/worlds_plan.md` (D16, 2026-12-16) and go ahead before
+Gate B, which moves later. **Mixed:** fix the weakest signal with one more iteration. **Mostly missed:** fall back to
 ③ Dance Code, which reuses the same engine (the train, `CopyCheck`, the stars).

@@ -127,7 +127,7 @@ doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests fail
 
 ## Roadmap (MVP → alpha → App Store)
 **The plan is `docs/ROADMAP.md`** (a kept document, renamed from `MVP_PLAN.md`): the stages, the
-alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D15. It holds
+alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D16. It holds
 every tracked ID (`F*`, `M*`, `R*`, `D*`). Update its status in the same pull request as the work.
 
 In short:
@@ -143,8 +143,15 @@ In short:
   the wave, the shake (and the robot dance with it), the jump and the spin are long cards over a
   pair of counts, in the studio and in battles; clap, stomp and sway stay one beat; step-touch
   waits for the move-hold test.
+- **Worlds (D16, planned 2026-12-16, `docs/worlds_plan.md`):** each world a champion (locked
+  until beaten, then it joins the crew), a backdrop and a world sound; worlds open in order; a
+  third package, WorldKit, beside AvatarKit. F22 WorldKit and places, then F21 worlds, both now,
+  before Gate B, which moves later (the owner's call); the public TestFlight (R8) waits for the first
+  two worlds, the jungle and Ice, so they are in the alpha, with F15 the penguin as Ice's
+  champion. The robot's place is postponed.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
-  (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin, F16 unicorn, each with a move of its own, after the alpha.
+  (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin (in the alpha since
+  D16, Ice's champion), F16 unicorn after the alpha, each with a move of its own.
 - **Later:** F4 gallery, F5 art, F17 Apple TV app (`docs/apple-tv.md`), F15–F16 new avatars, D8 skin tones, Kids Category listing;
   D endless loop skipped.
 - **Project settings:** R11, the Xcode project on Xcode 27.2's recommended settings (built). When
