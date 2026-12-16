@@ -186,7 +186,7 @@ Before AV-1 the avatar was tangled into the app:
 
 ### 3.3 🟡 Proposed: WorldKit, a package for the worlds (F22, D16, 2026-12-16)
 
-Designed and decided; being built (F22, step 1 done: the package, its vocabulary and sounds, §3.1). The plan, the contract sketch, the steps and the tests are in
+Designed and decided. F22 is built (§3.1: the package, the studio's and the jungle's sound and backdrop, the place); F21, the worlds and their rules, is next. The plan, the contract sketch, the steps and the tests are in
 `docs/worlds_plan.md` §6–§7.
 
 ```
