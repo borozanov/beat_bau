@@ -6,7 +6,9 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-16 (F22, step 2: `WorldCatalog` with VoiceOver labels from WorldKit's own
+> Last updated: 2026-12-16 (F22, step 3: `BackdropView` draws the stage in the studio, in battles and
+> on the TV, the studio's gradient moved from the app's `Theme` into WorldKit: §3.1). Before that,
+> the same day (F22, step 2: `WorldCatalog` with VoiceOver labels from WorldKit's own
 > string catalog, `SceneCue` from the playhead for the studio and battles: §3.1, §7, §11). Before
 > that, the same day (F22, step 1: WorldKit, the third package, with the world vocabulary and
 > the world sounds; `SoundSynth` moved in, `Transport.start` takes a `WorldMusic`: §3.1, §3.3,
@@ -139,11 +141,13 @@ earned ownership in §5, `quest.json` in §9.
 ```
 
 🟢 **WorldKit** (F22, D16), the third local package, sits beside AvatarKit: BeatBauCore and the
-app import it, and it imports nothing of the project. Built so far (steps 1–2): `WorldID` (`"studio"`),
+app import it, and it imports nothing of the project. Built so far (steps 1–3): `WorldID` (`"studio"`),
 `WorldLayers`, `WorldMusic` and `WorldSound`, which renders a world's bar and the count-in
 (`SoundSynth`, the studio's sound, moved in from BeatBauCore unchanged); `WorldCatalog` and
 `WorldInfo`, with VoiceOver names from the package's own string catalog (de, en); `SceneCue`, what a
-backdrop needs to follow the music. §3.3 has the rest.
+backdrop needs to follow the music; `BackdropView`, which every stage draws behind the dancers
+(the studio, the battle, the TV), so far always the studio's sky-blue-to-lilac gradient, moved in
+from the app's `Theme`. §3.3 has the rest.
 
 **Why the split (2026-12-07):** everything in BeatBauCore, AvatarKit and WorldKit builds and tests on a
 plain Mac with `swift test`, in about a second, with no iPhone simulator. Only code that needs
