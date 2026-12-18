@@ -2,8 +2,9 @@ import XCTest
 
 /// UI smoke tests (R6 in docs/ROADMAP.md): build a routine by tapping cards (F8) → clear it and
 /// bring it back → play → Jetzt du! → choose a dancer → relaunch starts an empty train, keeps the dancer.
-/// The battle (F18): copy Rex's first phrase and reach the drum; the dino locked until won, its
-/// battle opened from the picker; a won dino picked and kept after a relaunch. The place (F22): the
+/// The jungle (F18, F21): its map opens only the Copy stop; the Copy stop passed opens the Groove
+/// stop; with Rex beaten every step is open; the dino locked until won, its map opened from the
+/// picker; a won dino picked and kept after a relaunch. The place (F22): the
 /// jungle picked in the dancer picker and kept after a relaunch.
 ///
 /// Each test launches the app with an empty storage folder of its own (`-storageFolder`, see
@@ -240,29 +241,53 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertTrue(element("place-jungle", in: app).isSelected, "The jungle wasn't kept")
     }
 
-    // MARK: - The battle (F18)
+    // MARK: - The jungle and its battles (F18, F21)
 
-    /// Plays the battle up to the drum: it can't go further, because a UI test can't drum on the
-    /// audio clock (Groove is covered by `GrooveJudgeTests` and `BattleStoreTests`).
     @MainActor
-    func test_battle_whenFirstPhraseIsCopied_movesOnToTheDrum() {
+    func test_worldMap_atTheStart_opensOnlyTheCopyStop() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
-        element("battle", in: app).tap()
+
+        // Act
+        openWorldMap(in: app)
+
+        // Assert
+        XCTAssertTrue(element("step-copy", in: app).isEnabled, "The Copy stop isn't open")
+        XCTAssertFalse(element("step-groove", in: app).isEnabled, "The Groove stop opened too early")
+        XCTAssertFalse(element("step-finale", in: app).isEnabled, "The finale opened too early")
+    }
+
+    /// The Copy stop is one round: copied right, it's passed, its ✓ closes it back onto the map, and
+    /// the Groove stop opens. The Groove stop and the finale can't be played here, because a UI test
+    /// can't drum on the audio clock (Groove is covered by `GrooveJudgeTests` and `BattleStoreTests`).
+    @MainActor
+    func test_copyStop_whenPassed_opensTheGrooveStop() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        openWorldMap(in: app)
+        element("step-copy", in: app).tap()
         waitForChildsTurn(in: app)
         for move in Self.rexFirstPhrase {
             element("battleCard-\(move)", in: app).tap()
         }
         XCTAssertEqual(answerValues(count: Self.rexFirstPhrase.count, in: app), Self.rexFirstPhraseLabels)
+        element("battlePlay", in: app).tap()
+        let finish = element("finishBattle", in: app)
+        XCTAssertTrue(
+            finish.waitForExistence(timeout: Self.nextRoundTimeout),
+            "The stop wasn't passed: the copied phrase didn't win it"
+        )
 
         // Act
-        element("battlePlay", in: app).tap()
+        finish.tap()
 
         // Assert
+        let groove = element("step-groove", in: app)
         XCTAssertTrue(
-            element("drum", in: app).waitForExistence(timeout: Self.nextRoundTimeout),
-            "The Groove round's drum never came: the copied phrase didn't win round 1"
+            waitUntil(groove, matches: "enabled == true", timeout: Self.launchTimeout),
+            "Back on the map, the Groove stop didn't open"
         )
+        XCTAssertEqual(element("step-copy", in: app).value as? String, "done, 3 stars")
     }
 
     /// A quick double tap on the X during the intro skips it and stays in the battle: the X rests
@@ -271,7 +296,8 @@ final class BeatBauUITests: XCTestCase {
     func test_battleClose_doubleTappedDuringTheIntro_staysInTheBattle() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
-        element("battle", in: app).tap()
+        openWorldMap(in: app)
+        element("step-copy", in: app).tap()
         let close = element("battleClose", in: app)
         let nowYou = element("battleNowYou", in: app)
         XCTAssertTrue(
@@ -294,6 +320,21 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertTrue(close.exists, "The double tap closed the battle")
     }
 
+    /// `-questSeed dino` counts Rex as beaten: every stop stays open to play again, and the finale
+    /// shows its stars.
+    @MainActor
+    func test_worldMap_afterRexWasBeaten_opensEveryStep() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "dino"])
+
+        // Act
+        openWorldMap(in: app)
+
+        // Assert
+        XCTAssertTrue(element("step-groove", in: app).isEnabled, "The Groove stop isn't open")
+        XCTAssertEqual(element("step-finale", in: app).value as? String, "done, 1 star")
+    }
+
     @MainActor
     func test_dancerPicker_withoutAWin_showsTheDinoLocked() {
         // Arrange
@@ -309,7 +350,7 @@ final class BeatBauUITests: XCTestCase {
     }
 
     @MainActor
-    func test_lockedDino_whenTapped_opensTheBattle() {
+    func test_lockedDino_whenTapped_opensTheJungleMap() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder())
         element("dancer", in: app).tap()
@@ -321,8 +362,8 @@ final class BeatBauUITests: XCTestCase {
 
         // Assert
         XCTAssertTrue(
-            element("battleClose", in: app).waitForExistence(timeout: Self.launchTimeout),
-            "The battle didn't open"
+            element("step-copy", in: app).waitForExistence(timeout: Self.launchTimeout),
+            "The jungle's map didn't open"
         )
     }
 
@@ -421,6 +462,16 @@ final class BeatBauUITests: XCTestCase {
         element(avatar, in: app).tap()
         element(color, in: app).tap()
         closeDancerPicker(in: app)
+    }
+
+    /// Opens the jungle's map from Rex's face on the stage and waits until its first stone shows.
+    @MainActor
+    private func openWorldMap(in app: XCUIApplication) {
+        element("worldMap", in: app).tap()
+        XCTAssertTrue(
+            element("step-copy", in: app).waitForExistence(timeout: Self.launchTimeout),
+            "The jungle's map didn't open"
+        )
     }
 
     /// Opens the dancer picker from the stage and waits until it shows.

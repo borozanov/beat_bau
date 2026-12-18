@@ -9,6 +9,8 @@ enum TVScreen: String {
     case tvGuide
     /// The battle against a rival (F18).
     case battle
+    /// A world's map (F21).
+    case worldMap
 }
 
 extension View {

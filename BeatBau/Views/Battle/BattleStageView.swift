@@ -21,7 +21,7 @@ struct BattleStageView: View {
     var body: some View {
         let isWon = isVictory
         ZStack {
-            BackdropView(world: store.world, cue: store.sceneCue)
+            BackdropView(world: store.world, layers: store.layers, cue: store.sceneCue)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
 
             HStack(spacing: 0) {
@@ -76,11 +76,10 @@ struct BattleStageView: View {
         return nil
     }
 
+    /// The finale's win: the child's dancer steps off and the champion dances alone. After a stop
+    /// both stay, while the world wakes a little more behind them (F21).
     private var isVictory: Bool {
-        if case .victory = store.battle.phase {
-            return true
-        }
-        return false
+        store.isChampionsMoment
     }
 }
 

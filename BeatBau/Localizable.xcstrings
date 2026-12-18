@@ -130,22 +130,6 @@
         }
       }
     },
-    "battle.open": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gegen Rex tanzen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Battle Rex"
-          }
-        }
-      }
-    },
     "battle.playAnswer": {
       "localizations": {
         "de": {
@@ -463,6 +447,149 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose dancer"
+          }
+        }
+      }
+    },
+    "map.open": {
+      "comment": "VoiceOver label of Rex's face on the stage: opens the jungle's map (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex' Dschungel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex's jungle"
+          }
+        }
+      }
+    },
+    "map.step.closed": {
+      "comment": "VoiceOver value of a stone still to come on the map: an earlier stone comes first (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noch nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not yet"
+          }
+        }
+      }
+    },
+    "map.step.copy": {
+      "comment": "VoiceOver label of the map's stone for the Copy stop: rebuild the champion's dance (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex' Tanz nachbauen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Rex's dance"
+          }
+        }
+      }
+    },
+    "map.step.finale": {
+      "comment": "VoiceOver label of the map's stone for the finale: the Dance-Off against the champion (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance-Off mit Rex"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance-Off with Rex"
+          }
+        }
+      }
+    },
+    "map.step.groove": {
+      "comment": "VoiceOver label of the map's stone for the Groove stop: drum along on the beat (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Rex trommeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drum with Rex"
+          }
+        }
+      }
+    },
+    "map.step.next": {
+      "comment": "VoiceOver value of the stone to play next on the map (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "als Nächstes"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "next"
+          }
+        }
+      }
+    },
+    "map.step.passed %lld": {
+      "comment": "VoiceOver value of a passed stone on the map: its best stars (F21).",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "geschafft, %lld Stern"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "geschafft, %lld Sterne"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "done, %lld star"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "done, %lld stars"
+                }
+              }
+            }
           }
         }
       }

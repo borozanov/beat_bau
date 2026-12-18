@@ -95,9 +95,12 @@ struct BattleView: View {
     }
 
     private func board(columns: Int) -> some View {
-        // Finishing after the win: the rival's dancer, now the child's, dances in the studio.
+        // Finishing after the win: after the finale the champion's dancer, now the child's, dances
+        // in the studio; after a stop the battle closes back onto the world's map (F21).
         BattleBoard(store: store, columns: columns) {
-            dancerStore.setAvatar(store.battle.script.reward)
+            if let dancer = store.wonDancer {
+                dancerStore.setAvatar(dancer)
+            }
             dismiss()
         }
     }

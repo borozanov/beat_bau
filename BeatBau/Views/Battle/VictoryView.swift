@@ -112,8 +112,8 @@ struct StarsView: View {
     }
 }
 
-/// The rival's face on the stage (bottom left): opens its battle. Shows the best stars once it has
-/// been beaten, so a rematch has a reason.
+/// The rival's face on the stage (bottom left): opens its world's map (F21), where its stops and its
+/// finale wait. Shows the best stars once it has been beaten, so a rematch has a reason.
 struct RivalButton: View {
     let avatar: AvatarID
     let skin: SkinID
@@ -153,8 +153,8 @@ struct RivalButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("battle.open")
+        .accessibilityLabel("map.open")
         .accessibilityValue(stars.map { Text("battle.stars \($0)") } ?? Text(verbatim: ""))
-        .accessibilityIdentifier("battle")
+        .accessibilityIdentifier("worldMap")
     }
 }
