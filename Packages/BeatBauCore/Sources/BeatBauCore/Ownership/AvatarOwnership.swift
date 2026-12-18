@@ -15,8 +15,8 @@ public protocol AvatarOwnership: AnyObject {
 public final class OwnedAvatars: AvatarOwnership {
     /// Every child's avatars from the first launch.
     nonisolated public static let starters: Set<AvatarID> = [.bau, .boy, .girl, .dog, .cat, .robot]
-    /// The rivals a child can beat, each giving its `reward` avatar.
-    nonisolated public static let rivals: [RivalScript] = [.dino]
+    /// The rivals a child can beat, each giving its `reward` avatar: the worlds' champions (F21).
+    nonisolated public static let rivals: [RivalScript] = WorldPath.alpha.champions
 
     private let book: QuestBook
 

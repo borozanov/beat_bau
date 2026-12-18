@@ -1,4 +1,5 @@
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 struct QuestProgressTests {
@@ -65,5 +66,45 @@ struct QuestProgressTests {
 
         // Assert
         #expect(progress.stars(for: .dino) == kept)
+    }
+
+    // MARK: - Stops (F21)
+
+    @Test func test_starsForStop_whenNotPassed_isNil() {
+        // Arrange / Act
+        let stars = QuestProgress().stars(forStop: .copy, in: .jungle)
+
+        // Assert
+        #expect(stars == nil)
+    }
+
+    @Test func test_recordStop_whenPlayedAgainWithFewerStars_keepsTheBest() {
+        // Arrange
+        var progress = QuestProgress(stops: [.jungle: [.copy: 3]])
+
+        // Act
+        progress.recordStop(.copy, in: .jungle, stars: 1)
+
+        // Assert
+        #expect(progress.stars(forStop: .copy, in: .jungle) == 3)
+    }
+
+    @Test func test_recordStop_whenStarsAreOutOfRange_bringsThemIntoOneToThree() {
+        // Arrange
+        var progress = QuestProgress()
+
+        // Act
+        progress.recordStop(.groove, in: .jungle, stars: 9)
+
+        // Assert
+        #expect(progress.stars(forStop: .groove, in: .jungle) == 3)
+    }
+
+    @Test func test_init_whenAWorldHasNoStops_leavesItOut() {
+        // Arrange / Act
+        let progress = QuestProgress(stops: [.jungle: [:]])
+
+        // Assert
+        #expect(progress == QuestProgress())
     }
 }

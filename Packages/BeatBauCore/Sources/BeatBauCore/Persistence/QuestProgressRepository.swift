@@ -1,4 +1,5 @@
 import Foundation
+import WorldKit
 
 /// Stores what the child has won in Dance-Off Quest.
 public protocol QuestProgressRepository {
@@ -9,8 +10,11 @@ public protocol QuestProgressRepository {
 
 /// Converts quest progress to and from `quest.json`. Pure: no disk access.
 ///
-/// Format v1: `{ "schemaVersion": 1, "beaten": { "dino": 3 } }`, each beaten rival with its
-/// best stars. Unknown rivals are kept; stars are brought into 1…3.
+/// Format v1: `{ "schemaVersion": 1, "beaten": { "dino": 3 }, "worlds": { "jungle": { "stops":
+/// { "copy": 3 } } } }`: each beaten rival with its best stars and, since F21, each stop passed on
+/// a world's path. `worlds` is optional (written only once a stop is passed), so a file from before
+/// F21 reads as no stops passed, and a build from before F21 reads a newer file and ignores them
+/// (docs/ARCHITECTURE.md §9). Unknown rivals, worlds and stops are kept; stars are brought into 1…3.
 enum QuestFileCodec {
     static let currentVersion = 1
 
@@ -18,11 +22,21 @@ enum QuestFileCodec {
         let schemaVersion: Int
         /// Keyed by `RivalID.rawValue`, so the file holds a plain JSON object.
         let beaten: [String: Int]
+        /// Keyed by `WorldID.rawValue`.
+        let worlds: [String: WorldFile]?
+    }
+
+    private struct WorldFile: Codable {
+        /// Keyed by `StopID.rawValue`.
+        let stops: [String: Int]
     }
 
     static func encode(_ progress: QuestProgress) throws -> Data {
         let beaten = Dictionary(uniqueKeysWithValues: progress.beaten.map { ($0.key.rawValue, $0.value) })
-        return try encoder.encode(FileV1(schemaVersion: currentVersion, beaten: beaten))
+        let worlds = Dictionary(uniqueKeysWithValues: progress.stops.map { world, stops in
+            (world.rawValue, WorldFile(stops: Dictionary(uniqueKeysWithValues: stops.map { ($0.key.rawValue, $0.value) })))
+        })
+        return try encoder.encode(FileV1(schemaVersion: currentVersion, beaten: beaten, worlds: worlds.isEmpty ? nil : worlds))
     }
 
     private static let encoder: JSONEncoder = {
@@ -35,7 +49,10 @@ enum QuestFileCodec {
         try FileFormatError.check(try SchemaVersionProbe.version(of: data), newestSupported: currentVersion)
         let file = try JSONDecoder().decode(FileV1.self, from: data)
         let beaten = Dictionary(uniqueKeysWithValues: file.beaten.map { (RivalID(rawValue: $0.key), $0.value) })
-        return QuestProgress(beaten: beaten)
+        let stops = Dictionary(uniqueKeysWithValues: (file.worlds ?? [:]).map { world, file in
+            (WorldID(rawValue: world), Dictionary(uniqueKeysWithValues: file.stops.map { (StopID(rawValue: $0.key), $0.value) }))
+        })
+        return QuestProgress(beaten: beaten, stops: stops)
     }
 }
 

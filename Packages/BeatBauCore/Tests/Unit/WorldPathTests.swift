@@ -1,0 +1,208 @@
+import AvatarKit
+import Testing
+import WorldKit
+@testable import BeatBauCore
+
+/// The walk through the worlds (F21): which worlds and steps are open, and how awake a world is.
+struct WorldPathTests {
+    private static let path = WorldPath.alpha
+    private static let jungle = WorldScript.jungle
+
+    /// A second world after the jungle, for the rule that worlds open in order.
+    private static let cave: WorldScript = {
+        let champion = RivalScript(
+            rival: RivalID(rawValue: "bat"), avatar: .robot, reward: .robot,
+            victoryDance: [.clap], rounds: [.copy([.stomp, .clap])], world: WorldID(rawValue: "cave")
+        )
+        return WorldScript(
+            world: WorldID(rawValue: "cave"), champion: champion,
+            stops: [WorldStop(id: .copy, round: .copy([.clap, .stomp]), wakes: .bass)]
+        )
+    }()
+
+    private func state(_ step: WorldStep, _ progress: QuestProgress) -> StepState {
+        Self.path.state(of: step, in: Self.jungle, progress: progress)
+    }
+
+    // MARK: - Worlds
+
+    @Test func test_isOpen_theFirstWorld_isAlwaysOpen() {
+        // Arrange / Act
+        let isOpen = Self.path.isOpen(.jungle, in: QuestProgress())
+
+        // Assert
+        #expect(isOpen)
+    }
+
+    @Test func test_isOpen_theNextWorld_waitsForThePreviousChampion() {
+        // Arrange
+        let path = WorldPath(worlds: [Self.jungle, Self.cave])
+
+        // Act
+        let before = path.isOpen(Self.cave.world, in: QuestProgress(stops: [.jungle: [.copy: 3, .groove: 3]]))
+        let after = path.isOpen(Self.cave.world, in: QuestProgress(beaten: [.dino: 1]))
+
+        // Assert
+        #expect(!before && after)
+    }
+
+    @Test func test_isOpen_aWorldThePathLacks_isClosed() {
+        // Arrange / Act
+        let isOpen = Self.path.isOpen(WorldID(rawValue: "cave"), in: QuestProgress(beaten: [.dino: 3]))
+
+        // Assert
+        #expect(!isOpen)
+    }
+
+    @Test func test_state_inAClosedWorld_closesEveryStep() {
+        // Arrange
+        let path = WorldPath(worlds: [Self.jungle, Self.cave])
+
+        // Act
+        let states = Self.cave.steps.map { path.state(of: $0, in: Self.cave, progress: QuestProgress()) }
+
+        // Assert
+        #expect(states.allSatisfy { $0 == .closed })
+    }
+
+    // MARK: - Steps
+
+    @Test func test_state_atTheStart_opensOnlyTheFirstStop() {
+        // Arrange / Act
+        let states = Self.jungle.steps.map { state($0, QuestProgress()) }
+
+        // Assert
+        #expect(states == [.open, .closed, .closed])
+    }
+
+    @Test func test_state_afterTheFirstStop_opensTheNext() {
+        // Arrange
+        let progress = QuestProgress(stops: [.jungle: [.copy: 2]])
+
+        // Act
+        let states = Self.jungle.steps.map { state($0, progress) }
+
+        // Assert
+        #expect(states == [.passed(stars: 2), .open, .closed])
+    }
+
+    @Test func test_state_afterEveryStop_opensTheFinale() {
+        // Arrange
+        let progress = QuestProgress(stops: [.jungle: [.copy: 3, .groove: 1]])
+
+        // Act
+        let finale = state(.finale, progress)
+
+        // Assert
+        #expect(finale == .open)
+    }
+
+    @Test func test_state_afterRexWasBeatenBeforeWorlds_opensEveryStopAndPassesTheFinale() {
+        // Arrange: a child who beat Rex before F21 has no stops recorded.
+        let progress = QuestProgress(beaten: [.dino: 3])
+
+        // Act
+        let states = Self.jungle.steps.map { state($0, progress) }
+
+        // Assert
+        #expect(states == [.open, .open, .passed(stars: 3)])
+    }
+
+    @Test func test_nextStep_walksThePathInOrder() {
+        // Arrange
+        let progresses = [
+            QuestProgress(),
+            QuestProgress(stops: [.jungle: [.copy: 1]]),
+            QuestProgress(stops: [.jungle: [.copy: 1, .groove: 1]]),
+        ]
+
+        // Act
+        let next = progresses.map { Self.path.nextStep(in: Self.jungle, progress: $0) }
+
+        // Assert
+        #expect(next == [.stop(.copy), .stop(.groove), .finale])
+    }
+
+    @Test func test_nextStep_whenEveryStepIsPassed_isNil() {
+        // Arrange
+        let progress = QuestProgress(beaten: [.dino: 2], stops: [.jungle: [.copy: 1, .groove: 1]])
+
+        // Act
+        let next = Self.path.nextStep(in: Self.jungle, progress: progress)
+
+        // Assert
+        #expect(next == nil)
+    }
+
+    // MARK: - Layers
+
+    @Test func test_layers_atTheStart_areAsleep() {
+        // Arrange / Act
+        let layers = Self.path.layers(of: Self.jungle, progress: QuestProgress())
+
+        // Assert
+        #expect(layers == .asleep)
+    }
+
+    @Test func test_layers_growWithEachStopPassed() {
+        // Arrange
+        let progress = QuestProgress(stops: [.jungle: [.copy: 2, .groove: 1]])
+
+        // Act
+        let layers = Self.path.layers(of: Self.jungle, progress: progress)
+
+        // Assert
+        #expect(layers == [.bass, .drums])
+    }
+
+    @Test func test_layers_onceTheChampionIsBeaten_areAll() {
+        // Arrange
+        let progress = QuestProgress(beaten: [.dino: 1])
+
+        // Act
+        let layers = Self.path.layers(of: Self.jungle, progress: progress)
+
+        // Assert
+        #expect(layers == .all)
+    }
+
+    // MARK: - Battles
+
+    @Test func test_battle_forAClosedStep_isNil() {
+        // Arrange / Act
+        let battle = Self.path.battle(for: .finale, in: Self.jungle, progress: QuestProgress())
+
+        // Assert
+        #expect(battle == nil)
+    }
+
+    @Test func test_battle_forAnOpenStop_opensInTheWorldAsAwakeAsItIs() throws {
+        // Arrange
+        let progress = QuestProgress(stops: [.jungle: [.copy: 3]])
+
+        // Act
+        let battle = try #require(Self.path.battle(for: .stop(.groove), in: Self.jungle, progress: progress))
+
+        // Assert
+        #expect(battle.layers == .bass && battle.goal == .stop(.groove, wakes: .drums))
+    }
+
+    @Test func test_battle_forAPassedStop_playsAgain() {
+        // Arrange
+        let progress = QuestProgress(stops: [.jungle: [.copy: 1]])
+
+        // Act
+        let battle = Self.path.battle(for: .stop(.copy), in: Self.jungle, progress: progress)
+
+        // Assert
+        #expect(battle != nil)
+    }
+
+    @Test func test_champions_areTheWorldsChampionsInOrder() {
+        // Arrange / Act
+        let champions = Self.path.champions
+
+        // Assert
+        #expect(champions == [.dino])
+    }
+}
