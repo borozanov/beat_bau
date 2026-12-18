@@ -33,14 +33,14 @@ Packages/WorldKit/     how a world looks and sounds (D16, F22): world IDs and na
 Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (audio response and warm-up rules)
-  Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18)
+  Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18; the worlds' rules, F21)
   Ownership/ (QuestBook, which dancers the child owns: the starters and the rivals beaten, F18;
               QuestSession, what one launch remembers: the intro seen)
   Tests/Unit/          all unit tests, test doubles in Support/
 BeatBau/               iOS app target
   Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications
   Views/               SwiftUI views and the card drag gesture, no business logic; TV/ what a TV on AirPlay shows (F9);
-                       Battle/ the Dance-Off battle (F18)
+                       Battle/ the Dance-Off battle (F18); World/ a world's map (F21)
   BeatBauApp           composition root: the only place real audio/disk/display-link are created
 BeatBauTests/          iPhone simulator only
   Integration/         JSON repositories + launch migration on the real iOS file system

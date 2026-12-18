@@ -6,7 +6,9 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-16 (I-036, from the owner's play-test: after the win one ✓ finishes the
+> Last updated: 2026-12-18 (F21, in progress: the jungle as the first world: `WorldScript`,
+> `WorldPath`, `StopID`, `BattleGoal`, stops saved in `quest.json`, `WorldMapStore` and the map
+> screen, battles that wake their world: §3.3, §5, §8, §9, §10, §11, §12). Before that, 2026-12-16 (I-036, from the owner's play-test: after the win one ✓ finishes the
 > battle, the unlocked dance shows (`unlockedMove`), the child's dancer steps off and the rival
 > dances alone; `BattleStore.rematch()` removed: §8, §11, §12). Before that, the same day (F22, step 7, from the owner's play-test: Rex battles in the jungle,
 > `RivalScript.world`, its backdrop and its music fully awake: §3.1, §7). Before that, the same day
@@ -172,6 +174,22 @@ open until the worlds open in order (F21). **A battle's world** (step 7, after t
 play-test): `RivalScript.world` is where a rival battles, Rex in the jungle; `BattleStore.world`
 draws its backdrop behind both dancers (also on the TV) and every performance in the battle plays
 its music, fully awake. §3.3 has the rest.
+
+🟢 **The worlds' rules (F21, in progress; the jungle built).** In BeatBauCore: a world as data
+(`WorldScript`: its champion's `RivalScript` and its stops, each a `WorldStop` with one round and the
+layer it wakes, named by a `StopID`), the walk through the worlds (`WorldPath`, pure, read from
+`QuestProgress`: the first world always open, the next when the previous champion is beaten; in a
+world the stops open in order and the finale after the last; a world wakes a layer per stop passed
+and all of it once its champion is beaten; every step stays open after that), and what a battle
+is for (`BattleGoal`: a stop, or the finale against the champion; `WorldBattle` carries the script,
+the goal and the world's layers as it opens). `BattleStore+World` plays a battle in its world as
+awake as it is, wakes the stop's layer (or everything, after the finale) at the win, heard and
+seen, and records the stop or the champion in the `QuestBook`; only the finale gives a dancer
+(`wonDancer`) and unlocks a move. `WorldMapStore` shows one world's path (each step's kind, state
+and whether it is next) and gives the battle for an open step. The jungle (`WorldScript.jungle`):
+a Copy stop (Rex's first phrase, wakes the bass) and a Groove stop (his drum round, wakes the
+drums), then Rex's own battle. A stop ends with Rex clapping, never his Roar, the finale's prize.
+`OwnedAvatars.rivals` are the worlds' champions (`WorldPath.alpha.champions`).
 
 **Why the split (2026-12-07):** everything in BeatBauCore, AvatarKit and WorldKit builds and tests on a
 plain Mac with `swift test`, in about a second, with no iPhone simulator. Only code that needs
@@ -561,8 +579,8 @@ is no text: avatar and colour names are VoiceOver labels.
 🟢 **Ownership** decides which avatars a child can pick (F18, built 2026-12-10). It is app state,
 not AvatarKit state. AvatarKit only describes what exists. `DancerStore` gets it injected as an
 `AvatarOwnership`. The app's is `OwnedAvatars`: the six starters (Bau, the boy, the girl, the dog,
-the cat, the robot) plus each avatar won from a rival (`OwnedAvatars.rivals`; today Rex, who gives
-the dino). It reads the shared `QuestBook`, so a win unlocks the dino at once. `setAvatar` refuses
+the cat, the robot) plus each avatar won from a rival (`OwnedAvatars.rivals`, the worlds' champions, F21; today Rex,
+who gives the dino, in his jungle's finale). It reads the shared `QuestBook`, so a win unlocks the dino at once. `setAvatar` refuses
 an avatar the child doesn't own; at launch, a saved dancer the child doesn't own (picked before the
 dino was locked, or a lost win) becomes the starter dancer, and the file changes with the next
 pick. `avatars` still lists all seven, so the picker can show a locked one; `isOwned` tells which.
@@ -824,10 +842,17 @@ Battle (F18): BattleStore.start ─► PerformancePlayer: the intro (first battl
   every beat and eight dots fill (`demoDrumBeat`, `filledBeats`). The rival's own move is never a
   phrase: it is the prize, its victory dance; the victory shows its card as unlocked
   (`unlockedMove`), and it is on the shelf once the child dances as the rival's dancer.
-- **The battle screen (F18).** The rival's face at the stage's bottom left (with its best stars
-  once beaten), or a locked dancer in the picker (after the picker has closed), opens the battle:
-  the studio stops first, then a fresh `BattleStore` from the composition root's factory shows in a
-  full-screen cover. One `AudioTransport` serves the studio and every battle, one performance at a
+- **The jungle's map (F21).** The rival's face at the stage's bottom left (with its best stars
+  once beaten), or a locked dancer in the picker (after the picker has closed), opens its world's
+  map: the studio stops first, then `WorldMapView` shows over it in a full-screen cover, with a
+  `WorldMapStore` from the composition root. The map draws the world's backdrop as awake as the
+  child has made it and its path of stones: passed ones with a tick and stars, the next one
+  pulsing (not with Reduce Motion), later ones faint and not tappable, the finale with the
+  champion's face. A tap opens that step's battle over the map; a stop's ✓ closes back onto the
+  map, the finale's ✓ also closes the map (the won dancer dances in the studio). On a TV the map
+  shows the world with its champion (`TVWorldMapView`).
+- **The battle screen (F18).** A step on the map opens the battle: a fresh `BattleStore` from the
+  composition root's factory, for a `WorldBattle`, shows in a full-screen cover. One `AudioTransport` serves the studio and every battle, one performance at a
   time. `BattleView` starts the rival on appear, stops on disappear and when the app leaves the
   foreground, and runs `playReaction()` in `.task(id: phase)`. The rival's reactions are keyframe
   animations on the view around `AvatarView`, triggered by the phase; with Reduce Motion nothing
@@ -854,12 +879,7 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 |---|---|---|
 | `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "placements", "slots", "repeatCount" } }`. `placements` (F20) is optional: each card's `move`, `start` and `length` (1 or 2). `slots` is still written, so a build from before F20 reads a long card as its move on both counts. Read: `placements` when valid and matching `slots`, otherwise every move in `slots` as a one-count card, so nothing is lost | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
 | `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean", "place": "jungle" }`; `place` (F22) is optional: missing means the studio, and a place this version doesn't know shows the studio until the next pick saves over it; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"`, `"cat"`, `"robot"` and `"dino"`, the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
-| `quest.json` (F18) | v1: `{ "schemaVersion": 1, "beaten": { "dino": 3 } }`: each beaten rival (`RivalID`) with its best stars. A rival this version doesn't know is kept and written back; stars are brought into 1–3. Saved the moment a win is recorded | `QuestFileCodec` |
-
-🟡 **Proposed with the worlds (D16, `docs/worlds_plan.md` §6.5), both new optional fields, so no
-new version:** `quest.json` gains `worlds` (the stars of each stop passed, by world and by stop
-name; unknown worlds and stops kept), and `dancer.json` gains `place` (a `WorldID`; missing or
-unknown means the studio).
+| `quest.json` (F18) | v1: `{ "schemaVersion": 1, "beaten": { "dino": 3 }, "worlds": { "jungle": { "stops": { "copy": 3 } } } }`: each beaten rival (`RivalID`) with its best stars and, since F21, each stop passed on a world's path (`WorldID`, `StopID`) with its best stars. `worlds` is optional and written only once a stop is passed, so a file from before F21 reads as no stops passed and a build from before F21 ignores them. Rivals, worlds and stops this version doesn't know are kept and written back; stars are brought into 1–3. Saved the moment a win or a stop is recorded | `QuestFileCodec` |
 
 The codecs are pure. They reject a file from a newer app version
 (`FileFormatError.newerVersion`) and a version no app version writes: missing where one is
@@ -927,11 +947,11 @@ is ignored, so it can't point outside `Application Support/`.
 | AvatarKit | SwiftUI, Foundation | anything else in the project |
 | WorldKit (D16, F22) | SwiftUI, Foundation | anything else in the project, AvatarKit included. BeatBauCore and the app's Audio (`WorldSound`) depend on it; when backdrops are built, the app's Views (`BackdropView`) and Quest's rules (`WorldID`, `WorldLayers`) too (`docs/worlds_plan.md` §6.6) |
 | BeatBauCore (package) | AvatarKit, WorldKit, Foundation, Observation, CoreGraphics, os | the app target, SwiftUI views, AVFoundation, iOS-only APIs (it must build on macOS) |
-| … Models (Routine, DancerSelection) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups | Store |
+| … Models (Routine, DancerSelection, QuestProgress) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups; WorldKit's IDs and `SceneCue` (`WorldID`, F22, F21) and read-only `WorldCatalog` lookups | Store |
 | … Timing | Foundation, WorldKit's `WorldMusic` (what a performance sounds like); `PerformancePlayer` also Observation and os | everything else |
-| … Quest (`Battle`, `RivalScript`, `PhraseLayout`, `AnswerTrain`, `CopyCheck`, `GrooveJudge`, `Stars`; F18) | Models (`Routine`), `BeatClock`, AvatarKit vocabulary (`MoveID`, `AvatarID`) and read-only `MoveCatalog` lookups | Store, Persistence, `PerformancePlayer`: the rules stay pure values; the battle's store plays them and reports what happened |
+| … Quest (`Battle`, `RivalScript`, `PhraseLayout`, `AnswerTrain`, `CopyCheck`, `GrooveJudge`, `Stars`; F18; `WorldScript`, `WorldPath`, `StopID`, `BattleGoal`; F21) | Models (`Routine`, `QuestProgress`), `BeatClock`, AvatarKit vocabulary (`MoveID`, `AvatarID`) and read-only `MoveCatalog` lookups, WorldKit's IDs (`WorldID`, `WorldLayers`) | Store, Persistence, `PerformancePlayer`: the rules stay pure values; the battle's store plays them and reports what happened |
 | … Persistence | Models, AvatarKit IDs | Store |
-| … Stores (`StudioStore`, `DancerStore`, `SplashStore`, `BattleStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol; `BattleStore` also the Quest rules, `PerformancePlayer` and `QuestBook` | concrete audio/persistence types, each other |
+| … Stores (`StudioStore`, `DancerStore`, `SplashStore`, `BattleStore`, `WorldMapStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol; `BattleStore` also the Quest rules, `PerformancePlayer` and `QuestBook`; `WorldMapStore` the Quest rules and `QuestBook` (F21) | concrete audio/persistence types, each other |
 | … Ownership (`QuestBook`, `AvatarOwnership`, `OwnedAvatars`, `QuestSession`; F18) | AvatarKit IDs, Models (`QuestProgress`), the `QuestProgressRepository` protocol, Quest's `RivalScript` (which rival gives which avatar) and `RivalID`, Observation, os; later StoreKit (purchase source only) | Store, Views, concrete persistence |
 | App: Audio | BeatBauCore protocols and rules, WorldKit's `WorldSound`, AVFoundation, QuartzCore | Store internals, Views |
 | App: Views | BeatBauCore public API, AvatarKit public API | concrete I/O types |
@@ -1033,3 +1053,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-14 | Two-beat moves (F20, D15), the wave first: a long move is one card over a fixed pair of counts (1–2, 3–4, 5–6, 7–8). `MoveInfo.length` says which moves are long (the wave and the shake, and the robot dance as the shake is its fallback: a special move is as long as its fallback). `Routine` stores placements (move, first count, length), validated in one place, and derives the eight counts (`slots`) for `CopyCheck`, `AnswerTrain`, the cue and the TV. A drop snaps to the pair under the finger; from the tray it replaces the cards there, from the train it swaps them into the counts it left, and when they don't fit nothing moves (`RoutineError.doesNotFit`). `routine.json` stays v2: `placements` is an optional field (§9), and `slots` is still written, so an older build reads a long card on both counts and loses nothing; placements that are invalid or disagree with `slots` fall back to `slots`. `DanceBeat.countInMove` and `moveLength` keep a long move on one side for both its counts, its keyframes once per beat, and the next long move takes the other side (`moveNumber`), so waves in a row swap hands as before (owner's choice, 2026-12-14; built at first with every long wave on the authored hand). The train draws a long wagon over two grid columns (`TrainLayout`). Battles leave long moves out until a phrase can hold one. Rejected: the same card on two counts (a tap that adds two cards confuses children, and existing routines would change meaning), a whole-routine "slow" switch (slows every move and changes the music's bar), and a `routine.json` v3 (an optional field needs no new version) | 🟢 Built (F20) |
 | 2026-12-16 | Worlds (D16): a third local package, **WorldKit**, beside AvatarKit and independent of it, owns how a world looks and sounds (world IDs, backdrops moved by a `SceneCue` from the same playhead, world sounds with `SoundSynth` moved in as the studio's); the rules (the worlds' order, stops, champions, progress) stay in BeatBauCore. A champion is locked until beaten, then joins the crew; worlds open in order; `quest.json` and `dancer.json` gain optional fields, no new version (`docs/worlds_plan.md`) | 🟡 Proposed |
 | 2026-12-16 | After a win the victory panel shows the stars, the dance the win unlocks (shown, not a button) and one ✓ that finishes the battle (the won dancer becomes the child's); no rematch button there, and the child's dancer steps off so the rival dances alone (I-036, the owner's play-test). A rematch is a new battle from the rival's face on the stage | 🟢 Built |
+| 2026-12-18 | The worlds' rules in BeatBauCore (F21): a world is data (`WorldScript`, its champion and its stops), the walk through the worlds is pure (`WorldPath`, from `QuestProgress`), and a battle knows what it is for (`BattleGoal`: a stop wakes one layer, the finale wins the champion and wakes everything). Stops are saved in `quest.json`'s optional `worlds` field, no new version. A world's map (`WorldMapStore`, `WorldMapView`) is opened from the champion's face on the stage, and opens each step's battle over itself. "Meet the champion" is the first stop's how-to-play intro, not a stop of its own (the owner's go-ahead, 2026-12-18) | 🟢 Built for the jungle; Ice waits for F15 |

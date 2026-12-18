@@ -127,7 +127,8 @@ without being prompted.
 ### 3.1 What a child sees
 
 1. A new round button with Rex's face (and a trophy) appears on the studio stage, bottom left
-   (icon only, as everywhere; VoiceOver: "Battle Rex").
+   (icon only, as everywhere; VoiceOver: "Battle Rex"). *(Since F21, 2026-12-18, it opens the
+   jungle's map, whose stones open the battles: `docs/worlds_plan.md`.)*
 2. **The battle stage:** Rex on the left, the child's dancer on the right, the beat train below.
    The first battle after the app starts, **how to play** comes first (once per launch, never
    saved, so it comes back after a win too), in one bar on the music:

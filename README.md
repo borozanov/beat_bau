@@ -130,9 +130,15 @@ so a burst of merges is tested at most twice and the last merge is always tested
   the fireflies take turns (still with Reduce Motion). A new place while a routine plays starts it
   again from the top in the new place's music. The place is kept between launches, and the TV
   shows it too.
-- **Battle Rex (Dance-Off, F18):** Rex's green face (with a trophy) at the stage's bottom left
-  opens the battle. It takes place in Rex's jungle (F22): the jungle behind both dancers, and the
-  jungle's beat. The first battle after the app starts shows a short intro of how it goes (it
+- **Rex's jungle (F21):** Rex's green face (with a trophy) at the stage's bottom left, or the
+  locked dino in the dancer picker, opens the jungle's map. The jungle starts grey and quiet, with
+  a path of three stones: copy Rex's dance, drum with Rex, and the Dance-Off with Rex himself. The
+  next stone gently pulses; later ones are faint until the one before is done. Each stone passed
+  wakes part of the jungle as Rex claps along: the leaves and the bass, then the volcano and the
+  drums. A ✓ goes back to the map, where the stone has a tick and its stars. Beating Rex in the
+  Dance-Off wakes the whole jungle. Every stone stays open afterwards, to play again for stars.
+- **Battle Rex (Dance-Off, F18):** a stone on the jungle's map opens a battle. It takes place in
+  Rex's jungle (F22): the jungle behind both dancers, as awake as you've made it, and its beat. The first battle after the app starts shows a short intro of how it goes (it
   comes back at every launch, even after a win): Rex dances two moves, their
   cards go on the train, your dancer copies them, and both jump for joy (the X skips it, ? shows
   it again). Then "Jetzt du!" fills the stage, and Rex starts at once, with no 5-6-7-8. While
@@ -436,3 +442,9 @@ The battle (F18)
     start again in the studio's beat? Battle Rex: is it in the jungle, with the jungle's beat, and
     is the drum still fair to it? Does the frame rate stay smooth on the iPhone 12 Pro with the
     jungle, the dancer and the TV picture? Relaunch: is the jungle still the place?
+45. The jungle's map (F21): does Rex's face (and the locked dino in the picker) open it, grey,
+    with the Copy stone pulsing and the others faint? Pass the Copy stop: do the leaves and hills
+    wake with the bass while Rex claps, does the ✓ go back to the map, and does the stone show a
+    tick and stars while the Groove stone pulses? Pass the Groove stop: do the volcano and the drums
+    wake? Win the Dance-Off: does the whole jungle wake and the dino join? Is the map on the TV?
+    With Reduce Motion, does nothing pulse? (Check 44 is the penguin's, F15.)

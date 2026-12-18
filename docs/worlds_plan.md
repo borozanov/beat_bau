@@ -1,7 +1,7 @@
 # BeatBau — Worlds: the Quest's map, its champions, backdrops and world sounds
 
 > Plan, 2026-12-16. **Status: designed; the owner's decisions in §1 were taken on 2026-12-16
-> (D16 in `docs/ROADMAP.md`). Phase 1 (F22) is built on `feature/f22_worldkit_places`; phase 2 (F21) is next.** Both phases go ahead now, before Gate B, which
+> (D16 in `docs/ROADMAP.md`). Phase 1 (F22) is built and merged (#54); phase 2 (F21) is being built on `feature/f21_worlds`: the jungle as world 1, its map, its Copy and Groove stops and the finale. "Meet Rex" is part of the first stop's how-to-play intro, not a stop of its own, and Rex's face on the stage opens the map (the owner's go-ahead, 2026-12-18).** Both phases go ahead now, before Gate B, which
 > moves later (the owner's call, 2026-12-16): first WorldKit and places (F22), then the worlds
 > themselves (F21). The public TestFlight (R8) waits for them, so families play the worlds and
 > Gate B is judged with them. The alpha holds the first two worlds, the jungle and Ice, so F21,
