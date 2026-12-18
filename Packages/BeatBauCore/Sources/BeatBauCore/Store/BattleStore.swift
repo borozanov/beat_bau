@@ -154,26 +154,6 @@ public final class BattleStore {
         drumSparkles += 1
     }
 
-    /// After a victory: the same rival again, for more stars, from memory; it opens with "Jetzt du!".
-    /// The best stars are kept.
-    public func rematch() {
-        guard isVictory else { return }
-        player.stop()
-        do {
-            battle = try Battle(
-                script: battle.script,
-                guidance: Self.guidance(for: battle.script, in: questBook),
-                showsIntro: !session.hasSeenIntro(of: battle.script.rival),
-                catalog: catalog
-            )
-        } catch {
-            logger.error("Could not start a rematch: \(error)")
-            return
-        }
-        isWinRecorded = false
-        hitBeats = []
-    }
-
     // MARK: - Private
 
     /// Every performance in a battle plays the rival's world's music, fully awake.

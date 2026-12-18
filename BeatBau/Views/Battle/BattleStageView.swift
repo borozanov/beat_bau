@@ -3,10 +3,11 @@ import BeatBauCore
 import SwiftUI
 import WorldKit
 
-/// The rival on the left and the child's dancer on the right, on the stage; the count-in over
-/// them. Between performances the rival reacts: amazed when the child passes a round (a star over
-/// it), a funny wobble when not. At the end of the intro both are happy (a star over each). After
-/// the win the rival dances its own move, hops over to the child's side, and both wave. Also the
+/// The rival on the left and the child's dancer on the right, on the stage in the rival's world;
+/// the count-in over them. Between performances the rival reacts: amazed when the child passes a
+/// round (a star over it), a funny wobble when not. At the end of the intro both are happy (a star
+/// over each). After the win the child's dancer steps off and the rival, the hero now, dances its
+/// own move alone in the middle, then waves (I-036). Also the
 /// TV's picture of the battle, larger. "Jetzt du!" fills the stage after the intro, as the battle
 /// begins. With Reduce Motion nothing moves; the stars and "Jetzt du!" still show.
 struct BattleStageView: View {
@@ -30,17 +31,20 @@ struct BattleStageView: View {
                     cue: store.rivalCue,
                     reaction: reaction,
                     isJoyful: store.isIntroJoyful,
-                    isMakingItShorter: store.isShowingShorter,
-                    hasJoined: isWon
+                    isMakingItShorter: store.isShowingShorter
                 )
-                AvatarView(avatar: dancer.avatar, skin: dancer.skin, cue: store.dancerCue)
-                    .overlay(alignment: .top) {
-                        JoyStar(isShowing: store.isIntroJoyful)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("battle.dancer")
+                if !isWon {
+                    AvatarView(avatar: dancer.avatar, skin: dancer.skin, cue: store.dancerCue)
+                        .overlay(alignment: .top) {
+                            JoyStar(isShowing: store.isIntroJoyful)
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("battle.dancer")
+                        .transition(.opacity)
+                }
             }
             .padding(.vertical, 8)
+            .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.7), value: isWon)
 
             if let playhead = store.playhead, playhead.section == .countIn {
                 Text(verbatim: "\(playhead.displayNumber)")
@@ -80,7 +84,7 @@ struct BattleStageView: View {
     }
 }
 
-/// The rival, with its reactions and the hop over to the child's side after the win.
+/// The rival, with its reactions.
 private struct RivalFigure: View {
     let avatar: AvatarID
     let skin: SkinID
@@ -90,18 +94,12 @@ private struct RivalFigure: View {
     let isJoyful: Bool
     /// The phrase just got shorter: the wand shows while the rival counts in to it.
     let isMakingItShorter: Bool
-    let hasJoined: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    /// How far the rival moves towards the child's dancer when it joins the crew.
-    private static let joinDistance: CGFloat = 40
 
     var body: some View {
         AvatarView(avatar: avatar, skin: skin, cue: cue)
             .modifier(RivalReactionModifier(reaction: reaction, reduceMotion: reduceMotion))
-            .offset(x: hasJoined ? Self.joinDistance : 0)
-            .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.55), value: hasJoined)
             .overlay(alignment: .top) {
                 ZStack {
                     JoyStar(isShowing: reaction == .amazed || isJoyful)
