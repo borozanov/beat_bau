@@ -306,6 +306,110 @@ struct BattleStoreTests {
         #expect(transport.startedMusic == [WorldMusic(world: .jungle, layers: .all)])
     }
 
+    // MARK: - A battle in its world (F21)
+
+    /// The jungle's Copy stop, opened asleep: one round, Rex's first phrase.
+    private func makeCopyStop(layers: WorldLayers = .asleep) throws -> BattleStore {
+        let stop = try #require(WorldScript.jungle.battle(for: .stop(.copy), layers: layers))
+        return try BattleStore(
+            script: stop.script, goal: stop.goal, layers: stop.layers,
+            player: player, questBook: book, session: session, clock: clock
+        )
+    }
+
+    /// Wins the Copy stop: the intro, "Jetzt du!", Rex's phrase, the right answer, the reaction.
+    private func winCopyStop(_ store: BattleStore) async throws {
+        try await openToFirstTurn(store)
+        try await playCopy(store, Self.copyFour)
+    }
+
+    @Test func test_stop_whilePlaying_soundsTheWorldAsAwakeAsItIs() async throws {
+        // Arrange
+        let store = try makeCopyStop()
+
+        // Act
+        try await openToFirstPhrase(store)
+
+        // Assert
+        #expect(transport.startedMusic.last == WorldMusic(world: .jungle, layers: .asleep) && store.layers == .asleep)
+    }
+
+    @Test func test_stop_whenPassed_recordsTheStopNotTheChampion() async throws {
+        // Arrange
+        let store = try makeCopyStop()
+
+        // Act
+        try await winCopyStop(store)
+
+        // Assert
+        #expect(book.stars(forStop: .copy, in: .jungle) == 3 && !book.hasBeaten(.dino))
+    }
+
+    @Test func test_stop_whenPassed_wakesItsLayer() async throws {
+        // Arrange
+        let store = try makeCopyStop()
+
+        // Act
+        try await winCopyStop(store)
+
+        // Assert
+        #expect(store.layers == .bass && transport.startedMusic.last == WorldMusic(world: .jungle, layers: .bass))
+    }
+
+    @Test func test_stop_whenPassedInAWorldAlreadyWaking_addsItsLayer() async throws {
+        // Arrange
+        let store = try makeCopyStop(layers: .drums)
+
+        // Act
+        try await winCopyStop(store)
+
+        // Assert
+        #expect(store.layers == [.bass, .drums])
+    }
+
+    @Test func test_stop_whenPassed_givesNoDancerAndUnlocksNoMove() async throws {
+        // Arrange
+        let store = try makeCopyStop()
+
+        // Act
+        try await winCopyStop(store)
+
+        // Assert
+        #expect(store.wonDancer == nil && store.unlockedMove == nil && !store.isChampionsMoment)
+    }
+
+    @Test func test_stop_whenPassed_hasRexClapNotRoar() async throws {
+        // Arrange
+        let store = try makeCopyStop()
+        try await winCopyStop(store)
+
+        // Act
+        hear(count: 0)
+
+        // Assert
+        #expect(store.rivalCue == .dance(DanceBeat(move: .clap, beat: 4, isOffBeat: false, beatDuration: PerformancePlayer.beatDuration)))
+    }
+
+    @Test func test_finale_whenWon_givesTheChampionsDancerAndWakesEverything() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await winFirstTwoRounds(store)
+
+        // Act
+        try await playCopy(store, Self.copySix)
+
+        // Assert
+        #expect(store.wonDancer == .dino && store.isChampionsMoment && store.layers == .all)
+    }
+
+    @Test func test_finale_beforeTheWin_givesNoDancer() throws {
+        // Arrange / Act
+        let store = try makeStore()
+
+        // Assert
+        #expect(store.wonDancer == nil && !store.isChampionsMoment)
+    }
+
     @Test func test_unlockedMove_forTheDino_isTheRoar() throws {
         // Arrange / Act
         let store = try makeStore()
