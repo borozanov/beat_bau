@@ -1,5 +1,6 @@
 import AvatarKit
 import Foundation
+import WorldKit
 
 /// Stores the child's dancer.
 public protocol DancerRepository {
@@ -10,7 +11,9 @@ public protocol DancerRepository {
 
 /// Converts the dancer to and from `dancer.json`. Pure: no disk access.
 ///
-/// Format v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`
+/// Format v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean", "place": "jungle" }`.
+/// `place` (F22) is optional: a file without it, from before F22, dances in the studio, and a
+/// build from before F22 reads a file with it and ignores the place (docs/ARCHITECTURE.md §9).
 enum DancerFileCodec {
     static let currentVersion = 1
 
@@ -18,10 +21,16 @@ enum DancerFileCodec {
         let schemaVersion: Int
         let avatar: AvatarID
         let skin: SkinID
+        let place: WorldID?
     }
 
     static func encode(_ dancer: DancerSelection) throws -> Data {
-        try encoder.encode(FileV1(schemaVersion: currentVersion, avatar: dancer.avatar, skin: dancer.skin))
+        try encoder.encode(FileV1(
+            schemaVersion: currentVersion,
+            avatar: dancer.avatar,
+            skin: dancer.skin,
+            place: dancer.place
+        ))
     }
 
     private static let encoder: JSONEncoder = {
@@ -33,7 +42,7 @@ enum DancerFileCodec {
     static func decode(_ data: Data) throws -> DancerSelection {
         try FileFormatError.check(try SchemaVersionProbe.version(of: data), newestSupported: currentVersion)
         let file = try JSONDecoder().decode(FileV1.self, from: data)
-        return DancerSelection(avatar: file.avatar, skin: file.skin)
+        return DancerSelection(avatar: file.avatar, skin: file.skin, place: file.place ?? .studio)
     }
 }
 

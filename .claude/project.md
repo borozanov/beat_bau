@@ -29,9 +29,10 @@ added there, and fixing one marks it `done` with its commit.
 Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
+Packages/WorldKit/     how a world looks and sounds (D16, F22): world IDs and names, WorldMusic, the world sounds (WorldSound), SceneCue; no AvatarKit
 Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
-  Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (SoundSynth, audio response and warm-up rules)
+  Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (audio response and warm-up rules)
   Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18)
   Ownership/ (QuestBook, which dancers the child owns: the starters and the rivals beaten, F18;
               QuestSession, what one launch remembers: the intro seen)
@@ -77,6 +78,7 @@ app folder inside it).
 # Unit tests: fast loop, on the Mac, no simulator (~1 s)
 cd Packages/BeatBauCore && swift test
 cd Packages/AvatarKit && swift test
+cd Packages/WorldKit && swift test
 
 # Build the app
 xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
@@ -101,7 +103,7 @@ that need the simulator go into `BeatBauTests` (`Integration/`, `Platform/`).
 - `changes` (Linux): a pull request that changes only docs (`*.md`, `docs/`, `issues/`) skips
   the Mac job; pushes to `main` and runs on demand always run it.
 - `mac`: **one** `xcode-27` machine (Xcode 27.2, iPhone 18 Pro iOS 27.2) runs the stages as steps,
-  in order: 1. unit tests for the CI scripts (`unittest`) and `swift test` for both packages (no simulator); 2. `BeatBauTests`, only after all
+  in order: 1. unit tests for the CI scripts (`unittest`) and `swift test` for the three packages (no simulator); 2. `BeatBauTests`, only after all
   unit steps passed; 3. `BeatBauUITests` on the same machine, only on pushes to `main` and on
   demand (not on pull requests). One machine, not one per stage: GitHub's Xcode 27 pool often
   runs dry, and each extra job is one more request that can wait 15 minutes and fail (R10).

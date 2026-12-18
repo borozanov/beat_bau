@@ -1,6 +1,7 @@
 import AvatarKit
 import BeatBauCore
 import SwiftUI
+import WorldKit
 
 /// The stage: the dancing character, the way to choose who dances, the way into "Jetzt du!",
 /// the rival to battle (F18), and (iOS 27 and later) how to put it on the TV (F9).
@@ -20,8 +21,8 @@ struct StageView: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous)
-                .fill(Theme.stage)
+            BackdropView(world: dancerStore.dancer.place, cue: store.sceneCue)
+                .clipShape(RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
 
             AvatarView(avatar: dancerStore.dancer.avatar, skin: dancerStore.dancer.skin, cue: store.stageCue)
                 .padding(.vertical, 8)

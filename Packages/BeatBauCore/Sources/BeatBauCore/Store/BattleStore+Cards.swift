@@ -1,4 +1,5 @@
 import AvatarKit
+import WorldKit
 
 /// The cards and looks a battle shows: the rival, the tray, the prize.
 extension BattleStore {
@@ -10,6 +11,11 @@ extension BattleStore {
     /// The colour the rival wears.
     public var rivalSkin: SkinID {
         battle.script.wornSkin
+    }
+
+    /// Where the battle takes place: the rival's world (F22), its backdrop and its music.
+    public var world: WorldID {
+        battle.script.world
     }
 
     /// The tray: in a guided battle only the moves in play and one more, in a rematch every core

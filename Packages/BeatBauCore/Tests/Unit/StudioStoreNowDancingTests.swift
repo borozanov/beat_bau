@@ -1,5 +1,6 @@
 import AvatarKit
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 /// What is being danced right now (`StudioStore+NowDancing`), as the train, "Jetzt du!" and the
@@ -28,9 +29,34 @@ struct StudioStoreNowDancingTests {
 
     /// Plays from the top and moves the audio clock to the given frame.
     private func play(_ store: StudioStore, atFrame frame: Int64) {
-        store.play()
+        store.play(in: .studio)
         transport.currentFrame = frame
         store.tick()
+    }
+
+    // MARK: - sceneCue (D16)
+
+    @Test func test_sceneCue_whenStopped_isStill() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let cue = store.sceneCue
+
+        // Assert
+        #expect(cue == .still)
+    }
+
+    @Test func test_sceneCue_whenOnTheFirstCount_followsTheBeatHeard() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        play(store, atFrame: Self.countInFrames)
+
+        // Assert
+        let expected = SceneBeat(number: 4, isOffBeat: false, isCountIn: false, beatDuration: StudioStore.beatDuration)
+        #expect(store.sceneCue == .beat(expected))
     }
 
     // MARK: - litCount

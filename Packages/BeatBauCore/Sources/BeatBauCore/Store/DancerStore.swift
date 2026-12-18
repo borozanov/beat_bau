@@ -2,6 +2,7 @@ import AvatarKit
 import Foundation
 import Observation
 import os
+import WorldKit
 
 /// The single source of truth for the child's dancer, shared by every screen.
 /// Separate from `StudioStore` so the dancer (later: wardrobe, unlocks) and the routine
@@ -54,9 +55,28 @@ public final class DancerStore {
     }
 
     /// The dancer as it would be as another avatar: in the same colour if that avatar has it,
-    /// otherwise in that avatar's default skin. For a picker's previews and for `setAvatar`.
+    /// otherwise in that avatar's default skin, in the same place. For a picker's previews and
+    /// for `setAvatar`.
     public func selection(as avatar: AvatarID) -> DancerSelection {
-        DancerSelection(avatar: avatar, skin: dancer.skin).resolved()
+        DancerSelection(avatar: avatar, skin: dancer.skin, place: dancer.place).resolved()
+    }
+
+    /// The places the studio can dance in (F22): the studio and every world's place, in path
+    /// order. Every place is open until the worlds open in order (F21).
+    public var places: [WorldInfo] {
+        WorldCatalog.all
+    }
+
+    /// Moves the studio to another place and saves it. A place this version doesn't know is
+    /// ignored.
+    public func setPlace(_ place: WorldID) {
+        guard places.contains(where: { $0.id == place }) else {
+            logger.error("Ignoring place \(place.rawValue), which this version doesn't know")
+            return
+        }
+        guard place != dancer.place else { return }
+        dancer.place = place
+        save()
     }
 
     /// Switches the dancer to another avatar and saves it, keeping the colour where it can

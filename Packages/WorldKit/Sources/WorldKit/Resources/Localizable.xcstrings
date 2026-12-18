@@ -1,0 +1,40 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "world.jungle": {
+      "comment": "VoiceOver name of the jungle, the first world (Rex the dino's), and of its place in the studio.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dschungel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jungle"
+          }
+        }
+      }
+    },
+    "world.studio": {
+      "comment": "VoiceOver name of the studio, the place every child starts in: today's stage and beat.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanzstudio"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance studio"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

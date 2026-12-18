@@ -6,7 +6,19 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-16 (D16: worlds planned, a third package WorldKit for how a world looks
+> Last updated: 2026-12-16 (F22, step 7, from the owner's play-test: Rex battles in the jungle,
+> `RivalScript.world`, its backdrop and its music fully awake: §3.1, §7). Before that, the same day
+> (F22, step 5: the studio's place, chosen in the dancer picker, saved in
+> `dancer.json` as an optional `place`, and played by `StudioStore.play(in:)`: §3.1, §5, §9, §11).
+> Before that, the same day (F22, step 4: the jungle, its sound in layers and its backdrop; the
+> synth's building blocks (`Voices`, `Mix`) shared by the studio's and the jungle's sound: §3.1, §11).
+> Before that, the same day (F22, step 3: `BackdropView` draws the stage in the studio, in battles and
+> on the TV, the studio's gradient moved from the app's `Theme` into WorldKit: §3.1). Before that,
+> the same day (F22, step 2: `WorldCatalog` with VoiceOver labels from WorldKit's own
+> string catalog, `SceneCue` from the playhead for the studio and battles: §3.1, §7, §11). Before
+> that, the same day (F22, step 1: WorldKit, the third package, with the world vocabulary and
+> the world sounds; `SoundSynth` moved in, `Transport.start` takes a `WorldMusic`: §3.1, §3.3,
+> §7, §10, §11). Before that, the same day (D16: worlds planned, a third package WorldKit for how a world looks
 > and sounds: §3.3, §9, §10, §12; the plan is `docs/worlds_plan.md`). Before that, 2026-12-15 (I-035: the spin's quarter turns in §4.4's "Turning" and the timing
 > diagram, after a docs check). Before that, the same day (F20: spin and jump long, a long move's second count of its own
 > (`MotionSet.secondCounts`), battles with long cards (`PhraseLayout`): §4.4, §8, §11, §12). Before
@@ -117,8 +129,8 @@ earned ownership in §5, `quest.json` in §9.
 │  Timing/     BeatClock, PerformancePlayer,   │   │  Rendering: AvatarView,          │
 │              Transport ◇, FrameTicker ◇      │   │   AvatarPortrait                 │
 │                                              │   └──────────────────────────────────┘
-│  Audio/      SoundSynth, AudioSessionEvent   │
-│              (+ response rules)              │
+│  Audio/      AudioSessionEvent               │
+│              (+ response rules), AudioWarmUp │
 │                                              │
 │  Persistence/ codecs, repositories ◇,        │
 │              StorageBootstrap                │
@@ -134,7 +146,32 @@ earned ownership in §5, `quest.json` in §9.
 ◇ protocol (implemented in the app target)
 ```
 
-**Why the split (2026-12-07):** everything in BeatBauCore and AvatarKit builds and tests on a
+🟢 **WorldKit** (F22, D16), the third local package, sits beside AvatarKit: BeatBauCore and the
+app import it, and it imports nothing of the project. Built so far (steps 1–7): `WorldID` (`"studio"`, `"jungle"`),
+`WorldLayers`, `WorldMusic` and `WorldSound`, which renders a world's bar and the count-in
+(`SoundSynth`, the studio's sound, moved in from BeatBauCore unchanged); `WorldCatalog` and
+`WorldInfo`, with VoiceOver names from the package's own string catalog (de, en); `SceneCue`, what a
+backdrop needs to follow the music; `BackdropView`, which every stage draws behind the dancers
+(the studio, the battle, the TV), so far always the studio's sky-blue-to-lilac gradient, moved in
+from the app's `Theme`. **The jungle** (step 4), the first world: its sound (`JungleSound`) is a
+log-drum pulse on every count that never sleeps, so the beat can always be found, and four layers
+over it: a marimba bass, hand drums with a shaker, a marimba tune and birds, in C major pentatonic.
+Its backdrop (`JungleBackdrop`) is a sky over hills, a volcano, big leaves, flowers and fireflies;
+asleep it is grey and still, each layer brings back one part (`JungleScene`: the leaves with the
+bass, the volcano with the drums, the flowers with the tune, the fireflies with the birds), and on
+the beat the leaves sway, the volcano puffs, the flowers bob and the fireflies take turns. Both
+sounds are built from shared voices (`Voices`, `Mix`). The studio ignores layers: it is always
+awake. **The place** (step 5): `DancerSelection.place` is where the studio dances, the studio or a
+world's place, chosen in the dancer picker's third row (`DancerStore.places`, `setPlace`) and
+saved with the dancer. The views hand it to `StudioStore.play(in:)` and `togglePlayback(in:)`, as
+the tray hands over the dancer, and the studio, "Jetzt du!" and the TV draw its backdrop; a new
+place while a routine plays starts it again in the new music (`changePlace(to:)`). Every place is
+open until the worlds open in order (F21). **A battle's world** (step 7, after the owner's
+play-test): `RivalScript.world` is where a rival battles, Rex in the jungle; `BattleStore.world`
+draws its backdrop behind both dancers (also on the TV) and every performance in the battle plays
+its music, fully awake. §3.3 has the rest.
+
+**Why the split (2026-12-07):** everything in BeatBauCore, AvatarKit and WorldKit builds and tests on a
 plain Mac with `swift test`, in about a second, with no iPhone simulator. Only code that needs
 iOS (the audio engine, the display link, reading AVAudioSession notifications, the views)
 stays in the app target.
@@ -154,7 +191,7 @@ Before AV-1 the avatar was tangled into the app:
 
 ### 3.3 🟡 Proposed: WorldKit, a package for the worlds (F22, D16, 2026-12-16)
 
-Designed and decided, not built. The plan, the contract sketch, the steps and the tests are in
+Designed and decided. F22 is built (§3.1: the package, the studio's and the jungle's sound and backdrop, the place); F21, the worlds and their rules, is next. The plan, the contract sketch, the steps and the tests are in
 `docs/worlds_plan.md` §6–§7.
 
 ```
@@ -496,6 +533,9 @@ held by `DancerStore` (separate from `StudioStore`) and saved in `dancer.json` (
 routine is danced by it. On load, `resolved()` repairs what this version can't show: an
 unknown avatar becomes the starter dancer, a skin the avatar doesn't have becomes its default.
 
+🟢 **The place** (F22) belongs to the dancer too: `DancerSelection.place`, the studio or a world's
+place, saved in `dancer.json`; an unknown place resolves to the studio (§3.1).
+
 🟢 **The dancer picker.** The stage shows the dancer's face (`AvatarPortrait`) at the top left;
 tapping it opens `DancerPickerView`, a sheet with one card per avatar (`DancerStore.avatars`,
 each shown in the colour it would wear, `selection(as:)`; the chosen one waves, a still
@@ -582,7 +622,15 @@ Designed now only so that Phase 1 formats don't block it.
 
 ## 7. 🟢 Timing and audio–visual sync
 
-- `SoundSynth` (pure) renders one 8-count bar and a 4-beat count-in as sample arrays.
+- `WorldSound` (WorldKit, pure) renders one 8-count bar of a world's music (`WorldMusic`: the
+  world and its layers) and a 4-beat count-in as sample arrays. `PerformancePlayer.play` hands the
+  music to `Transport.start(clock:music:)`; the studio and the battles play the studio's beat
+  (`WorldMusic.studio`) for now. `AudioTransport` renders each world's bar the first time it is
+  needed and keeps it; the count-in is the same in every world.
+- The backdrop (D16) follows the same playhead: `SceneCue(at:beatDuration:)` turns it into
+  `.still` or the half beat being heard (its number from the start, off-beat, count-in), like the
+  dancer's `StageCue`. `StudioStore.sceneCue` and `BattleStore.sceneCue` publish it. A battle
+  plays its rival's world's music (`RivalScript.world`, Rex's jungle).
 - `AudioTransport` queues them back to back on an `AVAudioPlayerNode`, sample-exact.
 - `DisplayLinkTicker` calls `PerformancePlayer.tick()` every display frame. The player reads
   `Transport.currentFrame` (player sample time, advanced by host time since the last render,
@@ -799,7 +847,7 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 | File | Current format | Codec |
 |---|---|---|
 | `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "placements", "slots", "repeatCount" } }`. `placements` (F20) is optional: each card's `move`, `start` and `length` (1 or 2). `slots` is still written, so a build from before F20 reads a long card as its move on both counts. Read: `placements` when valid and matching `slots`, otherwise every move in `slots` as a one-count card, so nothing is lost | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
-| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean" }`; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"`, `"cat"`, `"robot"` and `"dino"`, the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
+| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean", "place": "jungle" }`; `place` (F22) is optional: missing means the studio, and a place this version doesn't know shows the studio until the next pick saves over it; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"`, `"cat"`, `"robot"` and `"dino"`, the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
 | `quest.json` (F18) | v1: `{ "schemaVersion": 1, "beaten": { "dino": 3 } }`: each beaten rival (`RivalID`) with its best stars. A rival this version doesn't know is kept and written back; stars are brought into 1–3. Saved the moment a win is recorded | `QuestFileCodec` |
 
 🟡 **Proposed with the worlds (D16, `docs/worlds_plan.md` §6.5), both new optional fields, so no
@@ -871,15 +919,15 @@ is ignored, so it can't point outside `Application Support/`.
 | Module | May depend on | Must not depend on |
 |---|---|---|
 | AvatarKit | SwiftUI, Foundation | anything else in the project |
-| 🟡 WorldKit (D16, proposed) | SwiftUI, Foundation | anything else in the project, AvatarKit included. When it is built, BeatBauCore, its Quest rules (`WorldID`, `WorldLayers`), the app's Audio (`WorldSound`) and Views (`BackdropView`) may depend on it (`docs/worlds_plan.md` §6.6) |
-| BeatBauCore (package) | AvatarKit, Foundation, Observation, CoreGraphics, os | the app target, SwiftUI views, AVFoundation, iOS-only APIs (it must build on macOS) |
+| WorldKit (D16, F22) | SwiftUI, Foundation | anything else in the project, AvatarKit included. BeatBauCore and the app's Audio (`WorldSound`) depend on it; when backdrops are built, the app's Views (`BackdropView`) and Quest's rules (`WorldID`, `WorldLayers`) too (`docs/worlds_plan.md` §6.6) |
+| BeatBauCore (package) | AvatarKit, WorldKit, Foundation, Observation, CoreGraphics, os | the app target, SwiftUI views, AVFoundation, iOS-only APIs (it must build on macOS) |
 | … Models (Routine, DancerSelection) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups | Store |
-| … Timing | Foundation; `PerformancePlayer` also Observation and os | everything else |
+| … Timing | Foundation, WorldKit's `WorldMusic` (what a performance sounds like); `PerformancePlayer` also Observation and os | everything else |
 | … Quest (`Battle`, `RivalScript`, `PhraseLayout`, `AnswerTrain`, `CopyCheck`, `GrooveJudge`, `Stars`; F18) | Models (`Routine`), `BeatClock`, AvatarKit vocabulary (`MoveID`, `AvatarID`) and read-only `MoveCatalog` lookups | Store, Persistence, `PerformancePlayer`: the rules stay pure values; the battle's store plays them and reports what happened |
 | … Persistence | Models, AvatarKit IDs | Store |
 | … Stores (`StudioStore`, `DancerStore`, `SplashStore`, `BattleStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol; `BattleStore` also the Quest rules, `PerformancePlayer` and `QuestBook` | concrete audio/persistence types, each other |
 | … Ownership (`QuestBook`, `AvatarOwnership`, `OwnedAvatars`, `QuestSession`; F18) | AvatarKit IDs, Models (`QuestProgress`), the `QuestProgressRepository` protocol, Quest's `RivalScript` (which rival gives which avatar) and `RivalID`, Observation, os; later StoreKit (purchase source only) | Store, Views, concrete persistence |
-| App: Audio | BeatBauCore protocols and rules, AVFoundation, QuartzCore | Store internals, Views |
+| App: Audio | BeatBauCore protocols and rules, WorldKit's `WorldSound`, AVFoundation, QuartzCore | Store internals, Views |
 | App: Views | BeatBauCore public API, AvatarKit public API | concrete I/O types |
 | BeatBauApp | everything (composition root) | — |
 
@@ -887,13 +935,14 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with or without the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now), SoundSynth, StudioStore (including clear all and its undo), DancerStore (switching avatar and colour) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), long cards (F20: placements snapped to a pair, replaced from the tray, swapped or refused when they don't fit, cleared whole; the saved `placements` with their fallback to `slots`; the cue's count in a long move; the lit pair and the next card after it; a flight onto both counts; the train's wagons and rows, `TrainLayout`, also over fewer counts; battles with long cards: a phrase laid on pairs (`PhraseLayout`), a misaligned long card and the intro's two one-count cards refused, a long card answered, a one-count card where it belongs hinted at its first count, a shorter phrase ending on a whole card, the joy as one long jump, the tray with long cards, Rex's row and the answer train's wagons, Rex's phrases), audio response and warm-up rules, the UI tests' storage folder, the battle's store (F18: the intro, then "Jetzt du!" and the first phrase, the cues for the rival and the child's dancer, the answer and ▶, a wrong answer's hint, the shorter phrase shown at once, the drum on and off the beat and a beat counted once, a reaction waited on the test clock and a cancelled wait, the X resting while "Jetzt du!" shows (after a skip, as the intro ends, at a rematch, a cut-short wait; I-028), a full win, the win saved once the moment the last round is passed and a failed save, a rematch, interruptions during the rival's and the child's turns, a transport that won't start, the answer wagon lit while the rival shows the phrase), Quest progress and ownership (F18: the best stars never go down, `quest.json` v1 with unknown rivals kept and newer or invalid versions refused, `quest.json` at launch, a win saved once and still counted when saving fails, the starters and the dino after a win, every avatar within reach, `DancerStore` refusing a locked dancer and falling back to the starter at launch), the Quest rules (F18: the answer train, the Copy check, judging drum taps inside and outside the window, twice on a beat, in the count-in and with the touch's own delay, every battle transition with hints, the phrase two counts shorter after two misses and never under two, Groove retries, interruptions and the victory, the stars, the rival scripts and their checks, the rival's colour, the UI tests' quest seed only in a test's own folder, guided and from-memory battles: the intro once per launch (`QuestSession`; seen when it ends or is skipped, not when the battle closes during it), the intro's routines, cards and joy, skipping and replaying it, "Jetzt du!" after it and at a rematch's start (waited on the clock, then the phrase without a count-in), a Copy answer without a count-in and the drum's with one, the rival's cards in view or hidden until a miss, the replay after a miss and on request, the right cards ticked, the guided tray, the drum's demo and dots, the victory dance and the prize, the lost counts and cards of a shorter phrase shown during its count-in) |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with or without the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now, the world's music handed to the transport), the backdrop's `SceneCue` from the playhead (stopped, count-in, an off-beat; the studio's and the battle's), StudioStore (including clear all and its undo), DancerStore (switching avatar, colour and place, F22; a place kept when switching avatar) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), long cards (F20: placements snapped to a pair, replaced from the tray, swapped or refused when they don't fit, cleared whole; the saved `placements` with their fallback to `slots`; the cue's count in a long move; the lit pair and the next card after it; a flight onto both counts; the train's wagons and rows, `TrainLayout`, also over fewer counts; battles with long cards: a phrase laid on pairs (`PhraseLayout`), a misaligned long card and the intro's two one-count cards refused, a long card answered, a one-count card where it belongs hinted at its first count, a shorter phrase ending on a whole card, the joy as one long jump, the tray with long cards, Rex's row and the answer train's wagons, Rex's phrases), audio response and warm-up rules, the UI tests' storage folder, the battle's store (F18: the intro, then "Jetzt du!" and the first phrase, the cues for the rival and the child's dancer, the answer and ▶, a wrong answer's hint, the shorter phrase shown at once, the drum on and off the beat and a beat counted once, a reaction waited on the test clock and a cancelled wait, the X resting while "Jetzt du!" shows (after a skip, as the intro ends, at a rematch, a cut-short wait; I-028), a full win, the win saved once the moment the last round is passed and a failed save, a rematch, interruptions during the rival's and the child's turns, a transport that won't start, the answer wagon lit while the rival shows the phrase), Quest progress and ownership (F18: the best stars never go down, `quest.json` v1 with unknown rivals kept and newer or invalid versions refused, `quest.json` at launch, a win saved once and still counted when saving fails, the starters and the dino after a win, every avatar within reach, `DancerStore` refusing a locked dancer and falling back to the starter at launch), the Quest rules (F18: the answer train, the Copy check, judging drum taps inside and outside the window, twice on a beat, in the count-in and with the touch's own delay, every battle transition with hints, the phrase two counts shorter after two misses and never under two, Groove retries, interruptions and the victory, the stars, the rival scripts and their checks, the rival's colour, the UI tests' quest seed only in a test's own folder, guided and from-memory battles: the intro once per launch (`QuestSession`; seen when it ends or is skipped, not when the battle closes during it), the intro's routines, cards and joy, skipping and replaying it, "Jetzt du!" after it and at a rematch's start (waited on the clock, then the phrase without a count-in), a Copy answer without a count-in and the drum's with one, the rival's cards in view or hidden until a miss, the replay after a miss and on request, the right cards ticked, the guided tray, the drum's demo and dots, the victory dance and the prize, the lost counts and cards of a shorter phrase shown during its count-in) |
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; stamps lift on the beat and land early in the off-beat; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height and both feet down by the end of its count, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down by the end of its count, falling back to stomp), legs that keep their depth, the dino's leg width as it turns and its edge colour darker than the dino in every colour (I-029), the clothes' edge (`Skin.shade`) darker than the clothes for the cat, the dog, the boy and the girl in every colour, also when the boy's second colour is his shorts (I-034), a long move keeping one side for both its counts and the next one taking the other side (F20), the long spin turning forward a quarter turn per keyframe and the long jump landing on both feet, the calm limit into a long move's second count, the robot and the dino keeping the standard second counts (F20), catalog and avatar rules (each move's length, a special move as long as its fallback, picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's and the dino's motion sets), full-body and portrait framing (the dino's fins and bumps), labels from the package catalog |
+| **Unit: WorldKit** | `Packages/WorldKit/Tests` | `cd Packages/WorldKit && swift test` (Mac, no simulator) | The studio's bar and count-in: length, full scale, the same samples every time, sound on every beat, and the same samples as before the move from BeatBauCore (F22); an unknown world sounding like the studio; `WorldID` as a plain string, unknown worlds kept; the catalog (the studio first, no world twice, unknown worlds), every world's name in de and en; the jungle's bar (length, full scale, the same every time, the pulse on every beat while asleep, each layer adding sound, unlike the studio's), the studio ignoring layers; the jungle's backdrop rules (each part waking with its own layer, the sky's awakeness, the leaves swaying side to side and holding through the off-beat, the volcano puffing on the beat, the flowers bobbing on the off-beat, the fireflies taking turns), colours mixed |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system, `quest.json` included (F18) |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
-| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards, the wave covers counts 1 and 2 in one wagon and comes off whole (F20) → clear all and bring the cards back → play (runs the whole routine on the audio clock, then stops) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer → the battle (F18): copy Rex's first phrase on the answer train and reach the drum (a UI test can't drum on the audio clock: Groove is unit-tested), a double tap on the X during the intro skips it and stays in the battle (I-028), the dino locked in the picker without a win and its battle opened from there, and with `-questSeed dino` the dino picked and kept after a relaunch without the seed. Real audio; each test has its own storage folder (§9) and waits until the splash is gone (a card can be tapped) before it starts (I-023) |
+| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards, the wave covers counts 1 and 2 in one wagon and comes off whole (F20) → clear all and bring the cards back → play (runs the whole routine on the audio clock, then stops) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer → the battle (F18): copy Rex's first phrase on the answer train and reach the drum (a UI test can't drum on the audio clock: Groove is unit-tested), a double tap on the X during the intro skips it and stays in the battle (I-028), the dino locked in the picker without a win and its battle opened from there, and with `-questSeed dino` the dino picked and kept after a relaunch without the seed; the jungle picked as the place and kept after a relaunch (F22). Real audio; each test has its own storage folder (§9) and waits until the splash is gone (a card can be tapped) before it starts (I-023) |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
-| **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Job `changes` (Linux): a pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips the Mac job; pushes to `main` and runs on demand always run it. Job `mac`: **one** `xcode-27` machine (Xcode 27.2, iPhone 18 Pro / iOS 27.2) runs stages 1 to 3 as steps, in order. Stage 1: the CI scripts (`unittest`) and both packages with `swift test`, no simulator. Stage 2: the app's tests on the simulator, **only after all unit steps passed**. Stage 3: the UI smoke tests on the same simulator, on pushes to `main` and on demand only, not on pull requests. Stages 2 and 3 share one simulator, booted once before stage 2 in a step of its own (`.github/scripts/find_simulator.py` finds it), with no parallel clones, and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`). `passed` (Linux): one check, **CI passed**, green when every job passed or was skipped on purpose; required on `main` (R10). `retry-no-mac.yml` (Linux, from `main` only): a job GitHub found no machine for is re-run once, on this repository's own branches, if no newer run of the branch exists. One run at a time per pull request and one on `main`: a new push to a pull request cancels its older run; on `main` a started run always finishes and only the newest waiting merge runs next |
+| **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Job `changes` (Linux): a pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips the Mac job; pushes to `main` and runs on demand always run it. Job `mac`: **one** `xcode-27` machine (Xcode 27.2, iPhone 18 Pro / iOS 27.2) runs stages 1 to 3 as steps, in order. Stage 1: the CI scripts (`unittest`) and the three packages with `swift test`, no simulator. Stage 2: the app's tests on the simulator, **only after all unit steps passed**. Stage 3: the UI smoke tests on the same simulator, on pushes to `main` and on demand only, not on pull requests. Stages 2 and 3 share one simulator, booted once before stage 2 in a step of its own (`.github/scripts/find_simulator.py` finds it), with no parallel clones, and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`). `passed` (Linux): one check, **CI passed**, green when every job passed or was skipped on purpose; required on `main` (R10). `retry-no-mac.yml` (Linux, from `main` only): a job GitHub found no machine for is re-run once, on this repository's own branches, if no newer run of the branch exists. One run at a time per pull request and one on `main`: a new push to a pull request cancels its older run; on `main` a started run always finishes and only the newest waiting merge runs next |
 
 **Where a new test goes:** pure logic → the package's `Tests/Unit` (runs on the Mac). Only a
 test that needs the iOS file system, an iOS-only API or the running app goes into

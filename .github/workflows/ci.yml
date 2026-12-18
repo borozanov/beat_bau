@@ -2,7 +2,7 @@
 #   changes - on Linux: does a pull request change anything but docs? If not, the Mac job is
 #             skipped (R10).
 #   mac     - one Xcode 27 machine runs the stages in order, as steps (R10, see the job):
-#             1. unit        - the CI scripts with `unittest`, AvatarKit and BeatBauCore with
+#             1. unit        - the CI scripts with `unittest`, AvatarKit, BeatBauCore and WorldKit with
 #                              `swift test`. No simulator.
 #             2. integration - the app's tests on the iPhone simulator (real iOS file system,
 #                              iOS-only APIs). Only after all unit steps passed, so the
@@ -124,6 +124,12 @@ jobs:
       - name: Unit tests (BeatBauCore)
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         working-directory: Packages/BeatBauCore
+        timeout-minutes: 10
+        run: swift test
+
+      - name: Unit tests (WorldKit)
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        working-directory: Packages/WorldKit
         timeout-minutes: 10
         run: swift test
 

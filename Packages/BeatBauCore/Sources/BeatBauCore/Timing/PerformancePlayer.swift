@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import os
+import WorldKit
 
 /// How a performance ended by itself.
 public enum PerformanceEnd: Equatable, Sendable {
@@ -75,9 +76,12 @@ public final class PerformancePlayer {
     /// - Parameters:
     ///   - repeats: how often the bar is danced, at least once.
     ///   - countsIn: whether the 5-6-7-8 count-in comes first; without it, count 1 is heard at once.
+    ///   - music: the world the performance sounds like (D16); the studio's beat unless a caller
+    ///     plays in another place.
     public func play(
         repeats: Int,
         countsIn: Bool = PerformancePlayer.countsIn,
+        music: WorldMusic = .studio,
         onEnd: (@MainActor (PerformanceEnd) -> Void)? = nil
     ) throws {
         stop()
@@ -87,7 +91,7 @@ public final class PerformancePlayer {
             hasCountIn: countsIn,
             repeats: repeats
         )
-        try transport.start(clock: clock)
+        try transport.start(clock: clock, music: music)
         activeClock = clock
         self.onEnd = onEnd
         isPlaying = true

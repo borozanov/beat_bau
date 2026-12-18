@@ -1,4 +1,5 @@
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 @MainActor
@@ -97,6 +98,29 @@ struct PerformancePlayerTests {
         // Assert
         let expected = BeatClock(sampleRate: Self.sampleRate, tempoBPM: PerformancePlayer.tempoBPM, hasCountIn: true, repeats: 4)
         #expect(transport.startedClocks == [expected])
+    }
+
+    @Test func test_play_withoutMusic_playsTheStudiosBeat() throws {
+        // Arrange
+        let player = makePlayer()
+
+        // Act
+        try player.play(repeats: 1)
+
+        // Assert
+        #expect(transport.startedMusic == [.studio])
+    }
+
+    @Test func test_play_inAWorld_startsTransportWithThatWorldsMusic() throws {
+        // Arrange
+        let player = makePlayer()
+        let music = WorldMusic(world: WorldID(rawValue: "jungle"), layers: [.bass, .drums])
+
+        // Act
+        try player.play(repeats: 1, music: music)
+
+        // Assert
+        #expect(transport.startedMusic == [music])
     }
 
     @Test func test_play_whenStarted_runsTicker() throws {

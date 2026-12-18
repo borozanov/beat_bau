@@ -1,0 +1,53 @@
+import SwiftUI
+
+/// The scenery behind the dancers: a world's backdrop, drawn in code like the dancers (D16). It
+/// follows the music only through `cue`, which the app derives from the audio playhead, so the
+/// backdrop and the dancer keep one clock. `layers` says how awake the world is. Decoration only:
+/// VoiceOver skips it. A world this version doesn't know shows the studio.
+public struct BackdropView: View {
+    private let world: WorldID
+    private let layers: WorldLayers
+    private let cue: SceneCue
+
+    public init(world: WorldID, layers: WorldLayers = .all, cue: SceneCue) {
+        self.world = world
+        self.layers = layers
+        self.cue = cue
+    }
+
+    public var body: some View {
+        scenery
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var scenery: some View {
+        switch world {
+        case .jungle:
+            JungleBackdrop(layers: layers, cue: cue)
+        default:
+            // The studio is always fully awake: it is the toy, never a world to wake up.
+            StudioBackdrop()
+        }
+    }
+}
+
+#Preview("Studio") {
+    BackdropView(world: .studio, cue: .still)
+        .frame(width: 390, height: 300)
+}
+
+#Preview("Jungle, awake") {
+    BackdropView(world: .jungle, cue: .still)
+        .frame(width: 390, height: 300)
+}
+
+#Preview("Jungle, asleep") {
+    BackdropView(world: .jungle, layers: .asleep, cue: .still)
+        .frame(width: 390, height: 300)
+}
+
+#Preview("Jungle, bass and drums") {
+    BackdropView(world: .jungle, layers: [.bass, .drums], cue: .still)
+        .frame(width: 390, height: 300)
+}

@@ -1,6 +1,7 @@
 import AvatarKit
 import BeatBauCore
 import SwiftUI
+import WorldKit
 
 /// The rival on the left and the child's dancer on the right, on the stage; the count-in over
 /// them. Between performances the rival reacts: amazed when the child passes a round (a star over
@@ -19,8 +20,8 @@ struct BattleStageView: View {
     var body: some View {
         let isWon = isVictory
         ZStack {
-            RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous)
-                .fill(Theme.stage)
+            BackdropView(world: store.world, cue: store.sceneCue)
+                .clipShape(RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
 
             HStack(spacing: 0) {
                 RivalFigure(

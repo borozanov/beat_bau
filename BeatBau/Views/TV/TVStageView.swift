@@ -1,6 +1,7 @@
 import AvatarKit
 import BeatBauCore
 import SwiftUI
+import WorldKit
 
 /// What the TV shows while the phone is in the studio or the dancer picker (F9): the dancer as big
 /// as fits, and the eight counts underneath with the one being danced lit. Everything follows the
@@ -51,8 +52,8 @@ struct TVDancerView: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: Theme.panelCorner * 2, style: .continuous)
-                .fill(Theme.stage)
+            BackdropView(world: dancerStore.dancer.place, cue: store.sceneCue)
+                .clipShape(RoundedRectangle(cornerRadius: Theme.panelCorner * 2, style: .continuous))
 
             AvatarView(avatar: dancerStore.dancer.avatar, skin: dancerStore.dancer.skin, cue: store.stageCue)
                 .padding(.vertical, Self.dancerPadding)

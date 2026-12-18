@@ -58,6 +58,7 @@ Audio sample clock ─► Transport ─► BeatClock (pure) ─► PlayheadPosit
 | It is… | It goes in | Tests go in |
 |---|---|---|
 | How a dancer looks or moves (moves, poses, figures, skins, drawing) | `Packages/AvatarKit` | `Packages/AvatarKit/Tests` |
+| How a world looks or sounds (world IDs, backdrops, world sounds; D16) | `Packages/WorldKit` | `Packages/WorldKit/Tests` |
 | Anything that doesn't need iOS: models, timing math, codecs, repositories, stores, rules | `Packages/BeatBauCore` | `Packages/BeatBauCore/Tests/Unit` |
 | Needs iOS: AVAudioEngine/AVAudioSession, CADisplayLink, SwiftUI views, gestures | App target `BeatBau/` (`Audio/`, `Views/`) | `BeatBauTests/Platform` or `Integration` only if it truly needs the simulator |
 | Creating a concrete I/O type (audio, disk, display link) | `BeatBauApp.swift` only — the composition root | — |
@@ -143,9 +144,10 @@ run, `retry-no-mac.yml` re-runs it once.
 - **Before that single push, all of this passes locally:**
   1. `cd Packages/AvatarKit && swift test`
   2. `cd Packages/BeatBauCore && swift test`
-  3. The app builds for the iPhone simulator (`xcodebuild build …`, see `.claude/project.md`).
-  4. `BeatBauTests` on the simulator, if the change touched the app target, persistence or audio.
-  5. Kept documents updated (`ARCHITECTURE.md`, `ROADMAP.md` status, `issues/todo.md`, README).
+  3. `cd Packages/WorldKit && swift test`
+  4. The app builds for the iPhone simulator (`xcodebuild build …`, see `.claude/project.md`).
+  5. `BeatBauTests` on the simulator, if the change touched the app target, persistence or audio.
+  6. Kept documents updated (`ARCHITECTURE.md`, `ROADMAP.md` status, `issues/todo.md`, README).
 - **Ask first.** Commits and the push need the user's go-ahead (global rules). Never push to
   `main` directly, never force-push a shared branch, never merge a pull request yourself.
 - **No AI credit in git (I-031).** Every commit is authored and committed by the owner's own git

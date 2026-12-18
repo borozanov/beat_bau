@@ -1,6 +1,7 @@
 import AvatarKit
 import Foundation
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 struct RivalScriptTests {
@@ -11,6 +12,24 @@ struct RivalScriptTests {
         rounds: [BattleRound] = [copy]
     ) -> RivalScript {
         RivalScript(rival: .dino, avatar: .dino, reward: .dino, victoryDance: victoryDance, rounds: rounds)
+    }
+
+    // MARK: - Where the battle takes place (F22)
+
+    @Test func test_dino_battlesInTheJungle() {
+        // Arrange / Act
+        let world = RivalScript.dino.world
+
+        // Assert
+        #expect(world == .jungle)
+    }
+
+    @Test func test_world_whenScriptNamesNone_isTheStudio() {
+        // Arrange / Act
+        let world = Self.script().world
+
+        // Assert
+        #expect(world == .studio)
     }
 
     // MARK: - The rival's ID

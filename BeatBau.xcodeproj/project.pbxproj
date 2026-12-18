@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		40F761111DE24AEFB20B1742 /* AvatarKit in Frameworks */ = {isa = PBXBuildFile; productRef = 923C6F935B5941F38D13BD2E /* AvatarKit */; };
 		437969B1D467492F9D336EFF /* BeatBauCore in Frameworks */ = {isa = PBXBuildFile; productRef = 55998AF3D72C4E949FF4205C /* BeatBauCore */; };
+		F2927970F3A0E0A4FEE92C2D /* WorldKit in Frameworks */ = {isa = PBXBuildFile; productRef = 36956D56B0314C55CCE47CD5 /* WorldKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +59,7 @@
 			files = (
 				40F761111DE24AEFB20B1742 /* AvatarKit in Frameworks */,
 				437969B1D467492F9D336EFF /* BeatBauCore in Frameworks */,
+				F2927970F3A0E0A4FEE92C2D /* WorldKit in Frameworks */,
 			);
 		};
 		E9DEDEC430A8F69B0096C389 /* Frameworks */ = {
@@ -113,6 +115,7 @@
 			packageProductDependencies = (
 				923C6F935B5941F38D13BD2E /* AvatarKit */,
 				55998AF3D72C4E949FF4205C /* BeatBauCore */,
+				36956D56B0314C55CCE47CD5 /* WorldKit */,
 			);
 			productName = BeatBau;
 			productReference = E9DEDEBA30A8F69A0096C389 /* BeatBau.app */;
@@ -196,6 +199,7 @@
 			packageReferences = (
 				9DDB280346944143824A5119 /* XCLocalSwiftPackageReference "Packages/AvatarKit" */,
 				D6D42F628C514CDC840C429E /* XCLocalSwiftPackageReference "Packages/BeatBauCore" */,
+				507F1D1313EC1C500D8B8A0E /* XCLocalSwiftPackageReference "Packages/WorldKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E9DEDEBB30A8F69A0096C389 /* Products */;
@@ -576,6 +580,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/BeatBauCore;
 		};
+		507F1D1313EC1C500D8B8A0E /* XCLocalSwiftPackageReference "Packages/WorldKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/WorldKit;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -586,6 +594,10 @@
 		923C6F935B5941F38D13BD2E /* AvatarKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AvatarKit;
+		};
+		36956D56B0314C55CCE47CD5 /* WorldKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WorldKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

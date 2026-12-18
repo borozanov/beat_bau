@@ -2,6 +2,7 @@ import AvatarKit
 import Foundation
 import Observation
 import os
+import WorldKit
 
 /// One battle against a rival (F18): drives the pure `Battle` with a `PerformancePlayer`, keeps the
 /// child's answer, judges the drum on the audio clock, and records the win in the `QuestBook`.
@@ -128,7 +129,7 @@ public final class BattleStore {
         let isGroove = battle.round.kind != .copy
         guard send(.answerSubmitted) else { return }
         do {
-            try player.play(repeats: 1, countsIn: isGroove) { [weak self] end in
+            try player.play(repeats: 1, countsIn: isGroove, music: music) { [weak self] end in
                 self?.childPerformanceEnded(end)
             }
         } catch {
@@ -175,6 +176,11 @@ public final class BattleStore {
 
     // MARK: - Private
 
+    /// Every performance in a battle plays the rival's world's music, fully awake.
+    private var music: WorldMusic {
+        WorldMusic(world: battle.script.world, layers: .all)
+    }
+
     var isVictory: Bool {
         if case .victory = battle.phase { return true }
         return false
@@ -188,7 +194,7 @@ public final class BattleStore {
     /// Plays the rival's performance due now; a replay the child asked for skips the count-in.
     func playRival(countsIn: Bool = PerformancePlayer.countsIn) {
         do {
-            try player.play(repeats: 1, countsIn: countsIn) { [weak self] end in
+            try player.play(repeats: 1, countsIn: countsIn, music: music) { [weak self] end in
                 self?.rivalPerformanceEnded(end)
             }
         } catch {

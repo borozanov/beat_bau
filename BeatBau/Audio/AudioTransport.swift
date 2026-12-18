@@ -1,6 +1,7 @@
 import AVFoundation
 import BeatBauCore
 import os
+import WorldKit
 
 enum AudioTransportError: Error {
     case formatUnavailable
@@ -15,7 +16,8 @@ enum AudioTransportError: Error {
 /// Plays the generated music through `AVAudioEngine`.
 ///
 /// The count-in and one bar are rendered once into PCM buffers and queued back to back on a
-/// player node, so every beat starts on an exact sample. `currentFrame` is read from the
+/// player node, so every beat starts on an exact sample. A bar is rendered once for each world's
+/// music (`WorldSound`, D16) and kept, so switching places doesn't render it again. `currentFrame` is read from the
 /// player's own sample clock, which makes the audio the single source of time for the UI.
 ///
 /// Getting the audio ready (activating the session, building the engine's output, starting it)
@@ -32,9 +34,14 @@ final class AudioTransport: Transport {
     let sampleRate = 44_100.0
 
     private struct Buffers {
-        let framesPerBeat: Int64
         let countIn: AVAudioPCMBuffer
         let bar: AVAudioPCMBuffer
+    }
+
+    /// What a bar's samples depend on: the tempo and the world's music.
+    private struct BarKey: Hashable {
+        let framesPerBeat: Int64
+        let music: WorldMusic
     }
 
     /// The engine and its player. Both are `Sendable` in the iOS 27 SDK, so a warm-up can own
@@ -53,7 +60,11 @@ final class AudioTransport: Transport {
     private let session = AVAudioSession.sharedInstance()
     private let logger = Logger(subsystem: "BeatBau", category: "AudioTransport")
     private var format: AVAudioFormat?
-    private var buffers: Buffers?
+    /// The count-in clicks for each tempo; they sound the same in every world.
+    private var countIns: [Int64: AVAudioPCMBuffer] = [:]
+    private var bars: [BarKey: AVAudioPCMBuffer] = [:]
+    /// The music of the latest play, so a play that waits for the warm-up starts with it.
+    private var music = WorldMusic.studio
     private var observers: NotificationObservers?
 
     init() {
@@ -88,9 +99,10 @@ final class AudioTransport: Transport {
         await runWarmUp(ticket)
     }
 
-    func start(clock: BeatClock) throws {
+    func start(clock: BeatClock, music: WorldMusic) throws {
         // Render the music first, so a play that waits for the warm-up can't fail later on this.
-        _ = try buffers(for: clock)
+        _ = try buffers(for: clock, music: music)
+        self.music = music
         switch warmUp.play(clock, engineRunning: isEngineRunning) {
         case let .playNow(clock):
             try schedule(clock)
@@ -262,7 +274,7 @@ final class AudioTransport: Transport {
         guard let player = graph?.player else {
             throw AudioTransportError.engineNotReady
         }
-        let buffers = try buffers(for: clock)
+        let buffers = try buffers(for: clock, music: music)
         player.stop()
         if clock.countInBeats > 0 {
             player.scheduleBuffer(buffers.countIn, at: nil, options: [], completionHandler: nil)
@@ -287,24 +299,23 @@ final class AudioTransport: Transport {
         return format
     }
 
-    private func buffers(for clock: BeatClock) throws -> Buffers {
-        if let buffers, buffers.framesPerBeat == clock.framesPerBeat { return buffers }
+    /// The count-in and the bar for a clock's tempo and a world's music, rendered the first time
+    /// they are needed and kept.
+    private func buffers(for clock: BeatClock, music: WorldMusic) throws -> Buffers {
         let format = try playbackFormat()
-        let synth = SoundSynth(sampleRate: sampleRate)
         let framesPerBeat = Int(clock.framesPerBeat)
-        let rendered = Buffers(
-            framesPerBeat: clock.framesPerBeat,
-            countIn: try makeBuffer(
-                synth.countIn(framesPerBeat: framesPerBeat, beats: BeatClock.countInBeatCount),
-                format: format
-            ),
-            bar: try makeBuffer(
-                synth.bar(framesPerBeat: framesPerBeat, counts: BeatClock.countsPerBar),
-                format: format
-            )
+        let countIn = try countIns[clock.framesPerBeat] ?? makeBuffer(
+            WorldSound.countIn(sampleRate: sampleRate, framesPerBeat: framesPerBeat, beats: BeatClock.countInBeatCount),
+            format: format
         )
-        buffers = rendered
-        return rendered
+        countIns[clock.framesPerBeat] = countIn
+        let key = BarKey(framesPerBeat: clock.framesPerBeat, music: music)
+        let bar = try bars[key] ?? makeBuffer(
+            WorldSound.bar(for: music, sampleRate: sampleRate, framesPerBeat: framesPerBeat, counts: BeatClock.countsPerBar),
+            format: format
+        )
+        bars[key] = bar
+        return Buffers(countIn: countIn, bar: bar)
     }
 
     private func makeBuffer(_ samples: [Float], format: AVAudioFormat) throws -> AVAudioPCMBuffer {

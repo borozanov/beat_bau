@@ -1,5 +1,6 @@
 import AvatarKit
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 @MainActor
@@ -227,5 +228,74 @@ struct DancerStoreTests {
 
         // Assert
         #expect(store.dancer.skin == .berry)
+    }
+
+    // MARK: - The place (F22)
+
+    @Test func test_places_whenShipped_listsTheStudioFirst() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        let places = store.places.map(\.id)
+
+        // Assert
+        #expect(places == [.studio, .jungle])
+    }
+
+    @Test func test_setPlace_whenPlaceIsKnown_savesDancerThere() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.setPlace(.jungle)
+
+        // Assert
+        #expect(repository.saved == [DancerSelection(avatar: .bau, skin: .sunny, place: .jungle)])
+    }
+
+    @Test func test_setPlace_whenPlaceIsUnknown_doesNotSave() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.setPlace(WorldID(rawValue: "volcanoIsland"))
+
+        // Assert
+        #expect(repository.saved.isEmpty && store.dancer.place == .studio)
+    }
+
+    @Test func test_setPlace_whenAlreadyThere_doesNotSave() {
+        // Arrange
+        let store = makeStore()
+
+        // Act
+        store.setPlace(.studio)
+
+        // Assert
+        #expect(repository.saved.isEmpty)
+    }
+
+    @Test func test_setAvatar_whenPlaceWasChosen_keepsThePlace() {
+        // Arrange
+        let store = makeStore()
+        store.setPlace(.jungle)
+
+        // Act
+        store.setAvatar(.dog)
+
+        // Assert
+        #expect(store.dancer.place == .jungle)
+    }
+
+    @Test func test_init_whenSavedInTheJungle_restoresThePlace() {
+        // Arrange
+        repository.stored = DancerSelection(avatar: .bau, skin: .sunny, place: .jungle)
+
+        // Act
+        let store = makeStore()
+
+        // Assert
+        #expect(store.dancer.place == .jungle)
     }
 }

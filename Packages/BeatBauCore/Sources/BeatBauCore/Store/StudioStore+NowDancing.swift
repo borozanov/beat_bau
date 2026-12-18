@@ -1,4 +1,5 @@
 import AvatarKit
+import WorldKit
 
 /// What is being danced right now, for every view that follows the music: the train's lit count,
 /// "Jetzt du!" and the TV stage (F9). All of it comes from the playhead, so it follows the one
@@ -48,5 +49,11 @@ extension StudioStore {
     /// `true` in the first half of a beat while playing: the moment the beat lands.
     public var isOnBeat: Bool {
         playhead?.isOffBeat == false
+    }
+
+    /// What the backdrop should be doing right now (D16): still while stopped, otherwise the half
+    /// beat being heard.
+    public var sceneCue: SceneCue {
+        SceneCue(at: playhead, beatDuration: Self.beatDuration)
     }
 }

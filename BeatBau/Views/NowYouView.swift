@@ -1,11 +1,14 @@
 import AvatarKit
 import BeatBauCore
 import SwiftUI
+import WorldKit
 
 /// "Jetzt du!": the child dances the routine. One huge card for the current count,
 /// a small preview of the next one and a big beat counter. No scoring, no feedback.
 struct NowYouView: View {
     let store: StudioStore
+    /// Where the studio dances (F22): the routine plays to this place's music.
+    let place: WorldID
     @Environment(\.dismiss) private var dismiss
 
     private static let buttonSize: CGFloat = 68
@@ -23,8 +26,12 @@ struct NowYouView: View {
             .padding(16)
         }
         .background(Theme.background.ignoresSafeArea())
-        .onAppear(perform: store.play)
+        .onAppear(perform: play)
         .onDisappear(perform: store.stop)
+    }
+
+    private func play() {
+        store.play(in: place)
     }
 
     // MARK: - Current card
@@ -37,7 +44,7 @@ struct NowYouView: View {
 
         Group {
             if !store.isPlaying {
-                Button(action: store.play) {
+                Button(action: play) {
                     Image(systemName: "play.fill")
                         .font(.system(size: emojiSize * 0.8, weight: .bold))
                         .foregroundStyle(.white)

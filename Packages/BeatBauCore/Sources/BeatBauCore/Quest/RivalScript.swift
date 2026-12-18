@@ -1,5 +1,6 @@
 import AvatarKit
 import Foundation
+import WorldKit
 
 /// One round of a battle, as data.
 public struct BattleRound: Equatable, Sendable {
@@ -69,6 +70,9 @@ public struct RivalScript: Equatable, Sendable {
     public let rounds: [BattleRound]
     /// The colour the rival wears; `nil` for its avatar's default.
     public let skin: SkinID?
+    /// Where the battle takes place (D16): the rival's world, its backdrop behind both dancers and
+    /// its music, fully awake. The studio for a rival without a world.
+    public let world: WorldID
 
     public init(
         rival: RivalID,
@@ -76,7 +80,8 @@ public struct RivalScript: Equatable, Sendable {
         reward: AvatarID,
         victoryDance: [MoveID],
         rounds: [BattleRound],
-        skin: SkinID? = nil
+        skin: SkinID? = nil,
+        world: WorldID = .studio
     ) {
         self.rival = rival
         self.avatar = avatar
@@ -84,6 +89,7 @@ public struct RivalScript: Equatable, Sendable {
         self.victoryDance = victoryDance
         self.rounds = rounds
         self.skin = skin
+        self.world = world
     }
 
     /// The colour the rival wears: the script's, or its avatar's default.
@@ -131,7 +137,7 @@ public struct RivalScript: Equatable, Sendable {
 }
 
 extension RivalScript {
-    /// Rex, the dino (F14): the first rival, in green. Win, and he roars and joins the crew: the
+    /// Rex, the dino (F14): the first rival, in green, in his jungle (F22). Win, and he roars and joins the crew: the
     /// dino and its Roar card are the child's. Copy 4 counts (shown twice), Groove 8 counts (5
     /// beats hit pass), Copy 6 counts; core moves only. Jump and spin are long cards (F20), so
     /// round 3 is four cards on six counts (owner, 2026-12-15).
@@ -145,6 +151,7 @@ extension RivalScript {
             .groove([.stomp, .clap, .stomp, .clap, .jump, .spin], passHits: 5),
             .copy([.jump, .stomp, .clap, .spin]),
         ],
-        skin: .leaf
+        skin: .leaf,
+        world: .jungle
     )
 }

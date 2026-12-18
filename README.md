@@ -34,6 +34,10 @@ cd Packages/BeatBauCore && swift test
 cd Packages/AvatarKit && swift test
 ```
 
+```bash
+cd Packages/WorldKit && swift test
+```
+
 **Integration and iOS-only tests** run on the iPhone simulator (real iOS file system, audio
 session notifications):
 
@@ -58,7 +62,7 @@ To see the English version on a German device (or the reverse), add the launch a
 Every pull request (and every push to `main`) runs `.github/workflows/ci.yml`. One Mac, GitHub's
 `xcode-27` runner with Xcode 27.2, runs the stages one after the other:
 
-1. **Unit:** the CI scripts and `swift test` for AvatarKit and BeatBauCore, with no simulator.
+1. **Unit:** the CI scripts and `swift test` for AvatarKit, BeatBauCore and WorldKit, with no simulator.
 2. **Integration:** the app's tests on the iPhone 18 Pro (iOS 27.2) simulator. It starts only
    after all unit steps passed. The simulator is booted once before it, in a step of its own.
 3. **UI smoke:** on the same simulator, still running, after integration, on every push to `main` and on demand
@@ -119,8 +123,16 @@ so a burst of merges is tested at most twice and the last merge is always tested
   colour stays when you switch dancer. The dino has to be won: it is locked until the child beats
   Rex, the dino, in a Dance-Off battle (F18). In the picker it shows grey and faint, with Rex's
   face; a tap on it opens the battle.
+- **Place (F22):** the dancer picker's third row is where the studio dances: the studio as it has
+  always looked, or the jungle, each a small picture of its backdrop. The jungle puts leaves, a
+  volcano, flowers and fireflies behind the dancer, and its own beat (log drums, marimba, birds)
+  plays instead of the studio's. On the beat the leaves sway, the volcano puffs, the flowers bob and
+  the fireflies take turns (still with Reduce Motion). A new place while a routine plays starts it
+  again from the top in the new place's music. The place is kept between launches, and the TV
+  shows it too.
 - **Battle Rex (Dance-Off, F18):** Rex's green face (with a trophy) at the stage's bottom left
-  opens the battle. The first battle after the app starts shows a short intro of how it goes (it
+  opens the battle. It takes place in Rex's jungle (F22): the jungle behind both dancers, and the
+  jungle's beat. The first battle after the app starts shows a short intro of how it goes (it
   comes back at every launch, even after a win): Rex dances two moves, their
   cards go on the train, your dancer copies them, and both jump for joy (the X skips it, ? shows
   it again). Then "Jetzt du!" fills the stage, and Rex starts at once, with no 5-6-7-8. While
@@ -155,10 +167,11 @@ The full, maintained description is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 ```
 Packages/
   AvatarKit/     the dancer: moves, rig, motion, skins, figures, AvatarView (Swift package)
+  WorldKit/      how a world looks and sounds: world IDs and names, the world sounds, the backdrops (the studio, the jungle), SceneCue (Swift package, F22)
   BeatBauCore/   platform-neutral app logic, builds and tests on macOS    (Swift package)
     Models/        Routine, DancerSelection, Choreography (playhead → StageCue), QuestProgress
     Timing/        BeatClock, PlayheadPosition, PerformancePlayer, Transport + FrameTicker protocols
-    Audio/         SoundSynth, AudioSessionEvent + response rules
+    Audio/         AudioSessionEvent + response rules, the audio warm-up
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
     Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18), QuestSession (the intro once per launch), QuestSeed (UI tests)
     Store/         StudioStore, DancerStore, SplashStore, BattleStore (@Observable, all collaborators injected)
@@ -180,7 +193,8 @@ BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relau
 
 ### How sound and picture stay together
 
-- `SoundSynth` renders one 8-count bar and one 4-beat count-in into sample arrays.
+- `WorldSound` (WorldKit) renders one 8-count bar of the place's music and one 4-beat
+  count-in into sample arrays.
 - `AudioTransport` queues them back to back on an `AVAudioPlayerNode` (count-in, then the
   bar once per repeat). Buffers follow each other on exact sample boundaries.
 - At 90 BPM and 44.1 kHz one beat is exactly 29,400 frames, so there is no rounding.
@@ -412,3 +426,10 @@ The battle (F18)
     starts by itself), the phone locked while your dancer dances (back to your turn, cards kept).
     With Reduce Motion on: no wobble, hop or sparkle burst, but the star over Rex shows when he is
     amazed (a wrong answer shows the orange card, nothing over Rex).
+43. Places (F22): pick the jungle in the dancer picker. Does the jungle show behind the dancer,
+    with the dancer standing on the grass, on every iPhone size and in landscape? Play: is it the
+    jungle's beat (log drums, marimba, birds), and do the leaves, the volcano, the flowers and the
+    fireflies move exactly on the beat, also on the TV? Pick the studio while it plays: does it
+    start again in the studio's beat? Battle Rex: is it in the jungle, with the jungle's beat, and
+    is the drum still fair to it? Does the frame rate stay smooth on the iPhone 12 Pro with the
+    jungle, the dancer and the TV picture? Relaunch: is the jungle still the place?

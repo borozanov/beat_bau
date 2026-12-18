@@ -1,4 +1,5 @@
 import AvatarKit
+import WorldKit
 
 /// What is being danced in a battle right now, for the battle screen and the TV (F18): both read
 /// these, so they always agree. All of it comes from the playhead, on the one clock.
@@ -159,6 +160,12 @@ extension BattleStore {
     public var demoDrumBeat: Int? {
         guard case .groove = battle.round.kind, battle.phase == .rivalDemo else { return nil }
         return litCount
+    }
+
+    /// What the backdrop behind the battle should be doing right now (D16): still between
+    /// phrases, otherwise the half beat being heard.
+    public var sceneCue: SceneCue {
+        SceneCue(at: playhead, beatDuration: PerformancePlayer.beatDuration)
     }
 
     /// The intro or the rival's phrase is due or playing.

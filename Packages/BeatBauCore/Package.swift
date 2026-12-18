@@ -17,11 +17,12 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../AvatarKit"),
+        .package(path: "../WorldKit"),
     ],
     targets: [
         .target(
             name: "BeatBauCore",
-            dependencies: ["AvatarKit"],
+            dependencies: ["AvatarKit", "WorldKit"],
             swiftSettings: sharedSwiftSettings
         ),
         .testTarget(
