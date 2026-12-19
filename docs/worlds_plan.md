@@ -1,6 +1,7 @@
 # BeatBau — Worlds: the Quest's map, its champions, backdrops and world sounds
 
-> Plan, 2026-12-16. **Status: designed; the owner's decisions in §1 were taken on 2026-12-16
+> Plan, 2026-12-16. **2026-12-19 (D17): an overworld of islands becomes the first screen, and every
+> world ends in the dance-off and has a Show level; Gate B is dropped (D18): §11.** **Status: designed; the owner's decisions in §1 were taken on 2026-12-16
 > (D16 in `docs/ROADMAP.md`). Phase 1 (F22) is built and merged (#54); phase 2 (F21) is built on `feature/f21_worlds`: the jungle as world 1 and Ice as world 2, their maps, their Copy and Groove stops and finales, the way from one world to the next; F15, the penguin, merged in #57. "Meet Rex" is part of the first stop's how-to-play intro, not a stop of its own, and Rex's face on the stage opens the map (the owner's go-ahead, 2026-12-18).** Both phases go ahead now, before Gate B, which
 > moves later (the owner's call, 2026-12-16): first WorldKit and places (F22), then the worlds
 > themselves (F21). The public TestFlight (R8) waits for them, so families play the worlds and
@@ -17,6 +18,7 @@
 | **Decisions:** the champion is locked, then joins the crew; worlds open in order; the robot postponed; worlds get a Swift package of their own | D16 | — | **done** 2026-12-16 |
 | **Phase 1: WorldKit and places.** A new package next to AvatarKit for how a world looks and sounds; the studio can dance in a place (a backdrop and its world sound); the jungle is the first place | F22 | M (2–3 weeks) | **Now** |
 | **Phase 2: worlds.** The map, worlds that open in order, stops that wake a world up, Rex's battle as the jungle's finale, progress kept in `quest.json`; then Ice, the second world, with the penguin built in parallel | F21, F15 | L (6–8 weeks, the penguin alongside) | After phase 1, **before Gate B**; the public TestFlight waits for it (§1) |
+| **Phase 2b: the overworld and the Show level.** The app opens on a map of islands; every world gets a Show level (D17, §11) | F23, F24 | M each (2–3 weeks) | After phase 2, **before the public TestFlight** (R8 waits for F23) |
 | **Phase 3: more worlds and stops.** Candy (gingerbread man), Clouds (unicorn, F16), one at a time; Fix-it and Show stops | F16, new IDs | about 2–3 weeks per world | After the alpha |
 | **Phase 4: the Big Stage,** and Space once the robot is decided | new IDs | M | Last |
 
@@ -74,6 +76,8 @@ finale. Beaten, it joins the crew, as Rex does today.
 | **5. Finale** | The Dance-Off: the world's phrases mixed together, with the full band; beaten, the champion joins the crew | The battle (built) | Everything: the world is awake |
 
 - Phase 2 builds stops 1–3 and the finale; stop 4 comes in phase 3 (§7).
+- **Since D17 (2026-12-19):** every world ends in the dance-off and has a Show level; its other
+  levels are musical challenges that can differ by world (§11.3).
 - F18's rules hold everywhere: never a failure screen, a timer, lives or a purchase prompt; two
   misses make the phrase two counts shorter; the how-to-play intro once per launch; the
   champion's own move is the prize, never a phrase to copy.
@@ -321,3 +325,117 @@ the scene cue, §8 the map's data flow, §9 the new fields, §10 the rules, §11
 `CLAUDE.md` and `.claude/project.md` (a WorldKit row in "where code goes", the module map, the
 `swift test` command), `docs/ROADMAP.md` (F21, F22 and the worlds' figures),
 `docs/device-check.md` (the backdrop's beat and frame rate), `.github/workflows/ci.yml`.
+
+---
+
+## 11. The overworld: the first screen (D17, 2026-12-19)
+
+> Decided by the owner on 2026-12-19, after a concept with three sketched first screens. F23
+> builds the overworld and F24 the Show level, both before the public TestFlight (R8 waits for
+> F23; for F24, §11.7). Gate B is dropped (D18).
+
+### 11.1 Decisions
+
+| # | Decision | Options | Decided |
+|---|---|---|---|
+| **First screen** | What the app opens on, now that there are worlds | An overworld of islands / one long path through every world / the studio first, with a bigger map button | **An overworld of islands.** A world's island opens its map (F21, as built). Rejected: one long path (the easiest to follow, but every world's map rebuilt as one scroll) and the studio first (the quest stays a side door) |
+| **The studio** | Where the studio goes | (with the overworld) | **The home island,** first on the path: the free toy, where the crew and the won places are, never a test. Every world's map and the studio have a way home |
+| **Levels** | What a world's path holds | The same levels in every world / levels of its own | **Every world ends in the dance-off and has a Show level; its other levels are musical challenges that can differ by world** (the owner). The jungle and Ice keep Copy and Groove (§11.3) |
+| **Beyond the last world** | What shows past Ice | One foggy island / nothing | **One foggy island:** faint, no face, nothing to tap. A new world goes before it (§4) |
+| **Timing** | Before the public TestFlight or after | Before / after | **Before:** families meet the app as it will stay, and the first screen doesn't change under them later |
+| **Gate B** | The family test in `docs/quest_plan.md` §3.9 | Rewrite its signal / keep it | **Dropped** (D18): it can't be run, so the rollout goes ahead without it |
+
+### 11.2 What a child sees
+
+1. **At launch,** after the splash: the overworld, a sea with islands along a dotted path: the
+   studio (home), the jungle, Ice, then one foggy island. The child's dancer stands on the island
+   of the world they're in now, which breathes like the map's next stone.
+2. **A tap on a world's island** opens that world's map (F21): its stones, the dance-off stone
+   with the champion's face, the world as awake as the child has made it. The close button goes
+   back to the overworld.
+3. **The first time a world opens,** its champion arrives: the intro at the start of the first
+   level (decided 2026-12-18), showing its move and what is wrong in its world.
+4. **After the dance-off's win** and the ✓, back to the overworld, not the studio: the won dancer
+   is the child's (as today), the beaten world's island is awake, and the dotted path grows to
+   the next island, which wakes from grey and starts to breathe. With Reduce Motion it is simply
+   there.
+5. **A tap on the studio island** opens the studio as it is today, with the crew in the picker
+   and the won places. A home button (an icon; VoiceOver "Karte" / "Map") goes back to the
+   overworld. It takes the place of the champion's face on the stage.
+6. **A world not open yet** is grey and still and can't be tapped; no padlock, no price (D16).
+   The foggy island has no face.
+
+As everywhere: no text (icons with VoiceOver labels, de + en), touch targets of at least 60 pt,
+portrait and landscape on the smallest iPhone, Reduce Motion respected.
+
+### 11.3 A world's levels
+
+| Level | What the child does | In the jungle and Ice |
+|---|---|---|
+| **Arrival** | The champion arrives and shows its move and what is wrong: the intro at the start of the first level | Built (F18, F21) |
+| **Musical challenges** | One to three per world, chosen to suit its music; each wakes a layer of the world | Copy (the bass) and Groove (the drums), built |
+| **Show** | The child builds an 8-count with the world's moves, and the champion dances it. Never judged: passed by dancing it. Wakes the melody | F24 |
+| **Dance-off** | The world's phrases mixed, with the full band; beaten, the champion joins the crew | Built |
+
+Candidate musical challenges for later worlds. Ideas, not decided; each gets an ID when a world
+takes it:
+
+- **Echo:** the champion drums a short rhythm and the child taps it back (rhythm memory; judged
+  like Groove, on the audio clock).
+- **Missing instrument:** the world's band plays with one layer missing; the child taps the
+  instrument that is gone (listening).
+- **Fast or slow:** the music changes tempo and the child keeps the beat at the new speed (only
+  tempos with a whole number of frames per beat: 90, 100, 105, 120; iron rule 2).
+- **Fix-it:** the champion's dance "broke"; the child finds the wrong card (§3).
+
+§3's table stays the jungle's and Ice's shape; Fix-it moves from a fixed fourth stop to one of
+the candidates.
+
+### 11.4 Architecture (a sketch; final names when built)
+
+| Where | Change |
+|---|---|
+| BeatBauCore `Quest/` | New, pure: an island's state from the progress (open, beaten, not open yet; the fog never opens), beside `WorldPath` |
+| BeatBauCore `Store/` | New `OverworldStore` (`@MainActor @Observable`): the islands in path order (the studio, every world on the path, the fog), the world the child is in (`WorldPath.currentWorld`), the stars per world, and the path to grow after a new win. Reads `QuestBook`; knows no other store |
+| App `Views/World/` | New `OverworldView`: the sea, the islands, the path, the dancer. Opens `WorldMapView` and `StudioView` as full-screen covers |
+| `WorldMapView` | Its close goes back to the overworld; after the dance-off's win it returns there too (today: to the studio) |
+| `StageView` | The champion's face becomes the home button |
+| Composition root | `SplashContainer` shows `OverworldView` instead of `StudioView`; `makeWorldMap` and `makeBattle` stay. One audio engine: the studio stops when the overworld shows |
+| TV (F9) | The TV shows a still picture of the overworld while the phone shows it, beside `TVWorldMapView` |
+| Saved formats | None for F23. F24 adds a `"show"` stop to `quest.json`'s `worlds` (stops are named, so no new version, §6.5) |
+
+**Tests:** unit tests for the island states (first launch, inside the jungle, Rex beaten, every
+champion beaten; the fog last and never open), the current world, and the path growing after a
+new win, with the existing doubles. Most of the 20 UI smoke tests start in the studio: they tap
+the studio island first (one shared helper), so they also test what a child does. A new UI test:
+the overworld at launch, the jungle open and Ice not; with a quest seed, Ice open.
+
+### 11.5 Build order
+
+**F23,** branch `feature/f23_overworld`, test-first, one commit per step:
+
+| # | Step | Tests |
+|---|---|---|
+| 1 | Island states and `OverworldStore` | The island rules, the store with doubles |
+| 2 | The overworld as the first screen, the studio island and the home button | UI tests through the studio island |
+| 3 | The world islands: open, beaten, not open yet, the fog, the dancer on the current world | Island states in the store; previews |
+| 4 | Back from a world's map, and the path growing after a dance-off | The store after a win; a UI test |
+| 5 | The TV picture, device checks, docs | — |
+
+**F24,** the Show level, on its own branch after F23.
+
+### 11.6 Risks
+
+| Risk | Limited by |
+|---|---|
+| The studio, the original toy, is a tap further away | The home island is first on the path and next to the dancer at first launch; the owner's play-tests watch whether children still go there |
+| No family test decides before more worlds are built (D18) | The owner's play-test after each feature, as after F18 and F21; the public TestFlight families' feedback |
+| An overworld with two worlds and fog looks thin | The fog promises more without naming it; new worlds go before it |
+| The UI tests' start changes | One shared helper taps the studio island |
+
+### 11.7 Open
+
+| # | Question | Recommendation |
+|---|---|---|
+| 1 | Does the public TestFlight wait for F24 (Show) too? | Yes if it is ready in about two weeks after F23; otherwise R8 ships with the overworld and Show follows |
+| 2 | Which musical challenges the next worlds get | Decide per world when it is next |

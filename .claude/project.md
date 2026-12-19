@@ -151,6 +151,9 @@ In short:
   before Gate B, which moves later (the owner's call); the public TestFlight (R8) waits for the first
   two worlds, the jungle and Ice, so they are in the alpha, with F15 the penguin as Ice's
   champion (merged in #57; locked as Ice's champion since F21, built 2026-12-19). The robot's place is postponed.
+  **D17 (2026-12-19):** an overworld of islands becomes the first screen (F23, the studio as the
+  home island), and every world ends in the dance-off and has a Show level (F24); both before the
+  public TestFlight. **D18:** Gate B is dropped; what waited for it is the owner's call.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin and its waddle (built; in the alpha since
   D16, Ice's champion), F16 unicorn after the alpha, each with a move of its own.
