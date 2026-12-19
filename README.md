@@ -241,7 +241,7 @@ everyone's until the worlds (F21) make it Ice's champion, won like the dino. The
 skeleton and one set of moves; each has its own figure (Bau's round body; the children's hair and
 clothes; the dog and the cat, standing up to dance, with ears, muzzle and tail; the robot's metal head
 with a screen face and an antenna; the dino's snout, fins, chubby body and long tail; the penguin's
-egg-shaped body, flippers, beak, orange feet, bobble hat and scarf), and the skin's
+bowling-pin body, stiff flippers, beak, short orange legs and feet, bobble hat and scarf), and the skin's
 colours paint it. The children's skin and hair, the dog's and the cat's fur, the robot's metal, the
 dino's belly and the penguin itself stay the same in every colour: the penguin's colours are its
 hat and scarf.
@@ -460,8 +460,9 @@ The battle (F18)
 The penguin (F15)
 44. Pick the penguin in every colour: is it clearly a penguin, black and white, with its hat and
     scarf in the colour, on the stage, in the picker and in the round face at the top left (the
-    bobble and the brim inside the circle)? Do the flippers look like flippers, with a thin dark
-    edge against the body? Play a routine with a spin: does its face slide round its head and stop
+    bobble and the brim inside the circle)? Is it a penguin, not a person in a costume: no
+    shoulders, short orange legs with no knee, flippers that never bend at an elbow (I-038)? Do the
+    flippers look like flippers, with a thin dark edge against the body? Play a routine with a spin: does its face slide round its head and stop
     at the edge, the beak stick out side on, and from behind is it all coat, with the hat and the
     scarf's band? Put 🐧 on four counts in a row: does it lean over one foot with the other a little
     up, flippers stiff, then rock onto the other foot each count, calm enough to copy? Does a child
