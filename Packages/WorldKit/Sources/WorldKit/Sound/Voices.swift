@@ -77,6 +77,19 @@ struct Voices: Sendable {
         }
     }
 
+    /// A struck metal bar, like a glockenspiel: a pure tone that rings on, with the bar's two
+    /// higher, out-of-tune partials giving a bright strike that dies away fast.
+    func bell(frequency: Double, ringing decay: Double = 3, duration: Double = 0.9) -> [Float] {
+        let attack = 0.002
+        return voice(duration: duration) { time in
+            let angle = 2 * .pi * frequency * time
+            let tone = sin(angle) * exp(-time * decay)
+                + 0.35 * sin(2.76 * angle) * exp(-time * decay * 5)
+                + 0.15 * sin(5.40 * angle) * exp(-time * decay * 10)
+            return tone * min(time / attack, 1)
+        }
+    }
+
     /// A bird's chirp: a whistle gliding from `low` to `high`, with a little trill.
     func chirp(from low: Double, to high: Double, duration: Double = 0.14) -> [Float] {
         var phase = 0.0

@@ -1,17 +1,20 @@
 import Testing
 import WorldKit
 
-/// The jungle's bar (D16, F22), through `WorldSound` as the transport asks for it.
-struct JungleSoundTests {
+/// The rules every world's bar keeps (D16, F21, F22), through `WorldSound` as the transport asks
+/// for it: the jungle's and the ice world's.
+struct WorldBarTests {
     private static let sampleRate = 44_100.0
     /// 90 BPM, the studio's tempo (D11).
     private static let framesPerBeat = 29_400
     private static let counts = 8
     private static let layers: [WorldLayers] = [.bass, .drums, .melody, .sparkle]
+    /// Every world with a sound of its own.
+    private static let worlds: [WorldID] = [.jungle, .ice]
 
-    private func bar(_ layers: WorldLayers) -> [Float] {
+    private func bar(_ world: WorldID, _ layers: WorldLayers) -> [Float] {
         WorldSound.bar(
-            for: WorldMusic(world: .jungle, layers: layers),
+            for: WorldMusic(world: world, layers: layers),
             sampleRate: Self.sampleRate,
             framesPerBeat: Self.framesPerBeat,
             counts: Self.counts
@@ -22,42 +25,45 @@ struct JungleSoundTests {
         samples.reduce(0.0) { $0 + Double($1) * Double($1) }
     }
 
-    @Test(arguments: [WorldLayers.asleep, .all])
-    func test_bar_jungle_isExactlyTheBarLong(layers: WorldLayers) {
+    @Test(arguments: worlds, [WorldLayers.asleep, .all])
+    func test_bar_world_isExactlyTheBarLong(world: WorldID, layers: WorldLayers) {
         // Arrange / Act
-        let bar = bar(layers)
+        let bar = bar(world, layers)
 
         // Assert
         #expect(bar.count == Self.counts * Self.framesPerBeat)
     }
 
-    @Test func test_bar_jungleAwake_staysWithinFullScale() {
+    @Test(arguments: worlds)
+    func test_bar_worldAwake_staysWithinFullScale(world: WorldID) {
         // Arrange / Act
-        let bar = bar(.all)
+        let bar = bar(world, .all)
 
         // Assert
         #expect(bar.allSatisfy { abs($0) <= 1 })
     }
 
-    @Test func test_bar_jungleRenderedTwice_isIdentical() {
+    @Test(arguments: worlds)
+    func test_bar_worldRenderedTwice_isIdentical(world: WorldID) {
         // Arrange
-        let first = bar(.all)
+        let first = bar(world, .all)
 
         // Act
-        let second = bar(.all)
+        let second = bar(world, .all)
 
         // Assert
         #expect(first == second)
     }
 
     /// The pulse never sleeps, so a child can find the beat in a world that hasn't woken up.
-    @Test func test_bar_jungleAsleep_hasSoundRightAfterEveryBeat() {
+    @Test(arguments: worlds)
+    func test_bar_worldAsleep_hasSoundRightAfterEveryBeat(world: WorldID) {
         // Arrange
         let audibleLevel: Float = 0.05
         let window = 2_000
 
         // Act
-        let bar = bar(.asleep)
+        let bar = bar(world, .asleep)
 
         // Assert
         let silentBeats = (0..<Self.counts).filter { beat in
@@ -67,29 +73,42 @@ struct JungleSoundTests {
         #expect(silentBeats.isEmpty)
     }
 
-    @Test(arguments: layers)
-    func test_bar_jungle_eachLayerAddsSound(layer: WorldLayers) {
+    @Test(arguments: worlds, layers)
+    func test_bar_world_eachLayerAddsSound(world: WorldID, layer: WorldLayers) {
         // Arrange
-        let asleep = energy(bar(.asleep))
+        let asleep = energy(bar(world, .asleep))
 
         // Act
-        let withLayer = energy(bar(layer))
+        let withLayer = energy(bar(world, layer))
 
         // Assert
         #expect(withLayer > asleep)
     }
 
-    @Test func test_bar_jungleAwake_soundsDifferentFromTheStudio() {
+    @Test(arguments: worlds)
+    func test_bar_worldAwake_soundsDifferentFromTheStudio(world: WorldID) {
         // Arrange
         let studio = WorldSound.bar(
             for: .studio, sampleRate: Self.sampleRate, framesPerBeat: Self.framesPerBeat, counts: Self.counts
         )
 
         // Act
-        let jungle = bar(.all)
+        let bar = bar(world, .all)
 
         // Assert
-        #expect(jungle != studio)
+        #expect(bar != studio)
+    }
+
+    @Test(arguments: [WorldLayers.asleep, .all])
+    func test_bar_ice_soundsDifferentFromTheJungle(layers: WorldLayers) {
+        // Arrange
+        let jungle = bar(.jungle, layers)
+
+        // Act
+        let ice = bar(.ice, layers)
+
+        // Assert
+        #expect(ice != jungle)
     }
 
     @Test func test_bar_studio_ignoresLayers() {

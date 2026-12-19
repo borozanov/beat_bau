@@ -18,6 +18,7 @@ public enum WorldCatalog {
     public static let all: [WorldInfo] = [
         WorldInfo(id: .studio, label: localized("world.studio")),
         WorldInfo(id: .jungle, label: localized("world.jungle")),
+        WorldInfo(id: .ice, label: localized("world.ice")),
     ]
 
     /// The world with this ID, or `nil` for one this version doesn't know.

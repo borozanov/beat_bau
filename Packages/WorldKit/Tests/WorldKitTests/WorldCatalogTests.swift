@@ -19,6 +19,15 @@ struct WorldCatalogTests {
         #expect(Set(ids).count == ids.count)
     }
 
+    /// The worlds come in the order a child walks them: the jungle, then Ice.
+    @Test func test_all_listsIceAfterTheJungle() {
+        // Arrange / Act
+        let ids = WorldCatalog.all.map(\.id)
+
+        // Assert
+        #expect(ids == [.studio, .jungle, .ice])
+    }
+
     @Test func test_info_unknownWorld_isNil() {
         // Arrange / Act
         let info = WorldCatalog.info(for: WorldID(rawValue: "volcanoIsland"))
