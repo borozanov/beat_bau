@@ -108,8 +108,20 @@ private struct PathLine: Shape {
     }
 }
 
+/// Draws a stone as `StepStone` draws it. The plain style would also dim a closed stone and fade a
+/// pressed one, so the path would show through it; here a press only shrinks the stone a little.
+private struct StoneButtonStyle: ButtonStyle {
+    private static let pressedScale: CGFloat = 0.94
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? Self.pressedScale : 1)
+    }
+}
+
 /// One stone on the path: a white circle with what the step is (cards to copy, a hand tapping the
-/// drum, or the champion's face for the finale), a tick and stars once passed.
+/// drum, or the champion's face for the finale), a tick and stars once passed. A closed stone is a
+/// solid pale circle with a faint picture, so the path never shows through it.
 private struct StepStone: View {
     let step: WorldMapStore.Step
     let championAvatar: AvatarID
@@ -131,8 +143,9 @@ private struct StepStone: View {
         Button(action: action) {
             VStack(spacing: 4) {
                 face(size: size)
+                    .opacity(isClosed ? Self.closedOpacity : 1)
                     .frame(width: size, height: size)
-                    .background(.white, in: Circle())
+                    .background(isClosed ? Theme.emptySlot : .white, in: Circle())
                     .clipShape(Circle())
                     .overlay { Circle().strokeBorder(ringColor, lineWidth: step.isNext ? 6 : 3) }
                     .overlay(alignment: .topTrailing) { tick }
@@ -145,8 +158,7 @@ private struct StepStone: View {
                 }
             }
         }
-        .buttonStyle(.plain)
-        .opacity(isClosed ? Self.closedOpacity : 1)
+        .buttonStyle(StoneButtonStyle())
         .disabled(isClosed)
         .onAppear(perform: startPulsing)
         .onChange(of: step.isNext) { _, _ in startPulsing() }
