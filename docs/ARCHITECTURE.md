@@ -8,7 +8,10 @@
 >
 > Last updated: 2026-12-18 (F21, in progress: the jungle as the first world: `WorldScript`,
 > `WorldPath`, `StopID`, `BattleGoal`, stops saved in `quest.json`, `WorldMapStore` and the map
-> screen, battles that wake their world: §3.3, §5, §8, §9, §10, §11, §12). Before that, 2026-12-16 (I-036, from the owner's play-test: after the win one ✓ finishes the
+> screen, battles that wake their world: §3.3, §5, §8, §9, §10, §11, §12). Before that, 2026-12-18 (F15: the penguin, an eighth dancer in a knitted hat and scarf in the
+> chosen colours, and its waddle, the third special move, seen from the front and falling back to
+> sway; a starter until F21 makes it Ice's champion: §3.1, §4.2, §4.3, §4.5, §4.7, §4.8, §5, §9, §11, §12).
+> Before that, 2026-12-16 (I-036, from the owner's play-test: after the win one ✓ finishes the
 > battle, the unlocked dance shows (`unlockedMove`), the child's dancer steps off and the rival
 > dances alone; `BattleStore.rematch()` removed: §8, §11, §12). Before that, the same day (F22, step 7, from the owner's play-test: Rex battles in the jungle,
 > `RivalScript.world`, its backdrop and its music fully awake: §3.1, §7). Before that, the same day
@@ -128,7 +131,7 @@ earned ownership in §5, `quest.json` in §9.
 │              BattleStore (+ what is danced   │   │  Rig, Motion, Performer          │
 │              now in a battle)                │   │  Appearance: skins, figures      │
 │  Models/     Routine, Placement (F20),       │   │  Avatars: Bau, boy, girl, dog,   │
-│              Choreography (playhead → cue)   │   │   cat, robot, dino,              │
+│              Choreography (playhead → cue)   │   │   cat, robot, dino, penguin,     │
 │              DancerSelection, QuestProgress  │   │   AvatarCatalog                  │
 │  Timing/     BeatClock, PerformancePlayer,   │   │  Rendering: AvatarView,          │
 │              Transport ◇, FrameTicker ◇      │   │   AvatarPortrait                 │
@@ -305,7 +308,7 @@ public enum AvatarCatalog {
     static var all: [AvatarInfo]                       // picker order, the starter first
     static func info(for: AvatarID) -> AvatarInfo?     // nil = unknown avatar
 }
-// AvatarID.bau (the starter avatar), .boy, .girl, .dog, .cat, .robot, .dino
+// AvatarID.bau (the starter avatar), .boy, .girl, .dog, .cat, .robot, .dino, .penguin
 // SkinID.sunny / .berry / .ocean / .leaf / .grape / .pebble: yellow, pink, blue, green, purple,
 // grey; every avatar offers all six, in that order
 
@@ -330,20 +333,20 @@ Packages/AvatarKit/
                   the head stays round and the face slides across it; a limb can
                   swing forward, `Limb.forward`, which a turn shows across the screen)
     Motion/       MoveAnimation (2 keyframes, a style), MotionSet, Performer,    pure
-                  StandardMotion (the moves every avatar dances), RobotMotion and
-                  DinoMotion (the standard moves plus the avatar's own)
+                  StandardMotion (the moves every avatar dances), RobotMotion,
+                  DinoMotion and PenguinMotion (the standard moves plus the avatar's own)
     Appearance/   Skin (2 colours + ink) and the shared colours, SkinInfo,       pure data
                   AvatarInfo, skin IDs; Figure + ChildLook + DogLook + CatLook +
-                  RobotLook + DinoLook (what an avatar looks like)
+                  RobotLook + DinoLook + PenguinLook (what an avatar looks like)
     Avatars/      AvatarID/SkinID, AvatarDefinition + AvatarCatalog, Bau,        pure data
-                  Children (the boy and the girl), Dog, Cat, Robot, Dino
+                  Children (the boy and the girl), Dog, Cat, Robot, Dino, Penguin
     Rendering/    AvatarView + AvatarPortrait (public), CharacterFigure          SwiftUI
                   (Canvas, places the figure, sway and the turn), Swirl (the
                   streaks round a spinning dancer, behind and in front), FigureLayout (pure
                   framing: full body or portrait), Sketch (shared shapes, face),
                   Garment (the T-shirt the boy and the dog share, the dress the
                   girl and the cat share), Bau's drawing, ChildDrawing,
-                  DogDrawing, CatDrawing, RobotDrawing, DinoDrawing
+                  DogDrawing, CatDrawing, RobotDrawing, DinoDrawing, PenguinDrawing
     Resources/    Localizable.xcstrings (move, skin and avatar labels, de/en)
   Tests/AvatarKitTests/   catalog rules, Performer, avatar rules (every look different),
                           pose maths, framing, IDs, labels
@@ -433,7 +436,7 @@ standard second counts.
 | A new skin for an existing avatar | One `Skin` value (two colours + label) in the avatar's definition | No (the picker reads `AvatarInfo.skins`) |
 | A new avatar with an existing look (another child) | An `AvatarDefinition`: an `AvatarID`, a label, a `ChildLook`, `MotionSet.standard`, skins | No (the picker reads `AvatarCatalog.all`) |
 | A new look on the humanoid skeleton (like the dog and the cat, standing up to dance, or the robot) | A `Figure` case and its drawing in `Rendering/` (like `DogDrawing`, `CatDrawing`, `RobotDrawing`), then the avatar's definition | No (the picker scrolls, so it has room) |
-| Its own dance style or other proportions | A `MotionSet` of its own (keyframes per move); proportions per avatar need the skeleton to take them as a value (today they are shared constants). A drawing can change how long limbs look without that: the dino's big body covers the tops of its legs (F14) | No |
+| Its own dance style or other proportions | A `MotionSet` of its own (keyframes per move); proportions per avatar need the skeleton to take them as a value (today they are shared constants). A drawing can change how long limbs look without that: the dino's and the penguin's big bodies cover the tops of their legs (F14, F15) | No |
 | A new core move | A `MoveInfo` in the catalog, plus a `MoveAnimation` in **every** motion set (a test enforces this) | No (the tray reads the catalog) |
 | A new special move | A `MoveInfo` with `owner` and a core `fallback`, plus a `MoveAnimation` in the owner's motion set only | No |
 | A non-humanoid avatar (4 legs, tail) | A new rig + renderer inside AvatarKit | No: the cue contract doesn't change |
@@ -490,6 +493,18 @@ dino stomps forward, always facing the same way. No lean (§4.4). It is a stamp 
 `stomp`, its fallback, which every other dancer dances instead. A playful roar,
 not a scary one. The dino's motion set is the standard one plus this move (`MotionSet.dino`).
 
+🟢 **The third special move (F15)** is the penguin's `waddle` ("Watscheln" / "Waddle", 🐧), the
+penguin walk every child knows, **seen from the front**: it faces the viewer, so the rock reads
+(ROADMAP §3.3). Its flippers stay stiff, straight and a little out from its sides, the same on and
+off the beat, so only the body rocks. On the beat it leans 12° over one foot and shifts 0.04 that
+way, and the other foot comes up a little with a bent knee, about half as high as a stomp; on the
+off-beat both feet are down and it stands upright again. The next count is mirrored (F1), so card
+after card it rocks from foot to foot. One count and flowing, like `sway`, its fallback, which
+every other dancer dances instead (the robot and the dino too). Calm: the largest joint swing is
+65°, also into the mirrored next count. It looks unlike every card on the beat: the sway's arms go
+up, the stomp lifts its foot twice as high with fists up, the step-touch's arms swing bent and it
+barely leans. The penguin's motion set is the standard one plus this move (`MotionSet.penguin`).
+
 **Where the badge shows:** only on cards in the train, the one place a special card can sit
 while another avatar dances (the tray offers only the dancer's own). The face is
 `AvatarPortrait` in a small white circle in the card's top corner, in the dancer's colour, as
@@ -513,11 +528,12 @@ rule (pure, unit-tested). More cards than two rows of five is F1's bigger tray.
 | Cat | `cat` | Standing up to dance: black and white ("tuxedo") fur, pointy ears, white muzzle and blaze, whiskers, white paws, a long tail with a white tip; the fur stays; a thin darker edge round the dress and sleeves (I-034) | Dress (puffed sleeves, the girl's cut) / bow on its head |
 | Robot | `robot` | Silver head (a short upright cylinder) with a dark screen face, glowing eyes and smile, an antenna with a bulb and a disc on each side; boxy body with a silver panel on the chest; silver arms and legs, dark bolts at shoulders, elbows and knees, round hands, boxy feet; the metal and the screen stay | Body / the heart on its chest and the antenna bulb |
 | Dino | `dino` | A cute baby dino, standing up to dance: a round head with a wide snout, two nostrils, big shiny eyes, rosy cheeks and a long grin with two little fangs; rounded fins on the sides of its head and three soft bumps on top; a big, chubby body that covers the tops of its short legs, with a cream belly; three little toes on each foot and three little claws on each hand (dino hands); a long tail along the floor with rounded plates; a thin darker edge round the arms, the legs and the body and along the tail, so each shows against the others (I-029), none on the head or the feet; the belly, toes, claws and cheeks stay | The dino itself / its fins, bumps, plates, edges and nostrils |
+| Penguin | `penguin` | Standing up to dance, Bau's round body as an egg: a dark slate blue coat (head, back, flippers, short legs) with a white belly that covers the tops of its legs; a round head with a heart-shaped white face, big shiny eyes, rosy cheeks and a small orange beak; flippers for arms, wide at the shoulder and tapering to a rounded tip, with a thin darker edge so they show against the body; wide orange webbed feet; a knitted bobble hat and a scarf with its end hanging down the chest; a thin edge in the skin's shade round the scarf (I-034); the coat, belly, face, beak and feet stay | The hat and the scarf / the hat's brim, the bobble and the stripes on the scarf's end |
 
-- **All seven dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
+- **All eight dance the standard moves** (`MotionSet.standard`) on the shared skeleton, so every
   routine looks right with every dancer. The robot also dances its own robot dance (F13, the
-  first special move) and the dino its roar (F14), §4.7. 🟡 Planned after the alpha (D12): a
-  penguin and a unicorn, each with a move of its own (F15, F16); the dog's could be a tail wag.
+  first special move), the dino its roar (F14) and the penguin its waddle (F15), §4.7. 🟡 Planned
+  after the alpha (D12): a unicorn with a move of its own (F16); the dog's could be a tail wag.
   Each special move has a core fallback.
 - **Every avatar offers the same colours in the same order** (`sunny`, `berry`, `ocean`, `leaf`,
   `grape`, `pebble`: yellow, pink, blue, green, purple, grey; the swatch is the main colour), so
@@ -525,8 +541,10 @@ rule (pure, unit-tested). More cards than two rows of five is F1's bigger tray.
   the default; the boy swaps in his own second colours (the shorts).
   A future avatar may offer others; switching to it then shows its default skin (§5).
 - **A figure is not a skin.** Skin tone and hair colour belong to the child's look, and the
-  dog's and the cat's fur, the robot's metal and screen and the dino's belly to their looks; none of them changes
-  with the colour. One per child for now; a skin-tone choice is decision D8 in
+  dog's and the cat's fur, the robot's metal and screen, the dino's belly and the penguin's coat,
+  face, beak and feet to their looks; none of them changes with the colour. The penguin stays
+  black and white in every colour, its hat and scarf take the colour (the owner's choice, F15): a
+  penguin in the skin's colours would read as a chick in yellow. One per child for now; a skin-tone choice is decision D8 in
   `docs/ROADMAP.md`.
 - **Drawing order** is back to front: legs and shoes, the clothed body (tilted with the body),
   the head with hair and face (tilted), then the arms. Shoes are drawn so their soles sit where
@@ -545,6 +563,17 @@ rule (pure, unit-tested). More cards than two rows of five is F1's bigger tray.
   drawn without the turn's sideways squash** (`Turn.bodyScale`), like a head, so they don't get
   thin as it turns, and a little wider side on, where a thigh is seen from its widest side
   (`DinoDrawing.legWidth(turn:)`, unit-tested).
+  The penguin is drawn like the dino: legs and feet, its egg-shaped body over the tops of the
+  legs, the head with its hat, the scarf, then the arms. Its face (the white mask, cheeks and eyes)
+  slides across the head and is cut off at the head's edge like the robot's screen, while its beak
+  sticks out side on like the dino's snout. The hat sits on top and looks the same from every side;
+  its bobble and brim stay inside a portrait (`PenguinDrawing.hatReach`, `brimReach`, unit-tested).
+  The scarf's band wraps the neck over the bottom of the head and keeps its width as the penguin
+  turns, like the head; its end hangs down the chest and only shows from the front, and from behind
+  the penguin is all coat. A flipper is one outline along both arm segments
+  (`PenguinDrawing.flipper(along:)`), so it bends where the arm bends; a segment a turn makes too
+  short to point anywhere takes the other's direction (unit-tested), and a round shoulder in the
+  coat's colour hides the outline where the flipper grows out of the body.
 
 ## 5. Dancer, ownership and unlocks (app side)
 
@@ -578,12 +607,13 @@ is no text: avatar and colour names are VoiceOver labels.
 
 🟢 **Ownership** decides which avatars a child can pick (F18, built 2026-12-10). It is app state,
 not AvatarKit state. AvatarKit only describes what exists. `DancerStore` gets it injected as an
-`AvatarOwnership`. The app's is `OwnedAvatars`: the six starters (Bau, the boy, the girl, the dog,
-the cat, the robot) plus each avatar won from a rival (`OwnedAvatars.rivals`, the worlds' champions, F21; today Rex,
+`AvatarOwnership`. The app's is `OwnedAvatars`: the seven starters (Bau, the boy, the girl, the
+dog, the cat, the robot and the penguin, a starter until F21 makes it Ice's champion, locked until
+beaten: the owner's call, 2026-12-18) plus each avatar won from a rival (`OwnedAvatars.rivals`, the worlds' champions, F21; today Rex,
 who gives the dino, in his jungle's finale). It reads the shared `QuestBook`, so a win unlocks the dino at once. `setAvatar` refuses
 an avatar the child doesn't own; at launch, a saved dancer the child doesn't own (picked before the
 dino was locked, or a lost win) becomes the starter dancer, and the file changes with the next
-pick. `avatars` still lists all seven, so the picker can show a locked one; `isOwned` tells which.
+pick. `avatars` still lists all eight, so the picker can show a locked one; `isOwned` tells which.
 A unit test keeps every avatar within reach: each is a starter or some rival's reward.
 The picker shows a locked avatar calmly: in greyscale and faint, with its rival's face in the
 corner, and no lock, price or nudge. A tap on it closes the picker and
@@ -878,7 +908,7 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 | File | Current format | Codec |
 |---|---|---|
 | `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "placements", "slots", "repeatCount" } }`. `placements` (F20) is optional: each card's `move`, `start` and `length` (1 or 2). `slots` is still written, so a build from before F20 reads a long card as its move on both counts. Read: `placements` when valid and matching `slots`, otherwise every move in `slots` as a one-count card, so nothing is lost | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
-| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean", "place": "jungle" }`; `place` (F22) is optional: missing means the studio, and a place this version doesn't know shows the studio until the next pick saves over it; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"`, `"cat"`, `"robot"` and `"dino"`, the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
+| `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean", "place": "jungle" }`; `place` (F22) is optional: missing means the studio, and a place this version doesn't know shows the studio until the next pick saves over it; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"`, `"cat"`, `"robot"`, `"dino"` and `"penguin"` (an older build dances an unknown one as Bau), the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
 | `quest.json` (F18) | v1: `{ "schemaVersion": 1, "beaten": { "dino": 3 }, "worlds": { "jungle": { "stops": { "copy": 3 } } } }`: each beaten rival (`RivalID`) with its best stars and, since F21, each stop passed on a world's path (`WorldID`, `StopID`) with its best stars. `worlds` is optional and written only once a stop is passed, so a file from before F21 reads as no stops passed and a build from before F21 ignores them. Rivals, worlds and stops this version doesn't know are kept and written back; stars are brought into 1–3. Saved the moment a win or a stop is recorded | `QuestFileCodec` |
 
 The codecs are pure. They reject a file from a newer app version
@@ -909,8 +939,8 @@ so the next edit replaces the last session's routine. `JSONRoutineRepository.loa
 the routine gallery (F4).
 
 **Unknown move IDs** are kept as-is and round-tripped (§4.6). A new move is a new value, not a
-format change: `"robotDance"` (F13) and `"roar"` (F14) read in this version, and an older one
-shows them as a "?" card and keeps them.
+format change: `"robotDance"` (F13), `"roar"` (F14) and `"waddle"` (F15) read in this version, and
+an older one shows them as a "?" card and keeps them.
 
 **Evolving a saved format.** A file written by a newer build must never cost an older build
 the child's cards (testers switch between TestFlight builds). So:
@@ -962,7 +992,7 @@ is ignored, so it can't point outside `Application Support/`.
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
 | **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with or without the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now, the world's music handed to the transport), the backdrop's `SceneCue` from the playhead (stopped, count-in, an off-beat; the studio's and the battle's), StudioStore (including clear all and its undo), DancerStore (switching avatar, colour and place, F22; a place kept when switching avatar) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), long cards (F20: placements snapped to a pair, replaced from the tray, swapped or refused when they don't fit, cleared whole; the saved `placements` with their fallback to `slots`; the cue's count in a long move; the lit pair and the next card after it; a flight onto both counts; the train's wagons and rows, `TrainLayout`, also over fewer counts; battles with long cards: a phrase laid on pairs (`PhraseLayout`), a misaligned long card and the intro's two one-count cards refused, a long card answered, a one-count card where it belongs hinted at its first count, a shorter phrase ending on a whole card, the joy as one long jump, the tray with long cards, Rex's row and the answer train's wagons, Rex's phrases), audio response and warm-up rules, the UI tests' storage folder, the battle's store (F18: the intro, then "Jetzt du!" and the first phrase, the cues for the rival and the child's dancer, the answer and ▶, a wrong answer's hint, the shorter phrase shown at once, the drum on and off the beat and a beat counted once, a reaction waited on the test clock and a cancelled wait, the X resting while "Jetzt du!" shows (after a skip, as the intro ends, at a rematch, a cut-short wait; I-028), a full win, the win saved once the moment the last round is passed and a failed save, interruptions during the rival's and the child's turns, a transport that won't start, the answer wagon lit while the rival shows the phrase), Quest progress and ownership (F18: the best stars never go down, `quest.json` v1 with unknown rivals kept and newer or invalid versions refused, `quest.json` at launch, a win saved once and still counted when saving fails, the starters and the dino after a win, every avatar within reach, `DancerStore` refusing a locked dancer and falling back to the starter at launch), the Quest rules (F18: the answer train, the Copy check, judging drum taps inside and outside the window, twice on a beat, in the count-in and with the touch's own delay, every battle transition with hints, the phrase two counts shorter after two misses and never under two, Groove retries, interruptions and the victory, the stars, the rival scripts and their checks, the rival's colour, the UI tests' quest seed only in a test's own folder, guided and from-memory battles: the intro once per launch (`QuestSession`; seen when it ends or is skipped, not when the battle closes during it), the intro's routines, cards and joy, skipping and replaying it, "Jetzt du!" after it and at a rematch's start (waited on the clock, then the phrase without a count-in), a Copy answer without a count-in and the drum's with one, the rival's cards in view or hidden until a miss, the replay after a miss and on request, the right cards ticked, the guided tray, the drum's demo and dots, the victory dance and the dance it unlocks (`unlockedMove`, none for a rival without a move of its own), the lost counts and cards of a shorter phrase shown during its count-in) |
-| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; stamps lift on the beat and land early in the off-beat; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height and both feet down by the end of its count, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down by the end of its count, falling back to stomp), legs that keep their depth, the dino's leg width as it turns and its edge colour darker than the dino in every colour (I-029), the clothes' edge (`Skin.shade`) darker than the clothes for the cat, the dog, the boy and the girl in every colour, also when the boy's second colour is his shorts (I-034), a long move keeping one side for both its counts and the next one taking the other side (F20), the long spin turning forward a quarter turn per keyframe and the long jump landing on both feet, the calm limit into a long move's second count, the robot and the dino keeping the standard second counts (F20), catalog and avatar rules (each move's length, a special move as long as its fallback, picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's and the dino's motion sets), full-body and portrait framing (the dino's fins and bumps), labels from the package catalog |
+| **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; stamps lift on the beat and land early in the off-beat; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height and both feet down by the end of its count, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down by the end of its count, falling back to stomp), the penguin's waddle (F15: faces the viewer, stiff straight flippers held down and out and still, a lean and shift over the standing foot, a foot lifted clear but lower than a stomp's, both feet down and upright on the off-beat, calm into the mirrored next count, flowing, falling back to sway for every other dancer), the penguin's flipper outline (covering a straight and a bent arm, finite when a segment has no length) and its edge darker than its coat, legs that keep their depth, the dino's leg width as it turns and its edge colour darker than the dino in every colour (I-029), the clothes' edge (`Skin.shade`) darker than the clothes for the cat, the dog, the boy and the girl in every colour, also when the boy's second colour is his shorts (I-034), and round the penguin's scarf (F15), a long move keeping one side for both its counts and the next one taking the other side (F20), the long spin turning forward a quarter turn per keyframe and the long jump landing on both feet, the calm limit into a long move's second count, the robot, the dino and the penguin keeping the standard second counts (F20), catalog and avatar rules (each move's length, a special move as long as its fallback, picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's, the dino's and the penguin's motion sets, the waddle's owner, fallback, length and tray), full-body and portrait framing (the dino's fins and bumps, the penguin's bobble and brim), labels from the package catalog (the penguin and the waddle in de and en) |
 | **Unit: WorldKit** | `Packages/WorldKit/Tests` | `cd Packages/WorldKit && swift test` (Mac, no simulator) | The studio's bar and count-in: length, full scale, the same samples every time, sound on every beat, and the same samples as before the move from BeatBauCore (F22); an unknown world sounding like the studio; `WorldID` as a plain string, unknown worlds kept; the catalog (the studio first, no world twice, unknown worlds), every world's name in de and en; the jungle's bar (length, full scale, the same every time, the pulse on every beat while asleep, each layer adding sound, unlike the studio's), the studio ignoring layers; the jungle's backdrop rules (each part waking with its own layer, the sky's awakeness, the leaves swaying side to side and holding through the off-beat, the volcano puffing on the beat, the flowers bobbing on the off-beat, the fireflies taking turns), colours mixed |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system, `quest.json` included (F18) |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
@@ -1053,4 +1083,7 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-14 | Two-beat moves (F20, D15), the wave first: a long move is one card over a fixed pair of counts (1–2, 3–4, 5–6, 7–8). `MoveInfo.length` says which moves are long (the wave and the shake, and the robot dance as the shake is its fallback: a special move is as long as its fallback). `Routine` stores placements (move, first count, length), validated in one place, and derives the eight counts (`slots`) for `CopyCheck`, `AnswerTrain`, the cue and the TV. A drop snaps to the pair under the finger; from the tray it replaces the cards there, from the train it swaps them into the counts it left, and when they don't fit nothing moves (`RoutineError.doesNotFit`). `routine.json` stays v2: `placements` is an optional field (§9), and `slots` is still written, so an older build reads a long card on both counts and loses nothing; placements that are invalid or disagree with `slots` fall back to `slots`. `DanceBeat.countInMove` and `moveLength` keep a long move on one side for both its counts, its keyframes once per beat, and the next long move takes the other side (`moveNumber`), so waves in a row swap hands as before (owner's choice, 2026-12-14; built at first with every long wave on the authored hand). The train draws a long wagon over two grid columns (`TrainLayout`). Battles leave long moves out until a phrase can hold one. Rejected: the same card on two counts (a tap that adds two cards confuses children, and existing routines would change meaning), a whole-routine "slow" switch (slows every move and changes the music's bar), and a `routine.json` v3 (an optional field needs no new version) | 🟢 Built (F20) |
 | 2026-12-16 | Worlds (D16): a third local package, **WorldKit**, beside AvatarKit and independent of it, owns how a world looks and sounds (world IDs, backdrops moved by a `SceneCue` from the same playhead, world sounds with `SoundSynth` moved in as the studio's); the rules (the worlds' order, stops, champions, progress) stay in BeatBauCore. A champion is locked until beaten, then joins the crew; worlds open in order; `quest.json` and `dancer.json` gain optional fields, no new version (`docs/worlds_plan.md`) | 🟡 Proposed |
 | 2026-12-16 | After a win the victory panel shows the stars, the dance the win unlocks (shown, not a button) and one ✓ that finishes the battle (the won dancer becomes the child's); no rematch button there, and the child's dancer steps off so the rival dances alone (I-036, the owner's play-test). A rematch is a new battle from the rival's face on the stage | 🟢 Built |
-| 2026-12-18 | The worlds' rules in BeatBauCore (F21): a world is data (`WorldScript`, its champion and its stops), the walk through the worlds is pure (`WorldPath`, from `QuestProgress`), and a battle knows what it is for (`BattleGoal`: a stop wakes one layer, the finale wins the champion and wakes everything). Stops are saved in `quest.json`'s optional `worlds` field, no new version. A world's map (`WorldMapStore`, `WorldMapView`) is opened from the champion's face on the stage, and opens each step's battle over itself. "Meet the champion" is the first stop's how-to-play intro, not a stop of its own (the owner's go-ahead, 2026-12-18) | 🟢 Built for the jungle; Ice waits for F15 |
+| 2026-12-18 | The penguin (F15), the eighth avatar and Ice's champion (D16): Bau's round body as an egg on the shared skeleton, covering the tops of its legs like the dino's, flippers drawn as one tapering outline along both arm segments with a thin darker edge. It stays black and white; the chosen colours are a knitted bobble hat and a scarf (the owner's choice; rejected: the coat in the skin's colours like the dino, which reads as a chick in yellow). Its face is cut off at the head's edge like the robot's screen; the beak sticks out side on | 🟢 Built (F15) |
+| 2026-12-18 | The third special move (F15): the waddle, falling back to sway, one count and flowing like it. Seen from the front, not turned like the robot dance and the roar, so the lean, the shift and the lifted foot read (ROADMAP §3.3); stiff flippers, the body leaning 12° over the standing foot, the other foot half a stomp's height up, both feet down and upright on the off-beat | 🟢 Built (F15) |
+| 2026-12-18 | The penguin is a starter (`OwnedAvatars.starters`) until F21 makes it Ice's champion, locked until beaten, as the dino was everyone's before F18 (the owner's call): every avatar stays a starter or some rival's reward | 🟢 Built (F15) |
+| 2026-12-18 | The worlds' rules in BeatBauCore (F21): a world is data (`WorldScript`, its champion and its stops), the walk through the worlds is pure (`WorldPath`, from `QuestProgress`), and a battle knows what it is for (`BattleGoal`: a stop wakes one layer, the finale wins the champion and wakes everything). Stops are saved in `quest.json`'s optional `worlds` field, no new version. A world's map (`WorldMapStore`, `WorldMapView`) is opened from the champion's face on the stage, and opens each step's battle over itself. "Meet the champion" is the first stop's how-to-play intro, not a stop of its own (the owner's go-ahead, 2026-12-18) | 🟢 Built for the jungle; Ice next |

@@ -109,6 +109,58 @@ struct MoveCatalogTests {
         #expect(text == expected)
     }
 
+    // MARK: - The waddle, the penguin's own move (F15)
+
+    @Test func test_info_whenWaddle_belongsToPenguinWithSwayAsFallback() throws {
+        // Arrange / Act
+        let info = try #require(MoveCatalog.standard.info(.waddle))
+
+        // Assert
+        #expect(info.owner == AvatarID.penguin && info.fallback == MoveID.sway)
+    }
+
+    @Test func test_trayMoves_whenPenguinDances_addsWaddleAfterCoreMoves() {
+        // Arrange
+        let coreMoves = MoveCatalog.standard.moves.filter(\.isCore).map(\.id)
+
+        // Act
+        let tray = MoveCatalog.standard.trayMoves(for: .penguin)
+
+        // Assert
+        #expect(tray.map(\.id) == coreMoves + [.waddle])
+    }
+
+    @Test(arguments: [AvatarID.bau, .robot, .dino])
+    func test_trayMoves_whenAnotherAvatarDances_leavesWaddleOut(avatar: AvatarID) {
+        // Arrange / Act
+        let tray = MoveCatalog.standard.trayMoves(for: avatar)
+
+        // Assert
+        #expect(!tray.map(\.id).contains(.waddle))
+    }
+
+    @Test(arguments: [("de", "Watscheln"), ("en", "Waddle")])
+    func test_label_whenWaddle_resolvesFromPackageCatalog(language: String, expected: String) throws {
+        // Arrange
+        var label = try #require(MoveCatalog.standard.info(.waddle)).label
+        label.locale = Locale(identifier: language)
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text == expected)
+    }
+
+    /// One count, like the sway every other dancer dances in its place (F20).
+    @Test func test_length_whenWaddle_isOneCountLikeItsFallback() throws {
+        // Arrange / Act
+        let waddle = try #require(MoveCatalog.standard.info(.waddle))
+
+        // Assert
+        #expect(waddle.length == .one)
+    }
+
     @Test func test_trayMoves_whenOtherAvatarDances_leavesRobotDanceOut() {
         // Arrange / Act
         let tray = MoveCatalog.standard.trayMoves(for: .cat)
@@ -366,5 +418,16 @@ struct MoveIDTests {
 
         // Assert
         #expect(json == "\"robotDance\"")
+    }
+
+    @Test func test_encode_whenWaddle_writesStableString() throws {
+        // Arrange
+        let id = MoveID.waddle
+
+        // Act
+        let json = String(decoding: try JSONEncoder().encode(id), as: UTF8.self)
+
+        // Assert
+        #expect(json == "\"waddle\"")
     }
 }
