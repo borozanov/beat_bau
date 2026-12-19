@@ -2,7 +2,8 @@ import Testing
 @testable import AvatarKit
 
 /// The penguin's motion set (F15): the standard moves as everyone dances them, plus its waddle,
-/// which must pass F1's checks for a move (docs/ROADMAP.md §3.3).
+/// which must pass F1's checks for a move (docs/ROADMAP.md §3.3) and flicks a flipper out on
+/// every step (I-039).
 struct PenguinMotionTests {
     /// How high the waddle lifts a foot on the beat, at least, in figure units: enough to see it
     /// rock onto the other foot.
@@ -124,8 +125,8 @@ struct PenguinMotionTests {
         #expect(waddle.offBeat.tilt == 0 && waddle.offBeat.sway == 0)
     }
 
-    /// Stiff flippers: straight, and the same on and off the beat, so only the body rocks.
-    @Test func test_waddle_whenDanced_keepsItsFlippersStraightAndStill() throws {
+    /// Stiff flippers: straight on and off the beat; they turn at the shoulder only.
+    @Test func test_waddle_whenDanced_keepsItsFlippersStraight() throws {
         // Arrange
         let waddle = try Self.waddle()
 
@@ -133,11 +134,38 @@ struct PenguinMotionTests {
         let arms = [waddle.onBeat.leftArm, waddle.onBeat.rightArm, waddle.offBeat.leftArm, waddle.offBeat.rightArm]
 
         // Assert
-        #expect(arms.allSatisfy { $0 == arms[0] && $0.lower == 0 })
+        #expect(arms.allSatisfy { $0.lower == 0 })
     }
 
-    /// At its sides: the flippers point down and a little out from the body, unlike the sway it
-    /// stands in for, whose arms go up.
+    /// On the beat the flipper on the lifted foot's side flicks out, as if balancing (I-039): its
+    /// tip is higher than the other flipper's.
+    @Test func test_waddle_whenOnTheBeat_flicksTheFlipperOnTheLiftedFootsSide() throws {
+        // Arrange
+        let waddle = try Self.waddle()
+        let body = HumanoidSkeleton(pose: waddle.onBeat)
+
+        // Act: the lifted foot is the higher one (y grows downwards); the arms on its side and the other.
+        let liftedOnLeft = body.leftLeg.tip.y < body.rightLeg.tip.y
+        let flicked = liftedOnLeft ? body.leftArm : body.rightArm
+        let other = liftedOnLeft ? body.rightArm : body.leftArm
+
+        // Assert
+        #expect(flicked.tip.y < other.tip.y)
+    }
+
+    /// Between two steps both flippers are tucked the same at its sides, so each step's flick
+    /// starts from the same place, on either side.
+    @Test func test_waddle_whenOnTheOffBeat_tucksBothFlippersTheSame() throws {
+        // Arrange / Act
+        let waddle = try Self.waddle()
+
+        // Assert
+        #expect(waddle.offBeat.leftArm == waddle.offBeat.rightArm)
+    }
+
+    /// The flippers point down and out from the body, the flicked one too, short of level even with
+    /// the lean: unlike the sway it stands in for, whose arms go up, and F1's planned Airplane,
+    /// whose arms are level.
     @Test(arguments: [true, false])
     func test_waddle_onEitherKeyframe_holdsItsFlippersDownAndOut(isOffBeat: Bool) throws {
         // Arrange

@@ -254,8 +254,9 @@ counts, and the next one takes the other side. Clap, jump and spin look the same
 The robot also has a move of its own, the robot dance (F13), the first **special move**: it
 belongs to one dancer, and every other dancer dances a core move instead (shake). A special
 card in the train shows its owner's face while someone else dances. The dino's roar (F14) is the
-second: every other dancer stomps instead. The penguin's waddle (F15) is the third: flippers stiff
-at its sides, it rocks from foot to foot, one foot each card, and every other dancer sways instead.
+second: every other dancer stomps instead. The penguin's waddle (F15) is the third: it rocks from
+foot to foot, one foot each card, flicking out the flipper on the lifted foot's side as if balancing,
+and every other dancer sways instead.
 
 ## Assumptions and decisions
 
@@ -465,7 +466,8 @@ The penguin (F15)
     flippers look like flippers, with a thin dark edge against the body? Play a routine with a spin: does its face slide round its head and stop
     at the edge, the beak stick out side on, and from behind is it all coat, with the hat and the
     scarf's band? Put 🐧 on four counts in a row: does it lean over one foot with the other a little
-    up, flippers stiff, then rock onto the other foot each count, calm enough to copy? Does a child
+    up and flick out the flipper on that side, then rock onto the other foot each count, calm enough
+    to copy? Put a sway, then claps: do the flippers swing smoothly, never snapping round (I-039)? Does a child
     of 4–8 see a waddle and copy it? Switch to the robot (and the dino, once won): does the
     penguin's face show on the 🐧 cards in the train, and does it sway in their place?
 

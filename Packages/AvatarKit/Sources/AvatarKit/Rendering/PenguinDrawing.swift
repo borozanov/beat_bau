@@ -57,6 +57,9 @@ struct PenguinDrawing {
         static let flipperBulge = 0.062
         static let flipperBulgeAlong = 0.45
         static let flipperTipHalfWidth = 0.02
+        /// How much more a flipper follows the upper arm than the forearm when it turns towards the
+        /// hand (I-039): one and a half times, so it never points straight at the hand.
+        static let flipperUpperArmWeight = 1.5
         /// A round shoulder in the coat's colour hides the outline where the flipper grows out of
         /// the body.
         static let shoulderRadius = 0.04
@@ -90,14 +93,11 @@ struct PenguinDrawing {
         }
     }
 
-    /// A stiff flipper (I-038): one paddle from the shoulder towards the hand, always as long
-    /// however the arm bends, so it never bends at an elbow like a person's arm. Wide near the
-    /// shoulder, tapering to a rounded tip. When the hand is at the shoulder (an arm reaching
-    /// straight at the viewer as the dancer turns) it points along the upper arm, or straight down,
-    /// so the outline never breaks.
+    /// A stiff flipper (I-038): one paddle, always as long however the arm bends, so it never
+    /// bends at an elbow like a person's arm. Wide near the shoulder, tapering to a rounded tip;
+    /// which way it points is `flipperDirection(along:)`.
     static func flipper(along arm: HumanoidSkeleton.LimbPoints) -> Path {
-        let down = CGPoint(x: 0, y: 1)
-        let along = direction(from: arm.root, to: arm.tip) ?? direction(from: arm.root, to: arm.joint) ?? down
+        let along = flipperDirection(along: arm)
         let across = CGPoint(x: -along.y, y: along.x)
         func point(_ distance: Double, _ offset: Double) -> CGPoint {
             CGPoint(
@@ -115,6 +115,20 @@ struct PenguinDrawing {
         path.addQuadCurve(to: point(0, Limbs.flipperRootHalfWidth), control: point(-2 * Limbs.flipperRootHalfWidth, 0))
         path.closeSubpath()
         return path
+    }
+
+    /// Which way a flipper points (I-039): along the upper arm, turned towards the forearm, the
+    /// upper arm counting more (`flipperUpperArmWeight`). It follows the hand without ever pointing
+    /// straight at it, so when the hand passes the shoulder (the clap folds it there, I-018) it
+    /// turns smoothly instead of flipping round, as pointing at the hand did. A segment too short
+    /// to point anywhere (an arm reaching straight at the viewer as the dancer turns) takes the
+    /// other's direction, or straight down, so the outline never breaks.
+    static func flipperDirection(along arm: HumanoidSkeleton.LimbPoints) -> CGPoint {
+        let down = CGPoint(x: 0, y: 1)
+        let upper = direction(from: arm.root, to: arm.joint) ?? direction(from: arm.joint, to: arm.tip) ?? down
+        let lower = direction(from: arm.joint, to: arm.tip) ?? upper
+        let weight = Limbs.flipperUpperArmWeight
+        return unit(CGPoint(x: weight * upper.x + lower.x, y: weight * upper.y + lower.y)) ?? upper
     }
 
     /// The unit vector from one point to another, or `nil` when they are too close to say.
