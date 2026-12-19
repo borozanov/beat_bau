@@ -1,7 +1,7 @@
 # BeatBau — Dance-Off Quest: paper test and vertical slice
 
 > Plan, 2026-12-10. **Status: decided; F18's steps 1–7 built before Gate A and merged (#34), the
-> device checks 31–35 left** (§3.3, on `feature/f18_quest_vertical_slice`; `docs/ROADMAP.md` §7). It follows `docs/pivot_strategy.md`
+> device checks 31–35 left; Gate B dropped by D18, 2026-12-19, §3.9** (§3.3, on `feature/f18_quest_vertical_slice`; `docs/ROADMAP.md` §7). It follows `docs/pivot_strategy.md`
 > (approach ①). The decisions in §1 were accepted on 2026-12-10 as recommended, and the roadmap
 > tracks them: **D13** (the direction and the new principle), **M4** (the paper test) and
 > **F18** (the slice); F14, the dino, moves into the alpha (`docs/ROADMAP.md`).
@@ -15,7 +15,7 @@
 | **1. Paper test (M4)** | 3–5 children, 20 minutes each, printed cards, a parent plays the rival, today's app plays the music | you, with families | 1 week | none |
 | **Gate A** | Go / adjust / stop, from the paper test (§2.6) | you and me | — | — |
 | **2. Vertical slice (F18)** | One rival (the dino), Copy + Groove rounds, win → the dino and its move are yours, progress saved | me | **4–5 weeks** (the dino in parallel) | yes |
-| **Gate B** | Continue Quest / fall back to Dance Code / stop, from 1–2 weeks of families playing the slice (§3.9) | you and me | — | — |
+| **Gate B** | Continue Quest / fall back to Dance Code / stop, from 1–2 weeks of families playing the slice (§3.9). **Dropped** (D18, 2026-12-19): it can't be run | you and me | — | — |
 
 The slice estimate is up from the pivot doc's 3–4 weeks. Reading the code showed two pieces of
 groundwork: a shared playback helper (§3.3, step 1) and the first earned avatar, which brings the
@@ -32,7 +32,7 @@ All six were **accepted as recommended on 2026-12-10**; the last column is now t
 | **D13** | The direction, and what replaces "no scores, no levels, no failure" | Keep the rule / replace it | **Replace it:** *"Goals and progress, never a failure screen. BeatBau judges memory and keeping the beat, never the child's body or taste."* Touches the README, `CLAUDE.md` §1, `.claude/project.md`, `ARCHITECTURE.md` §1 and §5 ("earning never judges the dance") |
 | Q1 | The slice's rival | **Dino** (F14, pulled forward: the roadmap's D12 had it after the alpha) / **robot** (exists, no new art) | **Dino.** The reward must be something new; the robot is already everyone's. F14 is AvatarKit-only, so it is built in parallel |
 | Q2 | Is the dino locked for new players? | Locked until beaten / everyone has it | **Locked.** Otherwise there's no reward. This makes the dino the first *earned* avatar (`ARCHITECTURE.md` §5). The picker shows it calmly, as a silhouette with no nudge |
-| Q3 | Does the slice ship in the public TestFlight alpha (R8)? | In the alpha / a later round | **In the alpha.** Families testing a studio we already know doesn't hold them teaches little. Pause F1's "more cards" and F3's extra tracks until Gate B; keep F2 (the rival needs reactions) |
+| Q3 | Does the slice ship in the public TestFlight alpha (R8)? | In the alpha / a later round | **In the alpha.** Families testing a studio we already know doesn't hold them teaches little. Pause F1's "more cards" and F3's extra tracks until Gate B (since D18, dropped: the owner's call); keep F2 (the rival needs reactions) |
 | Q4 | What the child taps in Groove | One big drum pad / the lit card | **The drum pad** (≥ 120 pt): aiming at a moving card is hard at 5. The paper test checks this |
 | Q5 | How we measure, given nothing leaves the device | A parent diary and a call / a local stats screen in TestFlight builds | **The diary first.** Add a local stats screen (shown to the parent, shared only by the parent) if the diaries are too thin |
 
@@ -275,7 +275,8 @@ year-olds): a ✓ on each right card, the Groove demo with beat dots, a small fi
 The map, rivals two and three (penguin, unicorn), Counter and Fix-it rounds, purchases and the
 parental gate (D5 stays "free, no purchases" until Gate B), the victory video, the dino's own
 music, drag and drop in the battle. Each waits for Gate B. *(Changed 2026-12-16, D16: the map and
-the next rivals go ahead as worlds before Gate B, which moves later: `docs/worlds_plan.md`.)*
+the next rivals go ahead as worlds before Gate B, which moves later: `docs/worlds_plan.md`.
+Changed 2026-12-19, D18: Gate B is dropped, so each of these is the owner's call.)*
 
 ### 3.8 What families get and what we ask them
 
@@ -287,6 +288,9 @@ studio, what did they say about Rex, any tears or frustration?* A 15-minute call
 the paper test's questions 3, 6 and 7 again, now with a real app.
 
 ### 3.9 Gate B: what the slice must show
+
+> **Dropped (D18, 2026-12-19):** the owner can't run this test, so the rollout goes ahead without
+> it. The targets below are kept as a record; they no longer decide anything.
 
 These are our own targets, not industry benchmarks:
 

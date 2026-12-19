@@ -6,7 +6,8 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-19 (D17: the overworld, proposed in §12). Before that, the same day (I-039: the penguin's flippers lean on the upper arm, so they turn
+> Last updated: 2026-12-19 (D18: purchasing no longer waits for Gate B, §5). Before that, the same
+> day (D17: the overworld, proposed in §12). Before that, the same day (I-039: the penguin's flippers lean on the upper arm, so they turn
 > smoothly instead of flipping round when the hand passes the shoulder; the waddle flicks a flipper
 > out on every step: §4.7, §4.8, §11, §12). Before that, the same day (I-038: the penguin reshaped so it no longer looks like a person in a
 > costume: one bowling-pin body with no shoulders, short orange legs with no knee, stiff flippers
@@ -680,7 +681,7 @@ Every skin is owned: `owns(_ skin:)` joins the protocol with the first skin to e
 | Purchased ("super premium") | In-app purchase via StoreKit 2, behind a **parental gate** | Verified StoreKit transactions; nothing of our own |
 
 Ownership is made of these three sources combined. The starter and earned sources are built;
-purchasing waits for Gate B (D13).
+purchasing waited for Gate B (D13); since D18 (Gate B dropped) it is the owner's call.
 
 **Rules**
 - All avatar content (rigs, moves, skins) ships in the app. Ownership only unlocks it. That
