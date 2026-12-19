@@ -36,6 +36,13 @@ extension BattleStore {
         }
     }
 
+    /// Plays the win (I-037). After the finale the champion counts in and dances its own move: it
+    /// joins the crew. After a stop nothing counts in and nobody dances: the woken world plays one
+    /// bar at once, heard and seen, while the champion stays the host, so it never looks won.
+    func playVictory() {
+        playRival(countsIn: isChampionsMoment && PerformancePlayer.countsIn)
+    }
+
     /// Saves the win the moment it happens: the champion beaten, or the stop passed.
     func record(stars: Int) {
         switch goal {

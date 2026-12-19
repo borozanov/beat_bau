@@ -12,13 +12,15 @@ extension BattleStore {
     public static let readyDuration = Duration.seconds(2)
 
     /// Shows the rival's reaction for `reactionDuration`, then goes on: the next phrase (or the
-    /// same one again), or the victory dance.
+    /// same one again), or the win.
     public func playReaction() async {
         guard case .reaction = battle.phase else { return }
         guard await waitWhileShowing(for: Self.reactionDuration) else { return }
         send(.reactionEnded)
-        if battle.phase == .rivalDemo || isVictory {
+        if battle.phase == .rivalDemo {
             playRival()
+        } else if isVictory {
+            playVictory()
         }
     }
 

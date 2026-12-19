@@ -54,15 +54,15 @@ public enum WorldScriptError: Error, Equatable {
 }
 
 /// A world as data (D16, F21, `docs/worlds_plan.md` §3): its champion, who is its boss, and the
-/// stops on its path, in order. A stop is one round with the champion, ending in the champion
-/// clapping along while a layer of the world comes back; the finale is the champion's own battle.
+/// stops on its path, in order. A stop is one round with the champion, ending as a layer of the
+/// world comes back; the finale is the champion's own battle.
 public struct WorldScript: Equatable, Sendable {
     public let world: WorldID
     public let champion: RivalScript
     public let stops: [WorldStop]
 
-    /// What the champion dances when a stop is passed: it claps along while the new layer plays.
-    /// Never its own move, which stays the finale's prize.
+    /// The bar under a stop's win: the woken world plays it once, at once. The champion doesn't
+    /// dance it (I-037): it stays the host, and its own move stays the finale's prize.
     public static let stopVictoryDance: [MoveID] = Array(repeating: .clap, count: Routine.slotCount)
 
     public init(world: WorldID, champion: RivalScript, stops: [WorldStop]) {
