@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 struct QuestFileCodecTests {
@@ -39,24 +40,24 @@ struct QuestFileCodecTests {
 
     @Test func test_decode_whenRivalIsUnknown_keepsIt() throws {
         // Arrange: a rival from a newer app version.
-        let data = Self.data(#"{"schemaVersion":1,"beaten":{"dino":3,"penguin":2}}"#)
+        let data = Self.data(#"{"schemaVersion":1,"beaten":{"dino":3,"yeti":2}}"#)
 
         // Act
         let progress = try QuestFileCodec.decode(data)
 
         // Assert
-        #expect(progress.stars(for: RivalID(rawValue: "penguin")) == 2)
+        #expect(progress.stars(for: RivalID(rawValue: "yeti")) == 2)
     }
 
     @Test func test_encode_whenRivalIsUnknown_writesItBack() throws {
         // Arrange
-        let data = Self.data(#"{"schemaVersion":1,"beaten":{"penguin":2}}"#)
+        let data = Self.data(#"{"schemaVersion":1,"beaten":{"yeti":2}}"#)
 
         // Act
         let written = try QuestFileCodec.encode(try QuestFileCodec.decode(data))
 
         // Assert
-        #expect(String(decoding: written, as: UTF8.self).contains(#""penguin":2"#))
+        #expect(String(decoding: written, as: UTF8.self).contains(#""yeti":2"#))
     }
 
     @Test func test_decode_whenStarsAreOutOfRange_clampsThem() throws {
@@ -102,5 +103,51 @@ struct QuestFileCodecTests {
 
         // Act & Assert
         #expect(throws: (any Error).self) { try QuestFileCodec.decode(data) }
+    }
+
+    // MARK: - Stops (F21)
+
+    @Test func test_encode_whenNoStopIsPassed_writesNoWorlds() throws {
+        // Arrange
+        let progress = QuestProgress(beaten: [.dino: 3])
+
+        // Act
+        let json = String(decoding: try QuestFileCodec.encode(progress), as: UTF8.self)
+
+        // Assert
+        #expect(!json.contains("worlds"))
+    }
+
+    @Test func test_encode_whenAStopIsPassed_writesItUnderItsWorld() throws {
+        // Arrange
+        let progress = QuestProgress(stops: [.jungle: [.copy: 2]])
+
+        // Act
+        let data = try QuestFileCodec.encode(progress)
+
+        // Assert
+        #expect(String(decoding: data, as: UTF8.self) == #"{"beaten":{},"schemaVersion":1,"worlds":{"jungle":{"stops":{"copy":2}}}}"#)
+    }
+
+    @Test func test_decode_whenStopsWereEncoded_readsTheSameProgress() throws {
+        // Arrange
+        let progress = QuestProgress(beaten: [.dino: 1], stops: [.jungle: [.copy: 3, .groove: 2]])
+
+        // Act
+        let decoded = try QuestFileCodec.decode(try QuestFileCodec.encode(progress))
+
+        // Assert
+        #expect(decoded == progress)
+    }
+
+    @Test func test_decode_whenWorldAndStopAreUnknown_keepsThem() throws {
+        // Arrange: from a newer app version.
+        let json = #"{"schemaVersion":1,"beaten":{},"worlds":{"ice":{"stops":{"fixIt":2}}}}"#
+
+        // Act
+        let progress = try QuestFileCodec.decode(Self.data(json))
+
+        // Assert
+        #expect(progress.stars(forStop: StopID(rawValue: "fixIt"), in: WorldID(rawValue: "ice")) == 2)
     }
 }

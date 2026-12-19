@@ -6,11 +6,12 @@ import WorldKit
 @MainActor
 struct DancerStoreTests {
     private let repository = DancerRepositoryDouble()
+    private let places = PlaceAccessDouble()
 
-    /// Every avatar owned, so these tests see the store as it was before locking (F18); locking
-    /// is tested in `DancerStoreOwnershipTests`.
+    /// Every avatar owned and every place open, so these tests see the store as it was before
+    /// locking (F18, F21); locking avatars is tested in `DancerStoreOwnershipTests`.
     private func makeStore() -> DancerStore {
-        DancerStore(repository: repository, ownership: OwnershipDouble())
+        DancerStore(repository: repository, ownership: OwnershipDouble(), places: places)
     }
 
     @Test func test_init_whenDancerWasSaved_restoresIt() {
@@ -232,7 +233,7 @@ struct DancerStoreTests {
 
     // MARK: - The place (F22)
 
-    @Test func test_places_whenShipped_listsTheStudioFirst() {
+    @Test func test_places_whenEveryPlaceIsOpen_listsTheStudioThenTheWorldsInOrder() {
         // Arrange
         let store = makeStore()
 
@@ -240,7 +241,56 @@ struct DancerStoreTests {
         let places = store.places.map(\.id)
 
         // Assert
-        #expect(places == [.studio, .jungle])
+        #expect(places == [.studio, .jungle, .ice])
+    }
+
+    /// A world the child hasn't reached isn't a place yet (F21).
+    @Test func test_places_whenAWorldIsClosed_leaveItOut() {
+        // Arrange
+        places.open = [.studio, .jungle]
+        let store = makeStore()
+
+        // Act
+        let ids = store.places.map(\.id)
+
+        // Assert
+        #expect(ids == [.studio, .jungle])
+    }
+
+    @Test func test_places_whenAWorldOpensLater_followAtOnce() {
+        // Arrange
+        places.open = [.studio, .jungle]
+        let store = makeStore()
+
+        // Act
+        places.open.insert(.ice)
+
+        // Assert
+        #expect(store.places.map(\.id) == [.studio, .jungle, .ice])
+    }
+
+    @Test func test_setPlace_whenPlaceIsClosed_doesNotSave() {
+        // Arrange
+        places.open = [.studio, .jungle]
+        let store = makeStore()
+
+        // Act
+        store.setPlace(.ice)
+
+        // Assert
+        #expect(repository.saved.isEmpty && store.dancer.place == .studio)
+    }
+
+    @Test func test_init_whenSavedPlaceIsClosed_showsTheStudio() {
+        // Arrange
+        repository.stored = DancerSelection(avatar: .dog, skin: .berry, place: .ice)
+        places.open = [.studio, .jungle]
+
+        // Act
+        let store = makeStore()
+
+        // Assert
+        #expect(store.dancer == DancerSelection(avatar: .dog, skin: .berry, place: .studio))
     }
 
     @Test func test_setPlace_whenPlaceIsKnown_savesDancerThere() {

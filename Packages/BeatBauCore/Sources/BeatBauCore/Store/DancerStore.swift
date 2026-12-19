@@ -7,7 +7,8 @@ import WorldKit
 /// The single source of truth for the child's dancer, shared by every screen.
 /// Separate from `StudioStore` so the dancer (later: wardrobe, unlocks) and the routine
 /// editor can grow independently. The child can dance as the avatars they own
-/// (`AvatarOwnership`): the starters, and since F18 the dino once Rex is beaten.
+/// (`AvatarOwnership`): the starters, and the champions they have beaten (F18, F21); and in the
+/// places that are open (`PlaceAccess`): the studio and the worlds they have reached.
 @MainActor
 @Observable
 public final class DancerStore {
@@ -15,13 +16,16 @@ public final class DancerStore {
 
     @ObservationIgnored private let repository: any DancerRepository
     @ObservationIgnored private let ownership: any AvatarOwnership
+    @ObservationIgnored private let placeAccess: any PlaceAccess
     @ObservationIgnored private let logger = Logger(subsystem: "BeatBau", category: "DancerStore")
 
     /// A saved dancer the child doesn't own (picked before it was locked, or a win that was lost)
-    /// becomes the starter dancer; the file changes with the next pick.
-    public init(repository: any DancerRepository, ownership: any AvatarOwnership) {
+    /// becomes the starter dancer, and a saved place that isn't open shows the studio; the file
+    /// changes with the next pick.
+    public init(repository: any DancerRepository, ownership: any AvatarOwnership, places: any PlaceAccess) {
         self.repository = repository
         self.ownership = ownership
+        self.placeAccess = places
         let saved: DancerSelection
         do {
             saved = (try repository.load() ?? .starter).resolved()
@@ -34,6 +38,10 @@ public final class DancerStore {
         } else {
             logger.notice("The saved dancer \(saved.avatar.rawValue) isn't owned; using the starter dancer.")
             self.dancer = .starter
+        }
+        if !places.isOpen(dancer.place) {
+            logger.notice("The saved place \(self.dancer.place.rawValue) isn't open; showing the studio.")
+            dancer.place = .studio
         }
     }
 
@@ -61,17 +69,18 @@ public final class DancerStore {
         DancerSelection(avatar: avatar, skin: dancer.skin, place: dancer.place).resolved()
     }
 
-    /// The places the studio can dance in (F22): the studio and every world's place, in path
-    /// order. Every place is open until the worlds open in order (F21).
+    /// The places the studio can dance in (F22): the studio and the place of every world the
+    /// child has reached (F21), in path order. Follows the quest progress, so beating a champion
+    /// opens the next world's place at once.
     public var places: [WorldInfo] {
-        WorldCatalog.all
+        WorldCatalog.all.filter { placeAccess.isOpen($0.id) }
     }
 
-    /// Moves the studio to another place and saves it. A place this version doesn't know is
-    /// ignored.
+    /// Moves the studio to another place and saves it. A place that isn't open, or that this
+    /// version doesn't know, is ignored.
     public func setPlace(_ place: WorldID) {
         guard places.contains(where: { $0.id == place }) else {
-            logger.error("Ignoring place \(place.rawValue), which this version doesn't know")
+            logger.error("Ignoring place \(place.rawValue), which isn't open or this version doesn't know")
             return
         }
         guard place != dancer.place else { return }

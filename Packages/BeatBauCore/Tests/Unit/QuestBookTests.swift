@@ -1,4 +1,5 @@
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 @MainActor
@@ -100,5 +101,42 @@ struct QuestBookTests {
 
         // Assert
         #expect(book.hasBeaten(.dino))
+    }
+
+    // MARK: - Stops (F21)
+
+    @Test func test_recordStop_whenFirstPassed_savesItOnce() {
+        // Arrange
+        let book = makeBook()
+
+        // Act
+        book.recordStop(.copy, in: .jungle, stars: 2)
+
+        // Assert
+        #expect(repository.saved == [QuestProgress(stops: [.jungle: [.copy: 2]])])
+    }
+
+    @Test func test_recordStop_whenPlayedAgainWithFewerStars_savesNothing() {
+        // Arrange
+        repository.stored = QuestProgress(stops: [.jungle: [.copy: 3]])
+        let book = makeBook()
+
+        // Act
+        book.recordStop(.copy, in: .jungle, stars: 1)
+
+        // Assert
+        #expect(repository.saved.isEmpty)
+    }
+
+    @Test func test_recordStop_whenSavingFails_stillCountsIt() {
+        // Arrange
+        repository.saveError = StubError()
+        let book = makeBook()
+
+        // Act
+        book.recordStop(.groove, in: .jungle, stars: 3)
+
+        // Assert
+        #expect(book.stars(forStop: .groove, in: .jungle) == 3)
     }
 }

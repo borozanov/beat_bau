@@ -1,7 +1,7 @@
 # BeatBau — Worlds: the Quest's map, its champions, backdrops and world sounds
 
 > Plan, 2026-12-16. **Status: designed; the owner's decisions in §1 were taken on 2026-12-16
-> (D16 in `docs/ROADMAP.md`). Phase 1 (F22) is built on `feature/f22_worldkit_places`; phase 2 (F21) is next.** Both phases go ahead now, before Gate B, which
+> (D16 in `docs/ROADMAP.md`). Phase 1 (F22) is built and merged (#54); phase 2 (F21) is built on `feature/f21_worlds`: the jungle as world 1 and Ice as world 2, their maps, their Copy and Groove stops and finales, the way from one world to the next; F15, the penguin, merged in #57. "Meet Rex" is part of the first stop's how-to-play intro, not a stop of its own, and Rex's face on the stage opens the map (the owner's go-ahead, 2026-12-18).** Both phases go ahead now, before Gate B, which
 > moves later (the owner's call, 2026-12-16): first WorldKit and places (F22), then the worlds
 > themselves (F21). The public TestFlight (R8) waits for them, so families play the worlds and
 > Gate B is judged with them. The alpha holds the first two worlds, the jungle and Ice, so F21,
@@ -89,7 +89,7 @@ finale. Beaten, it joins the crew, as Rex does today.
 | # | World (de / en) | Champion → its move (fallback) | Figure | What is wrong | On the beat | World sound |
 |---|---|---|---|---|---|---|
 | 1 | 🌴 Dschungel / Jungle | Rex the dino → 🦖 Roar (stomp) | **built** (F14) | The jungle drums fell asleep | Leaves sway, the volcano puffs, fireflies | Log drums, toms, a shaker, a marimba bass |
-| 2 | ❄️ Eiswelt / Ice | The penguin → 🐧 Waddle (sway) | F15, planned, in the alpha | The northern lights went dark | The aurora pulses, snowflakes | Glockenspiel, crisp hi-hats, a soft kick |
+| 2 | ❄️ Eiswelt / Ice | The penguin → 🐧 Waddle (sway) | **built** (F15; Ice in F21) | The northern lights went dark | The aurora pulses, snowflakes | Glockenspiel, crisp hi-hats, a soft kick |
 | 3 | 🍭 Zuckerland / Candy | The gingerbread man → 🍪 Cookie Hop (jump), proposed: stiff as a biscuit, arms out, hopping from foot to foot | new, an ID when it is next | The candy machine is stuck | Sprinkles pop, lollipops bob | Xylophone, bubbly pops, a bouncy bass |
 | 4 | 🌈 Wolkenland / Clouds | The unicorn → 🦄 Gallop (jump) | F16, planned | The rainbow lost its colours: each stop brings one back | The colours return | Harp, bells, an airy pad |
 | — | 🚀 Weltraum / Space | The robot → 🤖 Robot (shake)? | built (F12, F13), a starter today | The rocket needs dance power | Stars twinkle, the floor lights up each count | A square-wave bass, bleeps, laser zaps |

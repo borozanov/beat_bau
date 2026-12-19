@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "world.ice": {
+      "comment": "VoiceOver name of the ice world, the second world (the penguin's), and of its place in the studio.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eiswelt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ice world"
+          }
+        }
+      }
+    },
     "world.jungle": {
       "comment": "VoiceOver name of the jungle, the first world (Rex the dino's), and of its place in the studio.",
       "localizations": {

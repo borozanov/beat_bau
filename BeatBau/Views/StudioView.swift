@@ -8,19 +8,19 @@ struct StudioView: View {
     let dancerStore: DancerStore
     /// What the child has won (F18): the rival button shows its best stars.
     let questBook: QuestBook
-    /// Creates a fresh battle against a rival; `nil` if it can't (logged by the composition root).
-    let makeBattle: @MainActor (RivalScript) -> BattleStore?
+    /// Creates the map of a world (F21).
+    let makeWorldMap: @MainActor (WorldScript) -> WorldMapStore
+    /// Creates a fresh battle for a step on a world's path; `nil` if it can't (logged by the
+    /// composition root).
+    let makeBattle: @MainActor (WorldBattle) -> BattleStore?
 
     @State private var dragState = CardDragState()
     @State private var isNowYouPresented = false
     @State private var isDancerPickerPresented = false
     @State private var isTVGuidePresented = false
-    @State private var battle: BattleSession?
-    /// A battle chosen in the dancer picker opens once the picker has gone.
-    @State private var battleAfterPicker: RivalScript?
-
-    /// The rival the stage's button battles: today the only one, Rex.
-    private static let rival = RivalScript.dino
+    @State private var worldMap: MapSession?
+    /// A world chosen in the dancer picker opens once the picker has gone.
+    @State private var worldAfterPicker: WorldScript?
 
     private static let padding: CGFloat = 12
     private static let wideStageFraction = 0.4
@@ -72,12 +72,12 @@ struct StudioView: View {
             NowYouView(store: store, place: dancerStore.dancer.place)
                 .tvStage(.nowYou) { TVNowYouView(store: store, dancerStore: dancerStore) }
         }
-        .fullScreenCover(item: $battle) { session in
-            BattleView(store: session.store, dancerStore: dancerStore)
-                .tvStage(.battle) { TVBattleView(store: session.store, dancerStore: dancerStore) }
+        .fullScreenCover(item: $worldMap) { session in
+            WorldMapView(store: session.store, dancerStore: dancerStore, makeBattle: makeBattle)
+                .tvStage(.worldMap) { TVWorldMapView(store: session.store) }
         }
-        .sheet(isPresented: $isDancerPickerPresented, onDismiss: openBattleChosenInPicker) {
-            DancerPickerView(dancerStore: dancerStore, onLockedAvatar: chooseBattle(toWin:))
+        .sheet(isPresented: $isDancerPickerPresented, onDismiss: openWorldChosenInPicker) {
+            DancerPickerView(dancerStore: dancerStore, onLockedAvatar: chooseWorld(toWin:))
                 .tvStage(.dancerPicker) { tvStage }
         }
         .sheet(isPresented: $isTVGuidePresented) {
@@ -94,37 +94,44 @@ struct StudioView: View {
         TVStageView(store: store, dancerStore: dancerStore)
     }
 
+    /// The world the stage's button opens: the one the child is in now (F21), Rex's jungle until he
+    /// is beaten, then Ice.
+    private var world: WorldScript {
+        WorldPath.alpha.currentWorld(in: questBook.progress) ?? .jungle
+    }
+
     private var stage: some View {
-        StageView(
+        let world = world
+        return StageView(
             store: store,
             dancerStore: dancerStore,
-            rival: Self.rival,
-            rivalStars: questBook.stars(for: Self.rival.rival),
+            rival: world.champion,
+            rivalStars: questBook.stars(for: world.champion.rival),
             onChooseDancer: { isDancerPickerPresented = true },
             onNowYou: { isNowYouPresented = true },
             onShowTVGuide: { isTVGuidePresented = true },
-            onBattle: { openBattle(Self.rival) }
+            onBattle: { openWorld(world) }
         )
     }
 
     /// The studio stops first: one audio engine, one performance at a time.
-    private func openBattle(_ rival: RivalScript) {
+    private func openWorld(_ world: WorldScript) {
         store.stop()
-        guard let store = makeBattle(rival) else { return }
-        battle = BattleSession(store: store)
+        worldMap = MapSession(store: makeWorldMap(world))
     }
 
-    /// A locked dancer was tapped in the picker: close it, then battle the rival who gives it.
-    private func chooseBattle(toWin avatar: AvatarID) {
-        guard let rival = OwnedAvatars.rivals.first(where: { $0.reward == avatar }) else { return }
-        battleAfterPicker = rival
+    /// A locked dancer was tapped in the picker: close it, then open the world whose champion
+    /// gives it, or the world on the way there while that one is still closed.
+    private func chooseWorld(toWin avatar: AvatarID) {
+        guard let world = WorldPath.alpha.world(toWin: avatar, in: questBook.progress) else { return }
+        worldAfterPicker = world
         isDancerPickerPresented = false
     }
 
-    private func openBattleChosenInPicker() {
-        guard let rival = battleAfterPicker else { return }
-        battleAfterPicker = nil
-        openBattle(rival)
+    private func openWorldChosenInPicker() {
+        guard let world = worldAfterPicker else { return }
+        worldAfterPicker = nil
+        openWorld(world)
     }
 
     private func board(columns: Int) -> some View {
@@ -161,9 +168,10 @@ struct StudioView: View {
 }
 
 /// One open battle: the cover shows it while it is set, and a new one each time.
-private struct BattleSession: Identifiable {
+/// A world's map, opened from the stage or the picker (F21).
+private struct MapSession: Identifiable {
     let id = UUID()
-    let store: BattleStore
+    let store: WorldMapStore
 }
 
 /// Lifts off exactly over the tapped tray card and glides to exactly where its count shows
@@ -217,12 +225,16 @@ private struct FlyingCard: View {
         ),
         dancerStore: DancerStore(
             repository: JSONDancerRepository(fileURL: JSONDancerRepository.defaultFileURL),
-            ownership: OwnedAvatars(book: questBook)
+            ownership: OwnedAvatars(book: questBook),
+            places: OpenPlaces(book: questBook)
         ),
         questBook: questBook,
-        makeBattle: { rival in
+        makeWorldMap: { world in WorldMapStore(world: world, book: questBook) },
+        makeBattle: { worldBattle in
             try? BattleStore(
-                script: rival,
+                script: worldBattle.script,
+                goal: worldBattle.goal,
+                layers: worldBattle.layers,
                 player: PerformancePlayer(transport: transport, ticker: DisplayLinkTicker()),
                 questBook: questBook,
                 session: questSession,

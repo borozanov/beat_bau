@@ -124,6 +124,20 @@ final class OwnershipDouble: AvatarOwnership {
     }
 }
 
+/// Places the test opens: by default every place this version knows is open.
+@MainActor
+final class PlaceAccessDouble: PlaceAccess {
+    var open: Set<WorldID>
+
+    init(open: Set<WorldID> = Set(WorldCatalog.all.map(\.id))) {
+        self.open = open
+    }
+
+    func isOpen(_ place: WorldID) -> Bool {
+        open.contains(place)
+    }
+}
+
 /// A clock that never really waits: `sleep` moves its time to the deadline at once and records
 /// how long it was asked to wait, or throws `sleepError`.
 final class ClockDouble: Clock, @unchecked Sendable {

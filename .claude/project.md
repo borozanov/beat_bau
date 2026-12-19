@@ -33,14 +33,14 @@ Packages/WorldKit/     how a world looks and sounds (D16, F22): world IDs and na
 Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino, penguin (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (audio response and warm-up rules)
-  Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18)
+  Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18; the worlds' rules, F21)
   Ownership/ (QuestBook, which dancers the child owns: the starters and the rivals beaten, F18;
               QuestSession, what one launch remembers: the intro seen)
   Tests/Unit/          all unit tests, test doubles in Support/
 BeatBau/               iOS app target
   Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications
   Views/               SwiftUI views and the card drag gesture, no business logic; TV/ what a TV on AirPlay shows (F9);
-                       Battle/ the Dance-Off battle (F18)
+                       Battle/ the Dance-Off battle (F18); World/ a world's map (F21)
   BeatBauApp           composition root: the only place real audio/disk/display-link are created
 BeatBauTests/          iPhone simulator only
   Integration/         JSON repositories + launch migration on the real iOS file system
@@ -150,7 +150,7 @@ In short:
   third package, WorldKit, beside AvatarKit. F22 WorldKit and places, then F21 worlds, both now,
   before Gate B, which moves later (the owner's call); the public TestFlight (R8) waits for the first
   two worlds, the jungle and Ice, so they are in the alpha, with F15 the penguin as Ice's
-  champion (built 2026-12-18, a starter until F21 locks it as Ice's champion). The robot's place is postponed.
+  champion (merged in #57; locked as Ice's champion since F21, built 2026-12-19). The robot's place is postponed.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin and its waddle (built; in the alpha since
   D16, Ice's champion), F16 unicorn after the alpha, each with a move of its own.

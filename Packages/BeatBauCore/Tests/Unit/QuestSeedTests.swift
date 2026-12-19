@@ -14,6 +14,17 @@ struct QuestSeedTests {
         #expect(rival == .dino)
     }
 
+    @Test func test_rival_whenPenguinIsSeeded_isThePenguin() {
+        // Arrange
+        let arguments = ["/path/to/BeatBau", "-storageFolder", "quest-1", "-questSeed", "penguin"]
+
+        // Act
+        let rival = QuestSeed.rival(in: arguments)
+
+        // Assert
+        #expect(rival == .penguin)
+    }
+
     @Test func test_rival_withoutAStorageFolder_isNil() {
         // Arrange: a child's own progress is never touched.
         let arguments = ["/path/to/BeatBau", "-questSeed", "dino"]
@@ -38,7 +49,7 @@ struct QuestSeedTests {
 
     @Test func test_rival_whenRivalIsUnknown_isNil() {
         // Arrange
-        let arguments = ["/path/to/BeatBau", "-storageFolder", "quest-1", "-questSeed", "penguin"]
+        let arguments = ["/path/to/BeatBau", "-storageFolder", "quest-1", "-questSeed", "yeti"]
 
         // Act
         let rival = QuestSeed.rival(in: arguments)

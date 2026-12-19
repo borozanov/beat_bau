@@ -3,6 +3,11 @@ import WorldKit
 
 /// The cards and looks a battle shows: the rival, its world, the tray, the dance a win unlocks.
 extension BattleStore {
+    /// Who the rival is: the champion of the world the battle is in (F21).
+    public var rival: RivalID {
+        battle.script.rival
+    }
+
     /// The dancer the rival dances as.
     public var rivalAvatar: AvatarID {
         battle.script.avatar
@@ -57,8 +62,10 @@ extension BattleStore {
 
     /// The dance the win unlocks: the rival's own move, whose card the child dances with the
     /// rival's dancer from now on. The victory shows it as unlocked while the rival dances it
-    /// (I-036). `nil` for a rival without a move of its own.
+    /// (I-036). `nil` for a rival without a move of its own, and after a stop (F21): the champion's
+    /// move is the finale's prize.
     public var unlockedMove: MoveInfo? {
-        catalog.moves.first { $0.owner == battle.script.reward }
+        guard goal == .champion else { return nil }
+        return catalog.moves.first { $0.owner == battle.script.reward }
     }
 }

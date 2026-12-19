@@ -11,8 +11,10 @@ struct BeatBauApp: App {
     @State private var dancerStore: DancerStore
     @State private var questBook: QuestBook
     @State private var splash = SplashStore(clock: ContinuousClock())
-    /// A fresh battle against a rival each time one opens (F18).
-    private let makeBattle: @MainActor (RivalScript) -> BattleStore?
+    /// A fresh battle each time a step on a world's path opens (F18, F21).
+    private let makeBattle: @MainActor (WorldBattle) -> BattleStore?
+    /// A world's map, reading the shared quest book (F21).
+    private let makeWorldMap: @MainActor (WorldScript) -> WorldMapStore
 
     init() {
         let arguments = ProcessInfo.processInfo.arguments
@@ -36,7 +38,8 @@ struct BeatBauApp: App {
             ticker: DisplayLinkTicker()
         ))
         // One quest book for the whole app: the battle records wins in it (F18), and the dancer
-        // picker's ownership reads it, so the dino unlocks the moment Rex is beaten.
+        // picker's ownership and places read it, so the dino unlocks and Ice opens the moment Rex
+        // is beaten (F21).
         let questBook = QuestBook(repository: JSONQuestProgressRepository(fileURL: questURL))
         // UI tests can't win Groove: `-questSeed dino` counts Rex as beaten, in a test's own folder only.
         if let rival = QuestSeed.rival(in: arguments) {
@@ -45,21 +48,27 @@ struct BeatBauApp: App {
         _questBook = State(initialValue: questBook)
         _dancerStore = State(initialValue: DancerStore(
             repository: JSONDancerRepository(fileURL: dancerURL),
-            ownership: OwnedAvatars(book: questBook)
+            ownership: OwnedAvatars(book: questBook),
+            places: OpenPlaces(book: questBook)
         ))
         // What this launch remembers and the next forgets: the first battle shows Rex's intro (F18).
         let questSession = QuestSession()
-        makeBattle = { rival in
+        makeWorldMap = { world in
+            WorldMapStore(world: world, book: questBook)
+        }
+        makeBattle = { worldBattle in
             do {
                 return try BattleStore(
-                    script: rival,
+                    script: worldBattle.script,
+                    goal: worldBattle.goal,
+                    layers: worldBattle.layers,
                     player: PerformancePlayer(transport: transport, ticker: DisplayLinkTicker()),
                     questBook: questBook,
                     session: questSession,
                     clock: ContinuousClock()
                 )
             } catch {
-                logger.error("Could not open the battle against \(rival.rival.rawValue): \(error)")
+                logger.error("Could not open the battle against \(worldBattle.script.rival.rawValue): \(error)")
                 return nil
             }
         }
@@ -68,7 +77,13 @@ struct BeatBauApp: App {
     var body: some Scene {
         WindowGroup {
             SplashContainer(splash: splash) {
-                StudioView(store: store, dancerStore: dancerStore, questBook: questBook, makeBattle: makeBattle)
+                StudioView(
+                    store: store,
+                    dancerStore: dancerStore,
+                    questBook: questBook,
+                    makeWorldMap: makeWorldMap,
+                    makeBattle: makeBattle
+                )
             }
         }
         .onChange(of: scenePhase) { _, phase in

@@ -113,6 +113,8 @@ struct DancerPickerView: View {
         let isSelected = dancerStore.dancer.avatar == avatar.id
         let isOwned = dancerStore.isOwned(avatar.id)
         let preview = dancerStore.selection(as: avatar.id)
+        // The champion who gives a dancer still to be won: its face on the card, its name read out.
+        let champion = isOwned ? nil : OwnedAvatars.rivals.first { $0.reward == avatar.id }
         let shape = RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
         return Button {
             if isOwned {
@@ -126,8 +128,8 @@ struct DancerPickerView: View {
                 .grayscale(isOwned ? 0 : 1)
                 .opacity(isOwned ? 1 : Self.lockedOpacity)
                 .overlay(alignment: .bottomTrailing) {
-                    if let rival = OwnedAvatars.rivals.first(where: { $0.reward == avatar.id }), !isOwned {
-                        AvatarPortrait(avatar: rival.avatar, skin: rival.wornSkin)
+                    if let champion {
+                        AvatarPortrait(avatar: champion.avatar, skin: champion.wornSkin)
                             .frame(width: Self.rivalFaceSize, height: Self.rivalFaceSize)
                             .background(.white)
                             .clipShape(Circle())
@@ -148,7 +150,7 @@ struct DancerPickerView: View {
         .animation(.snappy(duration: 0.15), value: isSelected)
         .sensoryFeedback(.selection, trigger: isSelected) { _, isNowSelected in isNowSelected }
         .accessibilityLabel(Text(avatar.label))
-        .accessibilityValue(isOwned ? Text(verbatim: "") : Text("avatar.locked"))
+        .accessibilityValue(champion.map { Text(ChampionLabels(rival: $0.rival).winFrom) } ?? Text(verbatim: ""))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("avatar-\(avatar.id.rawValue)")
     }
