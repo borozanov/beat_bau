@@ -80,6 +80,9 @@ private struct FigureRenderer: Sendable {
         case let .dino(look):
             DinoDrawing(skeleton: turned, tilt: pose.tilt, look: look, skin: skin)
                 .draw(in: context, turn: turn)
+        case let .penguin(look):
+            PenguinDrawing(skeleton: turned, tilt: pose.tilt, look: look, skin: skin)
+                .draw(in: context, turn: turn)
         }
     }
 

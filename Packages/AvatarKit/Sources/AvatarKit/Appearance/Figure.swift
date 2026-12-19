@@ -20,6 +20,9 @@ enum Figure: Hashable, Sendable {
     /// The dino, standing up to dance. The skin's colours are the dino itself (main) and its
     /// fins, bumps and tail plates (second).
     case dino(DinoLook)
+    /// The penguin (F15). It stays black and white; the skin's colours are its knitted bobble hat
+    /// and scarf (main) and the hat's brim, the bobble and the scarf's stripes (second).
+    case penguin(PenguinLook)
 }
 
 /// What makes one child figure: hair and clothes, plus the colours a skin doesn't change.
@@ -69,6 +72,21 @@ struct DinoLook: Hashable, Sendable {
     /// The belly and the little toes.
     let belly: Color
     /// The rosy cheeks either side of its grin.
+    let cheeks: Color
+}
+
+/// What makes the penguin: the colours a skin doesn't change. Its hat and scarf are the skin's colours.
+struct PenguinLook: Hashable, Sendable {
+    /// The head, the back, the flippers and the legs: a dark slate blue rather than black, so the
+    /// face and the flippers' edge still show.
+    let coat: Color
+    /// The thin darker edge round the flippers, so they show where they cross the body.
+    let outline: Color
+    /// The belly and the heart-shaped face.
+    let belly: Color
+    /// The beak and the webbed feet.
+    let beak: Color
+    /// The rosy cheeks either side of the beak.
     let cheeks: Color
 }
 

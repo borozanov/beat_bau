@@ -118,11 +118,12 @@ so a burst of merges is tested at most twice and the last merge is always tested
   arrow that brings them all back, until you change the routine again.
 - **Controls:** repeat (×1, ×2, ×4), play/stop and the bin. Every performance counts in (5-6-7-8).
 - **Dancer:** the round face at the top left of the stage opens the dancer picker: choose Bau,
-  the boy, the girl, the dog, the cat, the robot or the dino, and yellow, pink, blue, green, purple or grey. Both rows
+  the boy, the girl, the dog, the cat, the robot, the dino or the penguin, and yellow, pink, blue, green, purple or grey. Both rows
   scroll sideways. A picked dancer hops and a picked colour pops (not with Reduce Motion). The
   colour stays when you switch dancer. The dino has to be won: it is locked until the child beats
   Rex, the dino, in a Dance-Off battle (F18). In the picker it shows grey and faint, with Rex's
-  face; a tap on it opens the battle.
+  face; a tap on it opens the battle. The penguin (F15) is everyone's for now; the worlds (F21) will
+  make it Ice's champion, won the same way.
 - **Place (F22):** the dancer picker's third row is where the studio dances: the studio as it has
   always looked, or the jungle, each a small picture of its backdrop. The jungle puts leaves, a
   volcano, flowers and fireflies behind the dancer, and its own beat (log drums, marimba, birds)
@@ -219,23 +220,27 @@ off-beat pose. The pose is the view's animatable data, so one SwiftUI spring per
 interpolates every joint. The lower foot is always placed on the ground, which makes
 crouches, stomps and jumps look right without extra data.
 
-There are seven dancers: Bau (the starter), a boy, a girl, a dog, a cat, a robot and a dino; the first six are
-everyone's, the dino is won in a battle (F18). They share one
+There are eight dancers: Bau (the starter), a boy, a girl, a dog, a cat, a robot, a dino and a
+penguin; all but the dino are everyone's, the dino is won in a battle (F18). The penguin is
+everyone's until the worlds (F21) make it Ice's champion, won like the dino. They share one
 skeleton and one set of moves; each has its own figure (Bau's round body; the children's hair and
 clothes; the dog and the cat, standing up to dance, with ears, muzzle and tail; the robot's metal head
-with a screen face and an antenna; the dino's snout, fins, chubby body and long tail), and the skin's
-colours paint it. The children's skin and hair, the dog's and the cat's fur, the robot's metal and the
-dino's belly stay the same in every colour.
+with a screen face and an antenna; the dino's snout, fins, chubby body and long tail; the penguin's
+egg-shaped body, flippers, beak, orange feet, bobble hat and scarf), and the skin's
+colours paint it. The children's skin and hair, the dog's and the cat's fur, the robot's metal, the
+dino's belly and the penguin itself stay the same in every colour: the penguin's colours are its
+hat and scarf.
 
 One-sided moves switch sides every count (F1): stomp, wave, sway, shake, step-touch, the robot
-dance and the roar are danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so two stomps in a row
+dance, the roar and the waddle are danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so two stomps in a row
 stamp one foot and then the other. A long card (wave, shake, robot dance) keeps one side for both its
 counts, and the next one takes the other side. Clap, jump and spin look the same on both sides.
 
 The robot also has a move of its own, the robot dance (F13), the first **special move**: it
 belongs to one dancer, and every other dancer dances a core move instead (shake). A special
 card in the train shows its owner's face while someone else dances. The dino's roar (F14) is the
-second: every other dancer stomps instead.
+second: every other dancer stomps instead. The penguin's waddle (F15) is the third: flippers stiff
+at its sides, it rocks from foot to foot, one foot each card, and every other dancer sways instead.
 
 ## Assumptions and decisions
 
@@ -284,7 +289,7 @@ second: every other dancer stomps instead.
   fresh audio engine.
 - **Spin** is a long card (F20): it turns one full circle over its two beats, a quarter turn at a
   time, always the same way.
-- **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot, the dino); card pictures are emoji.
+- **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot, the dino, the penguin); card pictures are emoji.
 - **One look per child.** The boy and the girl each have one skin tone and hair colour for now
   (decision D8 in the plan).
 - **The TV (F9) only starts from Control Center.** Apps can't start Screen Mirroring (the iOS 27
@@ -436,3 +441,14 @@ The battle (F18)
     start again in the studio's beat? Battle Rex: is it in the jungle, with the jungle's beat, and
     is the drum still fair to it? Does the frame rate stay smooth on the iPhone 12 Pro with the
     jungle, the dancer and the TV picture? Relaunch: is the jungle still the place?
+
+The penguin (F15)
+44. Pick the penguin in every colour: is it clearly a penguin, black and white, with its hat and
+    scarf in the colour, on the stage, in the picker and in the round face at the top left (the
+    bobble and the brim inside the circle)? Do the flippers look like flippers, with a thin dark
+    edge against the body? Play a routine with a spin: does its face slide round its head and stop
+    at the edge, the beak stick out side on, and from behind is it all coat, with the hat and the
+    scarf's band? Put 🐧 on four counts in a row: does it lean over one foot with the other a little
+    up, flippers stiff, then rock onto the other foot each count, calm enough to copy? Does a child
+    of 4–8 see a waddle and copy it? Switch to the robot (and the dino, once won): does the
+    penguin's face show on the 🐧 cards in the train, and does it sway in their place?

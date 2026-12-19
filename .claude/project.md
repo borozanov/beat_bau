@@ -30,7 +30,7 @@ Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
 Packages/WorldKit/     how a world looks and sounds (D16, F22): world IDs and names, WorldMusic, the world sounds (WorldSound), SceneCue; no AvatarKit
-Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
+Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino, penguin (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (audio response and warm-up rules)
   Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18)
@@ -150,11 +150,11 @@ In short:
   third package, WorldKit, beside AvatarKit. F22 WorldKit and places, then F21 worlds, both now,
   before Gate B, which moves later (the owner's call); the public TestFlight (R8) waits for the first
   two worlds, the jungle and Ice, so they are in the alpha, with F15 the penguin as Ice's
-  champion. The robot's place is postponed.
+  champion (built 2026-12-18, a starter until F21 locks it as Ice's champion). The robot's place is postponed.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
-  (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin (in the alpha since
+  (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin and its waddle (built; in the alpha since
   D16, Ice's champion), F16 unicorn after the alpha, each with a move of its own.
-- **Later:** F4 gallery, F5 art, F17 Apple TV app (`docs/apple-tv.md`), F15–F16 new avatars, D8 skin tones, Kids Category listing;
+- **Later:** F4 gallery, F5 art, F17 Apple TV app (`docs/apple-tv.md`), F16 new avatars, D8 skin tones, Kids Category listing;
   D endless loop skipped.
 - **Project settings:** R11, the Xcode project on Xcode 27.2's recommended settings (built). When
   the local Xcode changes again, accept its recommended settings the same way.

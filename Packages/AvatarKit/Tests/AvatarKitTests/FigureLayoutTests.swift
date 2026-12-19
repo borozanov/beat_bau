@@ -117,6 +117,30 @@ struct FigureLayoutTests {
         #expect(crestTop.y > 0)
     }
 
+    /// The bobble on the penguin's hat stays in the frame.
+    @Test func test_portrait_whenNeutralPose_keepsPenguinBobbleInside() {
+        // Arrange
+        let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead)
+
+        // Act
+        let bobbleTop = layout.place(CGPoint(x: Self.neutralHead.x, y: Self.neutralHead.y - PenguinDrawing.hatReach))
+
+        // Assert
+        #expect(bobbleTop.y > 0)
+    }
+
+    /// The brim of the penguin's hat, the widest part of its head, stays in the frame.
+    @Test func test_portrait_whenNeutralPose_keepsPenguinHatBrimInside() {
+        // Arrange
+        let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead)
+
+        // Act
+        let brimEdge = layout.place(CGPoint(x: Self.neutralHead.x + PenguinDrawing.brimReach, y: Self.neutralHead.y))
+
+        // Assert
+        #expect(brimEdge.x < Self.portraitSize.width)
+    }
+
     @Test func test_portrait_whenNeutralPose_keepsRobotHeadDiscsInside() {
         // Arrange
         let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead)

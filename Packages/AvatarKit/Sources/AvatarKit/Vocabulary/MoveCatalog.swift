@@ -149,6 +149,11 @@ extension MoveCatalog {
             .roar, "🦖", localized("move.roar"), Color(red: 0.55, green: 0.83, blue: 0.58),
             owner: .dino, fallback: .stomp
         ),
+        // One count, like its stand-in, the sway: each card rocks onto one foot (F15).
+        special(
+            .waddle, "🐧", localized("move.waddle"), Color(red: 0.80, green: 0.91, blue: 1.00),
+            owner: .penguin, fallback: .sway
+        ),
     ])
 
     private static func core(

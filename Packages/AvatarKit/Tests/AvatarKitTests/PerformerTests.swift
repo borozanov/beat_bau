@@ -476,8 +476,9 @@ struct PerformerTests {
         #expect(second == first)
     }
 
-    /// The robot and the dino add their own moves to the standard set and keep its second counts.
-    @Test(arguments: [MotionSet.robot, MotionSet.dino].map(\.secondCounts.keys).map(Set.init))
+    /// The robot, the dino and the penguin add their own moves to the standard set and keep its
+    /// second counts.
+    @Test(arguments: [MotionSet.robot, MotionSet.dino, MotionSet.penguin].map(\.secondCounts.keys).map(Set.init))
     func test_adding_whenAvatarAddsItsOwnMove_keepsTheStandardSecondCounts(keys: Set<MoveID>) {
         // Arrange / Act
         let standardKeys = Set(MotionSet.standard.secondCounts.keys)
