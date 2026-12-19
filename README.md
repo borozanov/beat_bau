@@ -1,10 +1,11 @@
-# Beatbau (proof of concept)
+# BeatBau (alpha)
 
 [![CI](https://github.com/borozanov/beat_bau/actions/workflows/ci.yml/badge.svg)](https://github.com/borozanov/beat_bau/actions/workflows/ci.yml)
 
 A kids' dance studio where the child is the choreographer. Put picture cards on an
 8-count "beat train", watch the character dance them to music, then dance along in
-"Jetzt du!" mode, or battle Rex the dino in a Dance-Off and win him (F18). Goals and progress,
+"Jetzt du!" mode. Or travel the worlds, the jungle and Ice: wake each one up stop by stop and
+win its champion, Rex the dino or the penguin, in a Dance-Off (F18, F21). Goals and progress,
 but never a failure screen: BeatBau judges memory and keeping the beat, never the child's body
 or taste. German first, English second.
 Everything runs on the device: no network, no accounts, no analytics, no third-party code.
@@ -46,8 +47,11 @@ xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfor
 ```
 
 **UI smoke tests** drive the real app on the simulator: build a routine, play it, Jetzt du!,
-relaunch and find the dancer restored and the train empty; battle Rex up to the drum, double-tap the X during his intro and stay in the battle, find the dino
-locked, and keep a won dino after a relaunch (F18). They take a few minutes and need the simulator's audio
+relaunch and find the dancer restored and the train empty; keep the jungle as the place after a
+relaunch (F22); open the jungle's map with only its Copy stop open, pass it and find Groove open,
+find the way to Ice closed until Rex is beaten and the jungle's steps open from Ice (F21);
+double-tap the X during Rex's intro and stay in the battle; find the dino locked and the locked
+dino or penguin opening the jungle's map, and keep a won dino after a relaunch (F18, F21). They take a few minutes and need the simulator's audio
 output. Each test uses its own empty storage folder, so they never touch your own routine:
 
 ```bash
@@ -164,7 +168,7 @@ so a burst of merges is tested at most twice and the last merge is always tested
   5 beats of 8 pass. Win, and your dancer steps off: Rex, the hero now, dances his Roar alone,
   1–3 stars show, the 🦖 Roar card pops in with an open padlock and sparkles (a new dance,
   unlocked; it is shown, not tapped), and a big green ✓ finishes the battle: the dino is now yours
-  and dances in the studio, with its 🦖 card on the shelf (I-036). Rex's face on the stage opens a new battle for
+  and dances in the studio, with its 🦖 card on the shelf (I-036). The Dance-Off stone on the jungle's map opens a new battle for
   more stars, from memory ("Jetzt du!" opens it; the intro only in a launch's first battle). Never a
   "you lost", a timer or lives. Interrupted? ▶ shows Rex again.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
@@ -185,28 +189,30 @@ The full, maintained description is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 ```
 Packages/
   AvatarKit/     the dancer: moves, rig, motion, skins, figures, AvatarView (Swift package)
-  WorldKit/      how a world looks and sounds: world IDs and names, the world sounds, the backdrops (the studio, the jungle), SceneCue (Swift package, F22)
+  WorldKit/      how a world looks and sounds: world IDs and names, the world sounds, the backdrops (the studio, the jungle, Ice), SceneCue (Swift package, F22, F21)
   BeatBauCore/   platform-neutral app logic, builds and tests on macOS    (Swift package)
     Models/        Routine, DancerSelection, Choreography (playhead → StageCue), QuestProgress
     Timing/        BeatClock, PlayheadPosition, PerformancePlayer, Transport + FrameTicker protocols
     Audio/         AudioSessionEvent + response rules, the audio warm-up
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
-    Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18), QuestSession (the intro once per launch), QuestSeed (UI tests)
-    Store/         StudioStore, DancerStore, SplashStore, BattleStore (@Observable, all collaborators injected)
+    Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18), OpenPlaces (the places open to the child, F21), QuestSession (the intro once per launch), QuestSeed (UI tests)
+    Store/         StudioStore, DancerStore, SplashStore, BattleStore, WorldMapStore (@Observable, all collaborators injected)
     Studio/        CardDragState
-    Quest/         Battle, RivalScript, AnswerTrain, CopyCheck, GrooveJudge, Stars, BattleTray (the battle's pure rules, F18)
+    Quest/         Battle, RivalScript, AnswerTrain, CopyCheck, GrooveJudge, Stars, BattleTray, PhraseLayout (the battle's pure rules, F18, F20);
+                   WorldScript, WorldPath, StopID (the worlds' rules, F21)
     Tests/Unit/    all unit tests (swift test, no simulator)
 BeatBau/                                                                  (iOS app target)
   Audio/         AudioTransport (AVAudioEngine), DisplayLinkTicker, reading audio notifications
   Views/         StudioView, StageView, DancerPickerView, BeatTrainView, WagonSlot, MoveTrayView,
                  MoveCardView, ControlsBar, NowYouView, CardDrag (gesture), Theme
     Battle/      BattleView, BattleStageView, AnswerTrainView, DrumPadView, VictoryPanel (F18)
-    TV/          TVStageView, TVNowYouView, TVBattleView, TVGuideView (F9, F18)
+    World/       WorldMapView, a world's map (F21)
+    TV/          TVStageView, TVNowYouView, TVBattleView, TVGuideView, TVWorldMapView (F9, F18, F21)
   BeatBauApp     composition root: the only place real audio/disk/display-link are created
 BeatBauTests/                                                             (iPhone simulator)
   Integration/   JSON repositories and launch migration on the real iOS file system
   Platform/      reading AVAudioSession notifications (iOS-only types)
-BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept); the battle (F18)
+BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept); the place (F22); the maps and the battle (F18, F21)
 ```
 
 ### How sound and picture stay together
@@ -236,8 +242,8 @@ interpolates every joint. The lower foot is always placed on the ground, which m
 crouches, stomps and jumps look right without extra data.
 
 There are eight dancers: Bau (the starter), a boy, a girl, a dog, a cat, a robot, a dino and a
-penguin; all but the dino are everyone's, the dino is won in a battle (F18). The penguin is
-everyone's until the worlds (F21) make it Ice's champion, won like the dino. They share one
+penguin; all but the dino and the penguin are everyone's. Each of those two is won in its world's
+Dance-Off: the dino in the jungle (F18), the penguin in Ice (F21). They share one
 skeleton and one set of moves; each has its own figure (Bau's round body; the children's hair and
 clothes; the dog and the cat, standing up to dance, with ears, muzzle and tail; the robot's metal head
 with a screen face and an antenna; the dino's snout, fins, chubby body and long tail; the penguin's
@@ -283,8 +289,8 @@ and every other dancer sways instead.
 - **Jetzt du! starts automatically** and offers a big play button when the routine ends.
 - **Layout.** iPhone shows the train and tray as two rows of four so every target stays
   above 60 pt; wide screens (iPad) show one row of eight.
-- **Text** is limited to the eight move labels and "Jetzt du!". Everything else is an icon
-  with a localized VoiceOver label.
+- **Text** is limited to the move labels, "Jetzt du!" and the app's name on the splash. Everything
+  else is an icon with a localized VoiceOver label.
 - **Tests use Swift Testing** (the UI tests XCTest), named `test_<method>_<condition>_<expected>`.
 
 ## Known limitations
@@ -421,7 +427,7 @@ The dino (F14)
     build from before F18.
 
 The battle (F18)
-31. Tap Rex (bottom left of the stage): does the intro make clear what to do (Rex dances two
+31. Tap Rex (bottom left of the stage), then the Copy stone on the jungle's map: does the intro make clear what to do (Rex dances two
     moves, the cards go on, your dancer copies, both happy)? Does the X skip it, and does a quick
     double tap on it keep you in the battle (the X dimmed while "Jetzt du!" shows, I-028)? Does
     "Jetzt du!" follow, and does Rex then start at once (no 5-6-7-8) and dance his phrase twice with his cards
@@ -442,10 +448,10 @@ The battle (F18)
 34. Win: does your dancer step off and Rex dance his Roar alone in the middle, do the stars
     show, does the 🦖 card pop in with the open padlock as a dance unlocked (and does nobody expect
     a tap on it to do something), and does the green ✓ (the only button) bring the studio back with the dino as the dancer
-    and its 🦖 card on the shelf? Relaunch: is the dino still yours, and does Rex's face show the stars? Is a
-    rematch from memory ("Jetzt du!", no intro, Rex's cards only after a miss)? Close the app and
+    and its 🦖 card on the shelf? Relaunch: is the dino still yours, and does the jungle's map show Rex's stars? Is a
+    rematch from the Dance-Off stone from memory ("Jetzt du!", no intro, Rex's cards only after a miss)? Close the app and
     open it again: does the first battle show the intro again? Before winning, is the dino in
-    the picker grey and faint with Rex's face, and does a tap on it open the battle?
+    the picker grey and faint with Rex's face, and does a tap on it open the jungle's map?
 35. Interruptions and Reduce Motion: a call or Siri while Rex dances (▶ shows him again; nothing
     starts by itself), the phone locked while your dancer dances (back to your turn, cards kept).
     With Reduce Motion on: no wobble, hop or sparkle burst, but the star over Rex shows when he is
