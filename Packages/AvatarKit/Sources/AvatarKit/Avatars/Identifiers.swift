@@ -17,6 +17,7 @@ public struct AvatarID: RawRepresentable, Hashable, Sendable, Codable {
     public static let cat = AvatarID(rawValue: "cat")
     public static let robot = AvatarID(rawValue: "robot")
     public static let dino = AvatarID(rawValue: "dino")
+    public static let penguin = AvatarID(rawValue: "penguin")
 
     public init(from decoder: any Decoder) throws {
         rawValue = try decoder.singleValueContainer().decode(String.self)

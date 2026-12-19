@@ -11,7 +11,8 @@ struct OwnedAvatarsTests {
         return (OwnedAvatars(book: book), book)
     }
 
-    @Test(arguments: [AvatarID.bau, .boy, .girl, .dog, .cat, .robot])
+    /// The penguin is a starter until F21 makes it Ice's champion (F15).
+    @Test(arguments: [AvatarID.bau, .boy, .girl, .dog, .cat, .robot, .penguin])
     func test_owns_whenStarter_isTrue(avatar: AvatarID) {
         // Arrange
         let (ownership, _) = makeOwnership()
@@ -62,7 +63,7 @@ struct OwnedAvatarsTests {
         let (ownership, _) = makeOwnership()
 
         // Act
-        let owns = ownership.owns(AvatarID(rawValue: "penguin"))
+        let owns = ownership.owns(AvatarID(rawValue: "unknown"))
 
         // Assert
         #expect(!owns)
