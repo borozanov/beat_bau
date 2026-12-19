@@ -2,8 +2,9 @@ import SwiftUI
 import Testing
 @testable import AvatarKit
 
-/// The penguin's shape (F15, I-038): stiff flippers that never bend at an elbow, short legs that
-/// start inside the body, a body that covers the shoulders, and the colour of the flippers' edge.
+/// The penguin's shape (F15, I-038): stiff flippers that never bend at an elbow and turn smoothly,
+/// never flipping round (I-039), short legs that start inside the body, a body that covers the
+/// shoulders, and the colour of the flippers' edge.
 /// Points are tested with `CGPath.contains`: SwiftUI's `Path.contains` misses points well inside
 /// a shape this small (figure units, about 0.5 across).
 struct PenguinDrawingTests {
@@ -62,17 +63,60 @@ struct PenguinDrawingTests {
         #expect(!flipper.cgPath.contains(arm.tip))
     }
 
-    /// A bent arm gives a stiff flipper pointing from the shoulder towards the hand.
-    @Test func test_flipper_whenArmIsBent_pointsFromTheShoulderTowardsTheHand() {
+    /// A straight arm's flipper points along the arm.
+    @Test func test_flipperDirection_whenArmIsStraight_pointsAlongTheArm() {
         // Arrange
-        let arm = Self.bentArm
-        let towardsHand = Sketch.point(0.6, from: arm.root, to: arm.tip)
+        let arm = Self.straightArm(pointing: CGPoint(x: 0.6, y: 0.8))
 
         // Act
-        let flipper = PenguinDrawing.flipper(along: arm)
+        let direction = PenguinDrawing.flipperDirection(along: arm)
 
         // Assert
-        #expect(flipper.cgPath.contains(towardsHand))
+        #expect(abs(direction.x - 0.6) < 1e-9 && abs(direction.y - 0.8) < 1e-9)
+    }
+
+    /// A bent arm's flipper turns from the upper arm towards the hand, but stops short of pointing
+    /// at it (I-039): its angle lies between theirs.
+    @Test func test_flipperDirection_whenArmIsBent_liesBetweenTheUpperArmAndTheHand() {
+        // Arrange
+        let arm = Self.bentArm
+        let upperArm = Self.angle(of: CGPoint(x: arm.joint.x - arm.root.x, y: arm.joint.y - arm.root.y))
+        let hand = Self.angle(of: CGPoint(x: arm.tip.x - arm.root.x, y: arm.tip.y - arm.root.y))
+
+        // Act
+        let flipper = Self.angle(of: PenguinDrawing.flipperDirection(along: arm))
+
+        // Assert
+        #expect(flipper > upperArm && flipper < hand)
+    }
+
+    /// The clap folds the hand past the shoulder (I-018). Pointing at the hand, the flipper flipped
+    /// round there in one frame (I-039); now it turns smoothly all the way from open to together.
+    @Test func test_flipperDirection_whenTheClapFoldsTheHandPastTheShoulder_turnsSmoothly() throws {
+        // Arrange
+        let clap = try #require(MotionSet.penguin.animation(for: .clap))
+        let poses = Self.steps(from: clap.offBeat, to: clap.onBeat, count: Self.stepsPerHalfBeat)
+
+        // Act
+        let largestTurn = Self.largestFlipperTurn(over: poses)
+
+        // Assert
+        #expect(largestTurn < Self.smoothTurnPerStep)
+    }
+
+    /// From any of the penguin's keyframes into any other, on either side, no flipper turns
+    /// further between two frames than a smooth swing does: it never flips round.
+    @Test func test_flipperDirection_whenDancingFromAnyKeyframeIntoAnother_neverFlips() throws {
+        // Arrange
+        let keyframes = try Self.allKeyframes()
+
+        // Act
+        let largestTurn = keyframes.flatMap { from in
+            keyframes.map { to in Self.largestFlipperTurn(over: Self.steps(from: from, to: to, count: Self.stepsPerHalfBeat)) }
+        }.max() ?? 0
+
+        // Assert
+        #expect(largestTurn < Self.largestTurnPerStep)
     }
 
     /// A stiff flipper doesn't bend where the arm bends: an elbow out to the side stays outside it.
@@ -87,23 +131,21 @@ struct PenguinDrawingTests {
         #expect(!flipper.cgPath.contains(arm.joint))
     }
 
-    /// However the arm bends, the flipper is as long: a bent arm whose hand hangs below the
-    /// shoulder gives the same flipper as a straight one.
-    @Test func test_flipper_whenArmBends_isAsLongAsWhenStraight() {
+    /// However the arm bends, the flipper is the same paddle, only turned: a bent arm's flipper,
+    /// turned to hang straight down, reaches exactly as far as a hanging straight arm's.
+    @Test func test_flipper_whenArmBends_isTheSamePaddleTurned() {
         // Arrange
         let straight = Self.straightArm(pointing: CGPoint(x: 0, y: 1))
-        let bent = HumanoidSkeleton.LimbPoints(
-            root: .zero,
-            joint: CGPoint(x: Self.armSegment * 0.6, y: Self.armSegment * 0.8),
-            tip: CGPoint(x: 0, y: Self.armSegment * 1.6)
-        )
+        let bent = Self.bentArm
+        let direction = PenguinDrawing.flipperDirection(along: bent)
+        let turnedToHang = CGAffineTransform(rotationAngle: .pi / 2 - atan2(direction.y, direction.x))
 
         // Act
         let straightReach = PenguinDrawing.flipper(along: straight).boundingRect.maxY
-        let bentReach = PenguinDrawing.flipper(along: bent).boundingRect.maxY
+        let bentReach = PenguinDrawing.flipper(along: bent).applying(turnedToHang).boundingRect.maxY
 
         // Assert
-        #expect(abs(straightReach - bentReach) < 1e-9)
+        #expect(abs(straightReach - bentReach) < 1e-6)
     }
 
     /// Turned side on, an arm can point straight at the viewer and the hand lands on the shoulder:
@@ -164,6 +206,56 @@ struct PenguinDrawingTests {
     }
 
     // MARK: - Helpers
+
+    /// Frames in half a beat for the turn checks: about 60 frames a second at 100 BPM.
+    private static let stepsPerHalfBeat = 18
+
+    /// The clap's widest turn between two frames once smooth. Its forearm turns about 7° a frame;
+    /// the flipper, leaning on the upper arm, at most about twice that as the hand passes the
+    /// shoulder (14°). Pointing at the hand, it flipped 175°.
+    private static let smoothTurnPerStep = 20.0
+
+    /// The widest turn any move may make between two frames: a fast but smooth swing (a jump's
+    /// flippers going up); a flip is close to 180°.
+    private static let largestTurnPerStep = 45.0
+
+    /// Every keyframe the penguin dances, on both sides, and standing still.
+    private static func allKeyframes() throws -> [Pose] {
+        let moves = Array(MotionSet.penguin.animations.values)
+        let mirrored = moves.map { $0.mirrored() }
+        return [.neutral] + (moves + mirrored).flatMap { [$0.offBeat, $0.onBeat] }
+    }
+
+    /// The poses between two keyframes, `count` even steps, the last one the destination.
+    private static func steps(from start: Pose, to end: Pose, count: Int) -> [Pose] {
+        [start] + (1...count).map { step in
+            var change = end - start
+            change.scale(by: Double(step) / Double(count))
+            return start + change
+        }
+    }
+
+    /// The largest angle, in degrees, either flipper turns between two poses in a row.
+    private static func largestFlipperTurn(over poses: [Pose]) -> Double {
+        let directions = poses.map { pose -> [CGPoint] in
+            let skeleton = HumanoidSkeleton(pose: pose)
+            return [skeleton.leftArm, skeleton.rightArm].map { PenguinDrawing.flipperDirection(along: $0) }
+        }
+        return zip(directions, directions.dropFirst()).flatMap { before, after in
+            zip(before, after).map { turn(from: $0, to: $1) }
+        }.max() ?? 0
+    }
+
+    /// The angle between two unit vectors, in degrees, 0 to 180.
+    private static func turn(from a: CGPoint, to b: CGPoint) -> Double {
+        let cosine = max(-1, min(1, a.x * b.x + a.y * b.y))
+        return acos(cosine) * 180 / .pi
+    }
+
+    /// A direction's angle in degrees, from the screen's x axis, y growing downwards.
+    private static func angle(of vector: CGPoint) -> Double {
+        atan2(vector.y, vector.x) * 180 / .pi
+    }
 
     /// An arm of two straight segments from the origin.
     private static func straightArm(pointing direction: CGPoint) -> HumanoidSkeleton.LimbPoints {
