@@ -150,7 +150,7 @@ In short:
   third package, WorldKit, beside AvatarKit. F22 WorldKit and places, then F21 worlds, both now,
   before Gate B, which moves later (the owner's call); the public TestFlight (R8) waits for the first
   two worlds, the jungle and Ice, so they are in the alpha, with F15 the penguin as Ice's
-  champion (built 2026-12-18, a starter until F21 locks it as Ice's champion). The robot's place is postponed.
+  champion (merged in #57; locked as Ice's champion since F21, built 2026-12-19). The robot's place is postponed.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin and its waddle (built; in the alpha since
   D16, Ice's champion), F16 unicorn after the alpha, each with a move of its own.
