@@ -154,4 +154,24 @@ extension RivalScript {
         skin: .leaf,
         world: .jungle
     )
+
+    /// The penguin (F15), Ice's champion (F21): the second rival, in a berry-coloured hat and
+    /// scarf, which stand out against the ice. Win, and it waddles and joins the crew: the penguin
+    /// and its Waddle card are the child's. Ice is slow, for little siblings too, so its phrases
+    /// lean on long cards (F20, `docs/worlds_plan.md` §4): Copy 4 counts (shown twice) ending in a
+    /// long wave, Groove 8 counts (5 beats hit pass), Copy 6 counts with a long shake and spin;
+    /// core moves only.
+    public static let penguin = RivalScript(
+        rival: .penguin,
+        avatar: .penguin,
+        reward: .penguin,
+        victoryDance: Array(repeating: .waddle, count: Routine.slotCount),
+        rounds: [
+            .copy([.sway, .clap, .wave], timesShown: 2),
+            .groove([.sway, .clap, .wave, .spin, .jump], passHits: 5),
+            .copy([.clap, .stomp, .shake, .spin]),
+        ],
+        skin: .berry,
+        world: .ice
+    )
 }

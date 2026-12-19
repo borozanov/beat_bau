@@ -44,13 +44,13 @@ struct RivalScriptTests {
 
     @Test func test_rivalID_whenUnknownValueIsDecoded_keepsIt() throws {
         // Arrange: a rival from a newer app version.
-        let data = Data("\"penguin\"".utf8)
+        let data = Data("\"yeti\"".utf8)
 
         // Act
         let rival = try JSONDecoder().decode(RivalID.self, from: data)
 
         // Assert
-        #expect(rival.rawValue == "penguin")
+        #expect(rival.rawValue == "yeti")
     }
 
     // MARK: - The dino
@@ -151,6 +151,78 @@ struct RivalScriptTests {
 
         // Assert
         #expect(shown == Routine.slotCount)
+    }
+
+    // MARK: - The penguin (F21)
+
+    @Test func test_penguin_whenValidated_passes() throws {
+        // Act / Assert
+        try RivalScript.penguin.validate()
+    }
+
+    @Test func test_penguin_whenWon_givesThePenguinInIce() {
+        // Arrange / Act
+        let script = RivalScript.penguin
+
+        // Assert
+        #expect(script.avatar == .penguin && script.reward == .penguin && script.world == .ice)
+    }
+
+    /// The berry hat and scarf stand out against the ice; the penguin must have that colour.
+    @Test func test_penguin_whenBattling_wearsAColourThePenguinHas() throws {
+        // Arrange
+        let skins = try #require(AvatarCatalog.info(for: .penguin)).skins.map(\.id)
+
+        // Act
+        let skin = RivalScript.penguin.wornSkin
+
+        // Assert
+        #expect(skin == .berry && skins.contains(skin))
+    }
+
+    @Test func test_penguin_rounds_areCopyFourGrooveEightCopySix() {
+        // Arrange (docs/worlds_plan.md §4: Ice's phrases are 4–6 counts, Groove passes with 5 of 8)
+        let expected: [BattleRound.Kind] = [.copy, .groove(passHits: 5), .copy]
+
+        // Act
+        let rounds = RivalScript.penguin.rounds
+
+        // Assert
+        let counts = rounds.map { PhraseLayout.countTotal(of: PhraseLayout.placements(of: $0.phrase, catalog: .standard)) }
+        #expect(rounds.map(\.kind) == expected && counts == [4, 8, 6])
+    }
+
+    /// Ice is slow: every round has a long card (F20).
+    @Test func test_penguin_everyRound_hasALongCard() {
+        // Arrange
+        let rounds = RivalScript.penguin.rounds
+
+        // Act
+        let withLongCards = rounds.filter { round in
+            round.phrase.contains { MoveCatalog.standard.card(for: $0).length == .two }
+        }
+
+        // Assert
+        #expect(withLongCards.count == rounds.count)
+    }
+
+    @Test func test_penguin_rounds_useCoreMovesOnly() {
+        // Arrange
+        let moves = RivalScript.penguin.rounds.flatMap(\.phrase)
+
+        // Act
+        let specials = moves.filter { MoveCatalog.standard.info($0)?.isCore != true }
+
+        // Assert
+        #expect(specials.isEmpty)
+    }
+
+    @Test func test_penguin_victoryDance_isTheWaddle() {
+        // Act
+        let moves = Set(RivalScript.penguin.victoryDance)
+
+        // Assert
+        #expect(moves == [.waddle])
     }
 
     // MARK: - Validation

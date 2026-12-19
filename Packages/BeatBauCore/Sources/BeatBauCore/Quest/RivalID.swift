@@ -12,6 +12,8 @@ public struct RivalID: RawRepresentable, Hashable, Sendable, Codable {
 
     /// Rex, the dino: the first rival.
     public static let dino = RivalID(rawValue: "dino")
+    /// The penguin: Ice's champion, the second rival (F21).
+    public static let penguin = RivalID(rawValue: "penguin")
 
     public init(from decoder: any Decoder) throws {
         rawValue = try decoder.singleValueContainer().decode(String.self)

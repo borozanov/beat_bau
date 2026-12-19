@@ -1,3 +1,4 @@
+import AvatarKit
 import Foundation
 import WorldKit
 
@@ -25,8 +26,8 @@ public struct WorldPath: Equatable, Sendable {
         self.worlds = worlds
     }
 
-    /// The worlds of the alpha: the jungle; Ice joins when its champion, the penguin, exists.
-    public static let alpha = WorldPath(worlds: [.jungle])
+    /// The worlds of the alpha: the jungle, then Ice (D16).
+    public static let alpha = WorldPath(worlds: [.jungle, .ice])
 
     /// Every world's champion, in path order.
     public var champions: [RivalScript] {
@@ -35,6 +36,32 @@ public struct WorldPath: Equatable, Sendable {
 
     public func world(_ id: WorldID) -> WorldScript? {
         worlds.first { $0.world == id }
+    }
+
+    /// The world after this one on the path; `nil` for the last world or one the path lacks.
+    public func world(after id: WorldID) -> WorldScript? {
+        guard let index = worlds.firstIndex(where: { $0.world == id }), index + 1 < worlds.count else { return nil }
+        return worlds[index + 1]
+    }
+
+    /// The world before this one on the path; `nil` for the first world or one the path lacks.
+    public func world(before id: WorldID) -> WorldScript? {
+        guard let index = worlds.firstIndex(where: { $0.world == id }), index > 0 else { return nil }
+        return worlds[index - 1]
+    }
+
+    /// The world the child is in now: the first whose champion isn't beaten yet, or the last once
+    /// every champion is. `nil` only for a path without worlds.
+    public func currentWorld(in progress: QuestProgress) -> WorldScript? {
+        worlds.first { !progress.hasBeaten($0.champion.rival) } ?? worlds.last
+    }
+
+    /// The world to open for a dancer the child hasn't won: the world whose champion gives it, once
+    /// that world is open; before that, the world the child is in now, on the way to it. `nil` if
+    /// no champion on the path gives the dancer.
+    public func world(toWin avatar: AvatarID, in progress: QuestProgress) -> WorldScript? {
+        guard let world = worlds.first(where: { $0.champion.reward == avatar }) else { return nil }
+        return isOpen(world.world, in: progress) ? world : currentWorld(in: progress)
     }
 
     /// Whether a child can enter a world; a world this path doesn't have is never open.

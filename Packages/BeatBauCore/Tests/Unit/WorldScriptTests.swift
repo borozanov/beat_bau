@@ -20,6 +20,28 @@ struct WorldScriptTests {
         #expect(jungle.world == .jungle && jungle.champion == .dino)
     }
 
+    @Test func test_ice_isValid() throws {
+        // Act / Assert
+        try WorldScript.ice.validate()
+    }
+
+    @Test func test_ice_isThePenguinsWorld() {
+        // Arrange / Act
+        let ice = WorldScript.ice
+
+        // Assert
+        #expect(ice.world == .ice && ice.champion == .penguin)
+    }
+
+    /// Copy brings back the ice, Groove the northern lights (the drums).
+    @Test func test_ice_stops_wakeTheBassThenTheDrums() {
+        // Arrange / Act
+        let stops = WorldScript.ice.stops
+
+        // Assert
+        #expect(stops.map(\.id) == [.copy, .groove] && stops.map(\.wakes) == [.bass, .drums])
+    }
+
     @Test func test_steps_jungle_areCopyThenGrooveThenTheFinale() {
         // Arrange / Act
         let steps = WorldScript.jungle.steps

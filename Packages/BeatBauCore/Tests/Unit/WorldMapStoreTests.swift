@@ -80,6 +80,107 @@ struct WorldMapStoreTests {
         #expect(battle.goal == .stop(.groove, wakes: .drums) && battle.layers == .bass)
     }
 
+    // MARK: - The way to the next world
+
+    @Test func test_neighbours_inTheJungle_areNoneBeforeAndIceAfter() {
+        // Arrange
+        let (store, _) = makeStore()
+
+        // Act
+        let previous = store.previousWorld
+        let next = store.nextWorld
+
+        // Assert
+        #expect(previous == nil && next == .ice)
+    }
+
+    @Test func test_isNextWorldOpen_untilRexIsBeaten_isFalse() {
+        // Arrange
+        repository.stored = QuestProgress(stops: [.jungle: [.copy: 3, .groove: 3]])
+        let (store, _) = makeStore()
+
+        // Act
+        let isOpen = store.isNextWorldOpen
+
+        // Assert
+        #expect(!isOpen)
+    }
+
+    @Test func test_isNextWorldOpen_whenTheBookRecordsRexsDefeat_followsAtOnce() {
+        // Arrange
+        let (store, book) = makeStore()
+
+        // Act
+        book.recordWin(.dino, stars: 2)
+
+        // Assert
+        #expect(store.isNextWorldOpen)
+    }
+
+    @Test func test_goToNextWorld_whileItIsClosed_staysInTheJungle() {
+        // Arrange
+        let (store, _) = makeStore()
+
+        // Act
+        store.goToNextWorld()
+
+        // Assert
+        #expect(store.world == .jungle)
+    }
+
+    @Test func test_goToNextWorld_onceRexIsBeaten_showsIceAsleepWithItsFirstStopNext() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 3])
+        let (store, _) = makeStore()
+
+        // Act
+        store.goToNextWorld()
+
+        // Assert
+        #expect(store.world == .ice && store.layers == .asleep && store.steps.map(\.isNext) == [true, false, false])
+    }
+
+    @Test func test_goToNextWorld_inIce_staysInIce() {
+        // Arrange
+        let store = WorldMapStore(world: .ice, book: QuestBook(repository: repository))
+
+        // Act
+        store.goToNextWorld()
+
+        // Assert
+        #expect(store.world == .ice && store.nextWorld == nil)
+    }
+
+    @Test func test_goToPreviousWorld_fromIce_showsTheJungle() {
+        // Arrange
+        let store = WorldMapStore(world: .ice, book: QuestBook(repository: repository))
+
+        // Act
+        store.goToPreviousWorld()
+
+        // Assert
+        #expect(store.world == .jungle)
+    }
+
+    @Test func test_goToPreviousWorld_inTheJungle_staysInTheJungle() {
+        // Arrange
+        let (store, _) = makeStore()
+
+        // Act
+        store.goToPreviousWorld()
+
+        // Assert
+        #expect(store.world == .jungle)
+    }
+
+    @Test func test_champion_inIce_isThePenguinInBerry() {
+        // Arrange
+        let store = WorldMapStore(world: .ice, book: QuestBook(repository: repository))
+
+        // Act / Assert
+        #expect(store.championAvatar == .penguin && store.championSkin == .berry)
+    }
+
     @Test func test_champion_isRexInGreen() {
         // Arrange
         let (store, _) = makeStore()

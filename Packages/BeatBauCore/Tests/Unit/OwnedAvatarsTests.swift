@@ -11,8 +11,7 @@ struct OwnedAvatarsTests {
         return (OwnedAvatars(book: book), book)
     }
 
-    /// The penguin is a starter until F21 makes it Ice's champion (F15).
-    @Test(arguments: [AvatarID.bau, .boy, .girl, .dog, .cat, .robot, .penguin])
+    @Test(arguments: [AvatarID.bau, .boy, .girl, .dog, .cat, .robot])
     func test_owns_whenStarter_isTrue(avatar: AvatarID) {
         // Arrange
         let (ownership, _) = makeOwnership()
@@ -33,6 +32,30 @@ struct OwnedAvatarsTests {
 
         // Assert
         #expect(!owns)
+    }
+
+    /// The penguin is Ice's champion (F21), locked until beaten like the dino.
+    @Test func test_owns_whenPenguinIsNotBeaten_isFalse() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 3])
+        let (ownership, _) = makeOwnership()
+
+        // Act
+        let owns = ownership.owns(.penguin)
+
+        // Assert
+        #expect(!owns)
+    }
+
+    @Test func test_owns_whenPenguinIsBeatenNow_isTrue() {
+        // Arrange
+        let (ownership, book) = makeOwnership()
+
+        // Act
+        book.recordWin(.penguin, stars: 2)
+
+        // Assert
+        #expect(ownership.owns(.penguin))
     }
 
     @Test func test_owns_whenDinoWasBeatenBefore_isTrue() {

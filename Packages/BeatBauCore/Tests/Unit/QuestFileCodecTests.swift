@@ -40,24 +40,24 @@ struct QuestFileCodecTests {
 
     @Test func test_decode_whenRivalIsUnknown_keepsIt() throws {
         // Arrange: a rival from a newer app version.
-        let data = Self.data(#"{"schemaVersion":1,"beaten":{"dino":3,"penguin":2}}"#)
+        let data = Self.data(#"{"schemaVersion":1,"beaten":{"dino":3,"yeti":2}}"#)
 
         // Act
         let progress = try QuestFileCodec.decode(data)
 
         // Assert
-        #expect(progress.stars(for: RivalID(rawValue: "penguin")) == 2)
+        #expect(progress.stars(for: RivalID(rawValue: "yeti")) == 2)
     }
 
     @Test func test_encode_whenRivalIsUnknown_writesItBack() throws {
         // Arrange
-        let data = Self.data(#"{"schemaVersion":1,"beaten":{"penguin":2}}"#)
+        let data = Self.data(#"{"schemaVersion":1,"beaten":{"yeti":2}}"#)
 
         // Act
         let written = try QuestFileCodec.encode(try QuestFileCodec.decode(data))
 
         // Assert
-        #expect(String(decoding: written, as: UTF8.self).contains(#""penguin":2"#))
+        #expect(String(decoding: written, as: UTF8.self).contains(#""yeti":2"#))
     }
 
     @Test func test_decode_whenStarsAreOutOfRange_clampsThem() throws {

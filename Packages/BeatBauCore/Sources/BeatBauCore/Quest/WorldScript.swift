@@ -130,4 +130,16 @@ extension WorldScript {
             WorldStop(id: .groove, round: RivalScript.dino.rounds[1], wakes: .drums),
         ]
     )
+
+    /// Ice (F21), the second world: the penguin is its champion. Its stops are the first two rounds
+    /// of the penguin's battle, one at a time: Copy wakes the bass (and the ice), Groove the drums
+    /// (and the northern lights, which went dark). Beating the penguin wakes everything.
+    public static let ice = WorldScript(
+        world: .ice,
+        champion: .penguin,
+        stops: [
+            WorldStop(id: .copy, round: RivalScript.penguin.rounds[0], wakes: .bass),
+            WorldStop(id: .groove, round: RivalScript.penguin.rounds[1], wakes: .drums),
+        ]
+    )
 }

@@ -9,7 +9,7 @@ struct DancerStoreOwnershipTests {
     private let ownership = OwnershipDouble(owned: [.bau, .boy, .girl, .dog, .cat, .robot])
 
     private func makeStore() -> DancerStore {
-        DancerStore(repository: repository, ownership: ownership)
+        DancerStore(repository: repository, ownership: ownership, places: PlaceAccessDouble())
     }
 
     // MARK: - Picking

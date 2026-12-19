@@ -221,7 +221,8 @@ private struct FlyingCard: View {
         ),
         dancerStore: DancerStore(
             repository: JSONDancerRepository(fileURL: JSONDancerRepository.defaultFileURL),
-            ownership: OwnedAvatars(book: questBook)
+            ownership: OwnedAvatars(book: questBook),
+            places: OpenPlaces(book: questBook)
         ),
         questBook: questBook,
         makeWorldMap: { world in WorldMapStore(world: world, book: questBook) },
