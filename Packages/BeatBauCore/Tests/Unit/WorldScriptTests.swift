@@ -72,7 +72,7 @@ struct WorldScriptTests {
         #expect(battle.goal == .stop(.groove, wakes: .drums) && battle.layers == .bass && battle.script.world == .jungle)
     }
 
-    @Test func test_battleForAStop_endsWithClappingNotTheChampionsOwnMove() throws {
+    @Test func test_battleForAStop_neverHasTheChampionsOwnMove() throws {
         // Arrange
         let jungle = WorldScript.jungle
 

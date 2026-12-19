@@ -378,6 +378,23 @@
         }
       }
     },
+    "champion.dino.woke": {
+      "comment": "VoiceOver label of the panel after a stop in Rex the dino's world is passed: the world wakes up, Rex isn't won yet (F21, I-037).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschafft! Rex' Dschungel wacht auf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done! Rex's jungle wakes up"
+          }
+        }
+      }
+    },
     "champion.dino.won": {
       "comment": "VoiceOver label of the panel after Rex the dino is beaten and joins the child's crew (F18, F21).",
       "localizations": {
@@ -527,6 +544,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "win it from the penguin"
+          }
+        }
+      }
+    },
+    "champion.penguin.woke": {
+      "comment": "VoiceOver label of the panel after a stop in the penguin's world is passed: the world wakes up, the penguin isn't won yet (F21, I-037).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschafft! Die Eiswelt des Pinguins wacht auf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done! The penguin's ice world wakes up"
           }
         }
       }

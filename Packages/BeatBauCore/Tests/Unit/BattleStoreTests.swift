@@ -378,16 +378,41 @@ struct BattleStoreTests {
         #expect(store.wonDancer == nil && store.unlockedMove == nil && !store.isChampionsMoment)
     }
 
-    @Test func test_stop_whenPassed_hasRexClapNotRoar() async throws {
+    /// A stop's win is the world waking (I-037): its bar plays at once, with no 5-6-7-8.
+    @Test func test_stop_whenPassed_playsTheWokenWorldWithoutACountIn() async throws {
+        // Arrange
+        let store = try makeCopyStop()
+
+        // Act
+        try await winCopyStop(store)
+
+        // Assert
+        #expect(store.isPlaying && transport.startedClocks.last?.countInBeats == 0)
+    }
+
+    /// The champion stays the host after a stop and doesn't dance, so it never looks won (I-037).
+    @Test func test_stop_whenPassed_championStandsByWhileTheWorldPlays() async throws {
         // Arrange
         let store = try makeCopyStop()
         try await winCopyStop(store)
 
         // Act
-        hear(count: 0)
+        hearWithoutCountIn(count: 2)
 
         // Assert
-        #expect(store.rivalCue == .dance(DanceBeat(move: .clap, beat: 4, isOffBeat: false, beatDuration: PerformancePlayer.beatDuration)))
+        #expect(store.isPlaying && store.rivalCue == .idle)
+    }
+
+    @Test func test_stop_whenTheWorldsBarEnds_championStillStandsBy() async throws {
+        // Arrange
+        let store = try makeCopyStop()
+        try await winCopyStop(store)
+
+        // Act
+        try finishPerformance()
+
+        // Assert
+        #expect(!store.isPlaying && store.rivalCue == .idle && store.battle.phase == .victory(stars: 3))
     }
 
     @Test func test_finale_whenWon_givesTheChampionsDancerAndWakesEverything() async throws {
@@ -1613,6 +1638,19 @@ struct BattleStoreTests {
 
         // Assert
         #expect(store.isPlaying && store.rivalCue == .dance(DanceBeat(move: .roar, beat: 4, isOffBeat: false, beatDuration: PerformancePlayer.beatDuration)))
+    }
+
+    /// The finale's win still counts in to the champion's own dance: it joins the crew (I-037).
+    @Test func test_playReaction_whenTheBattleIsWon_countsInToTheChampionsDance() async throws {
+        // Arrange
+        let store = try makeStore()
+        try await winFirstTwoRounds(store)
+
+        // Act
+        try await playCopy(store, Self.copySix)
+
+        // Assert
+        #expect(transport.startedClocks.last?.countInBeats == BeatClock.countInBeatCount)
     }
 
     @Test func test_rivalCue_afterTheVictoryDance_waves() async throws {

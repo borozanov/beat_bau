@@ -9,12 +9,13 @@ extension BattleStore {
         DanceBeat(move: .wave, beat: 0, isOffBeat: false, beatDuration: PerformancePlayer.beatDuration)
     )
 
-    /// What the rival does now: its part of the intro, the phrase, its own dance at the victory
-    /// (then a wave); otherwise it stands by.
+    /// What the rival does now: its part of the intro, the phrase, its own dance after the finale
+    /// (then a wave); otherwise it stands by, after a stop too (I-037): it is the host there, not
+    /// the prize.
     public var rivalCue: StageCue {
         switch battle.phase {
         case .intro, .rivalDemo: cue(battle.rivalRoutine)
-        case .victory: isPlaying ? cue(battle.rivalRoutine) : Self.wave
+        case .victory where isChampionsMoment: isPlaying ? cue(battle.rivalRoutine) : Self.wave
         default: .idle
         }
     }

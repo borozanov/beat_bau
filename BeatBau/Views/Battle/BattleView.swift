@@ -253,10 +253,11 @@ private struct BattleBoard: View {
 
     var body: some View {
         if case let .victory(stars) = store.battle.phase {
+            let labels = ChampionLabels(rival: store.rival)
             VictoryPanel(
                 stars: stars,
                 unlocked: store.unlockedMove,
-                label: ChampionLabels(rival: store.rival).won,
+                label: store.isChampionsMoment ? labels.won : labels.woke,
                 onFinish: onFinish
             )
         } else if store.battle.round.kind == .copy || store.battle.phase == .intro {
