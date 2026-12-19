@@ -1,17 +1,19 @@
 import SwiftUI
 
-/// The penguin (F15), standing up to dance: Bau's round body as an egg, dark slate blue with a
-/// white belly that covers the tops of its short legs; a round head with a heart-shaped white face,
-/// big shiny eyes, rosy cheeks and a small orange beak; flippers for arms; wide orange webbed
-/// feet. It wears a knitted bobble hat and a scarf: the hat and the scarf in the skin's main
-/// colour, the hat's brim, the bobble and the stripes on the scarf's end in its second colour.
+/// The penguin (F15), standing up to dance, shaped like a penguin rather than a person in a
+/// costume (I-038): one bowling-pin body in a dark slate blue coat with a white belly, as wide as
+/// the head under the scarf and widest low down, with no shoulders; short orange legs with no knee
+/// and wide orange webbed feet; stiff flippers. A round head with a heart-shaped white face, big
+/// shiny eyes, rosy cheeks and a small orange beak. It wears a knitted bobble hat and a scarf: the
+/// hat and the scarf in the skin's main colour, the hat's brim, the bobble and the stripes on the
+/// scarf's end in its second colour.
 ///
-/// Drawn back to front like the dino: legs and feet, the body, the head with its hat, the scarf,
-/// the arms. The scarf goes round the neck over the bottom of the head, its end hanging down the
-/// chest. The flippers have a thin darker edge so they show where they cross the body in the same
-/// colour (like the dino's, I-029); the scarf has one in the skin's shade, so its end shows against
-/// the band (I-034). Seen from behind (mid-spin) it is coat, hat and scarf: no belly, face or
-/// scarf end.
+/// Drawn back to front: the flippers behind, the legs, the body, the feet, the head with its hat,
+/// the scarf, the flippers in front. The scarf goes round the neck over the bottom of the head, its
+/// end hanging down the chest. The flippers have a thin darker edge so they show where they cross
+/// the body in the same colour (like the dino's, I-029); the scarf has one in the skin's shade, so
+/// its end shows against the band (I-034). Seen from behind (mid-spin) it is coat, hat and scarf:
+/// no belly, face or scarf end.
 struct PenguinDrawing {
     let skeleton: HumanoidSkeleton
     /// The body's lean in degrees.
@@ -38,6 +40,7 @@ struct PenguinDrawing {
         drawArms(turn.arms(of: skeleton, inFront: false), in: context)
         drawLegs(in: context)
         drawBody(in: body, isFacingFront: isFacingFront)
+        drawFeet(in: context)
         drawHead(in: head, turn: turn)
         drawScarf(round: head, body: body, isFacingFront: isFacingFront)
         drawArms(turn.arms(of: skeleton, inFront: true), in: context)
@@ -46,64 +49,70 @@ struct PenguinDrawing {
     // MARK: - Limbs
 
     private enum Limbs {
-        /// Half a flipper's width at the shoulder, at the elbow and at the tip: a paddle that tapers
-        /// to a rounded tip, not an arm with a hand.
-        static let flipperShoulderHalfWidth = 0.044
-        static let flipperElbowHalfWidth = 0.034
-        static let flipperTipHalfWidth = 0.017
+        /// A flipper is one stiff paddle, shorter than the arm it stands for (two segments of 0.13):
+        /// half its width at the shoulder, how far its sides bulge out and where along it, and half
+        /// its width at the rounded tip.
+        static let flipperLength = 0.20
+        static let flipperRootHalfWidth = 0.042
+        static let flipperBulge = 0.062
+        static let flipperBulgeAlong = 0.45
+        static let flipperTipHalfWidth = 0.02
+        /// A round shoulder in the coat's colour hides the outline where the flipper grows out of
+        /// the body.
+        static let shoulderRadius = 0.04
         /// Below this, a segment is too short to say which way it points.
         static let shortestSegment = 1e-6
-        static let legWidth = 0.065
-        static let footHalfWidth = 0.068
+        /// A leg starts this far below the hip joint, inside the body, and runs straight to the
+        /// ankle.
+        static let legTopDrop = 0.17
+        static let legWidth = 0.06
+        static let footHalfWidth = 0.072
         static let footHalfHeight = 0.032
-        /// Two lines on each foot hint at the webs between its toes, a little darker than the foot.
-        static let webSpread = 0.024
-        static let webLength = 0.03
+        /// The feet point a little outwards: turned this many degrees and moved this far out.
+        static let footTurn = 10.0
+        static let footOutset = 0.012
+        /// Two lines on each foot hint at the webs between its toes, a little darker than the foot;
+        /// in the foot's frame, the right line's ends (the left one is its mirror image).
+        static let webStart = CGPoint(x: 0.012, y: -0.011)
+        static let webEnd = CGPoint(x: 0.024, y: 0.019)
         static let webWidth = 0.008
         static let webShadow = Color.black.opacity(0.18)
     }
 
     /// The outline is stroked on the flipper's edge and the fill covers its inner half, so only a
-    /// thin darker line shows outside, like the dino's tail. A round shoulder in the coat's colour
-    /// covers the outline where the flipper grows out of the body.
+    /// thin darker line shows outside, like the dino's tail.
     private func drawArms(_ arms: [HumanoidSkeleton.LimbPoints], in context: GraphicsContext) {
         for arm in arms {
             let flipper = Self.flipper(along: arm)
             context.stroke(flipper, with: .color(look.outline), style: StrokeStyle(lineWidth: 2 * Sketch.edgeWidth, lineJoin: .round))
             context.fill(flipper, with: .color(look.coat))
-            Sketch.circle(at: arm.root, radius: Limbs.flipperShoulderHalfWidth, color: look.coat, in: context)
+            Sketch.circle(at: arm.root, radius: Limbs.shoulderRadius, color: look.coat, in: context)
         }
     }
 
-    /// A flipper along the arm's two segments: wide at the shoulder, narrower at the elbow and
-    /// tapering to a rounded tip, so it bends where the arm bends. A segment the turn has made too
-    /// short to point anywhere (an arm reaching straight at the viewer) takes the other segment's
-    /// direction, or straight down, so the outline never breaks.
+    /// A stiff flipper (I-038): one paddle from the shoulder towards the hand, always as long
+    /// however the arm bends, so it never bends at an elbow like a person's arm. Wide near the
+    /// shoulder, tapering to a rounded tip. When the hand is at the shoulder (an arm reaching
+    /// straight at the viewer as the dancer turns) it points along the upper arm, or straight down,
+    /// so the outline never breaks.
     static func flipper(along arm: HumanoidSkeleton.LimbPoints) -> Path {
         let down = CGPoint(x: 0, y: 1)
-        let upper = direction(from: arm.root, to: arm.joint) ?? direction(from: arm.joint, to: arm.tip) ?? down
-        let lower = direction(from: arm.joint, to: arm.tip) ?? upper
-        let elbow = unit(CGPoint(x: upper.x + lower.x, y: upper.y + lower.y)) ?? upper
-        func side(_ point: CGPoint, along direction: CGPoint, halfWidth: Double, _ sign: Double) -> CGPoint {
-            CGPoint(x: point.x - direction.y * halfWidth * sign, y: point.y + direction.x * halfWidth * sign)
+        let along = direction(from: arm.root, to: arm.tip) ?? direction(from: arm.root, to: arm.joint) ?? down
+        let across = CGPoint(x: -along.y, y: along.x)
+        func point(_ distance: Double, _ offset: Double) -> CGPoint {
+            CGPoint(
+                x: arm.root.x + along.x * distance + across.x * offset,
+                y: arm.root.y + along.y * distance + across.y * offset
+            )
         }
-        func beyond(_ point: CGPoint, along direction: CGPoint, by distance: Double) -> CGPoint {
-            CGPoint(x: point.x + direction.x * distance, y: point.y + direction.y * distance)
-        }
+        let length = Limbs.flipperLength
+        let bulge = length * Limbs.flipperBulgeAlong
         var path = Path()
-        path.move(to: side(arm.root, along: upper, halfWidth: Limbs.flipperShoulderHalfWidth, 1))
-        path.addLine(to: side(arm.joint, along: elbow, halfWidth: Limbs.flipperElbowHalfWidth, 1))
-        path.addLine(to: side(arm.tip, along: lower, halfWidth: Limbs.flipperTipHalfWidth, 1))
-        path.addQuadCurve(
-            to: side(arm.tip, along: lower, halfWidth: Limbs.flipperTipHalfWidth, -1),
-            control: beyond(arm.tip, along: lower, by: 2 * Limbs.flipperTipHalfWidth)
-        )
-        path.addLine(to: side(arm.joint, along: elbow, halfWidth: Limbs.flipperElbowHalfWidth, -1))
-        path.addLine(to: side(arm.root, along: upper, halfWidth: Limbs.flipperShoulderHalfWidth, -1))
-        path.addQuadCurve(
-            to: side(arm.root, along: upper, halfWidth: Limbs.flipperShoulderHalfWidth, 1),
-            control: beyond(arm.root, along: upper, by: -2 * Limbs.flipperShoulderHalfWidth)
-        )
+        path.move(to: point(0, Limbs.flipperRootHalfWidth))
+        path.addQuadCurve(to: point(length, Limbs.flipperTipHalfWidth), control: point(bulge, Limbs.flipperBulge))
+        path.addQuadCurve(to: point(length, -Limbs.flipperTipHalfWidth), control: point(length + 2 * Limbs.flipperTipHalfWidth, 0))
+        path.addQuadCurve(to: point(0, -Limbs.flipperRootHalfWidth), control: point(bulge, -Limbs.flipperBulge))
+        path.addQuadCurve(to: point(0, Limbs.flipperRootHalfWidth), control: point(-2 * Limbs.flipperRootHalfWidth, 0))
         path.closeSubpath()
         return path
     }
@@ -119,18 +128,33 @@ struct PenguinDrawing {
         return CGPoint(x: vector.x / length, y: vector.y / length)
     }
 
-    /// Short legs under the body and wide feet whose soles sit where Bau's round feet touch the
-    /// ground, like the others' shoes and paws, so jumps and crouches land the same.
+    /// Where a leg starts: below its hip joint, inside the body, so the leg's top never shows
+    /// (`PenguinDrawingTests`).
+    static func legTop(of leg: HumanoidSkeleton.LimbPoints) -> CGPoint {
+        CGPoint(x: leg.root.x, y: leg.root.y + Limbs.legTopDrop)
+    }
+
+    /// Short orange legs, straight from under the body to the ankle with no knee (I-038): a bird's
+    /// legs, not trousers. Drawn before the body, which covers their tops.
     private func drawLegs(in context: GraphicsContext) {
-        let footDrop = HumanoidSkeleton.Proportion.footRadius - Limbs.footHalfHeight
         for leg in [skeleton.leftLeg, skeleton.rightLeg] {
-            Sketch.limb(leg, width: Limbs.legWidth, color: look.coat, in: context)
-            let foot = CGPoint(x: leg.tip.x, y: leg.tip.y + footDrop)
-            Sketch.ellipse(at: foot, radiusX: Limbs.footHalfWidth, radiusY: Limbs.footHalfHeight, color: look.beak, in: context)
+            Sketch.stroke([Self.legTop(of: leg), leg.tip], width: Limbs.legWidth, color: look.beak, in: context)
+        }
+    }
+
+    /// Wide orange webbed feet pointing a little outwards, whose soles sit where Bau's round feet
+    /// touch the ground, like the others' shoes and paws, so jumps and crouches land the same.
+    /// Drawn over the body, so a foot lifted in front of it shows.
+    private func drawFeet(in context: GraphicsContext) {
+        let footDrop = HumanoidSkeleton.Proportion.footRadius - Limbs.footHalfHeight
+        for (leg, outward) in [(skeleton.leftLeg, 1.0), (skeleton.rightLeg, -1.0)] {
+            let center = CGPoint(x: leg.tip.x + outward * Limbs.footOutset, y: leg.tip.y + footDrop)
+            let foot = Sketch.frame(context, at: center, tilt: outward * Limbs.footTurn)
+            Sketch.ellipse(at: .zero, radiusX: Limbs.footHalfWidth, radiusY: Limbs.footHalfHeight, color: look.beak, in: foot)
             for side in [-1.0, 1.0] {
-                let start = CGPoint(x: foot.x + side * Limbs.webSpread / 2, y: foot.y - Limbs.footHalfHeight / 3)
-                let end = CGPoint(x: foot.x + side * Limbs.webSpread, y: start.y + Limbs.webLength)
-                Sketch.stroke([start, end], width: Limbs.webWidth, color: Limbs.webShadow, in: context)
+                let start = CGPoint(x: side * Limbs.webStart.x, y: Limbs.webStart.y)
+                let end = CGPoint(x: side * Limbs.webEnd.x, y: Limbs.webEnd.y)
+                Sketch.stroke([start, end], width: Limbs.webWidth, color: Limbs.webShadow, in: foot)
             }
         }
     }
@@ -138,27 +162,33 @@ struct PenguinDrawing {
     // MARK: - Body (origin at the hip, upright; shoulders at y = -0.24)
 
     private enum Torso {
-        /// Bau's round body as an egg: narrow at the shoulders, widest low down, and reaching down
-        /// over the tops of the legs, so they look short. The skeleton's legs are the same for every
-        /// avatar; the body covers their upper part, like the dino's.
-        static var egg: Path {
+        /// One bowling pin from the scarf down (I-038): as wide as the head where the scarf hides
+        /// the join, widest low down and rounded at the bottom, with no shoulders. The skeleton's
+        /// legs are the same for every avatar; the body covers the hips and most of the legs, so
+        /// only short legs show below it.
+        static var pin: Path {
             var path = Path()
-            path.move(to: CGPoint(x: 0, y: -0.30))
-            path.addCurve(to: CGPoint(x: 0.17, y: 0), control1: CGPoint(x: 0.10, y: -0.30), control2: CGPoint(x: 0.17, y: -0.15))
-            path.addCurve(to: CGPoint(x: 0, y: 0.19), control1: CGPoint(x: 0.17, y: 0.12), control2: CGPoint(x: 0.10, y: 0.19))
-            path.addCurve(to: CGPoint(x: -0.17, y: 0), control1: CGPoint(x: -0.10, y: 0.19), control2: CGPoint(x: -0.17, y: 0.12))
-            path.addCurve(to: CGPoint(x: 0, y: -0.30), control1: CGPoint(x: -0.17, y: -0.15), control2: CGPoint(x: -0.10, y: -0.30))
+            path.move(to: CGPoint(x: 0, y: -0.34))
+            path.addCurve(to: CGPoint(x: 0.185, y: 0.02), control1: CGPoint(x: 0.125, y: -0.34), control2: CGPoint(x: 0.185, y: -0.17))
+            path.addCurve(to: CGPoint(x: 0, y: 0.23), control1: CGPoint(x: 0.185, y: 0.16), control2: CGPoint(x: 0.12, y: 0.23))
+            path.addCurve(to: CGPoint(x: -0.185, y: 0.02), control1: CGPoint(x: -0.12, y: 0.23), control2: CGPoint(x: -0.185, y: 0.16))
+            path.addCurve(to: CGPoint(x: 0, y: -0.34), control1: CGPoint(x: -0.185, y: -0.17), control2: CGPoint(x: -0.125, y: -0.34))
             path.closeSubpath()
             return path
         }
 
-        static let bellyCenter = CGPoint(x: 0, y: 0.01)
-        static let bellyHalfWidth = 0.122
-        static let bellyHalfHeight = 0.16
+        static let bellyCenter = CGPoint(x: 0, y: 0.02)
+        static let bellyHalfWidth = 0.14
+        static let bellyHalfHeight = 0.185
+    }
+
+    /// The body's outline in its own frame (origin at the hip, upright), for the tests.
+    static var bodyOutline: Path {
+        Torso.pin
     }
 
     private func drawBody(in body: GraphicsContext, isFacingFront: Bool) {
-        body.fill(Torso.egg, with: .color(look.coat))
+        body.fill(Torso.pin, with: .color(look.coat))
         if isFacingFront {
             Sketch.ellipse(
                 at: Torso.bellyCenter, radiusX: Torso.bellyHalfWidth, radiusY: Torso.bellyHalfHeight,
