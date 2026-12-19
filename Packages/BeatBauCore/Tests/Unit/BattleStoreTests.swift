@@ -429,6 +429,18 @@ struct BattleStoreTests {
         #expect(store.unlockedMove == nil)
     }
 
+    /// The views name the rival by it (F21): Rex or the penguin.
+    @Test func test_rival_isTheScriptsRival() throws {
+        // Arrange
+        let penguin = RivalScript.penguin
+
+        // Act
+        let store = try BattleStore(script: penguin, player: player, questBook: book, session: session, clock: clock)
+
+        // Assert
+        #expect(store.rival == .penguin)
+    }
+
     @Test func test_world_isTheRivalsWorld() throws {
         // Arrange / Act
         let store = try makeStore()

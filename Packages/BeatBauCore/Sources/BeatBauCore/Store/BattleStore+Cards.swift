@@ -3,6 +3,11 @@ import WorldKit
 
 /// The cards and looks a battle shows: the rival, its world, the tray, the dance a win unlocks.
 extension BattleStore {
+    /// Who the rival is: the champion of the world the battle is in (F21).
+    public var rival: RivalID {
+        battle.script.rival
+    }
+
     /// The dancer the rival dances as.
     public var rivalAvatar: AvatarID {
         battle.script.avatar

@@ -98,6 +98,8 @@ struct AnswerTrainView: View {
 /// what to copy, in view. Shown in a guided battle, and in a rematch once the child has missed.
 /// The card the rival is dancing lights up. A long card (F20) is twice as wide, like its wagon.
 struct RivalCardsView: View {
+    /// Whose dance the row is, for VoiceOver.
+    let label: LocalizedStringResource
     let cards: [MoveInfo]
     /// The card being danced, counted in `cards`.
     let litCard: Int?
@@ -147,7 +149,7 @@ struct RivalCardsView: View {
         .padding(.vertical, Theme.spacing / 2)
         .background(Theme.rivalRow, in: RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("battle.rivalCards")
+        .accessibilityLabel(Text(label))
         .accessibilityValue(Text(cards.map { String(localized: $0.label) }.joined(separator: ", ")))
         .accessibilityIdentifier("rivalCards")
     }

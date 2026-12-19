@@ -1,22 +1,6 @@
 {
   "sourceLanguage": "de",
   "strings": {
-    "avatar.locked": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "gegen Rex gewinnen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "win it from Rex"
-          }
-        }
-      }
-    },
     "battle.beats %lld": {
       "localizations": {
         "de": {
@@ -162,22 +146,6 @@
         }
       }
     },
-    "battle.rival": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rex"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rex"
-          }
-        }
-      }
-    },
     "battle.rival.amazed": {
       "localizations": {
         "de": {
@@ -222,22 +190,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "wobbles, try again"
-          }
-        }
-      }
-    },
-    "battle.rivalCards": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rex' Tanz"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rex's dance"
           }
         }
       }
@@ -307,7 +259,93 @@
         }
       }
     },
-    "battle.watch": {
+    "champion.dino.copy": {
+      "comment": "VoiceOver label of the map's stone for the Copy stop in Rex the dino's world: rebuild its dance (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex' Tanz nachbauen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Rex's dance"
+          }
+        }
+      }
+    },
+    "champion.dino.dance": {
+      "comment": "VoiceOver label of the row of Rex the dino's cards in a battle (F18, F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex' Tanz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex's dance"
+          }
+        }
+      }
+    },
+    "champion.dino.finale": {
+      "comment": "VoiceOver label of the map's stone for the finale: the Dance-Off against Rex the dino (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance-Off mit Rex"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance-Off with Rex"
+          }
+        }
+      }
+    },
+    "champion.dino.groove": {
+      "comment": "VoiceOver label of the map's stone for the Groove stop in Rex the dino's world: drum along on the beat (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Rex trommeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drum with Rex"
+          }
+        }
+      }
+    },
+    "champion.dino.name": {
+      "comment": "VoiceOver label of Rex the dino on the battle stage (F18, F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex"
+          }
+        }
+      }
+    },
+    "champion.dino.watch": {
+      "comment": "VoiceOver label of the button that shows Rex the dino's phrase, first or again (F18, F21).",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -323,7 +361,25 @@
         }
       }
     },
-    "battle.won": {
+    "champion.dino.winFrom": {
+      "comment": "VoiceOver value of a dancer still to be won in the picker: whom to beat for it (F18, F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gegen Rex gewinnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "win it from Rex"
+          }
+        }
+      }
+    },
+    "champion.dino.won": {
+      "comment": "VoiceOver label of the panel after Rex the dino is beaten and joins the child's crew (F18, F21).",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -335,6 +391,176 @@
           "stringUnit": {
             "state": "translated",
             "value": "You won! Rex joins your crew"
+          }
+        }
+      }
+    },
+    "champion.dino.world": {
+      "comment": "VoiceOver label of the way to Rex the dino's world: its face on the stage, a stone on another world's map (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex' Dschungel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rex's jungle"
+          }
+        }
+      }
+    },
+    "champion.penguin.copy": {
+      "comment": "VoiceOver label of the map's stone for the Copy stop in the penguin's world: rebuild its dance (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Tanz des Pinguins nachbauen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the penguin's dance"
+          }
+        }
+      }
+    },
+    "champion.penguin.dance": {
+      "comment": "VoiceOver label of the row of the penguin's cards in a battle (F18, F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanz des Pinguins"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The penguin's dance"
+          }
+        }
+      }
+    },
+    "champion.penguin.finale": {
+      "comment": "VoiceOver label of the map's stone for the finale: the Dance-Off against the penguin (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance-Off mit dem Pinguin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance-Off with the penguin"
+          }
+        }
+      }
+    },
+    "champion.penguin.groove": {
+      "comment": "VoiceOver label of the map's stone for the Groove stop in the penguin's world: drum along on the beat (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem Pinguin trommeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drum with the penguin"
+          }
+        }
+      }
+    },
+    "champion.penguin.name": {
+      "comment": "VoiceOver label of the penguin on the battle stage (F18, F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinguin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penguin"
+          }
+        }
+      }
+    },
+    "champion.penguin.watch": {
+      "comment": "VoiceOver label of the button that shows the penguin's phrase, first or again (F18, F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dem Pinguin noch mal zuschauen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch the penguin again"
+          }
+        }
+      }
+    },
+    "champion.penguin.winFrom": {
+      "comment": "VoiceOver value of a dancer still to be won in the picker: whom to beat for it (F18, F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gegen den Pinguin gewinnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "win it from the penguin"
+          }
+        }
+      }
+    },
+    "champion.penguin.won": {
+      "comment": "VoiceOver label of the panel after the penguin is beaten and joins the child's crew (F18, F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewonnen! Der Pinguin tanzt jetzt mit dir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You won! The penguin joins your crew"
+          }
+        }
+      }
+    },
+    "champion.penguin.world": {
+      "comment": "VoiceOver label of the way to the penguin's world: its face on the stage, a stone on another world's map (F21).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eiswelt des Pinguins"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The penguin's ice world"
           }
         }
       }
@@ -451,23 +677,6 @@
         }
       }
     },
-    "map.open": {
-      "comment": "VoiceOver label of Rex's face on the stage: opens the jungle's map (F21).",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rex' Dschungel"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rex's jungle"
-          }
-        }
-      }
-    },
     "map.step.closed": {
       "comment": "VoiceOver value of a stone still to come on the map: an earlier stone comes first (F21).",
       "localizations": {
@@ -481,57 +690,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "not yet"
-          }
-        }
-      }
-    },
-    "map.step.copy": {
-      "comment": "VoiceOver label of the map's stone for the Copy stop: rebuild the champion's dance (F21).",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rex' Tanz nachbauen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy Rex's dance"
-          }
-        }
-      }
-    },
-    "map.step.finale": {
-      "comment": "VoiceOver label of the map's stone for the finale: the Dance-Off against the champion (F21).",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dance-Off mit Rex"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dance-Off with Rex"
-          }
-        }
-      }
-    },
-    "map.step.groove": {
-      "comment": "VoiceOver label of the map's stone for the Groove stop: drum along on the beat (F21).",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit Rex trommeln"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drum with Rex"
           }
         }
       }

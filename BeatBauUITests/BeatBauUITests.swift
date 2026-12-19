@@ -3,7 +3,8 @@ import XCTest
 /// UI smoke tests (R6 in docs/ROADMAP.md): build a routine by tapping cards (F8) → clear it and
 /// bring it back → play → Jetzt du! → choose a dancer → relaunch starts an empty train, keeps the dancer.
 /// The jungle (F18, F21): its map opens only the Copy stop; the Copy stop passed opens the Groove
-/// stop; with Rex beaten every step is open; the dino locked until won, its map opened from the
+/// stop; the way on to Ice stays closed; with Rex beaten the stage opens Ice, and back in the jungle
+/// every step is open; the dino and the penguin locked until won, their maps opened from the
 /// picker; a won dino picked and kept after a relaunch. The place (F22): the
 /// jungle picked in the dancer picker and kept after a relaunch.
 ///
@@ -320,10 +321,24 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertTrue(close.exists, "The double tap closed the battle")
     }
 
-    /// `-questSeed dino` counts Rex as beaten: every stop stays open to play again, and the finale
-    /// shows its stars.
+    /// Ice is shown from the start, but the way on stays closed until Rex is beaten (F21).
     @MainActor
-    func test_worldMap_afterRexWasBeaten_opensEveryStep() {
+    func test_worldMap_atTheStart_keepsTheWayToIceClosed() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+
+        // Act
+        openWorldMap(in: app)
+
+        // Assert
+        let nextWorld = element("nextWorld", in: app)
+        XCTAssertTrue(nextWorld.exists && !nextWorld.isEnabled, "The way to Ice isn't there, or opened too early")
+    }
+
+    /// `-questSeed dino` counts Rex as beaten: the stage's button now opens Ice, the next world,
+    /// asleep with only its Copy stop open (F21).
+    @MainActor
+    func test_worldMap_afterRexWasBeaten_opensIce() {
         // Arrange
         let app = launchApp(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "dino"])
 
@@ -331,8 +346,29 @@ final class BeatBauUITests: XCTestCase {
         openWorldMap(in: app)
 
         // Assert
+        XCTAssertEqual(element("step-finale", in: app).label, "Dance-Off with the penguin")
+        XCTAssertFalse(element("step-groove", in: app).isEnabled, "Ice's Groove stop opened too early")
+    }
+
+    /// Back from Ice in the jungle, with Rex beaten: every stop stays open to play again, and the
+    /// finale shows its stars.
+    @MainActor
+    func test_previousWorld_fromIce_showsTheJungleWithEveryStepOpen() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "dino"])
+        openWorldMap(in: app)
+
+        // Act
+        element("previousWorld", in: app).tap()
+
+        // Assert
+        let finale = element("step-finale", in: app)
+        XCTAssertTrue(
+            waitUntil(finale, matches: "label == %@", "Dance-Off with Rex", timeout: Self.launchTimeout),
+            "The jungle's map didn't come back"
+        )
         XCTAssertTrue(element("step-groove", in: app).isEnabled, "The Groove stop isn't open")
-        XCTAssertEqual(element("step-finale", in: app).value as? String, "done, 1 star")
+        XCTAssertEqual(finale.value as? String, "done, 1 star")
     }
 
     @MainActor
@@ -369,6 +405,26 @@ final class BeatBauUITests: XCTestCase {
 
     /// `-questSeed dino` counts Rex as beaten (a UI test can't win Groove). The relaunch leaves the
     /// seed out, so only the saved win can keep the dino.
+    /// The penguin is Ice's champion: locked, and while Ice is closed its card opens the jungle, the
+    /// way there (F21).
+    @MainActor
+    func test_lockedPenguin_beforeRexIsBeaten_opensTheJungleMap() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        element("dancer", in: app).tap()
+        let penguin = element("avatar-penguin", in: app)
+        XCTAssertTrue(penguin.waitForExistence(timeout: Self.launchTimeout), "The dancer picker didn't open")
+        XCTAssertEqual(penguin.value as? String, "win it from the penguin")
+
+        // Act
+        penguin.tap()
+
+        // Assert
+        let finale = element("step-finale", in: app)
+        XCTAssertTrue(finale.waitForExistence(timeout: Self.launchTimeout), "No map opened")
+        XCTAssertEqual(finale.label, "Dance-Off with Rex")
+    }
+
     @MainActor
     func test_relaunch_afterDinoWasWonAndPicked_keepsTheDino() {
         // Arrange
@@ -470,7 +526,7 @@ final class BeatBauUITests: XCTestCase {
         element("worldMap", in: app).tap()
         XCTAssertTrue(
             element("step-copy", in: app).waitForExistence(timeout: Self.launchTimeout),
-            "The jungle's map didn't open"
+            "The world's map didn't open"
         )
     }
 

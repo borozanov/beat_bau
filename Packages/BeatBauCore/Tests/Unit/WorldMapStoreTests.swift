@@ -117,6 +117,19 @@ struct WorldMapStoreTests {
         #expect(store.isNextWorldOpen)
     }
 
+    /// The way to Ice shows Ice as the child has made it, not the jungle's layers.
+    @Test func test_layersOf_ice_followIcesOwnStops() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 3], stops: [.ice: [.copy: 2]])
+        let (store, _) = makeStore()
+
+        // Act
+        let layers = store.layers(of: .ice)
+
+        // Assert
+        #expect(layers == .bass && store.layers == .all)
+    }
+
     @Test func test_goToNextWorld_whileItIsClosed_staysInTheJungle() {
         // Arrange
         let (store, _) = makeStore()

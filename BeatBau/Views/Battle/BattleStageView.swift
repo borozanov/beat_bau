@@ -26,6 +26,7 @@ struct BattleStageView: View {
 
             HStack(spacing: 0) {
                 RivalFigure(
+                    name: ChampionLabels(rival: store.rival).name,
                     avatar: store.rivalAvatar,
                     skin: store.rivalSkin,
                     cue: store.rivalCue,
@@ -85,6 +86,8 @@ struct BattleStageView: View {
 
 /// The rival, with its reactions.
 private struct RivalFigure: View {
+    /// Who the rival is, for VoiceOver.
+    let name: LocalizedStringResource
     let avatar: AvatarID
     let skin: SkinID
     let cue: StageCue
@@ -106,7 +109,7 @@ private struct RivalFigure: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("battle.rival")
+            .accessibilityLabel(Text(name))
             .accessibilityValue(reactionDescription)
             .accessibilityIdentifier("rival")
     }

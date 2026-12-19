@@ -57,7 +57,12 @@ public final class WorldMapStore {
 
     /// How awake the world is: its backdrop on the map.
     public var layers: WorldLayers {
-        path.layers(of: world, progress: book.progress)
+        layers(of: world)
+    }
+
+    /// How awake another world on the path is: the picture on the way to it.
+    public func layers(of other: WorldScript) -> WorldLayers {
+        path.layers(of: other, progress: book.progress)
     }
 
     /// The champion's dancer and colour, for the finale's stone.

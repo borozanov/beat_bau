@@ -8,7 +8,9 @@ import WorldKit
 /// its stars; the next one gently pulses; one still to come is faint and can't be tapped (no
 /// padlock, no price). A tap opens that step's battle over the map; after a stop the battle closes
 /// back onto the map, where the next stone pulses and the world is a little more awake. After the
-/// finale's win the map closes too, and the studio dances with the won dancer.
+/// finale's win the map closes too, and the studio dances with the won dancer. A round window at the
+/// top right leads on to the next world, faint until this world's champion is beaten; one at the
+/// bottom left leads back to the world before.
 /// With Reduce Motion nothing pulses; the ring still shows the next stone.
 struct WorldMapView: View {
     let store: WorldMapStore
@@ -36,7 +38,12 @@ struct WorldMapView: View {
                 PathLine(points: points)
                     .stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 10, lineCap: .round, dash: [2, 22]))
                 ForEach(Array(store.steps.enumerated()), id: \.element.id) { index, step in
-                    StepStone(step: step, championAvatar: store.championAvatar, championSkin: store.championSkin) {
+                    StepStone(
+                        step: step,
+                        labels: ChampionLabels(rival: store.world.champion.rival),
+                        championAvatar: store.championAvatar,
+                        championSkin: store.championSkin
+                    ) {
                         open(step.id)
                     }
                     .position(points[min(index, points.count - 1)])
@@ -48,6 +55,8 @@ struct WorldMapView: View {
                 .ignoresSafeArea()
         }
         .overlay(alignment: .topLeading) { closeButton.padding(Self.edge) }
+        .overlay(alignment: .topTrailing) { nextWorldStone.padding(Self.edge) }
+        .overlay(alignment: .bottomLeading) { previousWorldStone.padding(Self.edge) }
         .fullScreenCover(item: $battle, onDismiss: closeIfChampionWon) { session in
             BattleView(store: session.store, dancerStore: dancerStore)
                 .tvStage(.battle) { TVBattleView(store: session.store, dancerStore: dancerStore) }
@@ -67,6 +76,29 @@ struct WorldMapView: View {
         .buttonStyle(.plain)
         .accessibilityLabel("control.close")
         .accessibilityIdentifier("worldMapClose")
+    }
+
+    @ViewBuilder
+    private var nextWorldStone: some View {
+        if let next = store.nextWorld {
+            WorldStone(
+                world: next,
+                layers: store.layers(of: next),
+                direction: .onward,
+                isOpen: store.isNextWorldOpen
+            ) {
+                withAnimation(.easeInOut) { store.goToNextWorld() }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var previousWorldStone: some View {
+        if let previous = store.previousWorld {
+            WorldStone(world: previous, layers: store.layers(of: previous), direction: .back, isOpen: true) {
+                withAnimation(.easeInOut) { store.goToPreviousWorld() }
+            }
+        }
     }
 
     private func open(_ step: WorldStep) {
@@ -124,6 +156,8 @@ private struct StoneButtonStyle: ButtonStyle {
 /// solid pale circle with a faint picture, so the path never shows through it.
 private struct StepStone: View {
     let step: WorldMapStore.Step
+    /// What VoiceOver calls the steps: with the champion's name.
+    let labels: ChampionLabels
     let championAvatar: AvatarID
     let championSkin: SkinID
     let action: () -> Void
@@ -229,9 +263,9 @@ private struct StepStone: View {
 
     private var label: Text {
         switch step.kind {
-        case .copy: Text("map.step.copy")
-        case .groove: Text("map.step.groove")
-        case .finale: Text("map.step.finale")
+        case .copy: Text(labels.copy)
+        case .groove: Text(labels.groove)
+        case .finale: Text(labels.finale)
         }
     }
 
@@ -241,5 +275,52 @@ private struct StepStone: View {
         case .open: step.isNext ? Text("map.step.next") : Text(verbatim: "")
         case .closed: Text("map.step.closed")
         }
+    }
+}
+
+/// The way to a neighbouring world (F21): a round window onto it, as awake as the child has made
+/// it, with an arrow the way it lies. The way on stays faint and can't be tapped until this world's
+/// champion is beaten (no padlock, no price).
+private struct WorldStone: View {
+    enum Direction {
+        case back
+        case onward
+    }
+
+    let world: WorldScript
+    let layers: WorldLayers
+    let direction: Direction
+    let isOpen: Bool
+    let action: () -> Void
+
+    private static let size: CGFloat = 76
+    private static let closedOpacity = 0.4
+    private static let arrowSize: CGFloat = 30
+
+    var body: some View {
+        Button(action: action) {
+            BackdropView(world: world.world, layers: layers, cue: .still)
+                .opacity(isOpen ? 1 : Self.closedOpacity)
+                .frame(width: Self.size, height: Self.size)
+                .background(Theme.emptySlot)
+                .clipShape(Circle())
+                .overlay { Circle().strokeBorder(.white, lineWidth: 3) }
+                .overlay(alignment: direction == .onward ? .bottomTrailing : .bottomLeading) { arrow }
+        }
+        .buttonStyle(StoneButtonStyle())
+        .disabled(!isOpen)
+        .accessibilityLabel(Text(ChampionLabels(rival: world.champion.rival).world))
+        .accessibilityValue(isOpen ? Text(verbatim: "") : Text("map.step.closed"))
+        .accessibilityIdentifier(direction == .onward ? "nextWorld" : "previousWorld")
+    }
+
+    private var arrow: some View {
+        Image(systemName: direction == .onward ? "arrow.right" : "arrow.left")
+            .font(.system(size: Self.arrowSize * 0.5, weight: .heavy))
+            .foregroundStyle(Theme.ink)
+            .frame(width: Self.arrowSize, height: Self.arrowSize)
+            .background(isOpen ? Theme.highlight : Theme.emptySlot, in: Circle())
+            .overlay { Circle().strokeBorder(.white, lineWidth: 2) }
+            .offset(x: direction == .onward ? 4 : -4, y: 4)
     }
 }

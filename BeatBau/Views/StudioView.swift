@@ -22,9 +22,6 @@ struct StudioView: View {
     /// A world chosen in the dancer picker opens once the picker has gone.
     @State private var worldAfterPicker: WorldScript?
 
-    /// The world the stage's button opens: today the first and only one, Rex's jungle (F21).
-    private static let world = WorldScript.jungle
-
     private static let padding: CGFloat = 12
     private static let wideStageFraction = 0.4
     private static let singleRowMinimumWidth: CGFloat = 600
@@ -97,16 +94,23 @@ struct StudioView: View {
         TVStageView(store: store, dancerStore: dancerStore)
     }
 
+    /// The world the stage's button opens: the one the child is in now (F21), Rex's jungle until he
+    /// is beaten, then Ice.
+    private var world: WorldScript {
+        WorldPath.alpha.currentWorld(in: questBook.progress) ?? .jungle
+    }
+
     private var stage: some View {
-        StageView(
+        let world = world
+        return StageView(
             store: store,
             dancerStore: dancerStore,
-            rival: Self.world.champion,
-            rivalStars: questBook.stars(for: Self.world.champion.rival),
+            rival: world.champion,
+            rivalStars: questBook.stars(for: world.champion.rival),
             onChooseDancer: { isDancerPickerPresented = true },
             onNowYou: { isNowYouPresented = true },
             onShowTVGuide: { isTVGuidePresented = true },
-            onBattle: { openWorld(Self.world) }
+            onBattle: { openWorld(world) }
         )
     }
 
@@ -117,9 +121,9 @@ struct StudioView: View {
     }
 
     /// A locked dancer was tapped in the picker: close it, then open the world whose champion
-    /// gives it.
+    /// gives it, or the world on the way there while that one is still closed.
     private func chooseWorld(toWin avatar: AvatarID) {
-        guard let world = WorldPath.alpha.worlds.first(where: { $0.champion.reward == avatar }) else { return }
+        guard let world = WorldPath.alpha.world(toWin: avatar, in: questBook.progress) else { return }
         worldAfterPicker = world
         isDancerPickerPresented = false
     }

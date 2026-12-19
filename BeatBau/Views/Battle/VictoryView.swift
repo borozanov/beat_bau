@@ -12,6 +12,8 @@ struct VictoryPanel: View {
     let stars: Int
     /// The rival's own move, unlocked by the win; `nil` for a rival without one.
     let unlocked: MoveInfo?
+    /// What VoiceOver says of the win: who joins the crew.
+    let label: LocalizedStringResource
     let onFinish: () -> Void
 
     private static let starSize: CGFloat = 54
@@ -39,7 +41,7 @@ struct VictoryPanel: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.panel, in: RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("battle.won")
+        .accessibilityLabel(Text(label))
         .accessibilityIdentifier("victory")
     }
 }
@@ -115,6 +117,8 @@ struct StarsView: View {
 /// The rival's face on the stage (bottom left): opens its world's map (F21), where its stops and its
 /// finale wait. Shows the best stars once it has been beaten, so a rematch has a reason.
 struct RivalButton: View {
+    /// The rival's world, for VoiceOver.
+    let world: LocalizedStringResource
     let avatar: AvatarID
     let skin: SkinID
     let stars: Int?
@@ -153,7 +157,7 @@ struct RivalButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("map.open")
+        .accessibilityLabel(Text(world))
         .accessibilityValue(stars.map { Text("battle.stars \($0)") } ?? Text(verbatim: ""))
         .accessibilityIdentifier("worldMap")
     }

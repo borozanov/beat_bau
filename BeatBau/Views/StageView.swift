@@ -41,7 +41,13 @@ struct StageView: View {
         .overlay(alignment: .topTrailing) { nowYouButton.padding(8) }
         .overlay(alignment: .bottomTrailing) { tvButton.padding(8) }
         .overlay(alignment: .bottomLeading) {
-            RivalButton(avatar: rival.avatar, skin: rival.wornSkin, stars: rivalStars, action: onBattle)
+            RivalButton(
+                world: ChampionLabels(rival: rival.rival).world,
+                avatar: rival.avatar,
+                skin: rival.wornSkin,
+                stars: rivalStars,
+                action: onBattle
+            )
                 .padding(8)
         }
     }

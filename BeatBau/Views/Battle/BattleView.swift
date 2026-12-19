@@ -85,6 +85,7 @@ struct BattleView: View {
 
     private var actionRow: some View {
         BattleActionRow(
+            watchLabel: ChampionLabels(rival: store.rival).watch,
             canStart: store.canStart,
             canWatchAgain: store.canAskForHelp,
             canPlayAnswer: store.canPlayAnswer,
@@ -189,6 +190,8 @@ struct RoundDots: View {
 /// The big buttons between the stage and the board: ▶ to see the rival (after an interruption);
 /// on the child's turn 👁 to see the rival again and ▶ to dance the answer (once it is complete).
 private struct BattleActionRow: View {
+    /// The watch buttons' VoiceOver label: they show the rival's phrase.
+    let watchLabel: LocalizedStringResource
     let canStart: Bool
     let canWatchAgain: Bool
     let canPlayAnswer: Bool
@@ -201,16 +204,16 @@ private struct BattleActionRow: View {
     var body: some View {
         HStack(spacing: Theme.spacing * 3) {
             if canStart {
-                playButton(color: Theme.accent, label: "battle.watch", identifier: "battleWatch", action: onStart)
+                playButton(color: Theme.accent, label: Text(watchLabel), identifier: "battleWatch", action: onStart)
             }
             if canWatchAgain {
                 playButton(
-                    symbol: "eye.fill", color: Theme.accent, label: "battle.watch",
+                    symbol: "eye.fill", color: Theme.accent, label: Text(watchLabel),
                     identifier: "battleWatchAgain", action: onWatchAgain
                 )
             }
             if canPlayAnswer {
-                playButton(color: .green, label: "battle.playAnswer", identifier: "battlePlay", action: onPlayAnswer)
+                playButton(color: .green, label: Text("battle.playAnswer"), identifier: "battlePlay", action: onPlayAnswer)
             }
         }
         .frame(maxWidth: .infinity)
@@ -223,7 +226,7 @@ private struct BattleActionRow: View {
     private func playButton(
         symbol: String = "play.fill",
         color: Color,
-        label: LocalizedStringKey,
+        label: Text,
         identifier: String,
         action: @escaping () -> Void
     ) -> some View {
@@ -250,11 +253,17 @@ private struct BattleBoard: View {
 
     var body: some View {
         if case let .victory(stars) = store.battle.phase {
-            VictoryPanel(stars: stars, unlocked: store.unlockedMove, onFinish: onFinish)
+            VictoryPanel(
+                stars: stars,
+                unlocked: store.unlockedMove,
+                label: ChampionLabels(rival: store.rival).won,
+                onFinish: onFinish
+            )
         } else if store.battle.round.kind == .copy || store.battle.phase == .intro {
             VStack(spacing: Theme.spacing) {
                 if let cards = store.rivalCards {
                     RivalCardsView(
+                        label: ChampionLabels(rival: store.rival).dance,
                         cards: cards,
                         litCard: store.litRivalCard,
                         rivalAvatar: store.rivalAvatar,
