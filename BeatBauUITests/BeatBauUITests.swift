@@ -278,6 +278,10 @@ final class BeatBauUITests: XCTestCase {
             finish.waitForExistence(timeout: Self.nextRoundTimeout),
             "The stop wasn't passed: the copied phrase didn't win it"
         )
+        XCTAssertEqual(
+            element("victory", in: app).label, "Done! Rex's jungle wakes up",
+            "A passed stop read as if Rex were won (I-037)"
+        )
 
         // Act
         finish.tap()

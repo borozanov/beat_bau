@@ -136,8 +136,8 @@ so a burst of merges is tested at most twice and the last merge is always tested
   locked dino in the dancer picker, opens the jungle's map. The jungle starts grey and quiet, with
   a path of three stones: copy Rex's dance, drum with Rex, and the Dance-Off with Rex himself. The
   next stone gently pulses; later ones are faint until the one before is done. Each stone passed
-  wakes part of the jungle as Rex claps along: the leaves and the bass, then the volcano and the
-  drums. A ✓ goes back to the map, where the stone has a tick and its stars. Beating Rex in the
+  wakes part of the jungle: the leaves and the bass, then the volcano and the drums. It plays at
+  once, with no 5-6-7-8, while Rex just stands by: he isn't won until the Dance-Off (I-037). A ✓ goes back to the map, where the stone has a tick and its stars. Beating Rex in the
   Dance-Off wakes the whole jungle. Every stone stays open afterwards, to play again for stars.
 - **The penguin's Ice (F21):** once Rex is beaten, the stage's face is the penguin's, in a berry
   hat and scarf, and opens Ice's map; on the jungle's map, Ice shows at the top right (faint until
@@ -472,14 +472,14 @@ The penguin (F15)
 The worlds (F21)
 45. The jungle's map (F21): does Rex's face (and the locked dino in the picker) open it, grey,
     with the Copy stone pulsing and the others faint? Pass the Copy stop: do the leaves and hills
-    wake with the bass while Rex claps, does the ✓ go back to the map, and does the stone show a
+    wake with the bass at once, with no 5-6-7-8 and Rex standing by (not dancing), does the ✓ go back to the map, and does the stone show a
     tick and stars while the Groove stone pulses? Pass the Groove stop: do the volcano and the drums
     wake? Win the Dance-Off: does the whole jungle wake and the dino join? Is the map on the TV?
     With Reduce Motion, does nothing pulse?
 46. Ice (F21): with Rex beaten, is the stage's face the penguin in berry, and does it open Ice's
     map, grey with the northern lights dark? On the jungle's map, is Ice at the top right, faint
     and not tappable before Rex is beaten? Pass the Copy stop: do the mountains, sea and icebergs
-    turn blue with the bass? Pass the Groove stop: do the northern lights come back and flare on
+    turn blue with the bass at once, with no 5-6-7-8 and the penguin standing by? Pass the Groove stop: do the northern lights come back and flare on
     the beat? Win: do the stars and snow come, does the glockenspiel play, does the penguin join?
     Is Ice in the picker's places once Rex is beaten, with the dancers clear against it? With
     Reduce Motion, does nothing move?
