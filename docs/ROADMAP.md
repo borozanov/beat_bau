@@ -8,7 +8,9 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-19 (D17: an overworld of islands becomes the first screen, F23 and F24
+> Last updated: 2026-12-19 (D18: Gate B dropped everywhere it still gated something: the alpha's
+> goal and exit criteria, F1's more cards, F3, purchases, §2, §3, §5, §6, §7). Before that, the same
+> day (D17: an overworld of islands becomes the first screen, F23 and F24
 > planned, R8 waits for F23; D18: Gate B dropped: §3, §6, §7). Before that, the same day (I-039:
 > the waddle flicks a flipper out on every step, in F15's notes).
 > Before that, the same day (I-038: the penguin reshaped so it no longer looks like a person in a
@@ -92,7 +94,8 @@
 **Goal.** A public TestFlight build that families can install, so we learn how children actually
 use BeatBau (do they drag or tap, do they find the dancers, do they dance along) before the App
 Store. Since D13 (2026-12-10) above all: **does a battle with a rival bring children back** when
-the studio alone didn't (Gate B, `docs/quest_plan.md` §3.9).
+the studio alone didn't. Gate B was to answer this (`docs/quest_plan.md` §3.9); D18 (2026-12-19)
+dropped it, so the owner judges it.
 
 **Scope (decision D9).** Features F8, F1, F2 and F3 (and F12, the robot, and F13, its robot dance, added on 2026-12-09; F9, the TV over AirPlay, added on 2026-12-10, D14); the device checks M1; and the release items a
 public TestFlight build needs: R1, R3, R4, R5, R7, R8, R9 and R10. Everything else is later (§5).
@@ -103,13 +106,16 @@ dancer and the rival feel alive in a battle).
 penguin, the second world's champion); they go ahead before Gate B, which moves later, and R8
 waits for the first two worlds, the jungle and Ice, so Gate B is judged on a build with them
 (`docs/worlds_plan.md`).
+**Changed by D17 and D18 (2026-12-19):** added F23 (the overworld, the first screen), before R8;
+Gate B is dropped, so F1's more cards and F3 are the owner's call (`docs/worlds_plan.md` §11).
 
 **Exit criteria.** The alpha is done when:
 1. The public TestFlight link is live (Beta App Review passed).
 2. `docs/device-check.md` steps 1–6 have no ❌ on any of the three devices (M1.1).
 3. No `medium` issue is open in `issues/todo.md`.
 4. Feedback from at least five families is written down (where: decided with R8).
-5. Gate B is decided: continue Quest, fall back to Dance Code, or stop (`docs/quest_plan.md` §3.9).
+5. *(Dropped by D18, 2026-12-19: Gate B can't be run, so the alpha ends without it. Whether Quest
+   continues after the alpha is the owner's call.)*
 
 ## 3. Alpha work
 
@@ -135,9 +141,9 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | ID | Item | Size | Status | Notes |
 |---|---|---|---|---|
 | F8 | **Tap a card to add it to the train**: one tap puts the card on the first empty count | M | **built** on `feature/f8_tap_to_fill`, merged in #14 (with I-015) | Replaces tap-tap (pick a card, then tap counts). The card flies to its count with a selection haptic; a full train shakes and nothing changes; tapping a filled count still removes it; drag and drop is unchanged (place anywhere, swap, drag off to remove). The picked-card mode and its purple frame go away. Plan: §3.1 |
-| F1 | **Sided moves and more cards** (about 12–16) | M | sided moves **built** on `feature/f1_sided_moves`, merged in #25; more cards **planned** (§3.3, 2026-12-12) and **wait for Gate B** (D13: moves may become things a child wins), which also picks the moves | **Sided moves (decided 2026-12-09):** no left/right cards. A one-sided move (stomp, wave, sway, shake, step-touch, the robot dance) switches sides every count: danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so stomp-stomp stamps one foot, then the other. Clap, jump and spin look the same on both sides. The stomp lifts its foot all the way up now (about three times higher), for every dancer. Left/right cards were left out: about six more cards for a tray that has no room, and children of 6–8 often don't know left from right yet. **More cards** (new moves, not left/right copies): the tray scrolls sideways (decided 2026-12-12); six moves recommended, three the same on both sides and three that switch sides (§3.3). Since F13 a narrow tray already takes a fifth column for a dancer's own card (`TrayLayout`); a scrolling tray must not fight the card drag (device check 7) |
+| F1 | **Sided moves and more cards** (about 12–16) | M | sided moves **built** on `feature/f1_sided_moves`, merged in #25; more cards **planned** (§3.3, 2026-12-12); they waited for Gate B (D13: moves may become things a child wins), which was also to pick the moves; since D18 (Gate B dropped) the owner decides when, and which | **Sided moves (decided 2026-12-09):** no left/right cards. A one-sided move (stomp, wave, sway, shake, step-touch, the robot dance) switches sides every count: danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so stomp-stomp stamps one foot, then the other. Clap, jump and spin look the same on both sides. The stomp lifts its foot all the way up now (about three times higher), for every dancer. Left/right cards were left out: about six more cards for a tray that has no room, and children of 6–8 often don't know left from right yet. **More cards** (new moves, not left/right copies): the tray scrolls sideways (decided 2026-12-12); six moves recommended, three the same on both sides and three that switch sides (§3.3). Since F13 a narrow tray already takes a fifth column for a dancer's own card (`TrayLayout`); a scrolling tray must not fight the card drag (device check 7) |
 | F2 | **Dancer behaviours**: idle bounce, getting ready during the count-in, celebrating at the end | M | open | Adds `.finished` to `StageCue`. Stays in the alpha after D13: behaviours make the dancer and the rival feel alive in a battle. F18's own reactions (wobble, amazed, hop over) don't wait for it |
-| F3 | **Music**: 2–3 tracks or tempos | M | **waits for Gate B** (D13) | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …). After D13 each Quest world gets its own track; the slice (F18) uses today's |
+| F3 | **Music**: 2–3 tracks or tempos | M | **open**: waited for Gate B (D13); since D18 the owner's call | Tempo rule: `44_100 × 60 / BPM` must be a whole number (90, 100, 105, 120, …). After D13 each Quest world gets its own track; the slice (F18) uses today's |
 | F10 | **Splash screen**: Bau hopping above the app's name for at least 3 s at launch | S | **built** on `feature/f10_splash_screen`, merged in #19 | A SwiftUI view over the studio, which gets ready underneath; still with Reduce Motion; once per launch. R5 still needs the system launch screen and the icon |
 | F11 | **Every launch starts with an empty train** | S | **built** on `feature/f11_empty_train_at_launch`, merged in #17 | The last session's routine is not restored (repeat back to ×1) and the first edit saves over it; the dancer and colour are still restored. Coming back from the background keeps the train. Keeping dances is F4 |
 | F12 | **The robot**, a sixth dancer | S | **built**, merged in #22, waits for the Mac checks | Added 2026-12-09. On the shared skeleton, so it dances every move; silver metal and a screen face that stay; the chosen colour is its body, the heart on its chest and its antenna bulb. Built in a cloud session without Xcode: `swift test`, the simulator build and device check 22 are still to run. A stiff "robot dance" special move could follow (`docs/ARCHITECTURE.md` §4.7) |
@@ -147,7 +153,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | F15 | **The penguin**, with its own move: **Ice's champion** | M | **built**, merged in #57 (2026-12-18), waits for device check 44; a starter until F21 made it Ice's champion (the owner's call), locked since then | In the alpha since 2026-12-16 (D16). A bowling-pin body with short orange legs and stiff flippers (reshaped by I-038, 2026-12-19, so it no longer looks like a person in a costume), a heart-shaped white face, a beak and orange feet; it stays black and white, and the chosen colours are its knitted bobble hat and scarf (the owner's call, 2026-12-18: a penguin in yellow reads as a chick). Card 🐧 "Watscheln" / "Waddle" (`waddle`), seen from the front: leaning over one foot with the other a little up and the flipper on that side flicked out (livelier since I-039), rocking from foot to foot card after card. Fallback: sway (one count, like it). Since D16 the champion of the second world, Ice: locked until beaten, then it joins the crew. AvatarKit only (plus its starter line in `OwnedAvatars`), so it is built in parallel with F21, as F14 was with F18. It passes F1's checks for a move (§3.3; how: `docs/ARCHITECTURE.md` §4.7) |
 | F18 | **Dance-Off Quest, vertical slice**: battle one rival (the dino, F14) in Copy and Groove rounds; win, and the dino and its Roar card are yours, kept between launches | L (4–5 weeks) | **built**, merged in #34 (2026-12-11): steps 1–7 built before Gate A (M4): a child can battle Rex and win the dino, with UI tests; reworked after the owner's first play-test on 2026-12-11 (`docs/quest_plan.md` §3.10); left: device checks 31–35; Gate A is still open, §7 | Added 2026-12-10 (D13). Plan: `docs/quest_plan.md` §3. A battle screen with its own store (`BattleStore`); playback shared with the studio through `PerformancePlayer`, extracted from `StudioStore` first; ownership (`docs/ARCHITECTURE.md` §5) built for its **earned** source, so the dino is locked until beaten; progress in a new file, `quest.json` (v1). Never a failure screen, a timer, lives or a purchase; Groove taps are judged on the audio clock. Not in it: the map, more rivals, Counter and Fix-it rounds, purchases and the parental gate, the victory video, new music |
 | F22 | **WorldKit and places**: a new Swift package for how a world looks and sounds; the studio dances in a place (added 2026-12-16, D16) | M (2–3 weeks) | **built**, merged in #54 (2026-12-18) (steps 1–5: the package, `SoundSynth` moved in, `Transport.start` takes the world's music; the world catalog and `SceneCue`; `BackdropView` on every stage; the jungle's sound and backdrop; the place chosen in the dancer picker, saved in `dancer.json`, played and drawn in the studio, "Jetzt du!" and on the TV; after the owner's play-test, Rex battles in the jungle, its backdrop and its beat); waits for device check 43 (`docs/device-check.md`, README) | Phase 1. A third local package, `Packages/WorldKit`, beside AvatarKit and independent of it: world IDs, backdrops (`BackdropView`, moved by a `SceneCue` from the same playhead) and world sounds (`SoundSynth` moves in as the studio's sound). `Transport.start` learns the world and its layers. The studio picks a place (an optional `place` in `dancer.json`); the default is today's stage and beat. The jungle is the first place. Steps: `docs/worlds_plan.md` §7 |
-| F21 | **Worlds**: the Quest's map, worlds that open in order, stops that wake a world up, a finale against its champion, who is locked until beaten and then joins the crew (added 2026-12-16, D16) | L (4–6 weeks) | **built** on `feature/f21_worlds` (2026-12-19): the jungle is world 1 (the map from Rex's face or the locked dino, the Copy stop waking the bass, the Groove stop the drums, the finale against Rex waking everything; stops saved in `quest.json`); Ice is world 2 (its backdrop and sound in WorldKit, the penguin locked as its champion, its Copy stop waking the ice and its Groove stop the northern lights, its place in the studio once Rex is beaten); the stage's face is the champion of the world the child is in, and each map leads on to the next world and back; waits for device checks 45 and 46 | Phase 2. `WorldScript`, `WorldPath` (in order), `WorldMapStore` and the map screen; the map button replaces Rex's on the stage; stops 1–3 and the finale with layers; the jungle with Rex's battle as its finale; an optional `worlds` field in `quest.json`. A child who beat Rex has the jungle done. **In the alpha: the jungle and Ice** (Ice's backdrop, world sound and script; its champion is F15). Waits for F22; goes ahead before Gate B (D16). R8 waits for it |
+| F21 | **Worlds**: the Quest's map, worlds that open in order, stops that wake a world up, a finale against its champion, who is locked until beaten and then joins the crew (added 2026-12-16, D16) | L (4–6 weeks) | **built** on `feature/f21_worlds` (2026-12-19): the jungle is world 1 (the map from Rex's face or the locked dino, the Copy stop waking the bass, the Groove stop the drums, the finale against Rex waking everything; stops saved in `quest.json`); Ice is world 2 (its backdrop and sound in WorldKit, the penguin locked as its champion, its Copy stop waking the ice and its Groove stop the northern lights, its place in the studio once Rex is beaten); the stage's face is the champion of the world the child is in, and each map leads on to the next world and back; waits for device checks 45 and 46 | Phase 2. `WorldScript`, `WorldPath` (in order), `WorldMapStore` and the map screen; the map button replaces Rex's on the stage; stops 1–3 and the finale with layers; the jungle with Rex's battle as its finale; an optional `worlds` field in `quest.json`. A child who beat Rex has the jungle done. **In the alpha: the jungle and Ice** (Ice's backdrop, world sound and script; its champion is F15). Waits for F22; went ahead before Gate B (D16), which D18 dropped. R8 waits for it |
 | F23 | **The overworld**: the app opens on a map of islands: the studio (home), every world in order and one foggy island beyond; a world's island opens its map (added 2026-12-19, D17) | M (2–3 weeks) | **planned** (`docs/worlds_plan.md` §11) | Phase 2b. An `OverworldStore` in BeatBauCore and an overworld screen as the first screen; the studio becomes the home island, and the champion's face on the stage a home button; after a dance-off's win, back to the overworld, where the path grows to the next island. Steps: `docs/worlds_plan.md` §11.5. Before the public TestFlight: R8 waits for it |
 | F24 | **The Show level**: in every world the child builds an 8-count with the world's moves and the champion dances it, never judged (added 2026-12-19, D17) | M | **planned** (`docs/worlds_plan.md` §11.3) | After F23, on its own branch. Wakes a world's melody; a `"show"` stop in `quest.json`. Whether R8 waits for it is open (`docs/worlds_plan.md` §11.7) |
 
@@ -204,12 +210,13 @@ lit, it tells a parent at a glance that the TV is on. If the family round (R8) s
 tapping it a lot, make it quieter rather than hide it. Still open: keeping the phone awake
 (step 4) and which TVs to test with (step 2).
 
-#### 3.3 F1 plan: more cards (planned 2026-12-12; built after Gate B)
+#### 3.3 F1 plan: more cards (planned 2026-12-12; waited for Gate B, now the owner's call: D18)
 
-F1's second half takes the shelf from today's 8 core moves to about 14. It waits for Gate B, which
-decides whether new moves sit on every shelf from the start or are won from rivals (D13). The motion,
+F1's second half takes the shelf from today's 8 core moves to about 14. It waited for Gate B, which
+was to decide whether new moves sit on every shelf from the start or are won from rivals (D13);
+since D18 the owner decides that, and when. The motion,
 card and tray work below is the same either way; won moves would also need move ownership, an item
-of its own. Decided now: a full tray **scrolls sideways**. Decided at Gate B: the final moves, their
+of its own. Decided now: a full tray **scrolls sideways**. Still to decide (by Gate B until D18 dropped it; now the owner): the final moves, their
 pictures and labels.
 
 **What a move must pass.** Most of it is set by the rig and the rules:
@@ -295,7 +302,7 @@ Clouds (the unicorn, F16), then the Big Stage. Space waits for the robot decisio
 
 In the alpha since 2026-12-16 (the owner's call): the public TestFlight (R8) waits for the first
 two worlds, the jungle (Rex) and Ice (the penguin, F15), so families play a path with a next world
-on it, and Gate B, moved later, is judged on that build. Candy, Clouds and the Big Stage come after
+on it. (Gate B, moved later to be judged on that build, is dropped: D18.) Candy, Clouds and the Big Stage come after
 the alpha. Steps: `docs/worlds_plan.md` §7.
 
 **Since D17 (2026-12-19):** the app opens on an overworld of islands, the studio (home), every
@@ -358,7 +365,7 @@ No accounts, no network, no tracking, no scores or failure; saved work is never 
 | R2 Kids Category: age band; parental gate only with purchases or links out | App Store | D2, D5 |
 | R7 (rest): Kids Category listing text and screenshots | App Store | D2 |
 | D: endless loop (∞ repeat) | — | Skipped on 2026-12-07; the format already allows it (lenient repeat count) |
-| "Super premium" purchase | After Gate B | Designed (`docs/ARCHITECTURE.md` §5); needs StoreKit and a parental gate. Earned unlocks come first, with F18 (D13). After D13 the proposed model is a free first world and one unlock for the rest (`docs/pivot_strategy.md` §6) |
+| "Super premium" purchase | The owner's call (it waited for Gate B, which D18 dropped) | Designed (`docs/ARCHITECTURE.md` §5); needs StoreKit and a parental gate. Earned unlocks come first, with F18 (D13). After D13 the proposed model is a free first world and one unlock for the rest (`docs/pivot_strategy.md` §6) |
 | Sharing dances | After the App Store | Designed (`docs/ARCHITECTURE.md` §6) |
 | Longer keyframe tracks, iCloud for earned progress | Polish | |
 
@@ -401,7 +408,7 @@ well. It may share F9's TV pictures.
 | D2 | Kids Category age band: 5 and under, 6–8, or 9–11 | 6–8: building an 8-count and dancing along fits that age; the icon-only UI also works for younger children | open | R2 |
 | D3 | iPad: a designed layout, or "it works" | "It works" for the alpha (it already shows one row of eight) | open | — |
 | D4 | Art: an artist, or polished shapes | Your call | open | F5, R5 |
-| D5 | Launch price | Free with the starter dancer, no purchases (no parental gate needed, less App Review risk). After D13: no purchases until Gate B; then the proposal is a free first world and one unlock for the rest (`docs/pivot_strategy.md` §6) | open | R2 |
+| D5 | Launch price | Free with the starter dancer, no purchases (no parental gate needed, less App Review risk). After D13: no purchases until Gate B; since D18 (Gate B dropped) when purchases come is the owner's call. The proposal stays a free first world and one unlock for the rest (`docs/pivot_strategy.md` §6) | open | R2 |
 | D6 | Repository public or private | Private, before more work lands, and before the public TestFlight link | open | R9 |
 | D7 | CI machines: GitHub-hosted only, or also a self-hosted Mac | GitHub-hosted for now; revisit if queues keep blocking merges | open | R10 |
 | D8 | Skin tones and hair: the boy and the girl have one each for now. Offer a choice? | Yes, a skin-tone row in the dancer picker, before the App Store. A new optional field in `dancer.json` (no version bump, §9) | open | — |
@@ -414,7 +421,7 @@ well. It may share F9's TV pictures.
 | D15 | F20: how a move lasts two beats: a long card over two wagons, a "slow" switch for the whole routine, or the same card on two counts | **A long card over two wagons**, on fixed pairs of counts (1–2, 3–4, 5–6, 7–8), stored as placements in `routine.json` v2 (an optional field, so no new version), which still writes the eight counts for older builds. Built for the wave first (2026-12-14, #46), then the shake (#49), the jump and the spin (#51). Rejected: the same card on two counts (a tap that suddenly adds two cards would confuse children) and a slow switch for everything (it slows claps too and changes the music's bar). The switch stays open for 3-year-olds after the move-hold test | **Decided** 2026-12-14 | F20 |
 | D16 | Worlds: how a world's character becomes the child's, in which order worlds open, the robot, and where worlds live in code | **The champion is locked until beaten in its world's finale, then joins the crew** (the owner's call; the positioning research's hybrid, with free starters and no lock for young children, was weighed and not taken). The champion is the world's boss. **Worlds open in order**, each when the previous champion is beaten. **The robot: postponed**; it stays a starter and the space world waits. **A package of its own, WorldKit**, next to AvatarKit, for how a world looks and sounds; the rules stay in BeatBauCore (`docs/worlds_plan.md`). **Timing: the worlds go ahead now, and Gate B moves later** (the owner's call; the recommendation was to wait for Gate B with F21). **The public TestFlight (R8) waits for the first two worlds, the jungle and Ice** (F15, the penguin, joins the alpha as Ice's champion), so Gate B is judged with them | **Decided** 2026-12-16 | F21, F22, R8 |
 | D17 | Now that there are worlds: the first screen, a world's levels, what shows beyond the last world, and when | **An overworld of islands is the first screen:** the studio as the home island, every world in order, one foggy island beyond the last; a world's island opens its map (F21). **Every world ends in the dance-off and has a Show level** (F24); its other levels are musical challenges that can differ by world. Built before the public TestFlight. Rejected: one long path through every world (every map rebuilt as one scroll) and the studio first with a bigger map button (the quest stays a side door). Plan: `docs/worlds_plan.md` §11 | **Decided** 2026-12-19 | F23, F24, R8 |
-| D18 | Gate B (`docs/quest_plan.md` §3.9): the family test that was to decide what comes after the Quest slice | **Dropped** (the owner): it can't be run, so the rollout goes ahead without it. What waited for it (F1's more cards, F3, the worlds after the alpha, purchases) is now the owner's call. The documents that still say "waits for Gate B" are updated on a branch of their own | **Decided** 2026-12-19 | F1, F3 |
+| D18 | Gate B (`docs/quest_plan.md` §3.9): the family test that was to decide what comes after the Quest slice | **Dropped** (the owner): it can't be run, so the rollout goes ahead without it. What waited for it (F1's more cards, F3, the worlds after the alpha, purchases) is now the owner's call. The documents that waited for Gate B say so, on `docs/d18_no_gate_b` | **Decided** 2026-12-19 | F1, F3 |
 
 ## 7. Order of work for the alpha
 
@@ -423,7 +430,8 @@ well. It may share F9's TV pictures.
    M1.1 device checks on the 12 Pro and 13 (you) · D6 repository visibility (you) · R1, R4, R10
    (me; independent of features).
 2. **After Gate A (M4):** F18 the Quest slice, then F2. One branch and pull request each. R5
-   alongside (D4 decides the art). F1's more cards and F3 wait for Gate B (D13).
+   alongside (D4 decides the art). F1's more cards and F3 waited for Gate B (D13; since D18 the
+   owner's call).
    **Changed 2026-12-10:** F18's first two steps were built before Gate A, on its branch:
    `PerformancePlayer`, the studio's playback taken out of `StudioStore` so the battle can share
    it, and the battle's rules as pure values in `BeatBauCore/Quest` (`Battle`, `RivalScript`,

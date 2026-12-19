@@ -129,7 +129,7 @@ doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests fail
 
 ## Roadmap (MVP → alpha → App Store)
 **The plan is `docs/ROADMAP.md`** (a kept document, renamed from `MVP_PLAN.md`): the stages, the
-alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D16. It holds
+alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D18. It holds
 every tracked ID (`F*`, `M*`, `R*`, `D*`). Update its status in the same pull request as the work.
 
 In short:
@@ -139,8 +139,8 @@ In short:
   checks M1; release items R1, R3, R4, R5, R7, R8 (public TestFlight), R9, R10.
 - **Quest (D13, decided 2026-12-10), in the alpha:** M4 the paper test with families (Gate A),
   F14 the dino as the first rival, F18 the Quest vertical slice (steps 1–7 built before Gate A:
-  a child can battle Rex and win the dino, with UI tests, reworked after the first play-test; merged in #34, device checks 31–35 left); then Gate B decides what comes
-  next. F1's more cards and F3 music wait for Gate B.
+  a child can battle Rex and win the dino, with UI tests, reworked after the first play-test; merged in #34, device checks 31–35 left); Gate B was to decide what came
+  next; D18 dropped it, so F1's more cards and F3 music are the owner's call.
 - **Two-beat moves (F20, D15, built, merged in #46–#51):** after the first test with 3-year-olds,
   the wave, the shake (and the robot dance with it), the jump and the spin are long cards over a
   pair of counts, in the studio and in battles; clap, stomp and sway stay one beat; step-touch
@@ -148,12 +148,12 @@ In short:
 - **Worlds (D16, planned 2026-12-16, `docs/worlds_plan.md`):** each world a champion (locked
   until beaten, then it joins the crew), a backdrop and a world sound; worlds open in order; a
   third package, WorldKit, beside AvatarKit. F22 WorldKit and places, then F21 worlds, both now,
-  before Gate B, which moves later (the owner's call); the public TestFlight (R8) waits for the first
+  before Gate B (since dropped, D18); the public TestFlight (R8) waits for the first
   two worlds, the jungle and Ice, so they are in the alpha, with F15 the penguin as Ice's
   champion (merged in #57; locked as Ice's champion since F21, built 2026-12-19). The robot's place is postponed.
   **D17 (2026-12-19):** an overworld of islands becomes the first screen (F23, the studio as the
-  home island), and every world ends in the dance-off and has a Show level (F24); both before the
-  public TestFlight. **D18:** Gate B is dropped; what waited for it is the owner's call.
+  home island), and every world ends in the dance-off and has a Show level (F24); F23 comes before
+  the public TestFlight (whether F24 does too is open). **D18:** Gate B is dropped; what waited for it is the owner's call.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin and its waddle (built; in the alpha since
   D16, Ice's champion), F16 unicorn after the alpha, each with a move of its own.

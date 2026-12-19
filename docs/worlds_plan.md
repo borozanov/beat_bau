@@ -4,8 +4,8 @@
 > world ends in the dance-off and has a Show level; Gate B is dropped (D18): §11.** **Status: designed; the owner's decisions in §1 were taken on 2026-12-16
 > (D16 in `docs/ROADMAP.md`). Phase 1 (F22) is built and merged (#54); phase 2 (F21) is built on `feature/f21_worlds`: the jungle as world 1 and Ice as world 2, their maps, their Copy and Groove stops and finales, the way from one world to the next; F15, the penguin, merged in #57. "Meet Rex" is part of the first stop's how-to-play intro, not a stop of its own, and Rex's face on the stage opens the map (the owner's go-ahead, 2026-12-18).** Both phases go ahead now, before Gate B, which
 > moves later (the owner's call, 2026-12-16): first WorldKit and places (F22), then the worlds
-> themselves (F21). The public TestFlight (R8) waits for them, so families play the worlds and
-> Gate B is judged with them. The alpha holds the first two worlds, the jungle and Ice, so F21,
+> themselves (F21). The public TestFlight (R8) waits for them, so families play the worlds (Gate B,
+> which was to be judged with them, is dropped: D18). The alpha holds the first two worlds, the jungle and Ice, so F21,
 > F22 and F15 (the penguin, Ice's champion) are in it.
 > It continues `docs/quest_plan.md`, whose Gate B (§3.9) names "five worlds, the map" as the
 > next plan, and builds on the Quest slice (F18): Rex's battle becomes the first world's finale.
@@ -296,12 +296,12 @@ ID of its own.
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | The worlds after the alpha: Candy, Clouds, the Big Stage | One at a time after Gate B, in the order families ask for (D12), Space when the robot is decided |
+| 1 | The worlds after the alpha: Candy, Clouds, the Big Stage | One at a time when the owner decides (Gate B, which was to come first, is dropped: D18), in the order families ask for (D12), Space when the robot is decided |
 | 2 | The robot: Space's champion (locked) or a starter? | Decide before Space is next; until then it stays a starter |
 | 3 | The package's name | WorldKit, beside AvatarKit (not "MusicKit" or "SoundKit", which sound like Apple's frameworks) |
 | 4 | The Big Stage's prize | Bau learns a move of his own: the starter everyone has gets the last reward |
-| 5 | Purchases (D5): a free first world and one unlock for the rest? | After Gate B. In-order opening leaves room for it: a world beyond the free one would show calmly, its purchase behind the parental gate (`docs/ARCHITECTURE.md` §5) |
-| 6 | How children take a locked champion | Add the research's "padlock or invitation" comparison to the paper test (M4); watch the Gate B diaries for frustration |
+| 5 | Purchases (D5): a free first world and one unlock for the rest? | The owner's call (it waited for Gate B, dropped by D18). In-order opening leaves room for it: a world beyond the free one would show calmly, its purchase behind the parental gate (`docs/ARCHITECTURE.md` §5) |
+| 6 | How children take a locked champion | Add the research's "padlock or invitation" comparison to the paper test (M4); watch for frustration in the owner's play-tests and families' feedback (Gate B's diaries are dropped, D18) |
 
 ---
 
@@ -309,14 +309,14 @@ ID of its own.
 
 | Risk | Limited by |
 |---|---|
-| Locked champions take the joy out of dancing for younger children (the 2026-12-12 research) | The lock stays calm (a silhouette, no padlock, no price); every stop can be passed; the Gate B diaries are watched for it |
+| Locked champions take the joy out of dancing for younger children (the 2026-12-12 research) | The lock stays calm (a silhouette, no padlock, no price); every stop can be passed; the owner's play-tests and families' feedback are watched for it (Gate B's diaries are dropped, D18) |
 | Each world is a lot of content | One recipe per world; sound synthesized and backdrops drawn in code, so no artist, composer or licences are needed; one new figure per world |
 | A backdrop, the dancers and the TV picture together are too slow on older iPhones | Simple shapes, redrawn only on a cue change; a device check on the iPhone 12 Pro |
 | The backdrop looks off the beat | Driven by the same playhead as the dancer; a device check |
 | Moving `SoundSynth` changes the studio's sound by accident | Step 1 proves the studio's samples are the same |
 | A world added later breaks a path a child has walked | New worlds go at the end, before the Big Stage |
 | The public TestFlight, and with it the first families' feedback, comes later: about 8–11 weeks for phases 1 and 2 with Ice (§1) | The paper test (M4) can still run now; the owner play-tests after each phase, as after F18 |
-| The worlds are built before Gate B shows that battles bring children back (§1) | Phase 1 holds whatever Gate B decides (places make the studio richer); in phase 2, the jungle comes first and the next worlds one at a time, so each can stop if families don't take to them; the fallback, ③ Dance Code, reuses the stops' Copy and Fix-it |
+| The worlds are built without a family test showing that battles bring children back (Gate B, dropped by D18) | Phase 1 holds either way (places make the studio richer); in phase 2, the jungle comes first and the next worlds one at a time, so each can stop if families don't take to them; the fallback, ③ Dance Code, reuses the stops' Copy and Fix-it |
 
 ## 10. Kept documents this plan touches when built
 
