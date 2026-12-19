@@ -33,22 +33,6 @@
         }
       }
     },
-    "battle.danceWithRival": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit Rex tanzen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dance with Rex"
-          }
-        }
-      }
-    },
     "battle.dancer": {
       "localizations": {
         "de": {
@@ -93,6 +77,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap it on the beat"
+          }
+        }
+      }
+    },
+    "battle.finish": {
+      "comment": "VoiceOver label of the big ✓ after winning a battle: finishes it, and the won dancer dances in the studio (I-036).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
           }
         }
       }
@@ -157,38 +158,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dance your answer"
-          }
-        }
-      }
-    },
-    "battle.prize %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein neuer Tanz: %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your new move: %@"
-          }
-        }
-      }
-    },
-    "battle.rematch": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch mal gegen Rex"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Battle Rex again"
           }
         }
       }
@@ -333,6 +302,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld of 3 stars"
+          }
+        }
+      }
+    },
+    "battle.unlocked %@": {
+      "comment": "VoiceOver label of the card shown after winning a battle: the rival's own dance, now the child's (I-036). %@ is the move's name, e.g. Roar.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Tanz freigeschaltet: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New dance unlocked: %@"
           }
         }
       }
