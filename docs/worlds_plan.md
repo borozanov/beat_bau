@@ -18,7 +18,7 @@
 | **Decisions:** the champion is locked, then joins the crew; worlds open in order; the robot postponed; worlds get a Swift package of their own | D16 | — | **done** 2026-12-16 |
 | **Phase 1: WorldKit and places.** A new package next to AvatarKit for how a world looks and sounds; the studio can dance in a place (a backdrop and its world sound); the jungle is the first place | F22 | M (2–3 weeks) | **Now** |
 | **Phase 2: worlds.** The map, worlds that open in order, stops that wake a world up, Rex's battle as the jungle's finale, progress kept in `quest.json`; then Ice, the second world, with the penguin built in parallel | F21, F15 | L (6–8 weeks, the penguin alongside) | After phase 1, **before Gate B**; the public TestFlight waits for it (§1) |
-| **Phase 2b: the overworld and the Show level.** The app opens on a map of islands; every world gets a Show level (D17, §11) | F23, F24 | M each (2–3 weeks) | After phase 2, **before the public TestFlight** (R8 waits for F23) |
+| **Phase 2b: the overworld and the Show level.** The app opens on a map of islands; every world gets a Show level (D17, §11) | F23, F24 | M each (2–3 weeks) | After phase 2, **before the public TestFlight** (R8 waits for both: F23 by D17, F24 by D19) |
 | **Phase 3: more worlds and stops.** Candy (gingerbread man), Clouds (unicorn, F16), one at a time; Fix-it and Show stops | F16, new IDs | about 2–3 weeks per world | After the alpha |
 | **Phase 4: the Big Stage,** and Space once the robot is decided | new IDs | M | Last |
 
@@ -332,7 +332,7 @@ the scene cue, §8 the map's data flow, §9 the new fields, §10 the rules, §11
 
 > Decided by the owner on 2026-12-19, after a concept with three sketched first screens. F23
 > builds the overworld and F24 the Show level, both before the public TestFlight (R8 waits for
-> F23; for F24, §11.7). Gate B is dropped (D18).
+> F23, and since D19 for F24 too, §11.7). Gate B is dropped (D18).
 >
 > **F23 built** on `feature/f23_overworld` (2026-12-20), as in §11.2 and §11.4, with these choices:
 > the overworld is the app's root (the splash fades into it; a cover over the studio would have
@@ -446,5 +446,5 @@ the overworld at launch, the jungle open and Ice not; with a quest seed, Ice ope
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | Does the public TestFlight wait for F24 (Show) too? | Yes if it is ready in about two weeks after F23; otherwise R8 ships with the overworld and Show follows |
+| 1 | Does the public TestFlight wait for F24 (Show) too? | **Decided (D19, 2026-12-20): yes.** The owner: children making their own dances is the core, so Show belongs in every world before families play. (The recommendation was: yes if ready in about two weeks after F23) |
 | 2 | Which musical challenges the next worlds get | Decide per world when it is next |

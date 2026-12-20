@@ -189,6 +189,8 @@ through the picker and "Jetzt du!", the latency jump, the TV picture's delay V f
 
 1. **Keep the phone awake while a TV shows BeatBau?** Recommended: yes. Otherwise the phone locks
    between dances and the TV drops back to the lock screen. Costs battery; only while on TV.
+   **D19 (2026-12-20):** step 4 comes before the public TestFlight (R8), so families on a TV
+   aren't dropped to the lock screen.
 2. **The studio on the TV:** the dancer with the strip of eight counts (recommended), or the dancer
    alone?
 3. **The phone while on TV:** unchanged for the alpha (recommended); a bigger train and shelf,

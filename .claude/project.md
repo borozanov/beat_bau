@@ -129,7 +129,7 @@ doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests fail
 
 ## Roadmap (MVP → alpha → App Store)
 **The plan is `docs/ROADMAP.md`** (a kept document, renamed from `MVP_PLAN.md`): the stages, the
-alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D18. It holds
+alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D19. It holds
 every tracked ID (`F*`, `M*`, `R*`, `D*`). Update its status in the same pull request as the work.
 
 In short:
@@ -152,9 +152,15 @@ In short:
   two worlds, the jungle and Ice, so they are in the alpha, with F15 the penguin as Ice's
   champion (merged in #57; locked as Ice's champion since F21, built 2026-12-19). The robot's place is postponed.
   **D17 (2026-12-19):** an overworld of islands becomes the first screen (F23, the studio as the
-  home island; built 2026-12-20 on `feature/f23_overworld`, waits for device check 47), and every
-  world ends in the dance-off and has a Show level (F24); F23 comes before
-  the public TestFlight (whether F24 does too is open). **D18:** Gate B is dropped; what waited for it is the owner's call.
+  home island; merged in #65, 2026-12-20, waits for device check 47), and every
+  world ends in the dance-off and has a Show level (F24). **D18:** Gate B is dropped; what waited for it is the owner's call.
+- **D19 (2026-12-20), the creative core first:** children make their own dances, get creative,
+  and dance along with their dancer or watch it dance; worlds, quest and sounds serve that. The
+  public TestFlight (R8) waits for F24 (the Show level), a first set of F19 sound effects (moved
+  into the alpha) and F9's keeping the phone awake on a TV; then the alpha's scope is frozen (no new
+  world, more cards, tempos or purchases before R8). Order: the code, the device checks (M1), the
+  release items, R8 with 5–10 families. M4 is rescoped onto R8's observation sheet; F3 is reframed
+  as tempos per world.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin and its waddle (built; in the alpha since
   D16, Ice's champion), F16 unicorn after the alpha, each with a move of its own.
