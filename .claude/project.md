@@ -129,7 +129,7 @@ doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests fail
 
 ## Roadmap (MVP → alpha → App Store)
 **The plan is `docs/ROADMAP.md`** (a kept document, renamed from `MVP_PLAN.md`): the stages, the
-alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D19. It holds
+alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D20. It holds
 every tracked ID (`F*`, `M*`, `R*`, `D*`). Update its status in the same pull request as the work.
 
 In short:
@@ -161,6 +161,9 @@ In short:
   world, more cards, tempos or purchases before R8). Order: the code, the device checks (M1), the
   release items, R8 with 5–10 families. M4 is rescoped onto R8's observation sheet; F3 is reframed
   as tempos per world.
+- **D20 (2026-12-20), a world is whole from the start:** an open world plays its whole band and
+  shows its whole backdrop at every stop, in its Show and in the finale; nothing wakes (replaces
+  F21's waking world). A world not open yet stays grey on the maps.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin and its waddle (built; in the alpha since
   D16, Ice's champion), F16 unicorn after the alpha, each with a move of its own.

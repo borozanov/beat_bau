@@ -378,23 +378,6 @@
         }
       }
     },
-    "champion.dino.woke": {
-      "comment": "VoiceOver label of the panel after a stop in Rex the dino's world is passed: the world wakes up, Rex isn't won yet (F21, I-037).",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geschafft! Rex' Dschungel wacht auf"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done! Rex's jungle wakes up"
-          }
-        }
-      }
-    },
     "champion.dino.won": {
       "comment": "VoiceOver label of the panel after Rex the dino is beaten and joins the child's crew (F18, F21).",
       "localizations": {
@@ -544,23 +527,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "win it from the penguin"
-          }
-        }
-      }
-    },
-    "champion.penguin.woke": {
-      "comment": "VoiceOver label of the panel after a stop in the penguin's world is passed: the world wakes up, the penguin isn't won yet (F21, I-037).",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geschafft! Die Eiswelt des Pinguins wacht auf"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done! The penguin's ice world wakes up"
           }
         }
       }
@@ -724,6 +690,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose dancer"
+          }
+        }
+      }
+    },
+    "level.done": {
+      "comment": "VoiceOver label of the panel after a stop on a world's path is passed, and the announcement when a world's Show is first danced to its end: nothing wakes, the world was whole from the start (D20, F24).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschafft!"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done!"
           }
         }
       }
@@ -958,23 +941,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dance your dance"
-          }
-        }
-      }
-    },
-    "show.woke": {
-      "comment": "VoiceOver announcement in a world's Show when the first dance danced to its end wakes the world's melody (F24).",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geschafft! Die Melodie ist aufgewacht"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done! The melody woke up"
           }
         }
       }

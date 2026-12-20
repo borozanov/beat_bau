@@ -16,7 +16,7 @@ struct WorldPathTests {
         )
         return WorldScript(
             world: WorldID(rawValue: "cave"), champion: champion,
-            stops: [WorldStop(id: .copy, round: .copy([.clap, .stomp]), wakes: .bass)]
+            stops: [WorldStop(id: .copy, round: .copy([.clap, .stomp]))]
         )
     }()
 
@@ -139,30 +139,20 @@ struct WorldPathTests {
         #expect(next == nil)
     }
 
-    // MARK: - Layers
+    // MARK: - Layers (D20: a world is whole from the start)
 
-    @Test func test_layers_atTheStart_areAsleep() {
+    @Test func test_layers_atTheStart_areWhole() {
         // Arrange / Act
         let layers = Self.path.layers(of: Self.jungle, progress: QuestProgress())
 
         // Assert
-        #expect(layers == .asleep)
+        #expect(layers == .all)
     }
 
-    @Test func test_layers_growWithEachStopPassed() {
+    /// Passing stops or dancing the Show wakes nothing: the world was whole already.
+    @Test func test_layers_afterTheStopsAndTheShow_stayWhole() {
         // Arrange
-        let progress = QuestProgress(stops: [.jungle: [.copy: 2, .groove: 1]])
-
-        // Act
-        let layers = Self.path.layers(of: Self.jungle, progress: progress)
-
-        // Assert
-        #expect(layers == [.bass, .drums])
-    }
-
-    @Test func test_layers_onceTheChampionIsBeaten_areAll() {
-        // Arrange
-        let progress = QuestProgress(beaten: [.dino: 1])
+        let progress = QuestProgress(stops: [.jungle: [.copy: 1, .show: 3]])
 
         // Act
         let layers = Self.path.layers(of: Self.jungle, progress: progress)
@@ -171,26 +161,16 @@ struct WorldPathTests {
         #expect(layers == .all)
     }
 
-    @Test func test_layers_afterTheShowWasDanced_wakeTheMelody() {
+    /// A world not open yet is grey and still: its calm lock (D16).
+    @Test func test_layers_ofAWorldNotOpenYet_areAsleep() throws {
         // Arrange
-        let progress = QuestProgress(stops: [.jungle: [.show: 3]])
+        let ice = try #require(Self.path.world(.ice))
 
         // Act
-        let layers = Self.path.layers(of: Self.jungle, progress: progress)
+        let layers = Self.path.layers(of: ice, progress: QuestProgress())
 
         // Assert
-        #expect(layers == .melody)
-    }
-
-    @Test func test_layers_afterTheStopsAndTheShow_areTheBassTheDrumsAndTheMelody() {
-        // Arrange
-        let progress = QuestProgress(stops: [.jungle: [.copy: 1, .groove: 2, .show: 3]])
-
-        // Act
-        let layers = Self.path.layers(of: Self.jungle, progress: progress)
-
-        // Assert
-        #expect(layers == [.bass, .drums, .melody])
+        #expect(layers == .asleep)
     }
 
     // MARK: - The Show (F24)
@@ -248,15 +228,12 @@ struct WorldPathTests {
         #expect(next == .stop(.copy))
     }
 
-    @Test func test_showVisit_opensTheShowAsAwakeAsTheWorldIs() throws {
-        // Arrange
-        let progress = QuestProgress(stops: [.jungle: [.copy: 2]])
-
-        // Act
-        let visit = try #require(Self.path.showVisit(in: Self.jungle, progress: progress))
+    @Test func test_showVisit_atTheStart_opensTheWorldsShow() throws {
+        // Arrange / Act
+        let visit = try #require(Self.path.showVisit(in: Self.jungle, progress: QuestProgress()))
 
         // Assert
-        #expect(visit == ShowVisit(world: .jungle, show: try #require(Self.jungle.show), layers: .bass))
+        #expect(visit == ShowVisit(world: .jungle, show: try #require(Self.jungle.show)))
     }
 
     @Test func test_showVisit_inAClosedWorld_isNil() {
@@ -280,7 +257,7 @@ struct WorldPathTests {
         #expect(battle == nil)
     }
 
-    @Test func test_battle_forAnOpenStop_opensInTheWorldAsAwakeAsItIs() throws {
+    @Test func test_battle_forAnOpenStop_opensThatStop() throws {
         // Arrange
         let progress = QuestProgress(stops: [.jungle: [.copy: 3]])
 
@@ -288,7 +265,7 @@ struct WorldPathTests {
         let battle = try #require(Self.path.battle(for: .stop(.groove), in: Self.jungle, progress: progress))
 
         // Assert
-        #expect(battle.layers == .bass && battle.goal == .stop(.groove, wakes: .drums))
+        #expect(battle.goal == .stop(.groove) && battle.script.world == .jungle)
     }
 
     @Test func test_battle_forAPassedStop_playsAgain() {

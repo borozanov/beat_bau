@@ -308,11 +308,11 @@ struct BattleStoreTests {
 
     // MARK: - A battle in its world (F21)
 
-    /// The jungle's Copy stop, opened asleep: one round, Rex's first phrase.
-    private func makeCopyStop(layers: WorldLayers = .asleep) throws -> BattleStore {
-        let stop = try #require(WorldScript.jungle.battle(for: .stop(.copy), layers: layers))
+    /// The jungle's Copy stop: one round, Rex's first phrase.
+    private func makeCopyStop() throws -> BattleStore {
+        let stop = try #require(WorldScript.jungle.battle(for: .stop(.copy)))
         return try BattleStore(
-            script: stop.script, goal: stop.goal, layers: stop.layers,
+            script: stop.script, goal: stop.goal,
             player: player, questBook: book, session: session, clock: clock
         )
     }
@@ -323,7 +323,8 @@ struct BattleStoreTests {
         try await playCopy(store, Self.copyFour)
     }
 
-    @Test func test_stop_whilePlaying_soundsTheWorldAsAwakeAsItIs() async throws {
+    /// The world is whole from the start (D20): a stop plays its whole band.
+    @Test func test_stop_whilePlaying_soundsTheWholeWorld() async throws {
         // Arrange
         let store = try makeCopyStop()
 
@@ -331,7 +332,7 @@ struct BattleStoreTests {
         try await openToFirstPhrase(store)
 
         // Assert
-        #expect(transport.startedMusic.last == WorldMusic(world: .jungle, layers: .asleep) && store.layers == .asleep)
+        #expect(transport.startedMusic.last == WorldMusic(world: .jungle, layers: .all))
     }
 
     @Test func test_stop_whenPassed_recordsTheStopNotTheChampion() async throws {
@@ -345,7 +346,8 @@ struct BattleStoreTests {
         #expect(book.stars(forStop: .copy, in: .jungle) == 3 && !book.hasBeaten(.dino))
     }
 
-    @Test func test_stop_whenPassed_wakesItsLayer() async throws {
+    /// Nothing wakes after a stop (D20): the win's bar plays the same whole band.
+    @Test func test_stop_whenPassed_playsTheWholeWorldStill() async throws {
         // Arrange
         let store = try makeCopyStop()
 
@@ -353,18 +355,7 @@ struct BattleStoreTests {
         try await winCopyStop(store)
 
         // Assert
-        #expect(store.layers == .bass && transport.startedMusic.last == WorldMusic(world: .jungle, layers: .bass))
-    }
-
-    @Test func test_stop_whenPassedInAWorldAlreadyWaking_addsItsLayer() async throws {
-        // Arrange
-        let store = try makeCopyStop(layers: .drums)
-
-        // Act
-        try await winCopyStop(store)
-
-        // Assert
-        #expect(store.layers == [.bass, .drums])
+        #expect(transport.startedMusic.allSatisfy { $0 == WorldMusic(world: .jungle, layers: .all) })
     }
 
     @Test func test_stop_whenPassed_givesNoDancerAndUnlocksNoMove() async throws {
@@ -378,8 +369,8 @@ struct BattleStoreTests {
         #expect(store.wonDancer == nil && store.unlockedMove == nil && !store.isChampionsMoment)
     }
 
-    /// A stop's win is the world waking (I-037): its bar plays at once, with no 5-6-7-8.
-    @Test func test_stop_whenPassed_playsTheWokenWorldWithoutACountIn() async throws {
+    /// A stop's win is the world's bar (I-037): it plays at once, with no 5-6-7-8.
+    @Test func test_stop_whenPassed_playsTheWorldsBarWithoutACountIn() async throws {
         // Arrange
         let store = try makeCopyStop()
 
@@ -415,7 +406,7 @@ struct BattleStoreTests {
         #expect(!store.isPlaying && store.rivalCue == .idle && store.battle.phase == .victory(stars: 3))
     }
 
-    @Test func test_finale_whenWon_givesTheChampionsDancerAndWakesEverything() async throws {
+    @Test func test_finale_whenWon_givesTheChampionsDancer() async throws {
         // Arrange
         let store = try makeStore()
         try await winFirstTwoRounds(store)
@@ -424,7 +415,7 @@ struct BattleStoreTests {
         try await playCopy(store, Self.copySix)
 
         // Assert
-        #expect(store.wonDancer == .dino && store.isChampionsMoment && store.layers == .all)
+        #expect(store.wonDancer == .dino && store.isChampionsMoment)
     }
 
     @Test func test_finale_beforeTheWin_givesNoDancer() throws {

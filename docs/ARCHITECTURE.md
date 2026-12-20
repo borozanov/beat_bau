@@ -6,7 +6,10 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-20 (F23: the overworld, the app's first screen: `Overworld`,
+> Last updated: 2026-12-20 (D20: a world is whole from the start: an open world plays its whole
+> band and shows its whole backdrop at every stop, nothing wakes; `WorldStop`, `BattleGoal`,
+> `WorldBattle` and `BattleStore` lose their layers, and `WorldPath.layers` only says how a world
+> looks on the maps: §3.1, §3.3, §8, §12). Before that, the same day (F23: the overworld, the app's first screen: `Overworld`,
 > `OverworldStore`, `OverworldView`, `TVOverworldView`; the stage's home button; the audio warm-up
 > and the TV's comings and goings on the overworld: §3.1, §7, §8, §10, §11, §12). Before that,
 > 2026-12-19 (D18: purchasing no longer waits for Gate B, §5). Before that, the same
@@ -207,24 +210,26 @@ draws its backdrop behind both dancers (also on the TV) and every performance in
 its music, fully awake. §3.3 has the rest.
 
 🟢 **The worlds' rules (F21; the jungle and Ice built).** In BeatBauCore: a world as data
-(`WorldScript`: its champion's `RivalScript` and its stops, each a `WorldStop` with one round and the
-layer it wakes, named by a `StopID`), the walk through the worlds (`WorldPath`, pure, read from
+(`WorldScript`: its champion's `RivalScript` and its stops, each a `WorldStop` with one round,
+named by a `StopID`), the walk through the worlds (`WorldPath`, pure, read from
 `QuestProgress`: the first world always open, the next when the previous champion is beaten; in a
-world the stops open in order and the finale after the last; a world wakes a layer per stop passed
-and all of it once its champion is beaten; every step stays open after that), and what a battle
-is for (`BattleGoal`: a stop, or the finale against the champion; `WorldBattle` carries the script,
-the goal and the world's layers as it opens). `BattleStore+World` plays a battle in its world as
-awake as it is, wakes the stop's layer (or everything, after the finale) at the win, heard and
-seen, and records the stop or the champion in the `QuestBook`; only the finale gives a dancer
-(`wonDancer`) and unlocks a move. `WorldMapStore` shows one world's path (each step's kind, state
-and whether it is next) and gives the battle for an open step. The jungle (`WorldScript.jungle`):
-a Copy stop (Rex's first phrase, wakes the bass) and a Groove stop (his drum round, wakes the
-drums), then Rex's own battle. A stop's win is the world waking, never the champion joining
-(I-037): the woken world plays one bar at once, with no count-in, while the champion stands by as
-the host (`playVictory`, `rivalCue`); only the finale counts in to the champion's own dance, its
-prize.
+world the stops open in order and the finale after the last; every step stays open once the
+champion is beaten), and what a battle is for (`BattleGoal`: a stop, or the finale against the
+champion; `WorldBattle` carries the script and the goal). **A world is whole from the start
+(D20, 2026-12-20):** an open world plays its whole band and shows its whole backdrop at every stop,
+in its Show and in the finale; nothing wakes. (F21 had a world start asleep, grey with only its
+kick drum, and each stop wake a layer; the owner found it empty.) `WorldPath.layers(of:progress:)`
+now only says how a world looks on the maps: whole once open, asleep (grey and still) before, its
+calm lock (D16). `BattleStore+World` plays a battle to its world's whole band and records the stop
+or the champion in the `QuestBook`; only the finale gives a dancer (`wonDancer`) and unlocks a
+move. `WorldMapStore` shows one world's path (each step's kind, state and whether it is next) and
+gives the battle for an open step. The jungle (`WorldScript.jungle`): a Copy stop (Rex's first
+phrase) and a Groove stop (his drum round), then Rex's own battle. A stop's win is never the
+champion joining (I-037): the world plays one bar at once, with no count-in, while the champion
+stands by as the host (`playVictory`, `rivalCue`); only the finale counts in to the champion's own
+dance, its prize.
 Ice (`WorldScript.ice`): the penguin's (`RivalScript.penguin`, in berry) Copy stop (4 counts shown
-twice, ending in a long wave; wakes the bass) and Groove stop (8 counts; wakes the drums), then
+twice, ending in a long wave) and Groove stop (8 counts), then
 its own battle, which ends in a 6-count Copy with a long shake and spin. `WorldPath.alpha` walks the
 jungle, then Ice. The path also says which world the child is in now (`currentWorld`: the first
 whose champion isn't beaten, or the last), the worlds before and after one, and which world a
@@ -235,8 +240,8 @@ locked dancer opens (`world(toWin:in:)`: its champion's once open, the world on 
 
 🟢 **The overworld (F23, D17).** `Overworld` (Quest/, pure, over a `WorldPath`) lays out the
 islands in path order (`Island`, named by an `IslandID`): the studio first and always open, each
-world open, beaten (with its dance-off's stars) or closed by the path's rules, as awake as its
-layers, then the fog, which never opens; the world the child is in now (`currentWorld`) carries the
+world open, beaten (with its dance-off's stars) or closed by the path's rules, whole once open and
+grey before (D20), then the fog, which never opens; the world the child is in now (`currentWorld`) carries the
 dancer. It says what a tap opens (`IslandDestination`: the studio, or an open world's map; nothing
 for a closed island or the fog) and which world a new champion's win opened (`arrival`, the world
 after the furthest champion beaten since a given set; none at launch, after a rematch or after the
@@ -275,7 +280,8 @@ App target ──► BeatBauCore ──┬──► AvatarKit   how a dancer loo
 ```
 
 - **WorldKit** owns how a world looks and sounds: the world vocabulary (`WorldID`, a string
-  struct like `AvatarID`; `WorldCatalog`; `WorldLayers`, the parts of a world that wake up), the
+  struct like `AvatarID`; `WorldCatalog`; `WorldLayers`, the parts of a world's band and picture;
+  since D20 the quest plays them all, and only a world not open yet shows asleep), the
   backdrops (`BackdropView`, drawn in code like the dancers) and the world sounds (`WorldSound`,
   synthesized; `SoundSynth` moves in as the studio's sound). The app tells a backdrop what happens
   musically with a `SceneCue`, derived from the same playhead as `StageCue`: one clock. It knows
@@ -946,7 +952,7 @@ Battle (F18): BattleStore.start ─► PerformancePlayer: the intro (first battl
   composition root builds with an `OverworldStore` and gives the studio to open. A sea with the
   islands along a dotted path, up from the bottom in portrait and across in landscape
   (`OverworldMap`, shared with the TV): the studio a round window onto a little stage with a house
-  badge; each world a round window onto its backdrop as awake as it is (`BackdropView`, still),
+  badge; each world a round window onto its backdrop, whole once open (D20; `BackdropView`, still),
   with its champion's face and, once beaten, its stars (they left the stage); a closed world and the
   fog grey and faint, the fog with no face. The way to a closed island is faint. The child's dancer
   stands on the current world, which breathes (not with Reduce Motion). A tap asks the store for the
@@ -961,13 +967,13 @@ Battle (F18): BattleStore.start ─► PerformancePlayer: the intro (first battl
 - **The worlds' maps (F21).** A world's island on the overworld (F23), or a locked dancer in the
   picker (after the picker has closed; from the studio, which stops first), opens that world's
   map: `WorldMapView` shows over the overworld or the studio in a full-screen cover, with a
-  `WorldMapStore` from the composition root. The map draws the world's backdrop as awake as the
-  child has made it and its path of stones: passed ones with a tick and stars, the next one
+  `WorldMapStore` from the composition root. The map draws the world's whole backdrop (D20) and
+  its path of stones: passed ones with a tick and stars, the next one
   pulsing (not with Reduce Motion), later ones faint and not tappable, the finale with the
   champion's face. A tap opens that step's battle over the map; a stop's ✓ closes back onto the
   map, the finale's ✓ also closes the map, back onto the overworld, where the path grows to the next
   world (or the studio, for a map opened from the picker; the path grows when the child goes home). A round window at
-  the top right shows the next world as awake as it is, with an arrow; it is faint and not
+  the top right shows the next world (grey until open, whole after), with an arrow; it is faint and not
   tappable until this world's champion is beaten, then shows that world's map in place. One at the
   bottom left leads back to the world before. VoiceOver names each champion in its own words
   (`ChampionLabels`: German builds "Rex' Tanz" and "Tanz des Pinguins" differently, so every
@@ -1185,3 +1191,4 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-19 | The penguin's flippers lean on the upper arm, and its waddle flicks a flipper out (I-039, the owner's look at I-038). Pointing from the shoulder at the hand, a flipper flipped round in one frame whenever the hand passed the shoulder, which the clap does by design (I-018), so a sway into a clap looked chopped. Now it points along the upper arm turned towards the hand, the upper arm counting one and a half times as much: it can't flip, and from any keyframe into another it turns at most about 32° between two frames at 60 frames a second (it flipped 180°). Chosen from two drawn strengths; rejected: the upper arm counting twice (calmer but stiffer). The waddle, more of a penguin dance (the owner's choice of three drawn proposals): on each step the flipper on the lifted foot's side flicks out, short of level; rejected: a two-footed hop to the side (closest to the jump card) and patting the belly (hardest to read at a glance). The move's ID, card and fallback stay | 🟢 Built (I-039) |
 | 2026-12-19 | The overworld (D17): the app opens on a map of islands, the studio (home), every world in order and one foggy island, instead of the studio. A new `OverworldStore` in BeatBauCore (the islands' states from the quest progress, the world the child is in; it reads `QuestBook` and knows no other store) and an overworld screen as the composition root's first screen; the studio and each world's map open from it, and the champion's face on the stage becomes a home button (`docs/worlds_plan.md` §11) | 🟢 Built (F23, 2026-12-20) |
 | 2026-12-20 | The overworld built (F23) as the app's root: the splash fades into it, and the studio and each world's map open from it as full-screen covers. Rejected: the overworld as a cover over today's studio (less rewiring, but the splash lives in the studio's container, so the cover would hide the splash and slide up after it, flashing the studio first). The audio warm-up and the TV registration that tells `StudioStore` when a TV comes and goes moved from the studio to the overworld, which stays under every other screen; the studio stops when the child goes home. The stage's champion face became the home button; the champions' stars moved to the islands (and stay on the map's stones). The path grows to the next island once after a new champion's win: `OverworldStore` remembers the champions beaten when the overworld last showed, for one launch only, so nothing new is saved and a relaunch shows the islands as they are. A locked dancer in the picker still opens its world's map from the studio | 🟢 Built |
+| 2026-12-20 | A world is whole from the start (D20, the owner, on seeing the jungle grey at its Copy stop and on its practice field): an open world plays its whole band and shows its whole backdrop at every stop, in its Show and in the finale; stops and the Show earn ticks and stars, and nothing wakes. It replaces F21's waking world (a world asleep, grey with only its kick drum, each stop waking a layer). The wake-up plumbing goes: `WorldStop.wakes`, `BattleGoal.stop`'s layer, `WorldBattle.layers`, `BattleStore`'s start and won layers; `WorldPath.layers(of:progress:)` stays only for how a world looks on the maps, whole once open and asleep (grey and still) before, its calm lock (D16). WorldKit keeps its layers, unchanged. A stop's win still plays one bar at once while the champion stands by (I-037); VoiceOver says "Geschafft!" instead of the world waking. Rejected: a living start with extras to win (colour, drums and bass from the start; the melody and sparkle still earned) | 🟢 Built (D20, on `feature/f24_show_level`) |

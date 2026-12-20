@@ -4,7 +4,7 @@ import WorldKit
 @testable import BeatBauCore
 
 /// The jungle's Show (F24) with the real player and quest book over test doubles: the music is
-/// moved by hand (`TransportDouble`), the Show lands in a test repository.
+/// moved by hand (`TransportDouble`), the Show's tick lands in a test repository.
 @MainActor
 struct ShowStoreTests {
     private static let framesPerBeat = Int64(44_100 * 60 / PerformancePlayer.tempoBPM)
@@ -22,9 +22,9 @@ struct ShowStoreTests {
         book = QuestBook(repository: repository)
     }
 
-    private func makeStore(layers: WorldLayers = [.bass, .drums], routine: Routine = Routine()) -> ShowStore {
+    private func makeStore(routine: Routine = Routine()) -> ShowStore {
         ShowStore(
-            visit: ShowVisit(world: .jungle, show: Self.jungleShow, layers: layers),
+            visit: ShowVisit(world: .jungle, show: Self.jungleShow),
             player: player,
             questBook: book,
             routine: routine
@@ -32,8 +32,8 @@ struct ShowStoreTests {
     }
 
     /// A store with one stomp on count 1.
-    private func makeStoreWithACard(layers: WorldLayers = [.bass, .drums]) -> ShowStore {
-        let store = makeStore(layers: layers)
+    private func makeStoreWithACard() -> ShowStore {
+        let store = makeStore()
         store.tapTrayCard(.stomp)
         return store
     }
@@ -82,7 +82,7 @@ struct ShowStoreTests {
         store.toggleDance()
 
         // Assert
-        #expect(transport.startedClocks.isEmpty && store.phase == .building)
+        #expect(transport.startedClocks.isEmpty && !store.isPlaying)
     }
 
     @Test func test_toggleDance_withACard_playsTheBarOnceAfterTheCountIn() throws {
@@ -94,18 +94,19 @@ struct ShowStoreTests {
 
         // Assert
         let clock = try #require(transport.startedClocks.last)
-        #expect(clock.repeats == 1 && clock.countInBeats == 4 && store.phase == .dancing)
+        #expect(clock.repeats == 1 && clock.countInBeats == 4 && store.isPlaying)
     }
 
-    @Test func test_toggleDance_playsInTheWorldAsAwakeAsItIs() {
+    /// The world is whole from the start (D20): the dance plays to its whole band.
+    @Test func test_toggleDance_playsTheWholeWorld() {
         // Arrange
-        let store = makeStoreWithACard(layers: .bass)
+        let store = makeStoreWithACard()
 
         // Act
         store.toggleDance()
 
         // Assert
-        #expect(transport.startedMusic == [WorldMusic(world: .jungle, layers: .bass)])
+        #expect(transport.startedMusic == [WorldMusic(world: .jungle, layers: .all)])
     }
 
     @Test func test_toggleDance_whileDancing_stopsAndRecordsNothing() {
@@ -117,10 +118,10 @@ struct ShowStoreTests {
         store.toggleDance()
 
         // Assert
-        #expect(!store.isPlaying && store.phase == .building && !store.isDanced)
+        #expect(!store.isPlaying && !store.isDanced && repository.saved.isEmpty)
     }
 
-    @Test func test_toggleDance_whenTheMusicCantStart_staysBuilding() {
+    @Test func test_toggleDance_whenTheMusicCantStart_playsNothing() {
         // Arrange
         let store = makeStoreWithACard()
         transport.startError = StubError()
@@ -129,10 +130,10 @@ struct ShowStoreTests {
         store.toggleDance()
 
         // Assert
-        #expect(!store.isPlaying && store.phase == .building)
+        #expect(!store.isPlaying && !store.isDanced)
     }
 
-    // MARK: - The melody wakes
+    // MARK: - The tick
 
     @Test func test_danceEnded_theFirstTime_recordsTheShowWithThreeStars() throws {
         // Arrange
@@ -146,7 +147,8 @@ struct ShowStoreTests {
         #expect(book.stars(forStop: .show, in: .jungle) == Stars.most && repository.saved.count == 1)
     }
 
-    @Test func test_danceEnded_theFirstTime_wakesTheMelodyAndDancesAgainWithItAtOnce() throws {
+    /// Nothing wakes (D20): the tick is all, and the child dances on with the cards kept.
+    @Test func test_danceEnded_theFirstTime_marksItDancedAndKeepsTheCards() throws {
         // Arrange
         let store = makeStoreWithACard()
         store.toggleDance()
@@ -155,47 +157,26 @@ struct ShowStoreTests {
         try finishPerformance()
 
         // Assert
-        let clock = try #require(transport.startedClocks.last)
-        #expect(store.layers == [.bass, .drums, .melody] && store.phase == .waking && clock.countInBeats == 0)
-        #expect(transport.startedMusic.last == WorldMusic(world: .jungle, layers: [.bass, .drums, .melody]))
+        #expect(store.isDanced && !store.isPlaying && transport.startedClocks.count == 1 && store.routine.move(at: 0) == .stomp)
     }
 
-    @Test func test_wakingDanceEnded_goesBackToBuildingWithTheCardsKept() throws {
+    @Test func test_isDanced_whenTheShowWasDancedBefore_isTrueFromTheStart() {
         // Arrange
-        let store = makeStoreWithACard()
-        store.toggleDance()
-        try finishPerformance()
-
-        // Act
-        try finishPerformance()
-
-        // Assert
-        #expect(store.phase == .building && !store.isPlaying && store.routine.move(at: 0) == .stomp)
-    }
-
-    @Test func test_danceEnded_afterTheMelodyWoke_playsInTheWokenWorld() throws {
-        // Arrange
-        let store = makeStoreWithACard()
-        store.toggleDance()
-        try finishPerformance()
-        try finishPerformance()
-
-        // Act
-        store.toggleDance()
-
-        // Assert
-        #expect(transport.startedMusic.last == WorldMusic(world: .jungle, layers: [.bass, .drums, .melody]))
-    }
-
-    @Test func test_danceEnded_whenTheShowWasDancedBefore_wakesNothingNew() throws {
-        // Arrange: the melody woke on an earlier visit.
         repository.stored = QuestProgress(stops: [.jungle: [.show: 3]])
         let book = QuestBook(repository: repository)
-        let store = ShowStore(
-            visit: ShowVisit(world: .jungle, show: Self.jungleShow, layers: .melody),
-            player: player,
-            questBook: book
-        )
+
+        // Act
+        let store = ShowStore(visit: ShowVisit(world: .jungle, show: Self.jungleShow), player: player, questBook: book)
+
+        // Assert
+        #expect(store.isDanced)
+    }
+
+    @Test func test_danceEnded_whenTheShowWasDancedBefore_savesNothingNew() throws {
+        // Arrange
+        repository.stored = QuestProgress(stops: [.jungle: [.show: 3]])
+        let book = QuestBook(repository: repository)
+        let store = ShowStore(visit: ShowVisit(world: .jungle, show: Self.jungleShow), player: player, questBook: book)
         store.tapTrayCard(.clap)
         store.toggleDance()
 
@@ -203,21 +184,7 @@ struct ShowStoreTests {
         try finishPerformance()
 
         // Assert
-        #expect(store.phase == .building && transport.startedClocks.count == 1 && repository.saved.isEmpty)
-    }
-
-    /// With the champion beaten the world is fully awake: the Show still gets its tick, and there is
-    /// no melody left to wake.
-    @Test func test_danceEnded_inAWorldAlreadyAwake_recordsTheShowWithoutDancingAgain() throws {
-        // Arrange
-        let store = makeStoreWithACard(layers: .all)
-        store.toggleDance()
-
-        // Act
-        try finishPerformance()
-
-        // Assert
-        #expect(store.isDanced && store.phase == .building && transport.startedClocks.count == 1)
+        #expect(store.isDanced && repository.saved.isEmpty)
     }
 
     @Test func test_interruption_midDance_recordsNothingAndKeepsTheCards() {
@@ -230,7 +197,7 @@ struct ShowStoreTests {
         player.tick()
 
         // Assert
-        #expect(!store.isDanced && store.phase == .building && store.routine.move(at: 0) == .stomp)
+        #expect(!store.isDanced && !store.isPlaying && store.routine.move(at: 0) == .stomp)
     }
 
     @Test func test_stop_midDance_recordsNothingAndKeepsTheCards() {

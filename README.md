@@ -4,8 +4,8 @@
 
 A kids' dance studio where the child is the choreographer. Put picture cards on an
 8-count "beat train", watch the character dance them to music, then dance along in
-"Jetzt du!" mode. Or travel the worlds, the jungle and Ice: wake each one up stop by stop and
-win its champion, Rex the dino or the penguin, in a Dance-Off (F18, F21). Goals and progress,
+"Jetzt du!" mode. Or travel the worlds, the jungle and Ice: play their stops and win each
+champion, Rex the dino or the penguin, in a Dance-Off (F18, F21). Goals and progress,
 but never a failure screen: BeatBau judges memory and keeping the beat, never the child's body
 or taste. German first, English second.
 Everything runs on the device: no network, no accounts, no analytics, no third-party code.
@@ -97,7 +97,7 @@ so a burst of merges is tested at most twice and the last merge is always tested
 - **Start:** Bau hops above the app's name for about 3 seconds, then the overworld appears.
 - **The overworld (F23):** a sea with islands along a dotted path: the studio (a little stage with
   a house on it), the jungle, Ice, and one foggy island beyond. Each world's island is a round
-  window onto the world, as awake as you've made it, with its champion's face; a beaten world
+  window onto the world, whole and in colour once it is open (D20), with its champion's face; a beaten world
   shows its stars. Your dancer stands on the world you're in now, which gently breathes (not
   with Reduce Motion). A world not open yet is grey and still and can't be tapped (no padlock); the
   fog has no face. A tap on the studio's island opens the studio; its map button (bottom left of
@@ -150,22 +150,23 @@ so a burst of merges is tested at most twice and the last merge is always tested
   again from the top in the new place's music. The place is kept between launches, and the TV
   shows it too.
 - **Rex's jungle (F21):** the jungle's island on the overworld (F23), or the locked dino in the
-  dancer picker, opens the jungle's map. The jungle starts grey and quiet, with
-  a path of three stones: copy Rex's dance, drum with Rex, and the Dance-Off with Rex himself. The
-  next stone gently pulses; later ones are faint until the one before is done. Each stone passed
-  wakes part of the jungle: the leaves and the bass, then the volcano and the drums. It plays at
-  once, with no 5-6-7-8, while Rex just stands by: he isn't won until the Dance-Off (I-037). A ✓ goes back to the map, where the stone has a tick and its stars. Beating Rex in the
-  Dance-Off wakes the whole jungle. Every stone stays open afterwards, to play again for stars.
+  dancer picker, opens the jungle's map. The jungle is whole from the start (D20): its leaves,
+  volcano, flowers and fireflies, and its whole band, at every stone. A path of three stones: copy
+  Rex's dance, drum with Rex, and the Dance-Off with Rex himself. The
+  next stone gently pulses; later ones are faint until the one before is done. A stone passed
+  plays one bar of the jungle at once, with no 5-6-7-8, while Rex just stands by: he isn't won
+  until the Dance-Off (I-037). A ✓ goes back to the map, where the stone has a tick and its stars
+  and the next stone opens. Every stone stays open after Rex is beaten, to play again for stars.
 - **The penguin's Ice (F21):** once Rex is beaten, Ice's island opens, with the penguin's face in
   a berry hat and scarf, and opens Ice's map; on the jungle's map, Ice shows at the top right (faint until
-  Rex is beaten), and Ice's map leads back to the jungle at the bottom left. Ice starts grey and
-  quiet, with its northern lights dark: copy the penguin's dance (sway, clap and a long wave, shown
-  twice) and the mountains, sea and icebergs turn blue with a round bass; drum with the penguin and
-  the northern lights come back, flaring on the beat with crisp hi-hats; beat the penguin in the
-  Dance-Off and the stars twinkle, snow drifts and a glockenspiel plays, and the penguin and its
-  🐧 Waddle card are yours. Ice is slow, with long cards in every round.
+  Rex is beaten), and Ice's map leads back to the jungle at the bottom left. Ice is whole from the
+  start (D20): blue mountains, sea and icebergs, the northern lights flaring on the beat, twinkling
+  stars and drifting snow, with a round bass, crisp hi-hats and a glockenspiel. Copy the penguin's
+  dance (sway, clap and a long wave, shown twice), drum with the penguin, then beat the penguin in
+  the Dance-Off, and the penguin and its 🐧 Waddle card are yours. Ice is slow, with long cards in
+  every round.
 - **Battle Rex (Dance-Off, F18):** a stone on the jungle's map opens a battle. It takes place in
-  Rex's jungle (F22): the jungle behind both dancers, as awake as you've made it, and its beat. The first battle after the app starts shows a short intro of how it goes (it
+  Rex's jungle (F22): the whole jungle behind both dancers, and its whole band (D20). The first battle after the app starts shows a short intro of how it goes (it
   comes back at every launch, even after a win): Rex dances two moves, their
   cards go on the train, your dancer copies them, and both jump for joy (the X skips it, ? shows
   it again). Then "Jetzt du!" fills the stage, and Rex starts at once, with no 5-6-7-8. While
@@ -499,19 +500,19 @@ The penguin (F15)
     penguin's face show on the 🐧 cards in the train, and does it sway in their place?
 
 The worlds (F21)
-45. The jungle's map (F21): does the jungle's island (and the locked dino in the picker) open it, grey,
-    with the Copy stone pulsing and the others faint? Pass the Copy stop: do the leaves and hills
-    wake with the bass at once, with no 5-6-7-8 and Rex standing by (not dancing), does the ✓ go back to the map, and does the stone show a
-    tick and stars while the Groove stone pulses? Pass the Groove stop: do the volcano and the drums
-    wake? Win the Dance-Off: does the whole jungle wake and the dino join? Is the map on the TV?
-    With Reduce Motion, does nothing pulse?
+45. The jungle's map (F21): does the jungle's island (and the locked dino in the picker) open it,
+    whole and in colour from the start (D20), with the Copy stone pulsing and the others faint? In
+    the Copy stop, does the whole band play? Pass it: does one bar of the jungle play at once, with
+    no 5-6-7-8 and Rex standing by (not dancing), does the ✓ go back to the map, and does the stone
+    show a tick and stars while the Groove stone pulses? Win the Dance-Off: does the dino join? Is
+    the map on the TV? With Reduce Motion, does nothing pulse?
 46. Ice (F21): with Rex beaten, does Ice's island, with the penguin in berry, open Ice's
-    map, grey with the northern lights dark? On the jungle's map, is Ice at the top right, faint
-    and not tappable before Rex is beaten? Pass the Copy stop: do the mountains, sea and icebergs
-    turn blue with the bass at once, with no 5-6-7-8 and the penguin standing by? Pass the Groove stop: do the northern lights come back and flare on
-    the beat? Win: do the stars and snow come, does the glockenspiel play, does the penguin join?
-    Is Ice in the picker's places once Rex is beaten, with the dancers clear against it? With
-    Reduce Motion, does nothing move?
+    map, whole from the start (D20): blue, the northern lights flaring on the beat, the stars and
+    snow? On the jungle's map, is Ice at the top right, grey, faint and not tappable before Rex is
+    beaten? In the Copy stop, do the bass, hi-hats and glockenspiel all play? Pass it: does one bar
+    play at once, with no 5-6-7-8 and the penguin standing by? Win: does the penguin join? Is Ice
+    in the picker's places once Rex is beaten, with the dancers clear against it? With Reduce
+    Motion, does nothing move?
 
 The overworld (F23)
 47. Launch: after the splash, is the overworld there, in portrait and landscape on the smallest

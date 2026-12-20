@@ -42,8 +42,8 @@ public struct Island: Identifiable, Equatable, Sendable {
 
     public let kind: Kind
     public let state: IslandState
-    /// How awake the island is: a world as the child has made it (its round window), the studio
-    /// always awake, the fog asleep.
+    /// How the island's window looks: an open world whole (D20) and one not open yet grey, the
+    /// studio always whole, the fog asleep.
     public let layers: WorldLayers
     /// Where the child's dancer stands: the world they are in now.
     public let isCurrent: Bool

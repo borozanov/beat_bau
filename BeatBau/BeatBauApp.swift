@@ -67,7 +67,6 @@ struct BeatBauApp: App {
                 return try BattleStore(
                     script: worldBattle.script,
                     goal: worldBattle.goal,
-                    layers: worldBattle.layers,
                     player: PerformancePlayer(transport: transport, ticker: DisplayLinkTicker()),
                     questBook: questBook,
                     session: questSession,

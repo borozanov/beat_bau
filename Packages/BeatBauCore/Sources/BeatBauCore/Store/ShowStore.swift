@@ -5,10 +5,9 @@ import os
 import WorldKit
 
 /// A world's Show (F24): its practice field, beside the path. The child builds an 8-count from the
-/// world's cards on the studio's train, and their own dancer dances it in the world, as awake as it
-/// is. Nothing is judged and nothing waits for it. The first dance that plays to its end records
-/// the Show in the `QuestBook` and wakes the world's melody there and then: the woken world plays one
-/// bar at once, and the dancer dances the child's dance again with it. Then the child dances on.
+/// world's cards on the studio's train, and their own dancer dances it in the world, to its whole
+/// band (D20). Nothing is judged and nothing waits for it. The first dance that plays to its end
+/// records the Show in the `QuestBook`: its stone's tick. Then the child dances on.
 ///
 /// The dance lives as long as the field is open, like a battle's answer: it isn't saved. Playback
 /// runs through a `PerformancePlayer` on the one audio clock, as in the studio and the battle. Its
@@ -16,21 +15,11 @@ import WorldKit
 @MainActor
 @Observable
 public final class ShowStore: TrainBoard {
-    public enum Phase: Equatable, Sendable {
-        /// The child builds; ▶ shows once a card is on the train.
-        case building
-        /// The dancer dances the child's 8-count, after the count-in.
-        case dancing
-        /// The first dance ended: the melody woke, and the dance plays again at once with it.
-        case waking
-    }
-
     public private(set) var routine: Routine
-    public private(set) var phase: Phase = .building
     /// How many tray taps found every count taken. The view shakes the train when it changes.
     public private(set) var fullTrainTaps = 0
-    /// How awake the world is now: as the child arrived, and with the melody once it woke here.
-    public private(set) var layers: WorldLayers
+    /// Whether a dance here was danced to its end, now or on an earlier visit: the stone's tick.
+    public private(set) var isDanced: Bool
 
     @ObservationIgnored private let player: PerformancePlayer
     @ObservationIgnored private let catalog: MoveCatalog
@@ -51,7 +40,7 @@ public final class ShowStore: TrainBoard {
         self.questBook = questBook
         self.catalog = catalog
         self.routine = routine
-        self.layers = visit.layers
+        self.isDanced = questBook.stars(forStop: .show, in: visit.world) != nil
     }
 
     // MARK: - State for the screens
@@ -64,11 +53,6 @@ public final class ShowStore: TrainBoard {
     /// The world's cards, in order: the field's tray.
     public var trayMoves: [MoveInfo] {
         visit.show.moves.map(catalog.card(for:))
-    }
-
-    /// Whether a dance here was danced to its end, now or on an earlier visit: the stone's tick.
-    public var isDanced: Bool {
-        questBook.stars(forStop: .show, in: world) != nil
     }
 
     /// ▶ shows once a card is on the train; while the dancer dances, it stops the dance.
@@ -98,8 +82,8 @@ public final class ShowStore: TrainBoard {
 
     // MARK: - Dancing
 
-    /// ▶: the dancer dances the train once, after the count-in, in the world's music as awake as it
-    /// is. While a dance plays, it stops it instead (nothing is recorded).
+    /// ▶: the dancer dances the train once, after the count-in, to the world's whole band. While a
+    /// dance plays, it stops it instead (nothing is recorded).
     public func toggleDance() {
         if isPlaying {
             stop()
@@ -112,7 +96,6 @@ public final class ShowStore: TrainBoard {
     /// the train keeps its cards.
     public func stop() {
         player.stop()
-        phase = .building
     }
 
     // MARK: - Building the train
@@ -161,35 +144,21 @@ public final class ShowStore: TrainBoard {
 
     private func dance() {
         guard !routine.isEmpty else { return }
-        play(countsIn: PerformancePlayer.countsIn, as: .dancing)
-    }
-
-    private func play(countsIn: Bool, as next: Phase) {
         do {
-            try player.play(repeats: 1, countsIn: countsIn, music: WorldMusic(world: world, layers: layers)) { [weak self] end in
+            try player.play(repeats: 1, music: WorldMusic(world: world, layers: .all)) { [weak self] end in
                 self?.performanceEnded(end)
             }
-            phase = next
         } catch {
             logger.error("Could not start the dance: \(error)")
-            phase = .building
         }
     }
 
-    /// The first dance danced to its end records the Show and, if the melody was still asleep,
-    /// wakes it: the dance plays again at once with it. Every other end goes back to building.
+    /// The first dance danced to its end records the Show, with the most stars: nothing is judged.
+    /// An interrupted dance records nothing.
     private func performanceEnded(_ end: PerformanceEnd) {
-        guard end == .finished, phase == .dancing, !isDanced else {
-            phase = .building
-            return
-        }
+        guard end == .finished, !isDanced else { return }
         questBook.recordStop(.show, in: world, stars: Stars.most)
-        guard !layers.isSuperset(of: visit.show.wakes) else {
-            phase = .building
-            return
-        }
-        layers.formUnion(visit.show.wakes)
-        play(countsIn: false, as: .waking)
+        isDanced = true
     }
 
     /// Applies a change to the train. A rejected change leaves it untouched.

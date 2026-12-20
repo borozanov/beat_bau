@@ -7,7 +7,7 @@ import WorldKit
 /// One battle against a rival (F18): drives the pure `Battle` with a `PerformancePlayer`, keeps the
 /// child's answer, judges the drum on the audio clock, and records the win in the `QuestBook`.
 /// Since F21 a battle is a stop on a world's path or the world's finale (`BattleGoal`): it plays in
-/// the world as awake as it is, and a win wakes more of it (`BattleStore+World`).
+/// the champion's world, whole from the start (D20, `BattleStore+World`).
 /// What is danced now (the cues, the lit counts, the cards in view) lives here
 /// (`BattleStore+NowDancing`, `BattleStore+Cards`), so the phone and the TV agree.
 ///
@@ -36,8 +36,6 @@ public final class BattleStore {
     @ObservationIgnored let catalog: MoveCatalog
     /// What the battle is for: a stop on the world's path, or the finale against its champion.
     @ObservationIgnored let goal: BattleGoal
-    /// How awake the world is as the battle opens.
-    @ObservationIgnored let startLayers: WorldLayers
     @ObservationIgnored let questBook: QuestBook
     @ObservationIgnored private let session: QuestSession
     @ObservationIgnored let clock: any Clock<Duration>
@@ -45,12 +43,10 @@ public final class BattleStore {
     @ObservationIgnored private var isWinRecorded = false
     @ObservationIgnored let logger = Logger(subsystem: "BeatBau", category: "BattleStore")
 
-    /// Throws `RivalScriptError` when the script breaks a rule. `goal` and `layers` say what the
-    /// battle is for and how awake its world is; a rival's own battle is fully awake.
+    /// Throws `RivalScriptError` when the script breaks a rule. `goal` says what the battle is for.
     public init(
         script: RivalScript,
         goal: BattleGoal = .champion,
-        layers: WorldLayers = .all,
         player: PerformancePlayer,
         questBook: QuestBook,
         session: QuestSession,
@@ -65,7 +61,6 @@ public final class BattleStore {
         )
         self.player = player
         self.goal = goal
-        self.startLayers = layers
         self.questBook = questBook
         self.session = session
         self.clock = clock

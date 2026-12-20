@@ -5,7 +5,7 @@ import WorldKit
 
 /// A world as data (F21): its stops, their battles and the rules a world must keep.
 struct WorldScriptTests {
-    private static let stop = WorldStop(id: .copy, round: .copy([.stomp, .clap]), wakes: .bass)
+    private static let stop = WorldStop(id: .copy, round: .copy([.stomp, .clap]))
 
     @Test func test_jungle_isValid() throws {
         // Act / Assert
@@ -33,13 +33,12 @@ struct WorldScriptTests {
         #expect(ice.world == .ice && ice.champion == .penguin)
     }
 
-    /// Copy brings back the ice, Groove the northern lights (the drums).
-    @Test func test_ice_stops_wakeTheBassThenTheDrums() {
+    @Test func test_ice_stops_areCopyThenGroove() {
         // Arrange / Act
         let stops = WorldScript.ice.stops
 
         // Assert
-        #expect(stops.map(\.id) == [.copy, .groove] && stops.map(\.wakes) == [.bass, .drums])
+        #expect(stops.map(\.id) == [.copy, .groove])
     }
 
     /// The Show (F24) stands beside the path: the finale doesn't wait for it.
@@ -56,21 +55,21 @@ struct WorldScriptTests {
         let jungle = WorldScript.jungle
 
         // Act
-        let battle = try #require(jungle.battle(for: .stop(.copy), layers: .asleep))
+        let battle = try #require(jungle.battle(for: .stop(.copy)))
 
         // Assert
         #expect(battle.script.rounds == [RivalScript.dino.rounds[0]] && battle.script.avatar == .dino)
     }
 
-    @Test func test_battleForAStop_wakesItsLayerAndPlaysInTheWorld() throws {
+    @Test func test_battleForAStop_isForThatStopInTheWorld() throws {
         // Arrange
         let jungle = WorldScript.jungle
 
         // Act
-        let battle = try #require(jungle.battle(for: .stop(.groove), layers: .bass))
+        let battle = try #require(jungle.battle(for: .stop(.groove)))
 
         // Assert
-        #expect(battle.goal == .stop(.groove, wakes: .drums) && battle.layers == .bass && battle.script.world == .jungle)
+        #expect(battle.goal == .stop(.groove) && battle.script.world == .jungle)
     }
 
     @Test func test_battleForAStop_neverHasTheChampionsOwnMove() throws {
@@ -78,7 +77,7 @@ struct WorldScriptTests {
         let jungle = WorldScript.jungle
 
         // Act
-        let battle = try #require(jungle.battle(for: .stop(.copy), layers: .asleep))
+        let battle = try #require(jungle.battle(for: .stop(.copy)))
 
         // Assert
         #expect(!battle.script.victoryDance.contains(.roar) && battle.script.victoryDance == WorldScript.stopVictoryDance)
@@ -89,15 +88,15 @@ struct WorldScriptTests {
         let jungle = WorldScript.jungle
 
         // Act
-        let battle = try #require(jungle.battle(for: .finale, layers: [.bass, .drums]))
+        let battle = try #require(jungle.battle(for: .finale))
 
         // Assert
-        #expect(battle == WorldBattle(script: .dino, goal: .champion, layers: [.bass, .drums]))
+        #expect(battle == WorldBattle(script: .dino, goal: .champion))
     }
 
     @Test func test_battleForAStop_thatTheWorldLacks_isNil() {
         // Arrange / Act
-        let battle = WorldScript.jungle.battle(for: .stop(StopID(rawValue: "fixIt")), layers: .asleep)
+        let battle = WorldScript.jungle.battle(for: .stop(StopID(rawValue: "fixIt")))
 
         // Assert
         #expect(battle == nil)
@@ -105,20 +104,20 @@ struct WorldScriptTests {
 
     // MARK: - The Show (F24)
 
-    @Test func test_jungle_show_offersTheMovesOfRexsPhrasesAndWakesTheMelody() throws {
+    @Test func test_jungle_show_offersTheMovesOfRexsPhrases() throws {
         // Arrange / Act
         let show = try #require(WorldScript.jungle.show)
 
         // Assert
-        #expect(show.moves == [.stomp, .clap, .jump, .spin] && show.wakes == .melody)
+        #expect(show.moves == [.stomp, .clap, .jump, .spin])
     }
 
-    @Test func test_ice_show_leansOnTheLongCardsAndWakesTheMelody() throws {
+    @Test func test_ice_show_leansOnTheLongCards() throws {
         // Arrange / Act
         let show = try #require(WorldScript.ice.show)
 
         // Assert
-        #expect(show.moves == [.sway, .clap, .wave, .shake, .spin] && show.wakes == .melody)
+        #expect(show.moves == [.sway, .clap, .wave, .shake, .spin])
     }
 
     @Test func test_validate_aShowWithoutMoves_throws() {

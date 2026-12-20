@@ -13,9 +13,6 @@ struct ChampionLabels {
     let watch: LocalizedStringResource
     /// The panel after the champion is beaten: it joins the crew.
     let won: LocalizedStringResource
-    /// The panel after a stop is passed: the champion's world wakes up, the champion isn't won
-    /// (I-037).
-    let woke: LocalizedStringResource
     /// The champion's world: its island on the overworld (F23), and the way to its map from another
     /// world's map.
     let world: LocalizedStringResource
@@ -33,7 +30,6 @@ struct ChampionLabels {
             dance = LocalizedStringResource("champion.penguin.dance")
             watch = LocalizedStringResource("champion.penguin.watch")
             won = LocalizedStringResource("champion.penguin.won")
-            woke = LocalizedStringResource("champion.penguin.woke")
             world = LocalizedStringResource("champion.penguin.world")
             copy = LocalizedStringResource("champion.penguin.copy")
             groove = LocalizedStringResource("champion.penguin.groove")
@@ -45,7 +41,6 @@ struct ChampionLabels {
             dance = LocalizedStringResource("champion.dino.dance")
             watch = LocalizedStringResource("champion.dino.watch")
             won = LocalizedStringResource("champion.dino.won")
-            woke = LocalizedStringResource("champion.dino.woke")
             world = LocalizedStringResource("champion.dino.world")
             copy = LocalizedStringResource("champion.dino.copy")
             groove = LocalizedStringResource("champion.dino.groove")

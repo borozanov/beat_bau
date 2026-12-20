@@ -4,12 +4,11 @@ import SwiftUI
 import WorldKit
 
 /// A world's Show (F24): its practice field, beside the path, opened from its stone on the map.
-/// The stage in the world's backdrop, as awake as the child has made it, with the child's own
-/// dancer; ▶ under it once a card is on the train; then the studio's train and a tray of the
-/// world's cards. Nothing is judged. The first dance danced to its end wakes the melody there and
-/// then: sparkles over the stage, and the dancer dances it again with the woken music. The X goes
-/// back to the map. The dancer's face opens the picker, without places (the world is the place);
-/// a dancer still to be won stays as it is.
+/// The stage in the world's whole backdrop (D20), with the child's own dancer; ▶ under it once a
+/// card is on the train; then the studio's train and a tray of the world's cards. Nothing is
+/// judged. The first dance danced to its end gives the stone its tick: sparkles over the stage,
+/// and VoiceOver says it is done. The X goes back to the map. The dancer's face opens the
+/// picker, without places (the world is the place); a dancer still to be won stays as it is.
 struct ShowView: View {
     let store: ShowStore
     let dancerStore: DancerStore
@@ -61,9 +60,9 @@ struct ShowView: View {
                 store.stop()
             }
         }
-        .onChange(of: store.phase) { _, phase in
-            if phase == .waking {
-                AccessibilityNotification.Announcement(String(localized: "show.woke")).post()
+        .onChange(of: store.isDanced) { _, isDanced in
+            if isDanced {
+                AccessibilityNotification.Announcement(String(localized: "level.done")).post()
             }
         }
         .sheet(isPresented: $isDancerPickerPresented) {
@@ -103,8 +102,8 @@ struct ShowView: View {
     }
 }
 
-/// The Show's stage: the world's backdrop, as awake as it is, with the child's dancer dancing the
-/// train; the count-in over it, and sparkles the moment the melody wakes. Also the TV's picture of
+/// The Show's stage: the world's whole backdrop, with the child's dancer dancing the train; the
+/// count-in over it, and sparkles the moment the first dance is done. Also the TV's picture of
 /// the Show, larger (`TVShowView`). With Reduce Motion the sparkles only fade.
 struct ShowStage: View {
     let store: ShowStore
@@ -117,7 +116,7 @@ struct ShowStage: View {
 
     var body: some View {
         ZStack {
-            BackdropView(world: store.world, layers: store.layers, cue: store.sceneCue)
+            BackdropView(world: store.world, cue: store.sceneCue)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.panelCorner, style: .continuous))
 
             // The dancer's face above names who dances, as on the studio's stage.
@@ -135,8 +134,8 @@ struct ShowStage: View {
                     .accessibilityIdentifier("countInNumber")
             }
 
-            // The layers only ever grow here: each change is the melody waking.
-            SparkleBurst(trigger: store.layers.rawValue, reduceMotion: reduceMotion, size: sparkleSize)
+            // Once, when the first dance is done: the stone's tick.
+            SparkleBurst(trigger: store.isDanced ? 1 : 0, reduceMotion: reduceMotion, size: sparkleSize)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }

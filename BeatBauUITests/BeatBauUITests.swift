@@ -32,9 +32,6 @@ final class BeatBauUITests: XCTestCase {
     private static let rowDrags = 4
     /// A count-in (4 beats) and one pass of the 8-count at 90 BPM: 8 s on the audio clock.
     private static let routineDuration: TimeInterval = 8
-    /// The Show's first dance (F24): the routine, then the same 8-count again without a count-in
-    /// as the melody wakes (5.3 s), plus slack for a busy CI machine.
-    private static let showWakingTimeout: TimeInterval = routineDuration + 6 + 15
     /// The audio clock reads up to one audio buffer (about 10 ms) ahead of what was rendered,
     /// so a routine can end a little before `routineDuration` has passed.
     private static let audioClockLead: TimeInterval = 0.1
@@ -361,7 +358,7 @@ final class BeatBauUITests: XCTestCase {
             "The stop wasn't passed: the copied phrase didn't win it"
         )
         XCTAssertEqual(
-            element("victory", in: app).label, "Done! Rex's jungle wakes up",
+            element("victory", in: app).label, "Done!",
             "A passed stop read as if Rex were won (I-037)"
         )
 
@@ -426,8 +423,8 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertFalse(element("step-groove", in: app).isEnabled, "The Groove stop opened too early")
     }
 
-    /// ▶ shows once a card is on the train; the first dance danced to its end (and the woken
-    /// melody's bar after it) ticks the Show's stone on the map.
+    /// ▶ shows once a card is on the train; the first dance danced to its end ticks the Show's
+    /// stone on the map, and wakes nothing (D20).
     @MainActor
     func test_show_whenADanceIsDancedToItsEnd_ticksItsStone() {
         // Arrange
@@ -449,8 +446,8 @@ final class BeatBauUITests: XCTestCase {
             "The dance didn't start"
         )
         XCTAssertTrue(
-            waitUntil(play, matches: "label == %@", "Dance your dance", timeout: Self.showWakingTimeout),
-            "The dance (and the melody's bar) never ended"
+            waitUntil(play, matches: "label == %@", "Dance your dance", timeout: Self.performanceTimeout),
+            "The dance never ended"
         )
         element("showClose", in: app).tap()
 

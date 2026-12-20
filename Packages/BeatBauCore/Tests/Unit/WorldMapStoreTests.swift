@@ -46,15 +46,17 @@ struct WorldMapStoreTests {
         #expect(store.steps.map(\.state) == [.passed(stars: 2), .open, .closed] && store.steps[1].isNext)
     }
 
-    @Test func test_layers_followTheStopsPassed() {
+    /// The world is whole from the start (D20), and a stop passed changes nothing in it.
+    @Test func test_layers_atTheStartAndAfterAStop_areWhole() {
         // Arrange
         let (store, book) = makeStore()
+        let atTheStart = store.layers
 
         // Act
         book.recordStop(.copy, in: .jungle, stars: 1)
 
         // Assert
-        #expect(store.layers == .bass)
+        #expect(atTheStart == .all && store.layers == .all)
     }
 
     @Test func test_battle_forAClosedStep_isNil() {
@@ -68,7 +70,7 @@ struct WorldMapStoreTests {
         #expect(battle == nil)
     }
 
-    @Test func test_battle_forTheNextStep_opensItAsAwakeAsTheWorldIs() throws {
+    @Test func test_battle_forTheNextStep_opensThatStop() throws {
         // Arrange
         let (store, book) = makeStore()
         book.recordStop(.copy, in: .jungle, stars: 3)
@@ -77,7 +79,7 @@ struct WorldMapStoreTests {
         let battle = try #require(store.battle(for: .stop(.groove)))
 
         // Assert
-        #expect(battle.goal == .stop(.groove, wakes: .drums) && battle.layers == .bass)
+        #expect(battle.goal == .stop(.groove))
     }
 
     // MARK: - The Show (F24)
@@ -101,19 +103,18 @@ struct WorldMapStoreTests {
         book.recordStop(.show, in: .jungle, stars: 3)
 
         // Assert
-        #expect(store.showState == .passed(stars: 3) && store.layers == .melody)
+        #expect(store.showState == .passed(stars: 3))
     }
 
-    @Test func test_showVisit_opensTheJunglesShowAsAwakeAsItIs() throws {
+    @Test func test_showVisit_atTheStart_opensTheJunglesShow() throws {
         // Arrange
-        repository.stored = QuestProgress(stops: [.jungle: [.copy: 3, .groove: 1]])
         let (store, _) = makeStore()
 
         // Act
         let visit = try #require(store.showVisit())
 
         // Assert
-        #expect(visit.world == .jungle && visit.layers == [.bass, .drums] && visit.show == WorldScript.jungle.show)
+        #expect(visit.world == .jungle && visit.show == WorldScript.jungle.show)
     }
 
     @Test func test_showVisit_inIceOnceItsOpen_opensIcesShow() throws {
@@ -126,7 +127,7 @@ struct WorldMapStoreTests {
         let visit = try #require(store.showVisit())
 
         // Assert
-        #expect(visit.world == .ice && visit.layers == .asleep)
+        #expect(visit.world == .ice && visit.show == WorldScript.ice.show)
     }
 
     // MARK: - The way to the next world
@@ -166,17 +167,29 @@ struct WorldMapStoreTests {
         #expect(store.isNextWorldOpen)
     }
 
-    /// The way to Ice shows Ice as the child has made it, not the jungle's layers.
-    @Test func test_layersOf_ice_followIcesOwnStops() {
+    /// The way to Ice shows Ice grey and still while it is closed, its calm lock (D16).
+    @Test func test_layersOf_ice_whileItIsClosed_areAsleep() {
         // Arrange
-        repository.stored = QuestProgress(beaten: [.dino: 3], stops: [.ice: [.copy: 2]])
         let (store, _) = makeStore()
 
         // Act
         let layers = store.layers(of: .ice)
 
         // Assert
-        #expect(layers == .bass && store.layers == .all)
+        #expect(layers == .asleep)
+    }
+
+    /// Once Rex is beaten, the way to Ice shows Ice whole (D20).
+    @Test func test_layersOf_ice_onceItIsOpen_areWhole() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 3])
+        let (store, _) = makeStore()
+
+        // Act
+        let layers = store.layers(of: .ice)
+
+        // Assert
+        #expect(layers == .all)
     }
 
     @Test func test_goToNextWorld_whileItIsClosed_staysInTheJungle() {
@@ -190,7 +203,7 @@ struct WorldMapStoreTests {
         #expect(store.world == .jungle)
     }
 
-    @Test func test_goToNextWorld_onceRexIsBeaten_showsIceAsleepWithItsFirstStopNext() {
+    @Test func test_goToNextWorld_onceRexIsBeaten_showsIceWholeWithItsFirstStopNext() {
         // Arrange
         repository.stored = QuestProgress(beaten: [.dino: 3])
         let (store, _) = makeStore()
@@ -199,7 +212,7 @@ struct WorldMapStoreTests {
         store.goToNextWorld()
 
         // Assert
-        #expect(store.world == .ice && store.layers == .asleep && store.steps.map(\.isNext) == [true, false, false])
+        #expect(store.world == .ice && store.layers == .all && store.steps.map(\.isNext) == [true, false, false])
     }
 
     @Test func test_goToNextWorld_inIce_staysInIce() {
