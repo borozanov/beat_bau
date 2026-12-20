@@ -728,6 +728,23 @@
         }
       }
     },
+    "map.show": {
+      "comment": "VoiceOver label of the Show's stone on a world's map: the world's practice field beside its path, where the child makes up a dance (F24).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übungsplatz: dein eigener Tanz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practice field: your own dance"
+          }
+        }
+      }
+    },
     "map.step.closed": {
       "comment": "VoiceOver value of a stone still to come on the map: an earlier stone comes first (F21).",
       "localizations": {
@@ -741,6 +758,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "not yet"
+          }
+        }
+      }
+    },
+    "map.step.done": {
+      "comment": "VoiceOver value of the Show's stone once a dance there was danced to its end; it has no stars (F24).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "geschafft"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "done"
           }
         }
       }

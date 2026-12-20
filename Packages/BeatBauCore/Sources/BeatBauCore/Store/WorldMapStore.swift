@@ -4,8 +4,8 @@ import Observation
 import WorldKit
 
 /// The map of one world at a time (F21): its path of stops and the finale, where each stands, and
-/// how awake the world is; and the way on to the next world once its champion is beaten, and back
-/// to the one before. Reads the shared `QuestBook`, so a stop passed or the champion beaten shows
+/// how awake the world is; its Show beside the path (F24); and the way on to the next world once
+/// its champion is beaten, and back to the one before. Reads the shared `QuestBook`, so a stop passed or the champion beaten shows
 /// the moment the battle records it. Opening a step's battle is the composition root's job: the
 /// map only says which battle a step opens, and only for a step that is open or passed.
 @MainActor
@@ -53,6 +53,17 @@ public final class WorldMapStore {
                 isNext: step == next
             )
         }
+    }
+
+    /// Where the world's Show stands (F24), the stone beside the path: open from the start, passed
+    /// once danced; `nil` for a world without a Show.
+    public var showState: StepState? {
+        path.showState(in: world, progress: book.progress)
+    }
+
+    /// The visit the Show's stone opens; `nil` while the world has no open Show.
+    public func showVisit() -> ShowVisit? {
+        path.showVisit(in: world, progress: book.progress)
     }
 
     /// How awake the world is: its backdrop on the map.

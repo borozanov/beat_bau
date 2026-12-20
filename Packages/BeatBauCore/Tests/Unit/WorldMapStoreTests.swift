@@ -80,6 +80,55 @@ struct WorldMapStoreTests {
         #expect(battle.goal == .stop(.groove, wakes: .drums) && battle.layers == .bass)
     }
 
+    // MARK: - The Show (F24)
+
+    @Test func test_showState_atTheStart_isOpenBesideTheFirstStop() {
+        // Arrange
+        let (store, _) = makeStore()
+
+        // Act
+        let state = store.showState
+
+        // Assert
+        #expect(state == .open && store.steps.map(\.isNext) == [true, false, false])
+    }
+
+    @Test func test_showState_whenTheBookRecordsTheShow_followsAtOnce() {
+        // Arrange
+        let (store, book) = makeStore()
+
+        // Act
+        book.recordStop(.show, in: .jungle, stars: 3)
+
+        // Assert
+        #expect(store.showState == .passed(stars: 3) && store.layers == .melody)
+    }
+
+    @Test func test_showVisit_opensTheJunglesShowAsAwakeAsItIs() throws {
+        // Arrange
+        repository.stored = QuestProgress(stops: [.jungle: [.copy: 3, .groove: 1]])
+        let (store, _) = makeStore()
+
+        // Act
+        let visit = try #require(store.showVisit())
+
+        // Assert
+        #expect(visit.world == .jungle && visit.layers == [.bass, .drums] && visit.show == WorldScript.jungle.show)
+    }
+
+    @Test func test_showVisit_inIceOnceItsOpen_opensIcesShow() throws {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 3])
+        let (store, _) = makeStore()
+        store.goToNextWorld()
+
+        // Act
+        let visit = try #require(store.showVisit())
+
+        // Assert
+        #expect(visit.world == .ice && visit.layers == .asleep)
+    }
+
     // MARK: - The way to the next world
 
     @Test func test_neighbours_inTheJungle_areNoneBeforeAndIceAfter() {

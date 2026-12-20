@@ -42,6 +42,7 @@ struct WorldScriptTests {
         #expect(stops.map(\.id) == [.copy, .groove] && stops.map(\.wakes) == [.bass, .drums])
     }
 
+    /// The Show (F24) stands beside the path: the finale doesn't wait for it.
     @Test func test_steps_jungle_areCopyThenGrooveThenTheFinale() {
         // Arrange / Act
         let steps = WorldScript.jungle.steps
@@ -100,6 +101,58 @@ struct WorldScriptTests {
 
         // Assert
         #expect(battle == nil)
+    }
+
+    // MARK: - The Show (F24)
+
+    @Test func test_jungle_show_offersTheMovesOfRexsPhrasesAndWakesTheMelody() throws {
+        // Arrange / Act
+        let show = try #require(WorldScript.jungle.show)
+
+        // Assert
+        #expect(show.moves == [.stomp, .clap, .jump, .spin] && show.wakes == .melody)
+    }
+
+    @Test func test_ice_show_leansOnTheLongCardsAndWakesTheMelody() throws {
+        // Arrange / Act
+        let show = try #require(WorldScript.ice.show)
+
+        // Assert
+        #expect(show.moves == [.sway, .clap, .wave, .shake, .spin] && show.wakes == .melody)
+    }
+
+    @Test func test_validate_aShowWithoutMoves_throws() {
+        // Arrange
+        let world = WorldScript(world: .jungle, champion: .dino, stops: [Self.stop], show: WorldShow(moves: []))
+
+        // Act / Assert
+        #expect(throws: WorldScriptError.showWithoutMoves) { try world.validate() }
+    }
+
+    @Test func test_validate_aShowWithAMoveTwice_throws() {
+        // Arrange
+        let world = WorldScript(world: .jungle, champion: .dino, stops: [Self.stop], show: WorldShow(moves: [.clap, .stomp, .clap]))
+
+        // Act / Assert
+        #expect(throws: WorldScriptError.showMoveTwice(.clap)) { try world.validate() }
+    }
+
+    /// The champion's own move stays the finale's prize: it is never on the Show's tray.
+    @Test func test_validate_aShowWithTheChampionsOwnMove_throws() {
+        // Arrange
+        let world = WorldScript(world: .jungle, champion: .dino, stops: [Self.stop], show: WorldShow(moves: [.stomp, .roar]))
+
+        // Act / Assert
+        #expect(throws: WorldScriptError.showNotCoreMove(.roar)) { try world.validate() }
+    }
+
+    @Test func test_validate_aShowWithAMoveThisVersionDoesntKnow_throws() {
+        // Arrange
+        let unknown = MoveID(rawValue: "moonwalk")
+        let world = WorldScript(world: .jungle, champion: .dino, stops: [Self.stop], show: WorldShow(moves: [unknown]))
+
+        // Act / Assert
+        #expect(throws: WorldScriptError.showNotCoreMove(unknown)) { try world.validate() }
     }
 
     @Test func test_validate_withoutStops_throws() {

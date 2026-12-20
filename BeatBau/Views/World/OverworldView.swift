@@ -396,8 +396,9 @@ struct IslandFace: View {
     }
 }
 
-/// The studio's window: a little stage with red curtains and a wooden floor.
-private struct LittleStage: View {
+/// The studio's window: a little stage with red curtains and a wooden floor. Also the face of a
+/// world's Show on its map (F24): the practice field, where the child makes up a dance as at home.
+struct LittleStage: View {
     private static let curtain = Color(red: 0.85, green: 0.25, blue: 0.35)
     private static let floor = Color(red: 0.85, green: 0.62, blue: 0.38)
     private static let curtainShare: CGFloat = 0.24

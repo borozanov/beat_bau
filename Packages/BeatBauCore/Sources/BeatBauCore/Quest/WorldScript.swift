@@ -17,6 +17,36 @@ public struct WorldStop: Equatable, Sendable {
     }
 }
 
+/// The Show (F24): a world's practice field, beside its path. The child builds an 8-count from
+/// the world's cards and their own dancer dances it. Nothing is judged and nothing waits for it:
+/// the finale opens after the stops alone. The first dance there that plays to its end wakes
+/// `wakes`, and is recorded as the stop `StopID.show`.
+public struct WorldShow: Equatable, Sendable {
+    /// The world's cards: the practice field's tray, in order. Core moves only, so every dancer
+    /// dances them; the champion's own move stays the finale's prize.
+    public let moves: [MoveID]
+    /// The part of the world that comes back with the first dance danced to its end.
+    public let wakes: WorldLayers
+
+    public init(moves: [MoveID], wakes: WorldLayers = .melody) {
+        self.moves = moves
+        self.wakes = wakes
+    }
+}
+
+/// A visit to a world's Show: the world, its Show, and how awake the world is as the child arrives.
+public struct ShowVisit: Equatable, Sendable {
+    public let world: WorldID
+    public let show: WorldShow
+    public let layers: WorldLayers
+
+    public init(world: WorldID, show: WorldShow, layers: WorldLayers) {
+        self.world = world
+        self.show = show
+        self.layers = layers
+    }
+}
+
 /// A place on a world's path: one of its stops, or the finale against its champion.
 public enum WorldStep: Hashable, Sendable {
     case stop(StopID)
@@ -51,24 +81,33 @@ public enum WorldScriptError: Error, Equatable {
     case stopTwice(StopID)
     /// The champion battles in another world than this one.
     case championElsewhere
+    /// The Show has no cards to dance.
+    case showWithoutMoves
+    /// A card is twice on the Show's tray.
+    case showMoveTwice(MoveID)
+    /// The Show offers a move that isn't a core move (or one this app version doesn't know).
+    case showNotCoreMove(MoveID)
 }
 
 /// A world as data (D16, F21, `docs/worlds_plan.md` §3): its champion, who is its boss, and the
 /// stops on its path, in order. A stop is one round with the champion, ending as a layer of the
-/// world comes back; the finale is the champion's own battle.
+/// world comes back; the finale is the champion's own battle. Beside the path, its Show (F24).
 public struct WorldScript: Equatable, Sendable {
     public let world: WorldID
     public let champion: RivalScript
     public let stops: [WorldStop]
+    /// The world's practice field, beside its path; `nil` for a world without one.
+    public let show: WorldShow?
 
     /// The bar under a stop's win: the woken world plays it once, at once. The champion doesn't
     /// dance it (I-037): it stays the host, and its own move stays the finale's prize.
     public static let stopVictoryDance: [MoveID] = Array(repeating: .clap, count: Routine.slotCount)
 
-    public init(world: WorldID, champion: RivalScript, stops: [WorldStop]) {
+    public init(world: WorldID, champion: RivalScript, stops: [WorldStop], show: WorldShow? = nil) {
         self.world = world
         self.champion = champion
         self.stops = stops
+        self.show = show
     }
 
     /// The path in order: every stop, then the finale.
@@ -103,6 +142,18 @@ public struct WorldScript: Equatable, Sendable {
         }
         guard champion.world == world else { throw WorldScriptError.championElsewhere }
         try champion.validate(catalog: catalog)
+        if let show {
+            try Self.validate(show, catalog: catalog)
+        }
+    }
+
+    private static func validate(_ show: WorldShow, catalog: MoveCatalog) throws {
+        guard !show.moves.isEmpty else { throw WorldScriptError.showWithoutMoves }
+        var seen: Set<MoveID> = []
+        for move in show.moves {
+            guard seen.insert(move).inserted else { throw WorldScriptError.showMoveTwice(move) }
+            guard catalog.info(move)?.isCore == true else { throw WorldScriptError.showNotCoreMove(move) }
+        }
     }
 
     private func script(for stop: WorldStop) -> RivalScript {
@@ -121,25 +172,29 @@ public struct WorldScript: Equatable, Sendable {
 extension WorldScript {
     /// The jungle (F21), the first world: Rex the dino is its champion. Its stops are the first two
     /// rounds of his battle, one at a time: Copy wakes the bass (and the leaves), Groove the drums
-    /// (and the volcano). Beating Rex in the finale wakes everything.
+    /// (and the volcano). Its Show (F24) offers the moves of Rex's phrases and wakes the melody (and
+    /// the flowers). Beating Rex in the finale wakes everything.
     public static let jungle = WorldScript(
         world: .jungle,
         champion: .dino,
         stops: [
             WorldStop(id: .copy, round: RivalScript.dino.rounds[0], wakes: .bass),
             WorldStop(id: .groove, round: RivalScript.dino.rounds[1], wakes: .drums),
-        ]
+        ],
+        show: WorldShow(moves: [.stomp, .clap, .jump, .spin])
     )
 
     /// Ice (F21), the second world: the penguin is its champion. Its stops are the first two rounds
     /// of the penguin's battle, one at a time: Copy wakes the bass (and the ice), Groove the drums
-    /// (and the northern lights, which went dark). Beating the penguin wakes everything.
+    /// (and the northern lights, which went dark). Its Show (F24) leans on the long cards, as Ice
+    /// does, and wakes the melody (and the stars). Beating the penguin wakes everything.
     public static let ice = WorldScript(
         world: .ice,
         champion: .penguin,
         stops: [
             WorldStop(id: .copy, round: RivalScript.penguin.rounds[0], wakes: .bass),
             WorldStop(id: .groove, round: RivalScript.penguin.rounds[1], wakes: .drums),
-        ]
+        ],
+        show: WorldShow(moves: [.sway, .clap, .wave, .shake, .spin])
     )
 }

@@ -18,7 +18,10 @@ public enum StepState: Equatable, Sendable {
 ///   beaten.
 /// - In an open world the stops open one after another, and the finale after the last stop. Once
 ///   the champion is beaten, every step stays open, to play again for stars.
-/// - A world wakes up a layer with each stop passed; beating the champion wakes all of it.
+/// - A world's Show (F24) stands beside its path: open as soon as the world is, and passed once a
+///   dance there played to its end. Nothing on the path waits for it.
+/// - A world wakes up a layer with each stop passed, its Show included; beating the champion wakes
+///   all of it.
 public struct WorldPath: Equatable, Sendable {
     public let worlds: [WorldScript]
 
@@ -87,6 +90,25 @@ public struct WorldPath: Equatable, Sendable {
         }
     }
 
+    /// Where a world's Show stands (F24): open from the start in an open world, passed once a dance
+    /// there played to its end (with the stars it was recorded with), closed in a closed world.
+    /// `nil` for a world without a Show.
+    public func showState(in world: WorldScript, progress: QuestProgress) -> StepState? {
+        guard world.show != nil else { return nil }
+        guard isOpen(world.world, in: progress) else { return .closed }
+        if let stars = progress.stars(forStop: .show, in: world.world) {
+            return .passed(stars: stars)
+        }
+        return .open
+    }
+
+    /// The visit to a world's Show, while it is open or passed; `nil` in a closed world or one
+    /// without a Show.
+    public func showVisit(in world: WorldScript, progress: QuestProgress) -> ShowVisit? {
+        guard let show = world.show, showState(in: world, progress: progress) != .closed else { return nil }
+        return ShowVisit(world: world.world, show: show, layers: layers(of: world, progress: progress))
+    }
+
     /// The step a child should play next: the first open step that isn't passed yet, or `nil` once
     /// every step is passed (or the world is closed).
     public func nextStep(in world: WorldScript, progress: QuestProgress) -> WorldStep? {
@@ -94,14 +116,18 @@ public struct WorldPath: Equatable, Sendable {
     }
 
     /// How awake a world is: every layer once its champion is beaten, otherwise the layers of the
-    /// stops passed.
+    /// stops passed and of its Show, once danced (F24).
     public func layers(of world: WorldScript, progress: QuestProgress) -> WorldLayers {
         if progress.hasBeaten(world.champion.rival) { return .all }
-        return world.stops.reduce(into: WorldLayers.asleep) { layers, stop in
+        var layers = world.stops.reduce(into: WorldLayers.asleep) { layers, stop in
             if progress.stars(forStop: stop.id, in: world.world) != nil {
                 layers.formUnion(stop.wakes)
             }
         }
+        if let show = world.show, progress.stars(forStop: .show, in: world.world) != nil {
+            layers.formUnion(show.wakes)
+        }
+        return layers
     }
 
     /// The battle for a step, if the step is open or passed (a passed one plays again).
