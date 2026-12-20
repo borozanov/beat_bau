@@ -9,11 +9,11 @@ import SwiftUI
 /// reset is what ends a cancelled drag. On a normal release `finish` has usually already
 /// ended the session and `cancel` does nothing; if SwiftUI resets first, `finish` still
 /// returns the slot under the finger, so the order doesn't matter.
-private struct CardDragModifier: ViewModifier {
+private struct CardDragModifier<Board: TrainBoard>: ViewModifier {
     let move: MoveID
     let origin: DragOrigin
     let dragState: CardDragState
-    let store: StudioStore
+    let store: Board
 
     @GestureState private var isPressed = false
 
@@ -44,7 +44,8 @@ private struct CardDragModifier: ViewModifier {
 }
 
 extension View {
-    func cardDrag(_ move: MoveID, from origin: DragOrigin, dragState: CardDragState, store: StudioStore) -> some View {
+    /// Works on any train: the studio's, and a world's Show (F24).
+    func cardDrag(_ move: MoveID, from origin: DragOrigin, dragState: CardDragState, store: some TrainBoard) -> some View {
         modifier(CardDragModifier(move: move, origin: origin, dragState: dragState, store: store))
     }
 }

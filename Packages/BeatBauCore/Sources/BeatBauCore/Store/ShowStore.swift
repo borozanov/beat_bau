@@ -11,10 +11,11 @@ import WorldKit
 /// bar at once, and the dancer dances the child's dance again with it. Then the child dances on.
 ///
 /// The dance lives as long as the field is open, like a battle's answer: it isn't saved. Playback
-/// runs through a `PerformancePlayer` on the one audio clock, as in the studio and the battle.
+/// runs through a `PerformancePlayer` on the one audio clock, as in the studio and the battle. Its
+/// train and tray are a `TrainBoard`, as the studio's are.
 @MainActor
 @Observable
-public final class ShowStore {
+public final class ShowStore: TrainBoard {
     public enum Phase: Equatable, Sendable {
         /// The child builds; ▶ shows once a card is on the train.
         case building

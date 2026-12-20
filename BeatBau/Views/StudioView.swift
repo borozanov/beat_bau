@@ -133,7 +133,12 @@ struct StudioView: View {
     private func board(columns: Int) -> some View {
         VStack(spacing: Self.padding) {
             BeatTrainView(store: store, dancer: dancerStore.dancer, dragState: dragState, columns: columns)
-            MoveTrayView(store: store, dancer: dancerStore.dancer.avatar, dragState: dragState, columns: columns)
+            MoveTrayView(
+                store: store,
+                moves: store.trayMoves(for: dancerStore.dancer.avatar),
+                dragState: dragState,
+                columns: columns
+            )
         }
     }
 

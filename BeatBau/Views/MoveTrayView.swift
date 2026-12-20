@@ -4,11 +4,13 @@ import SwiftUI
 
 /// The library of move cards, on a warm toy shelf: the cards stand raised with a soft shadow,
 /// so they look like things to pick up, unlike the cards riding flat in the train (I-015).
-/// Tap a card to add it to the next free count, or drag it onto the count you want.
-struct MoveTrayView: View {
-    let store: StudioStore
-    /// The tray offers this avatar's special moves next to the core moves.
-    let dancer: AvatarID
+/// Tap a card to add it to the next free count, or drag it onto the count you want. The studio's
+/// tray, and a world's Show's (F24).
+struct MoveTrayView<Board: TrainBoard>: View {
+    let store: Board
+    /// The cards on the shelf: in the studio the core moves and the dancer's own; in a Show the
+    /// world's cards.
+    let moves: [MoveInfo]
     let dragState: CardDragState
     /// The board's columns, the train's. A dancer with a move of its own may get one more
     /// (`TrayLayout`).
@@ -19,7 +21,6 @@ struct MoveTrayView: View {
     @State private var cardsAdded = 0
 
     var body: some View {
-        let moves = store.trayMoves(for: dancer)
         let trayColumns = TrayLayout.columns(forCards: moves.count, boardColumns: columns)
         CardGrid(
             items: moves,

@@ -264,6 +264,21 @@ struct ShowStoreTests {
         #expect(beat.move == .stomp)
     }
 
+    /// The train lights as the studio's does (`TrainBoard`): a long card for both its counts.
+    @Test func test_litCounts_onTheSecondCountOfALongCard_lightTheWholePair() {
+        // Arrange
+        let store = makeStore()
+        store.tapTrayCard(.jump)
+        store.toggleDance()
+
+        // Act
+        transport.currentFrame = Self.countInFrames + Self.framesPerBeat
+        player.tick()
+
+        // Assert
+        #expect(store.litCounts == 0..<2 && store.countInLitMove == 1)
+    }
+
     @Test func test_sceneCue_whileStopped_isStill() {
         // Arrange / Act
         let store = makeStoreWithACard()
