@@ -212,9 +212,9 @@ public final class StudioStore {
 
     // MARK: - The TV
 
-    /// The system says whether a TV can show the app's own picture (F9). The studio's TV picture
-    /// reports it; it stays registered under the dancer picker and "Jetzt du!", so it hears the
-    /// TV come and go on every screen. The latest report wins. Playback carries on either way:
+    /// The system says whether a TV can show the app's own picture (F9). The overworld's TV
+    /// picture reports it (F23); it stays registered under every other screen, the studio
+    /// included, so it hears the TV come and go on every screen. The latest report wins. Playback carries on either way:
     /// when the sound loses its route, the audio session stops it, not this.
     public func tvAvailabilityChanged(_ isAvailable: Bool) {
         isTVConnected = isAvailable

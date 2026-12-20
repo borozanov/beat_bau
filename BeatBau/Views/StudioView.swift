@@ -63,9 +63,9 @@ struct StudioView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         // The TV (F9) follows the screen on top: each one registers what the TV shows meanwhile.
-        // The studio's registration stays under the others, so it tells the store when the TV
-        // comes and goes.
-        .tvStage(.studio, onAvailabilityChange: store.tvAvailabilityChanged) { tvStage }
+        // The overworld's registration, under the studio, tells the store when the TV comes and
+        // goes (F23).
+        .tvStage(.studio) { tvStage }
         // A new place while the routine plays starts it again in that place's music (F22).
         .onChange(of: dancerStore.dancer.place) { _, place in
             store.changePlace(to: place)

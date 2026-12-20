@@ -19,6 +19,9 @@ struct OverworldView<Studio: View>: View {
     /// A fresh battle for a step on a world's path; `nil` if it can't (logged by the composition
     /// root).
     let makeBattle: @MainActor (WorldBattle) -> BattleStore?
+    /// Hears a TV come and go (F9). The overworld's TV registration stays under every other
+    /// screen, so it is the one that tells the studio's store.
+    let onTVAvailabilityChange: @MainActor (Bool) -> Void
     /// The studio, as it was before the overworld; it has its own way home.
     @ViewBuilder let studio: () -> Studio
 
@@ -37,6 +40,10 @@ struct OverworldView<Studio: View>: View {
             IslandButton(island: island, size: size, isOpen: store.destination(of: island.id) != nil) {
                 open(island.id)
             }
+        }
+        // The TV (F9) shows a still picture of the overworld while it is the top screen.
+        .tvStage(.overworld, onAvailabilityChange: onTVAvailabilityChange) {
+            TVOverworldView(store: store, dancerStore: dancerStore)
         }
         .onAppear(perform: showPath)
         .fullScreenCover(isPresented: $isStudioPresented, onDismiss: showPath) {
@@ -74,14 +81,23 @@ struct OverworldView<Studio: View>: View {
 /// The sea, the dotted path and the islands at their places, in path order: up from the bottom in
 /// portrait, across from the left in landscape; the child's dancer stands on the world they are in
 /// now. The way to an island not open yet is faint. Draws no controls; `island` draws each one.
+/// Shared by the phone and the TV, which keeps a margin clear and lets the islands grow bigger.
 struct OverworldMap<IslandContent: View>: View {
     let islands: [Island]
     let dancer: DancerSelection
+    /// Kept clear at every edge.
+    var margin: CGFloat = 0
+    var largestIsland: CGFloat = OverworldLayout.largestIsland
     @ViewBuilder let island: (Island, _ size: CGFloat) -> IslandContent
 
     var body: some View {
         GeometryReader { proxy in
-            let layout = OverworldLayout(size: proxy.size, count: islands.count)
+            let layout = OverworldLayout(
+                size: proxy.size,
+                count: islands.count,
+                margin: margin,
+                largestIsland: largestIsland
+            )
             ZStack {
                 // Each way leads to the island after it, and is walked once that island is open.
                 ForEach(Array(islands.dropFirst().enumerated()), id: \.element.id) { index, next in
@@ -108,7 +124,7 @@ struct OverworldMap<IslandContent: View>: View {
 }
 
 /// Where the islands go on a screen of a given size.
-private struct OverworldLayout {
+struct OverworldLayout {
     let points: [CGPoint]
     let islandSize: CGFloat
 
@@ -128,7 +144,8 @@ private struct OverworldLayout {
     /// the smallest iPhone and one that still leaves room for the sea on an iPad.
     private static let islandShare: CGFloat = 0.26
     private static let smallestIsland: CGFloat = 84
-    private static let largestIsland: CGFloat = 150
+    /// On the phone; the TV lets them grow bigger.
+    static let largestIsland: CGFloat = 150
     /// How far along the screen the path runs: the first island near one end, the last near the
     /// other.
     private static let start: CGFloat = 0.86
@@ -141,19 +158,21 @@ private struct OverworldLayout {
     /// How far above the island's middle the dancer's feet are: on the window, below its top edge.
     private static let dancerFeet: CGFloat = 0.3
 
-    init(size: CGSize, count: Int) {
-        let isWide = size.width > size.height
+    init(size: CGSize, count: Int, margin: CGFloat = 0, largestIsland: CGFloat = Self.largestIsland) {
+        let area = CGRect(origin: .zero, size: size).insetBy(dx: margin, dy: margin)
+        let isWide = area.width > area.height
         let steps = CGFloat(max(count - 1, 1))
         points = (0..<count).map { index in
             let along = Self.start + (Self.end - Self.start) * CGFloat(index) / steps
             if isWide {
                 let across = index.isMultiple(of: 2) ? Self.landscapeSides.even : Self.landscapeSides.odd
-                return CGPoint(x: (1 - along) * size.width, y: across * size.height)
+                return CGPoint(x: area.minX + (1 - along) * area.width, y: area.minY + across * area.height)
             }
             let across = index.isMultiple(of: 2) ? Self.portraitSides.even : Self.portraitSides.odd
-            return CGPoint(x: across * size.width, y: along * size.height)
+            return CGPoint(x: area.minX + across * area.width, y: area.minY + along * area.height)
         }
-        islandSize = min(max(min(size.width, size.height) * Self.islandShare, Self.smallestIsland), Self.largestIsland)
+        let share = min(area.width, area.height) * Self.islandShare
+        islandSize = min(max(share, Self.smallestIsland), largestIsland)
     }
 }
 

@@ -85,7 +85,8 @@ struct BeatBauApp: App {
                     store: overworld,
                     dancerStore: dancerStore,
                     makeWorldMap: makeWorldMap,
-                    makeBattle: makeBattle
+                    makeBattle: makeBattle,
+                    onTVAvailabilityChange: store.tvAvailabilityChanged
                 ) {
                     StudioView(
                         store: store,
