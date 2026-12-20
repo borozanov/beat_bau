@@ -1,0 +1,180 @@
+import AvatarKit
+import Testing
+import WorldKit
+@testable import BeatBauCore
+
+/// The overworld's islands (F23): their order, where each stands, and what a tap opens.
+struct OverworldTests {
+    private static let overworld = Overworld.alpha
+    private static let firstLaunch = QuestProgress()
+    private static let afterRex = QuestProgress(beaten: [.dino: 2])
+    private static let afterEveryChampion = QuestProgress(beaten: [.dino: 2, .penguin: 3])
+
+    private func states(_ progress: QuestProgress) -> [IslandState] {
+        Self.overworld.islands(in: progress).map(\.state)
+    }
+
+    private func current(_ progress: QuestProgress) -> [IslandID] {
+        Self.overworld.islands(in: progress).filter(\.isCurrent).map(\.id)
+    }
+
+    // MARK: - The islands
+
+    @Test func test_islands_inPathOrder_areTheStudioEachWorldThenTheFog() {
+        // Arrange / Act
+        let ids = Self.overworld.islands(in: Self.firstLaunch).map(\.id)
+
+        // Assert
+        #expect(ids == [.studio, .world(.jungle), .world(.ice), .fog])
+    }
+
+    @Test func test_islands_atFirstLaunch_openTheJungleOnly() {
+        // Arrange / Act
+        let states = states(Self.firstLaunch)
+
+        // Assert
+        #expect(states == [.open, .open, .closed, .closed])
+    }
+
+    @Test func test_islands_afterRex_beatTheJungleWithItsStarsAndOpenIce() {
+        // Arrange / Act
+        let states = states(Self.afterRex)
+
+        // Assert
+        #expect(states == [.open, .beaten(stars: 2), .open, .closed])
+    }
+
+    @Test func test_islands_afterEveryChampion_beatEveryWorld() {
+        // Arrange / Act
+        let states = states(Self.afterEveryChampion)
+
+        // Assert
+        #expect(states == [.open, .beaten(stars: 2), .beaten(stars: 3), .closed])
+    }
+
+    /// The penguin counted as beaten while Ice is still closed (only a seeded or broken file could
+    /// say so): the path's order wins, so Ice stays closed.
+    @Test func test_islands_aChampionBeatenInAClosedWorld_keepItClosed() {
+        // Arrange / Act
+        let states = states(QuestProgress(beaten: [.penguin: 3]))
+
+        // Assert
+        #expect(states[2] == .closed)
+    }
+
+    @Test(arguments: [firstLaunch, afterRex, afterEveryChampion])
+    func test_islands_theFog_isNeverOpen(progress: QuestProgress) {
+        // Arrange / Act
+        let fog = Self.overworld.islands(in: progress).last
+
+        // Assert
+        #expect(fog?.id == .fog && fog?.state == .closed)
+    }
+
+    @Test(arguments: [firstLaunch, afterRex, afterEveryChampion])
+    func test_islands_theStudio_isAlwaysOpen(progress: QuestProgress) {
+        // Arrange / Act
+        let studio = Self.overworld.islands(in: progress).first
+
+        // Assert
+        #expect(studio?.id == .studio && studio?.state == .open)
+    }
+
+    @Test func test_islands_aWorld_isAsAwakeAsTheChildHasMadeIt() {
+        // Arrange
+        let progress = QuestProgress(stops: [.jungle: [.copy: 3]])
+
+        // Act
+        let jungle = Self.overworld.islands(in: progress)[1]
+
+        // Assert
+        #expect(jungle.layers == .bass)
+    }
+
+    @Test func test_islands_aPathWithoutWorlds_isTheStudioAndTheFog() {
+        // Arrange
+        let overworld = Overworld(path: WorldPath(worlds: []))
+
+        // Act
+        let ids = overworld.islands(in: Self.firstLaunch).map(\.id)
+
+        // Assert
+        #expect(ids == [.studio, .fog])
+    }
+
+    // MARK: - Where the dancer stands
+
+    @Test func test_islands_atFirstLaunch_putTheDancerOnTheJungle() {
+        // Arrange / Act
+        let current = current(Self.firstLaunch)
+
+        // Assert
+        #expect(current == [.world(.jungle)])
+    }
+
+    @Test func test_islands_afterRex_putTheDancerOnIce() {
+        // Arrange / Act
+        let current = current(Self.afterRex)
+
+        // Assert
+        #expect(current == [.world(.ice)])
+    }
+
+    @Test func test_islands_afterEveryChampion_keepTheDancerOnTheLastWorld() {
+        // Arrange / Act
+        let current = current(Self.afterEveryChampion)
+
+        // Assert
+        #expect(current == [.world(.ice)])
+    }
+
+    // MARK: - What a tap opens
+
+    @Test func test_destination_ofTheStudio_isTheStudio() {
+        // Arrange / Act
+        let destination = Self.overworld.destination(of: .studio, in: Self.firstLaunch)
+
+        // Assert
+        #expect(destination == .studio)
+    }
+
+    @Test func test_destination_ofAnOpenWorld_isItsMap() {
+        // Arrange / Act
+        let destination = Self.overworld.destination(of: .world(.ice), in: Self.afterRex)
+
+        // Assert
+        #expect(destination == .world(.ice))
+    }
+
+    @Test func test_destination_ofABeatenWorld_isItsMap() {
+        // Arrange / Act
+        let destination = Self.overworld.destination(of: .world(.jungle), in: Self.afterEveryChampion)
+
+        // Assert
+        #expect(destination == .world(.jungle))
+    }
+
+    @Test func test_destination_ofAClosedWorld_isNothing() {
+        // Arrange / Act
+        let destination = Self.overworld.destination(of: .world(.ice), in: Self.firstLaunch)
+
+        // Assert
+        #expect(destination == nil)
+    }
+
+    @Test func test_destination_ofTheFog_isNothing() {
+        // Arrange / Act
+        let destination = Self.overworld.destination(of: .fog, in: Self.afterEveryChampion)
+
+        // Assert
+        #expect(destination == nil)
+    }
+
+    @Test func test_destination_ofAWorldThePathLacks_isNothing() {
+        // Arrange / Act
+        let destination = Self.overworld.destination(of: .world(WorldID(rawValue: "cave")), in: Self.afterEveryChampion)
+
+        // Assert
+        #expect(destination == nil)
+    }
+}
