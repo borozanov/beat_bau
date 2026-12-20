@@ -836,6 +836,64 @@
         }
       }
     },
+    "overworld.island.beaten %lld": {
+      "comment": "VoiceOver value of a world's island on the overworld once its champion is beaten: the best stars of its dance-off (F23).",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "geschafft, %lld Stern"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "geschafft, %lld Sterne"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "done, %lld star"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "done, %lld stars"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "overworld.island.here": {
+      "comment": "VoiceOver value of the world's island on the overworld where the child's dancer stands: the world they are in now (F23).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "du bist hier"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you are here"
+          }
+        }
+      }
+    },
     "overworld.studio": {
       "comment": "VoiceOver label of the studio's island on the overworld, the home island (F23).",
       "localizations": {

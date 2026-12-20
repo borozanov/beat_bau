@@ -7,7 +7,8 @@ import XCTest
 /// jungle every step is open; the dino and the penguin locked until won, their maps opened from the
 /// picker; a won dino picked and kept after a relaunch. The place (F22): the
 /// jungle picked in the dancer picker and kept after a relaunch. The overworld (F23): the first
-/// screen; the studio opens from its island and goes home again.
+/// screen, the jungle open with the dancer on it and Ice closed, Ice open once Rex is beaten; the
+/// studio opens from its island and goes home again.
 ///
 /// The app opens on the overworld. `launchApp` taps the studio's island, as a child does, so the
 /// studio's tests start in the studio; the maps' tests start on the overworld (`launchToOverworld`)
@@ -207,6 +208,35 @@ final class BeatBauUITests: XCTestCase {
     }
 
     // MARK: - The overworld (F23)
+
+    /// At the first launch the jungle is open and the dancer stands on it; Ice and the fog can't be
+    /// tapped yet.
+    @MainActor
+    func test_overworld_atLaunch_opensTheJungleAndKeepsIceClosed() {
+        // Arrange / Act
+        let app = launchToOverworld(storageFolder: newStorageFolder())
+
+        // Assert
+        let jungle = element("island-jungle", in: app)
+        XCTAssertTrue(jungle.isEnabled, "The jungle's island isn't open")
+        XCTAssertEqual(jungle.value as? String, "you are here")
+        XCTAssertFalse(element("island-ice", in: app).isEnabled, "Ice's island opened too early")
+        XCTAssertFalse(element("island-fog", in: app).isEnabled, "The fog can be tapped")
+    }
+
+    /// `-questSeed dino` counts Rex as beaten: the jungle shows its star, and Ice is open with the
+    /// dancer on it.
+    @MainActor
+    func test_overworld_afterRexWasBeaten_opensIce() {
+        // Arrange / Act
+        let app = launchToOverworld(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "dino"])
+
+        // Assert
+        let ice = element("island-ice", in: app)
+        XCTAssertTrue(ice.isEnabled, "Ice's island isn't open")
+        XCTAssertEqual(ice.value as? String, "you are here")
+        XCTAssertEqual(element("island-jungle", in: app).value as? String, "done, 1 star")
+    }
 
     /// The stage's map button takes the child home: the studio closes and the overworld shows again.
     @MainActor

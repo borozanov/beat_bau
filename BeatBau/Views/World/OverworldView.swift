@@ -4,9 +4,11 @@ import SwiftUI
 import WorldKit
 
 /// The overworld, the app's first screen (F23, D17): a sea with islands along a dotted path, the
-/// studio (home) first, then each world in order, then one foggy island. A tap on the studio's
+/// studio (home) first, then each world in order, then one foggy island. The child's dancer stands
+/// on the world they are in now, which breathes (not with Reduce Motion). A tap on the studio's
 /// island opens the studio; on an open world's island, that world's map (F21). Both open as
-/// full-screen covers and close back here. A tap on a closed island or the fog does nothing.
+/// full-screen covers and close back here. A world not open yet is grey and still, and a tap on it
+/// or on the fog does nothing (no padlock, no price).
 struct OverworldView<Studio: View>: View {
     let store: OverworldStore
     let dancerStore: DancerStore
@@ -22,7 +24,7 @@ struct OverworldView<Studio: View>: View {
     @State private var worldMap: MapSession?
 
     var body: some View {
-        OverworldMap(islands: store.islands) { island, size in
+        OverworldMap(islands: store.islands, dancer: dancerStore.dancer) { island, size in
             IslandButton(island: island, size: size, isOpen: store.destination(of: island.id) != nil) {
                 open(island.id)
             }
@@ -49,22 +51,31 @@ struct OverworldView<Studio: View>: View {
 }
 
 /// The sea, the dotted path and the islands at their places, in path order: up from the bottom in
-/// portrait, across from the left in landscape. Draws no controls; `island` draws each one.
+/// portrait, across from the left in landscape; the child's dancer stands on the world they are in
+/// now. The way to an island not open yet is faint. Draws no controls; `island` draws each one.
 struct OverworldMap<IslandContent: View>: View {
     let islands: [Island]
+    let dancer: DancerSelection
     @ViewBuilder let island: (Island, _ size: CGFloat) -> IslandContent
 
     var body: some View {
         GeometryReader { proxy in
             let layout = OverworldLayout(size: proxy.size, count: islands.count)
             ZStack {
-                ForEach(Array(zip(layout.points, layout.points.dropFirst()).enumerated()), id: \.offset) { _, way in
-                    SeaWay(from: way.0, to: way.1)
-                        .stroke(.white.opacity(0.85), style: OverworldLayout.wayStyle)
+                // Each way leads to the island after it, and is walked once that island is open.
+                ForEach(Array(islands.dropFirst().enumerated()), id: \.element.id) { index, next in
+                    SeaWayView(from: layout.points[index], to: layout.points[index + 1], isWalked: next.state != .closed)
                 }
                 ForEach(Array(islands.enumerated()), id: \.element.id) { index, item in
                     island(item, layout.islandSize)
                         .position(layout.points[index])
+                }
+                if let current = islands.firstIndex(where: \.isCurrent) {
+                    AvatarView(avatar: dancer.avatar, skin: dancer.skin, cue: .idle)
+                        .frame(width: layout.dancerSize.width, height: layout.dancerSize.height)
+                        .position(layout.dancerPoint(onIslandAt: current))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
             }
         }
@@ -80,6 +91,16 @@ private struct OverworldLayout {
     let points: [CGPoint]
     let islandSize: CGFloat
 
+    /// The dancer on an island: a little smaller than the island, its feet on the window's top.
+    var dancerSize: CGSize {
+        CGSize(width: islandSize * Self.dancerWidth, height: islandSize * Self.dancerHeight)
+    }
+
+    func dancerPoint(onIslandAt index: Int) -> CGPoint {
+        let island = points[index]
+        return CGPoint(x: island.x, y: island.y - islandSize * Self.dancerFeet - dancerSize.height / 2)
+    }
+
     static let wayStyle = StrokeStyle(lineWidth: 10, lineCap: .round, dash: [2, 22])
 
     /// The island's share of the screen's shorter side, kept between a size a child taps easily on
@@ -94,6 +115,10 @@ private struct OverworldLayout {
     /// The path zigzags between two lines, so neighbouring islands never touch.
     private static let portraitSides: (even: CGFloat, odd: CGFloat) = (0.3, 0.7)
     private static let landscapeSides: (even: CGFloat, odd: CGFloat) = (0.68, 0.42)
+    private static let dancerWidth: CGFloat = 0.7
+    private static let dancerHeight: CGFloat = 0.9
+    /// How far above the island's middle the dancer's feet are: on the window, below its top edge.
+    private static let dancerFeet: CGFloat = 0.3
 
     init(size: CGSize, count: Int) {
         let isWide = size.width > size.height
@@ -108,6 +133,27 @@ private struct OverworldLayout {
             return CGPoint(x: across * size.width, y: along * size.height)
         }
         islandSize = min(max(min(size.width, size.height) * Self.islandShare, Self.smallestIsland), Self.largestIsland)
+    }
+}
+
+/// The way to an island: faint until the island is open, then bright, drawn along the way from
+/// the island before, so it grows when it changes inside an animation.
+private struct SeaWayView: View {
+    let from: CGPoint
+    let to: CGPoint
+    let isWalked: Bool
+
+    private static let faint = 0.3
+    private static let bright = 0.9
+
+    var body: some View {
+        ZStack {
+            SeaWay(from: from, to: to)
+                .stroke(.white.opacity(Self.faint), style: OverworldLayout.wayStyle)
+            SeaWay(from: from, to: to)
+                .trim(from: 0, to: isWalked ? 1 : 0)
+                .stroke(.white.opacity(Self.bright), style: OverworldLayout.wayStyle)
+        }
     }
 }
 
@@ -163,21 +209,42 @@ private struct Wave: Shape {
     }
 }
 
-/// An island to tap. VoiceOver reads what it is; a closed one can't be tapped.
+/// An island to tap. The one the dancer stands on breathes, so a child sees where to go; nothing
+/// else moves. VoiceOver reads what it is and where it stands; a closed one can't be tapped.
 private struct IslandButton: View {
     let island: Island
     let size: CGFloat
     let isOpen: Bool
     let action: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isBreathing = false
+
+    private static let breathScale: CGFloat = 1.06
+    private static let breath = Animation.easeInOut(duration: 1.2).repeatForever(autoreverses: true)
+
     var body: some View {
         Button(action: action) {
             IslandFace(island: island, size: size)
+                .scaleEffect(isBreathing ? Self.breathScale : 1)
         }
         .buttonStyle(IslandButtonStyle())
         .disabled(!isOpen)
+        .onAppear(perform: breathe)
+        .onChange(of: island.isCurrent) { _, _ in breathe() }
         .accessibilityLabel(IslandLabels.name(of: island))
+        .accessibilityValue(IslandLabels.value(of: island))
         .accessibilityIdentifier(IslandLabels.identifier(of: island))
+    }
+
+    private func breathe() {
+        guard island.isCurrent, !reduceMotion else {
+            isBreathing = false
+            return
+        }
+        withAnimation(Self.breath) {
+            isBreathing = true
+        }
     }
 }
 
@@ -193,7 +260,9 @@ private struct IslandButtonStyle: ButtonStyle {
 }
 
 /// One island, drawn: a sandy island in the sea with a round window on top: the studio's little
-/// stage, a world as awake as the child has made it, or fog.
+/// stage, a world as awake as the child has made it with its champion's face, or fog with no face.
+/// A beaten world shows its stars; a world not open yet, and the fog, are grey and pale, but solid,
+/// so the path never shows through them.
 struct IslandFace: View {
     let island: Island
     let size: CGFloat
@@ -204,8 +273,16 @@ struct IslandFace: View {
     private static let sandDrop: CGFloat = 0.36
     private static let ring: CGFloat = 4
     private static let badgeShare: CGFloat = 0.3
+    private static let faceShare: CGFloat = 0.42
+    private static let faceDrop: CGFloat = 0.45
+    private static let starShare: CGFloat = 0.13
+    private static let starsDrop: CGFloat = 0.8
+    /// A closed island: grey, with its contrast lowered and lightened, instead of see-through.
+    private static let closedContrast = 0.55
+    private static let closedBrightness = 0.15
 
     var body: some View {
+        let isClosed = island.state == .closed
         ZStack {
             Ellipse()
                 .fill(Self.sand)
@@ -216,8 +293,39 @@ struct IslandFace: View {
                 .clipShape(Circle())
                 .overlay { Circle().strokeBorder(.white, lineWidth: Self.ring) }
                 .overlay(alignment: .topTrailing) { badge }
+            champion
+                .offset(y: size * Self.faceDrop)
+            stars
+                .offset(y: size * Self.starsDrop)
         }
         .frame(width: size * Self.sandWidth, height: size)
+        .grayscale(isClosed ? 1 : 0)
+        .contrast(isClosed ? Self.closedContrast : 1)
+        .brightness(isClosed ? Self.closedBrightness : 0)
+    }
+
+    /// A world's champion, waiting at the foot of its window.
+    @ViewBuilder
+    private var champion: some View {
+        if case let .world(world) = island.kind {
+            let faceSize = size * Self.faceShare
+            AvatarPortrait(avatar: world.champion.avatar, skin: world.champion.wornSkin)
+                .frame(width: faceSize, height: faceSize)
+                .background(.white)
+                .clipShape(Circle())
+                .overlay { Circle().strokeBorder(.white, lineWidth: 3) }
+        }
+    }
+
+    /// A beaten world's best stars, so a rematch has a reason (they were on the stage before F23).
+    @ViewBuilder
+    private var stars: some View {
+        if case let .beaten(count) = island.state {
+            StarsView(count: count, size: size * Self.starShare)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .background(.white, in: Capsule())
+        }
     }
 
     @ViewBuilder
@@ -308,6 +416,23 @@ private enum IslandLabels {
         }
     }
 
+    /// Where the island stands: not yet, or beaten with its stars; and whether the child is there.
+    static func value(of island: Island) -> String {
+        var parts: [String] = []
+        switch island.state {
+        case .open:
+            break
+        case let .beaten(stars):
+            parts.append(String(localized: "overworld.island.beaten \(stars)"))
+        case .closed:
+            parts.append(String(localized: "map.step.closed"))
+        }
+        if island.isCurrent {
+            parts.append(String(localized: "overworld.island.here"))
+        }
+        return parts.joined(separator: ", ")
+    }
+
     static func identifier(of island: Island) -> String {
         switch island.kind {
         case .studio: "island-studio"
@@ -318,7 +443,16 @@ private enum IslandLabels {
 }
 
 #Preview("At first launch") {
-    OverworldMap(islands: Overworld.alpha.islands(in: QuestProgress())) { island, size in
+    OverworldMap(islands: Overworld.alpha.islands(in: QuestProgress()), dancer: .starter) { island, size in
+        IslandFace(island: island, size: size)
+    }
+}
+
+#Preview("After Rex") {
+    OverworldMap(
+        islands: Overworld.alpha.islands(in: QuestProgress(beaten: [.dino: 2], stops: [.ice: [.copy: 3]])),
+        dancer: DancerSelection(avatar: .dino, skin: .leaf)
+    ) { island, size in
         IslandFace(island: island, size: size)
     }
 }
