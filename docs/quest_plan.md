@@ -40,6 +40,11 @@ All six were **accepted as recommended on 2026-12-10**; the last column is now t
 
 ## 2. Paper test (M4)
 
+> **Rescoped by D19 (2026-12-20).** Building F18 and the worlds overtook the paper test and Gate A.
+> The questions below that are still open (1, 4 and 5: Copy without reading, phrase length by age,
+> how the wobble and the hint feel) go on the observation sheet of the public TestFlight's family
+> round (R8), with who played, their ages and whether a grown-up danced too.
+
 ### 2.1 What it must answer
 
 1. Do 5–8 year-olds understand **Copy** (rebuild the rival's dance) without reading and after a single demo?
