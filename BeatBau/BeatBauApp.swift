@@ -10,6 +10,7 @@ struct BeatBauApp: App {
     @State private var store: StudioStore
     @State private var dancerStore: DancerStore
     @State private var questBook: QuestBook
+    @State private var overworld: OverworldStore
     @State private var splash = SplashStore(clock: ContinuousClock())
     /// A fresh battle each time a step on a world's path opens (F18, F21).
     private let makeBattle: @MainActor (WorldBattle) -> BattleStore?
@@ -30,7 +31,8 @@ struct BeatBauApp: App {
             logger.error("Could not migrate saved files; they are left as they were: \(error)")
         }
         // One audio engine for the whole app: the studio and every battle play through it, one
-        // performance at a time (the studio stops before a battle opens).
+        // performance at a time (the studio stops before a battle opens, and when the child goes
+        // home to the overworld).
         let transport = AudioTransport()
         _store = State(initialValue: StudioStore(
             transport: transport,
@@ -46,6 +48,8 @@ struct BeatBauApp: App {
             questBook.recordWin(rival, stars: Stars.fewest)
         }
         _questBook = State(initialValue: questBook)
+        // The first screen (F23): the islands read the same book, so a champion beaten shows there.
+        _overworld = State(initialValue: OverworldStore(book: questBook))
         _dancerStore = State(initialValue: DancerStore(
             repository: JSONDancerRepository(fileURL: dancerURL),
             ownership: OwnedAvatars(book: questBook),
@@ -77,13 +81,25 @@ struct BeatBauApp: App {
     var body: some Scene {
         WindowGroup {
             SplashContainer(splash: splash) {
-                StudioView(
-                    store: store,
+                OverworldView(
+                    store: overworld,
                     dancerStore: dancerStore,
-                    questBook: questBook,
                     makeWorldMap: makeWorldMap,
                     makeBattle: makeBattle
-                )
+                ) {
+                    StudioView(
+                        store: store,
+                        dancerStore: dancerStore,
+                        questBook: questBook,
+                        makeWorldMap: makeWorldMap,
+                        makeBattle: makeBattle
+                    )
+                }
+                // The audio engine warms up under the splash, on the first screen, so the studio or
+                // the first battle starts on time.
+                .task {
+                    await store.prepareAudio()
+                }
             }
         }
         .onChange(of: scenePhase) { _, phase in

@@ -118,6 +118,13 @@ struct WorldMapView: View {
     }
 }
 
+/// A world's map, opened from its island on the overworld (F23) or from a locked dancer in the
+/// picker (F21): the cover shows it while it is set, and a new one each time.
+struct MapSession: Identifiable {
+    let id = UUID()
+    let store: WorldMapStore
+}
+
 /// A battle opened from the map.
 private struct MapBattle: Identifiable {
     let id = UUID()

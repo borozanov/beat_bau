@@ -2,11 +2,12 @@ import AvatarKit
 import BeatBauCore
 import SwiftUI
 
-/// The main screen: stage on top, then controls, the beat train and the card tray.
+/// The studio, the home island (F23): stage on top, then controls, the beat train and the card
+/// tray. Opened from its island on the overworld; the stage's home button goes back there.
 struct StudioView: View {
     let store: StudioStore
     let dancerStore: DancerStore
-    /// What the child has won (F18): the rival button shows its best stars.
+    /// What the child has won (F18): which world a locked dancer in the picker opens.
     let questBook: QuestBook
     /// Creates the map of a world (F21).
     let makeWorldMap: @MainActor (WorldScript) -> WorldMapStore
@@ -14,6 +15,7 @@ struct StudioView: View {
     /// composition root).
     let makeBattle: @MainActor (WorldBattle) -> BattleStore?
 
+    @Environment(\.dismiss) private var dismiss
     @State private var dragState = CardDragState()
     @State private var isNowYouPresented = false
     @State private var isDancerPickerPresented = false
@@ -84,9 +86,6 @@ struct StudioView: View {
             TVGuideView(store: store)
                 .tvStage(.tvGuide) { tvStage }
         }
-        .task {
-            await store.prepareAudio()
-        }
     }
 
     /// The studio's picture on a TV connected by AirPlay: the dancer and the eight counts.
@@ -94,24 +93,21 @@ struct StudioView: View {
         TVStageView(store: store, dancerStore: dancerStore)
     }
 
-    /// The world the stage's button opens: the one the child is in now (F21), Rex's jungle until he
-    /// is beaten, then Ice.
-    private var world: WorldScript {
-        WorldPath.alpha.currentWorld(in: questBook.progress) ?? .jungle
-    }
-
     private var stage: some View {
-        let world = world
-        return StageView(
+        StageView(
             store: store,
             dancerStore: dancerStore,
-            rival: world.champion,
-            rivalStars: questBook.stars(for: world.champion.rival),
             onChooseDancer: { isDancerPickerPresented = true },
             onNowYou: { isNowYouPresented = true },
             onShowTVGuide: { isTVGuidePresented = true },
-            onBattle: { openWorld(world) }
+            onHome: goHome
         )
+    }
+
+    /// Back to the overworld. The studio stops first: one audio engine, and the overworld is quiet.
+    private func goHome() {
+        store.stop()
+        dismiss()
     }
 
     /// The studio stops first: one audio engine, one performance at a time.
@@ -165,13 +161,6 @@ struct StudioView: View {
                 .accessibilityHidden(true)
         }
     }
-}
-
-/// One open battle: the cover shows it while it is set, and a new one each time.
-/// A world's map, opened from the stage or the picker (F21).
-private struct MapSession: Identifiable {
-    let id = UUID()
-    let store: WorldMapStore
 }
 
 /// Lifts off exactly over the tapped tray card and glides to exactly where its count shows

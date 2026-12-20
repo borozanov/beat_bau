@@ -16,7 +16,8 @@ struct ChampionLabels {
     /// The panel after a stop is passed: the champion's world wakes up, the champion isn't won
     /// (I-037).
     let woke: LocalizedStringResource
-    /// The champion's world: its map, opened from the stage or from another world's map.
+    /// The champion's world: its island on the overworld (F23), and the way to its map from another
+    /// world's map.
     let world: LocalizedStringResource
     /// The stones on the champion's map: the Copy stop, the Groove stop and the finale.
     let copy: LocalizedStringResource
