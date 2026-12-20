@@ -4,8 +4,9 @@
 
 A kids' dance studio where the child is the choreographer. Put picture cards on an
 8-count "beat train", watch the character dance them to music, then dance along in
-"Jetzt du!" mode. Or travel the worlds, the jungle and Ice: play their stops and win each
-champion, Rex the dino or the penguin, in a Dance-Off (F18, F21). Goals and progress,
+"Jetzt du!" mode. Or travel the worlds, the jungle and Ice: play their stops, make up dances on
+their practice fields, and win each champion, Rex the dino or the penguin, in a Dance-Off (F18,
+F21, F24). Goals and progress,
 but never a failure screen: BeatBau judges memory and keeping the beat, never the child's body
 or taste. German first, English second.
 Everything runs on the device: no network, no accounts, no analytics, no third-party code.
@@ -165,6 +166,15 @@ so a burst of merges is tested at most twice and the last merge is always tested
   dance (sway, clap and a long wave, shown twice), drum with the penguin, then beat the penguin in
   the Dance-Off, and the penguin and its 🐧 Waddle card are yours. Ice is slow, with long cards in
   every round.
+- **A world's Show, its practice field (F24):** on every world's map, a stone with a little stage
+  sits at the bottom right, off the path, open from the start. It opens a practice field in the
+  whole world: your own dancer on the stage (its face, top right, picks another dancer, without
+  places; one still to be won stays locked), the train, and a shelf of the world's cards (the
+  jungle's stomp, clap, jump and spin; Ice's sway, clap, wave, shake and spin). Tap or drag cards
+  onto the train as in the studio; ▶ shows with the first card and dances it once, after 5-6-7-8,
+  to the world's band. Nothing is judged and nothing waits for it: the first dance done sparkles,
+  and back on the map (the X) its stone has a tick. The dance isn't kept once you leave. The TV
+  shows your dancer and the eight counts.
 - **Battle Rex (Dance-Off, F18):** a stone on the jungle's map opens a battle. It takes place in
   Rex's jungle (F22): the whole jungle behind both dancers, and its whole band (D20). The first battle after the app starts shows a short intro of how it goes (it
   comes back at every launch, even after a win): Rex dances two moves, their
@@ -350,6 +360,9 @@ and every other dancer sways instead.
   closed between the win and the overworld showing again, the next launch shows the next island
   open, without the path growing to it. The growing itself can't be reached by the UI tests (they
   can't win Groove): it is unit-tested in BeatBauCore and checked by eye in device check 47.
+- **The Show's dance isn't kept (F24).** The practice field starts with an empty train each time
+  it opens, like a battle's answer; only its tick is saved. The routine gallery (F4) is what will
+  keep dances.
 - **Not verified on physical devices.** Everything below still needs a real device.
 
 ## What to test on real devices (iPhone 12 Pro, 13, 17 Pro)
@@ -528,3 +541,16 @@ The overworld (F23)
     does, and the studio once it opens? Does a locked dancer in the picker still open its map from
     the studio? With Reduce Motion, does nothing breathe and is the path simply there? VoiceOver:
     "Tanzstudio", "Rex' Dschungel, du bist hier", "Nebel", and "Karte" for the map button?
+
+The Show (F24)
+48. On the jungle's map, in portrait and landscape on the smallest iPhone: is the Show's stone (a
+    little stage) at the bottom right, off the path, clear of the stones and the dance-off, and
+    open from the start? Does it open the practice field with your own dancer in the whole jungle
+    and the jungle's four cards (Ice's five in Ice)? Does ▶ show with the first card? Do tapping
+    and dragging work as in the studio, long cards on a pair? Does ▶ dance it once after 5-6-7-8
+    to the whole band, on the beat, the counts lighting in turn, and does ▶ stop it? Does the
+    first dance done sparkle, and VoiceOver say "Geschafft!"? Back on the map, does the stone have
+    a tick (no stars) while the Groove stone stays closed? Does the dancer's face pick another
+    dancer, with no places and the dino locked until Rex is won? Does the TV show the dancer and
+    the eight counts? VoiceOver: "Übungsplatz: dein eigener Tanz", "Deinen Tanz tanzen"? With
+    Reduce Motion, do the sparkles only fade?

@@ -318,6 +318,7 @@ today's behaviour. Security, memory and performance: nothing found.
     | #40 | 49169362868 | `test_play_withCardOnTrain_playsWholeRoutineThenStops` ("Playback didn't start") |
     | #41 | 49170906721 | the same, and `test_relaunch_afterDinoWasWonAndPicked_keepsTheDino` ("The studio didn't appear") |
 
+  - Locally too, on 2026-12-20 (`feature/f24_show_level`, the whole suite of 27 with `-parallel-testing-enabled NO`): `test_clearAll_thenTappedAgain_emptiesTrainThenBringsCardsBack` didn't find `slot-1` for 2.4 s right after the cards came back (the accessibility snapshot had no wagon, though the app was idle); it passed 3 times of 3 when run again alone.
   - The last green run on a merge was #35's (48879944959). A run started by hand on #44 (49246214657) passed all 12 UI tests.
   - The two tests that failed in #41's run are the 8th and 9th in XCTest's alphabetical order, and earlier tests launched the app on the same device first. So the simulator was already warm when they failed; a cold start, which #44 addresses, is not the cause.
 - **Suspects (not proven):**

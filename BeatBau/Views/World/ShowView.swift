@@ -8,7 +8,8 @@ import WorldKit
 /// card is on the train; then the studio's train and a tray of the world's cards. Nothing is
 /// judged. The first dance danced to its end gives the stone its tick: sparkles over the stage,
 /// and VoiceOver says it is done. The X goes back to the map. The dancer's face opens the
-/// picker, without places (the world is the place); a dancer still to be won stays as it is.
+/// picker, without places (the world is the place); a dancer still to be won stays as it is. A TV
+/// on AirPlay shows `TVShowView` meanwhile.
 struct ShowView: View {
     let store: ShowStore
     let dancerStore: DancerStore
@@ -67,6 +68,8 @@ struct ShowView: View {
         }
         .sheet(isPresented: $isDancerPickerPresented) {
             DancerPickerView(dancerStore: dancerStore, onLockedAvatar: { _ in }, showsPlaces: false)
+                // The TV keeps the Show while the picker is open, as the studio's does.
+                .tvStage(.dancerPicker) { TVShowView(store: store, dancerStore: dancerStore) }
         }
     }
 

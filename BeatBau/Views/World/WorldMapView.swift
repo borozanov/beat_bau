@@ -70,6 +70,7 @@ struct WorldMapView: View {
         }
         .fullScreenCover(item: $show) { session in
             ShowView(store: session.store, dancerStore: dancerStore)
+                .tvStage(.show) { TVShowView(store: session.store, dancerStore: dancerStore) }
         }
     }
 

@@ -33,14 +33,16 @@ Packages/WorldKit/     how a world looks and sounds (D16, F22): world IDs and na
 Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino, penguin (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (audio response and warm-up rules)
-  Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18; the worlds' rules, F21; the overworld's islands, F23)
+  Persistence/ Store/ Studio/ (TrainBoard: the train and tray for the studio and a Show, F24)
+  Quest/ (the battle's pure rules, F18; the worlds' rules, F21; the overworld's islands, F23; a world's Show, F24)
   Ownership/ (QuestBook, which dancers the child owns: the starters and the rivals beaten, F18;
               QuestSession, what one launch remembers: the intro seen)
   Tests/Unit/          all unit tests, test doubles in Support/
 BeatBau/               iOS app target
   Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications
   Views/               SwiftUI views and the card drag gesture, no business logic; TV/ what a TV on AirPlay shows (F9);
-                       Battle/ the Dance-Off battle (F18); World/ the overworld, the first screen (F23), and a world's map (F21)
+                       Battle/ the Dance-Off battle (F18); World/ the overworld, the first screen (F23), a world's map (F21)
+                       and its Show, the practice field beside the path (F24)
   BeatBauApp           composition root: the only place real audio/disk/display-link are created
 BeatBauTests/          iPhone simulator only
   Integration/         JSON repositories + launch migration on the real iOS file system
@@ -153,7 +155,8 @@ In short:
   champion (merged in #57; locked as Ice's champion since F21, built 2026-12-19). The robot's place is postponed.
   **D17 (2026-12-19):** an overworld of islands becomes the first screen (F23, the studio as the
   home island; merged in #65, 2026-12-20, waits for device check 47), and every
-  world ends in the dance-off and has a Show level (F24). **D18:** Gate B is dropped; what waited for it is the owner's call.
+  world ends in the dance-off and has a Show level (F24, built on `feature/f24_show_level`: a practice
+  field beside the path, danced by the child's own dancer, never judged; device check 48). **D18:** Gate B is dropped; what waited for it is the owner's call.
 - **D19 (2026-12-20), the creative core first:** children make their own dances, get creative,
   and dance along with their dancer or watch it dance; worlds, quest and sounds serve that. The
   public TestFlight (R8) waits for F24 (the Show level), a first set of F19 sound effects (moved

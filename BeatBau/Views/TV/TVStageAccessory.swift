@@ -13,6 +13,8 @@ enum TVScreen: String {
     case worldMap
     /// The overworld, the first screen (F23).
     case overworld
+    /// A world's Show, its practice field (F24).
+    case show
 }
 
 extension View {

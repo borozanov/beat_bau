@@ -348,6 +348,17 @@ the scene cue, §8 the map's data flow, §9 the new fields, §10 the rules, §11
 > world's map from the studio; and the path grows after a new win once, remembered per launch only
 > (nothing new is saved). The pure rules are `Overworld` beside `WorldPath`; the TV picture is
 > `TVOverworldView`. Device check 47.
+>
+> **F24 built** on `feature/f24_show_level` (2026-12-20), changed by the owner before it was built:
+> the Show is **a practice field beside the path**, not a step on it, so the dance-off waits for
+> Copy and Groove only; it is open from the start in an open world; **the child's own dancer**
+> dances it (picked there; a dancer still to be won stays locked), not the champion; ▶ shows from the
+> first card; the first dance danced to its end ticks its stone (the stop `"show"` in
+> `quest.json`). And **D20**: a world is whole from the start, so the Show wakes nothing (it was
+> to wake the melody). Its tray holds the world's cards: the jungle's stomp, clap, jump and spin,
+> Ice's sway, clap, wave, shake and spin (never the champion's own move). The pure parts are
+> `WorldShow` and `WorldPath.showState`; the screen is `ShowView` over a `ShowStore`, sharing the
+> studio's train, tray and drag through `TrainBoard`; the TV picture is `TVShowView`. Device check 48.
 
 ### 11.1 Decisions
 
@@ -389,7 +400,7 @@ portrait and landscape on the smallest iPhone, Reduce Motion respected.
 |---|---|---|
 | **Arrival** | The champion arrives and shows its move and what is wrong: the intro at the start of the first level | Built (F18, F21) |
 | **Musical challenges** | One to three per world, chosen to suit its music (since D20 they wake nothing: the world is whole from the start) | Copy and Groove, built |
-| **Show** | The child builds an 8-count with the world's moves, and the champion dances it. Never judged: passed by dancing it. Wakes the melody | F24 |
+| **Show** | A practice field beside the path (the owner, 2026-12-20): the child builds an 8-count with the world's cards, and their own dancer dances it. Never judged: danced to its end, its stone gets a tick. Nothing waits for it, and since D20 it wakes nothing | F24, built |
 | **Dance-off** | The world's phrases mixed, with the full band; beaten, the champion joins the crew | Built |
 
 Candidate musical challenges for later worlds. Ideas, not decided; each gets an ID when a world
@@ -437,7 +448,10 @@ the overworld at launch, the jungle open and Ice not; with a quest seed, Ice ope
 | 4 | Back from a world's map, and the path growing after a dance-off | The store after a win; a UI test |
 | 5 | The TV picture, device checks, docs | — |
 
-**F24,** the Show level, on its own branch after F23.
+**F24,** the Show level, on `feature/f24_show_level` after F23, one commit per step: 1. the Show in
+the rules and its stone on the map; 2. `ShowStore`; 3. `TrainBoard`, the studio's train and tray
+for any store; 4. `ShowView`, opened from the map, with UI tests; 5. D20, a world whole from the
+start; 6. the TV picture, device check 48 and the docs.
 
 ### 11.6 Risks
 
