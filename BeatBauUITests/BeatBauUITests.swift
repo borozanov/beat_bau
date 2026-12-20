@@ -238,6 +238,25 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertEqual(element("island-jungle", in: app).value as? String, "done, 1 star")
     }
 
+    /// A world's map closes back onto the overworld (F23).
+    @MainActor
+    func test_worldMapClose_returnsToTheOverworld() {
+        // Arrange
+        let app = launchToOverworld(storageFolder: newStorageFolder())
+        openWorldMap(in: app)
+        let copy = element("step-copy", in: app)
+
+        // Act
+        element("worldMapClose", in: app).tap()
+
+        // Assert
+        XCTAssertTrue(
+            waitUntil(copy, matches: "exists == false", timeout: Self.launchTimeout),
+            "The map didn't close"
+        )
+        XCTAssertTrue(element("island-jungle", in: app).isHittable, "The overworld isn't back")
+    }
+
     /// The stage's map button takes the child home: the studio closes and the overworld shows again.
     @MainActor
     func test_home_fromTheStudio_returnsToTheOverworld() {

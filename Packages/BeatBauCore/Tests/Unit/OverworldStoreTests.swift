@@ -79,4 +79,106 @@ struct OverworldStoreTests {
         // Assert
         #expect(destination == nil)
     }
+
+    // MARK: - The path growing after a new win
+
+    @Test func test_arrival_atFirstLaunchWithRexBeatenInASavedGame_isNothing() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 1])
+        let (store, _) = makeStore()
+
+        // Act
+        store.show()
+
+        // Assert
+        #expect(store.arrival == nil)
+    }
+
+    @Test func test_arrival_afterANewWin_isTheWorldItOpened() {
+        // Arrange
+        let (store, book) = makeStore()
+        store.show()
+
+        // Act
+        book.recordWin(.dino, stars: 2)
+
+        // Assert
+        #expect(store.arrival == .ice)
+    }
+
+    @Test func test_islands_afterANewWin_holdIceBackUntilTheOverworldShows() {
+        // Arrange
+        let (store, book) = makeStore()
+        store.show()
+
+        // Act
+        book.recordWin(.dino, stars: 2)
+
+        // Assert
+        #expect(store.islands.map(\.state) == [.open, .beaten(stars: 2), .closed, .closed])
+    }
+
+    @Test func test_currentWorld_afterANewWin_staysTheJungleUntilTheOverworldShows() {
+        // Arrange
+        let (store, book) = makeStore()
+        store.show()
+
+        // Act
+        book.recordWin(.dino, stars: 2)
+
+        // Assert
+        #expect(store.currentWorld == .jungle)
+    }
+
+    @Test func test_destination_ofIceHeldBack_isNothing() {
+        // Arrange
+        let (store, book) = makeStore()
+        store.show()
+        book.recordWin(.dino, stars: 2)
+
+        // Act
+        let destination = store.destination(of: .world(.ice))
+
+        // Assert
+        #expect(destination == nil)
+    }
+
+    @Test func test_show_afterANewWin_growsThePathToIce() {
+        // Arrange
+        let (store, book) = makeStore()
+        store.show()
+        book.recordWin(.dino, stars: 2)
+
+        // Act
+        store.show()
+
+        // Assert
+        #expect(store.islands[2].state == .open && store.currentWorld == .ice)
+    }
+
+    @Test func test_arrival_afterTheOverworldShowedTheWin_isNothing() {
+        // Arrange
+        let (store, book) = makeStore()
+        store.show()
+        book.recordWin(.dino, stars: 2)
+
+        // Act
+        store.show()
+
+        // Assert
+        #expect(store.arrival == nil)
+    }
+
+    @Test func test_arrival_afterARematch_isNothing() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 1])
+        let (store, book) = makeStore()
+        store.show()
+
+        // Act
+        book.recordWin(.dino, stars: 3)
+
+        // Assert
+        #expect(store.arrival == nil)
+    }
 }

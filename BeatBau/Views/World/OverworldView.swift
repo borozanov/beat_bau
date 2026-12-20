@@ -8,7 +8,9 @@ import WorldKit
 /// on the world they are in now, which breathes (not with Reduce Motion). A tap on the studio's
 /// island opens the studio; on an open world's island, that world's map (F21). Both open as
 /// full-screen covers and close back here. A world not open yet is grey and still, and a tap on it
-/// or on the fog does nothing (no padlock, no price).
+/// or on the fog does nothing (no padlock, no price). Back from a cover after a new champion's win,
+/// the dotted path grows to the world it opened, which wakes from grey, and the dancer moves onto
+/// it; with Reduce Motion it is simply there.
 struct OverworldView<Studio: View>: View {
     let store: OverworldStore
     let dancerStore: DancerStore
@@ -20,8 +22,15 @@ struct OverworldView<Studio: View>: View {
     /// The studio, as it was before the overworld; it has its own way home.
     @ViewBuilder let studio: () -> Studio
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isStudioPresented = false
     @State private var worldMap: MapSession?
+
+    /// The path grows after a short pause, so the cover that closed has gone first. Computed: a
+    /// generic view can't keep a static constant.
+    private static var growth: Animation {
+        .easeInOut(duration: 1.2).delay(0.4)
+    }
 
     var body: some View {
         OverworldMap(islands: store.islands, dancer: dancerStore.dancer) { island, size in
@@ -29,12 +38,24 @@ struct OverworldView<Studio: View>: View {
                 open(island.id)
             }
         }
-        .fullScreenCover(isPresented: $isStudioPresented) {
+        .onAppear(perform: showPath)
+        .fullScreenCover(isPresented: $isStudioPresented, onDismiss: showPath) {
             studio()
         }
-        .fullScreenCover(item: $worldMap) { session in
+        .fullScreenCover(item: $worldMap, onDismiss: showPath) { session in
             WorldMapView(store: session.store, dancerStore: dancerStore, makeBattle: makeBattle)
                 .tvStage(.worldMap) { TVWorldMapView(store: session.store) }
+        }
+    }
+
+    /// The overworld shows (again): the path grows to a world a new win has opened, once.
+    private func showPath() {
+        guard store.arrival != nil, !reduceMotion else {
+            store.show()
+            return
+        }
+        withAnimation(Self.growth) {
+            store.show()
         }
     }
 

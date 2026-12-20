@@ -170,11 +170,81 @@ struct OverworldTests {
         #expect(destination == nil)
     }
 
+    @Test func test_destination_ofAWorldHeldBack_isNothing() {
+        // Arrange / Act
+        let destination = Self.overworld.destination(of: .world(.ice), in: Self.afterRex, holdingBack: .ice)
+
+        // Assert
+        #expect(destination == nil)
+    }
+
     @Test func test_destination_ofAWorldThePathLacks_isNothing() {
         // Arrange / Act
         let destination = Self.overworld.destination(of: .world(WorldID(rawValue: "cave")), in: Self.afterEveryChampion)
 
         // Assert
         #expect(destination == nil)
+    }
+
+    // MARK: - The path growing after a new win
+
+    @Test func test_arrival_beforeTheOverworldEverShowed_isNothing() {
+        // Arrange / Act
+        let arrival = Self.overworld.arrival(since: nil, in: Self.afterRex)
+
+        // Assert
+        #expect(arrival == nil)
+    }
+
+    @Test func test_arrival_afterRexsFirstWin_isIce() {
+        // Arrange / Act
+        let arrival = Self.overworld.arrival(since: [], in: Self.afterRex)
+
+        // Assert
+        #expect(arrival == .ice)
+    }
+
+    @Test func test_arrival_afterARematch_isNothing() {
+        // Arrange / Act
+        let arrival = Self.overworld.arrival(since: [.dino], in: QuestProgress(beaten: [.dino: 3]))
+
+        // Assert
+        #expect(arrival == nil)
+    }
+
+    /// The fog never opens, so beating the last world's champion grows no path.
+    @Test func test_arrival_afterTheLastChampion_isNothing() {
+        // Arrange / Act
+        let arrival = Self.overworld.arrival(since: [.dino], in: Self.afterEveryChampion)
+
+        // Assert
+        #expect(arrival == nil)
+    }
+
+    @Test func test_championsBeaten_leaveOutRivalsThePathDoesNotHave() {
+        // Arrange
+        let progress = QuestProgress(beaten: [.dino: 1, RivalID(rawValue: "bat"): 2])
+
+        // Act
+        let beaten = Self.overworld.championsBeaten(in: progress)
+
+        // Assert
+        #expect(beaten == [.dino])
+    }
+
+    @Test func test_islands_holdingBackIce_keepItClosed() {
+        // Arrange / Act
+        let states = Self.overworld.islands(in: Self.afterRex, holdingBack: .ice).map(\.state)
+
+        // Assert
+        #expect(states == [.open, .beaten(stars: 2), .closed, .closed])
+    }
+
+    @Test func test_islands_holdingBackIce_keepTheDancerOnTheJungle() {
+        // Arrange / Act
+        let current = Self.overworld.islands(in: Self.afterRex, holdingBack: .ice).filter(\.isCurrent).map(\.id)
+
+        // Assert
+        #expect(current == [.world(.jungle)])
     }
 }
