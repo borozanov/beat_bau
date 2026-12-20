@@ -333,6 +333,15 @@ the scene cue, §8 the map's data flow, §9 the new fields, §10 the rules, §11
 > Decided by the owner on 2026-12-19, after a concept with three sketched first screens. F23
 > builds the overworld and F24 the Show level, both before the public TestFlight (R8 waits for
 > F23; for F24, §11.7). Gate B is dropped (D18).
+>
+> **F23 built** on `feature/f23_overworld` (2026-12-20), as in §11.2 and §11.4, with these choices:
+> the overworld is the app's root (the splash fades into it; a cover over the studio would have
+> flashed the studio, because the splash lives in the studio's container); the audio warm-up and the
+> TV registration that hears the TV come and go moved from the studio to the overworld; the
+> champions' stars left the stage for the islands; a locked dancer in the picker still opens its
+> world's map from the studio; and the path grows after a new win once, remembered per launch only
+> (nothing new is saved). The pure rules are `Overworld` beside `WorldPath`; the TV picture is
+> `TVOverworldView`. Device check 47.
 
 ### 11.1 Decisions
 
@@ -416,7 +425,7 @@ the overworld at launch, the jungle open and Ice not; with a quest seed, Ice ope
 
 | # | Step | Tests |
 |---|---|---|
-| 1 | Island states and `OverworldStore` | The island rules, the store with doubles |
+| 1 | Island states and `OverworldStore` (`Overworld`, `OverworldStore`) | The island rules, the store with doubles |
 | 2 | The overworld as the first screen, the studio island and the home button | UI tests through the studio island |
 | 3 | The world islands: open, beaten, not open yet, the fog, the dancer on the current world | Island states in the store; previews |
 | 4 | Back from a world's map, and the path growing after a dance-off | The store after a win; a UI test |

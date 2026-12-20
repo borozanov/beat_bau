@@ -47,8 +47,8 @@ struct SplashView: View {
 }
 
 /// Shows the splash over `content` until `SplashStore` hides it, then fades it away. The
-/// content is built underneath at once, so the studio gets ready (audio included) meanwhile,
-/// but it is hidden from VoiceOver until the splash is gone.
+/// content is built underneath at once, so the first screen, the overworld (F23), gets ready
+/// (audio included) meanwhile, but it is hidden from VoiceOver until the splash is gone.
 struct SplashContainer<Content: View>: View {
     let splash: SplashStore
     @ViewBuilder let content: () -> Content

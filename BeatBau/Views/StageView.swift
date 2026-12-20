@@ -4,19 +4,18 @@ import SwiftUI
 import WorldKit
 
 /// The stage: the dancing character, the way to choose who dances, the way into "Jetzt du!",
-/// the rival to battle (F18), and (iOS 27 and later) how to put it on the TV (F9).
+/// the way home to the overworld (F23), and (iOS 27 and later) how to put it on the TV (F9).
 struct StageView: View {
     let store: StudioStore
     let dancerStore: DancerStore
-    /// The rival the button at the bottom left battles, and its best stars once beaten.
-    let rival: RivalScript
-    let rivalStars: Int?
     let onChooseDancer: () -> Void
     let onNowYou: () -> Void
     let onShowTVGuide: () -> Void
-    let onBattle: () -> Void
+    let onHome: () -> Void
 
     private static let dancerButtonSize: CGFloat = 72
+    private static let homeButtonSize: CGFloat = 72
+    private static let homeSymbolSize: CGFloat = 30
     private static let tvSymbolSize: CGFloat = 26
 
     var body: some View {
@@ -40,16 +39,24 @@ struct StageView: View {
         .overlay(alignment: .topLeading) { dancerButton.padding(8) }
         .overlay(alignment: .topTrailing) { nowYouButton.padding(8) }
         .overlay(alignment: .bottomTrailing) { tvButton.padding(8) }
-        .overlay(alignment: .bottomLeading) {
-            RivalButton(
-                world: ChampionLabels(rival: rival.rival).world,
-                avatar: rival.avatar,
-                skin: rival.wornSkin,
-                stars: rivalStars,
-                action: onBattle
-            )
-                .padding(8)
+        .overlay(alignment: .bottomLeading) { homeButton.padding(8) }
+    }
+
+    /// Back to the overworld, the map of islands (F23). It took the place of the champion's face:
+    /// the worlds and their stars are on the overworld now.
+    private var homeButton: some View {
+        Button(action: onHome) {
+            Image(systemName: "map.fill")
+                .font(.system(size: Self.homeSymbolSize, weight: .bold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: Self.homeButtonSize, height: Self.homeButtonSize)
+                .background(Color.white.opacity(0.85), in: Circle())
+                .overlay { Circle().strokeBorder(Theme.highlight, lineWidth: 4) }
+                .contentShape(Circle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("control.home")
+        .accessibilityIdentifier("home")
     }
 
     /// Shows how to put the stage on the TV; lit while it's there. Only where the TV can show

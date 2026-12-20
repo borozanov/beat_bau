@@ -8,7 +8,8 @@ import WorldKit
 /// its stars; the next one gently pulses; one still to come is faint and can't be tapped (no
 /// padlock, no price). A tap opens that step's battle over the map; after a stop the battle closes
 /// back onto the map, where the next stone pulses and the world is a little more awake. After the
-/// finale's win the map closes too, and the studio dances with the won dancer. A round window at the
+/// finale's win the map closes too, back onto the overworld, where the path grows to the next world
+/// (F23). A round window at the
 /// top right leads on to the next world, faint until this world's champion is beaten; one at the
 /// bottom left leads back to the world before.
 /// With Reduce Motion nothing pulses; the ring still shows the next stone.
@@ -108,14 +109,22 @@ struct WorldMapView: View {
         battle = session
     }
 
-    /// After the finale's win the battle has made the champion's dancer the child's: back to the
-    /// studio to dance with it.
+    /// After the finale's win the battle has made the champion's dancer the child's: back to where
+    /// the map was opened, the overworld (where the path grows to the next world, F23) or the
+    /// studio (for a map opened from the picker).
     private func closeIfChampionWon() {
         if closedBattle?.store.isChampionsMoment == true {
             dismiss()
         }
         closedBattle = nil
     }
+}
+
+/// A world's map, opened from its island on the overworld (F23) or from a locked dancer in the
+/// picker (F21): the cover shows it while it is set, and a new one each time.
+struct MapSession: Identifiable {
+    let id = UUID()
+    let store: WorldMapStore
 }
 
 /// A battle opened from the map.

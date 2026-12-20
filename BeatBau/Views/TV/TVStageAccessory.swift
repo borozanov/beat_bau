@@ -11,6 +11,8 @@ enum TVScreen: String {
     case battle
     /// A world's map (F21).
     case worldMap
+    /// The overworld, the first screen (F23).
+    case overworld
 }
 
 extension View {
@@ -25,8 +27,8 @@ extension View {
     /// says a TV is available or gone, and when the picture appears on it or leaves it.
     ///
     /// `onAvailabilityChange` hears the TV come and go. A screen shown while the TV is on first
-    /// hears `false`, then `true`; the studio's own registration, under every other screen, hears
-    /// only the real changes.
+    /// hears `false`, then `true`; the overworld's own registration (F23), under every other
+    /// screen, hears only the real changes.
     @ViewBuilder
     func tvStage<Content: View>(
         _ screen: TVScreen,

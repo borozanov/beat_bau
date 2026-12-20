@@ -33,14 +33,14 @@ Packages/WorldKit/     how a world looks and sounds (D16, F22): world IDs and na
 Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino, penguin (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (audio response and warm-up rules)
-  Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18; the worlds' rules, F21)
+  Persistence/ Store/ Studio/ Quest/ (the battle's pure rules, F18; the worlds' rules, F21; the overworld's islands, F23)
   Ownership/ (QuestBook, which dancers the child owns: the starters and the rivals beaten, F18;
               QuestSession, what one launch remembers: the intro seen)
   Tests/Unit/          all unit tests, test doubles in Support/
 BeatBau/               iOS app target
   Audio/               AudioTransport, DisplayLinkTicker, reading AVAudioSession notifications
   Views/               SwiftUI views and the card drag gesture, no business logic; TV/ what a TV on AirPlay shows (F9);
-                       Battle/ the Dance-Off battle (F18); World/ a world's map (F21)
+                       Battle/ the Dance-Off battle (F18); World/ the overworld, the first screen (F23), and a world's map (F21)
   BeatBauApp           composition root: the only place real audio/disk/display-link are created
 BeatBauTests/          iPhone simulator only
   Integration/         JSON repositories + launch migration on the real iOS file system
@@ -152,7 +152,8 @@ In short:
   two worlds, the jungle and Ice, so they are in the alpha, with F15 the penguin as Ice's
   champion (merged in #57; locked as Ice's champion since F21, built 2026-12-19). The robot's place is postponed.
   **D17 (2026-12-19):** an overworld of islands becomes the first screen (F23, the studio as the
-  home island), and every world ends in the dance-off and has a Show level (F24); F23 comes before
+  home island; built 2026-12-20 on `feature/f23_overworld`, waits for device check 47), and every
+  world ends in the dance-off and has a Show level (F24); F23 comes before
   the public TestFlight (whether F24 does too is open). **D18:** Gate B is dropped; what waited for it is the owner's call.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin and its waddle (built; in the alpha since

@@ -46,12 +46,15 @@ session notifications):
 xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:BeatBauTests
 ```
 
-**UI smoke tests** drive the real app on the simulator: build a routine, play it, Jetzt du!,
+**UI smoke tests** drive the real app on the simulator. They start on the overworld and open the
+studio from its island, as a child does: build a routine, play it, Jetzt du!,
 relaunch and find the dancer restored and the train empty; keep the jungle as the place after a
-relaunch (F22); open the jungle's map with only its Copy stop open, pass it and find Groove open,
+relaunch (F22); open the jungle's map from its island with only its Copy stop open, pass it and find Groove open,
 find the way to Ice closed until Rex is beaten and the jungle's steps open from Ice (F21);
 double-tap the X during Rex's intro and stay in the battle; find the dino locked and the locked
-dino or penguin opening the jungle's map, and keep a won dino after a relaunch (F18, F21). They take a few minutes and need the simulator's audio
+dino or penguin opening the jungle's map, and keep a won dino after a relaunch (F18, F21); find
+the jungle open and Ice closed on the overworld, Ice open once Rex is beaten, and go home from the
+studio (F23). They take a few minutes and need the simulator's audio
 output. Each test uses its own empty storage folder, so they never touch your own routine:
 
 ```bash
@@ -91,7 +94,17 @@ so a burst of merges is tested at most twice and the last merge is always tested
 
 ## How to use it
 
-- **Start:** Bau hops above the app's name for about 3 seconds, then the studio appears.
+- **Start:** Bau hops above the app's name for about 3 seconds, then the overworld appears.
+- **The overworld (F23):** a sea with islands along a dotted path: the studio (a little stage with
+  a house on it), the jungle, Ice, and one foggy island beyond. Each world's island is a round
+  window onto the world, as awake as you've made it, with its champion's face; a beaten world
+  shows its stars. Your dancer stands on the world you're in now, which gently breathes (not
+  with Reduce Motion). A world not open yet is grey and still and can't be tapped (no padlock); the
+  fog has no face. A tap on the studio's island opens the studio; its map button (bottom left of
+  the stage) goes back to the overworld and stops the music. A tap on a world's island opens its
+  map; its X comes back here. After a champion's Dance-Off is won, the overworld shows again, the
+  dotted path grows to the next island, which wakes from grey, and your dancer stands on it (with
+  Reduce Motion it is simply there); a rematch doesn't grow it again.
 - **The train and the shelf:** the eight counts are wagons on a track (an empty wagon has a
   dashed outline); the cards to choose from stand on the shelf below.
 - **Build:** tap a card on the shelf: it flies to the next free count and the phone ticks.
@@ -136,15 +149,15 @@ so a burst of merges is tested at most twice and the last merge is always tested
   the fireflies take turns (still with Reduce Motion). A new place while a routine plays starts it
   again from the top in the new place's music. The place is kept between launches, and the TV
   shows it too.
-- **Rex's jungle (F21):** Rex's green face (with a trophy) at the stage's bottom left, or the
-  locked dino in the dancer picker, opens the jungle's map. The jungle starts grey and quiet, with
+- **Rex's jungle (F21):** the jungle's island on the overworld (F23), or the locked dino in the
+  dancer picker, opens the jungle's map. The jungle starts grey and quiet, with
   a path of three stones: copy Rex's dance, drum with Rex, and the Dance-Off with Rex himself. The
   next stone gently pulses; later ones are faint until the one before is done. Each stone passed
   wakes part of the jungle: the leaves and the bass, then the volcano and the drums. It plays at
   once, with no 5-6-7-8, while Rex just stands by: he isn't won until the Dance-Off (I-037). A ✓ goes back to the map, where the stone has a tick and its stars. Beating Rex in the
   Dance-Off wakes the whole jungle. Every stone stays open afterwards, to play again for stars.
-- **The penguin's Ice (F21):** once Rex is beaten, the stage's face is the penguin's, in a berry
-  hat and scarf, and opens Ice's map; on the jungle's map, Ice shows at the top right (faint until
+- **The penguin's Ice (F21):** once Rex is beaten, Ice's island opens, with the penguin's face in
+  a berry hat and scarf, and opens Ice's map; on the jungle's map, Ice shows at the top right (faint until
   Rex is beaten), and Ice's map leads back to the jungle at the bottom left. Ice starts grey and
   quiet, with its northern lights dark: copy the penguin's dance (sway, clap and a long wave, shown
   twice) and the mountains, sea and icebergs turn blue with a round bass; drum with the penguin and
@@ -167,8 +180,9 @@ so a burst of merges is tested at most twice and the last merge is always tested
   ▶, get ready with the 5-6-7-8, and tap the big drum on every beat while your dancer dances; a hit sparkles and fills a dot,
   5 beats of 8 pass. Win, and your dancer steps off: Rex, the hero now, dances his Roar alone,
   1–3 stars show, the 🦖 Roar card pops in with an open padlock and sparkles (a new dance,
-  unlocked; it is shown, not tapped), and a big green ✓ finishes the battle: the dino is now yours
-  and dances in the studio, with its 🦖 card on the shelf (I-036). The Dance-Off stone on the jungle's map opens a new battle for
+  unlocked; it is shown, not tapped), and a big green ✓ finishes the battle: the dino is now yours,
+  the map closes onto the overworld, where the path grows to Ice and the dino stands on it, and in
+  the studio it dances with its 🦖 card on the shelf (I-036, F23). The Dance-Off stone on the jungle's map opens a new battle for
   more stars, from memory ("Jetzt du!" opens it; the intro only in a launch's first battle). Never a
   "you lost", a timer or lives. Interrupted? ▶ shows Rex again.
 - **Jetzt du!:** the orange button. It starts straight away with the same music and count-in.
@@ -179,7 +193,8 @@ so a burst of merges is tested at most twice and the last merge is always tested
   big, and the eight counts with the one being danced lit. In Jetzt du! it shows the dancer next
   to the big card, the counter and the next card. The phone keeps the studio, and the music plays
   on the TV. The TV button in the stage's bottom-right corner shows these steps in pictures, and
-  is lit (yellow) while the TV shows BeatBau; with the TV on, its pictures show how to stop. On
+  is lit (yellow) while the TV shows BeatBau; with the TV on, its pictures show how to stop. While
+  the phone shows the overworld, the TV shows it too, standing still (F23). On
   older iOS versions there is no TV button and the TV simply mirrors the phone.
 
 ## Architecture
@@ -196,23 +211,23 @@ Packages/
     Audio/         AudioSessionEvent + response rules, the audio warm-up
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
     Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18), OpenPlaces (the places open to the child, F21), QuestSession (the intro once per launch), QuestSeed (UI tests)
-    Store/         StudioStore, DancerStore, SplashStore, BattleStore, WorldMapStore (@Observable, all collaborators injected)
+    Store/         StudioStore, DancerStore, SplashStore, BattleStore, WorldMapStore, OverworldStore (@Observable, all collaborators injected)
     Studio/        CardDragState
     Quest/         Battle, RivalScript, AnswerTrain, CopyCheck, GrooveJudge, Stars, BattleTray, PhraseLayout (the battle's pure rules, F18, F20);
-                   WorldScript, WorldPath, StopID (the worlds' rules, F21)
+                   WorldScript, WorldPath, StopID (the worlds' rules, F21); Overworld (the islands, F23)
     Tests/Unit/    all unit tests (swift test, no simulator)
 BeatBau/                                                                  (iOS app target)
   Audio/         AudioTransport (AVAudioEngine), DisplayLinkTicker, reading audio notifications
   Views/         StudioView, StageView, DancerPickerView, BeatTrainView, WagonSlot, MoveTrayView,
                  MoveCardView, ControlsBar, NowYouView, CardDrag (gesture), Theme
     Battle/      BattleView, BattleStageView, AnswerTrainView, DrumPadView, VictoryPanel (F18)
-    World/       WorldMapView, a world's map (F21)
-    TV/          TVStageView, TVNowYouView, TVBattleView, TVGuideView, TVWorldMapView (F9, F18, F21)
+    World/       OverworldView, the first screen (F23); WorldMapView, a world's map (F21)
+    TV/          TVStageView, TVNowYouView, TVBattleView, TVGuideView, TVWorldMapView, TVOverworldView (F9, F18, F21, F23)
   BeatBauApp     composition root: the only place real audio/disk/display-link are created
 BeatBauTests/                                                             (iPhone simulator)
   Integration/   JSON repositories and launch migration on the real iOS file system
   Platform/      reading AVAudioSession notifications (iOS-only types)
-BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept); the place (F22); the maps and the battle (F18, F21)
+BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept); the place (F22); the maps and the battle (F18, F21); the overworld (F23)
 ```
 
 ### How sound and picture stay together
@@ -329,6 +344,11 @@ and every other dancer sways instead.
   4-count phrase twice, so his bar is full, but the child's 4-count answer leaves 4 counts with
   nobody dancing (about 2.7 s), and so does a 6-count phrase. The phrase lengths are tuned after
   the paper test (M4).
+- **The path grows once per launch (F23).** After a champion's win the overworld remembers, until
+  the app closes, which champions it has already shown beaten; nothing new is saved. If the app is
+  closed between the win and the overworld showing again, the next launch shows the next island
+  open, without the path growing to it. The growing itself can't be reached by the UI tests (they
+  can't win Groove): it is unit-tested in BeatBauCore and checked by eye in device check 47.
 - **Not verified on physical devices.** Everything below still needs a real device.
 
 ## What to test on real devices (iPhone 12 Pro, 13, 17 Pro)
@@ -378,7 +398,8 @@ General
     without help? Are the empty dashed wagons clear?
 
 Audio warm-up (I-022)
-20. Connect AirPods or a Bluetooth speaker, launch, and tap play as soon as the studio appears.
+20. Connect AirPods or a Bluetooth speaker, launch, open the studio from its island at once, and
+    tap play as soon as the studio appears.
     The screen answers touches straight away, the play button turns to stop at once, and the
     count-in starts as soon as the audio is ready. No main-thread warning in the console.
 21. End a call and tap play straight away; plug AirPods in while a routine plays, then tap play
@@ -427,7 +448,7 @@ The dino (F14)
     build from before F18.
 
 The battle (F18)
-31. Tap Rex (bottom left of the stage), then the Copy stone on the jungle's map: does the intro make clear what to do (Rex dances two
+31. Tap the jungle's island on the overworld, then the Copy stone on the jungle's map: does the intro make clear what to do (Rex dances two
     moves, the cards go on, your dancer copies, both happy)? Does the X skip it, and does a quick
     double tap on it keep you in the battle (the X dimmed while "Jetzt du!" shows, I-028)? Does
     "Jetzt du!" follow, and does Rex then start at once (no 5-6-7-8) and dance his phrase twice with his cards
@@ -447,8 +468,8 @@ The battle (F18)
     Rex and your dancer big, the round dots, and the sparkle on each hit?
 34. Win: does your dancer step off and Rex dance his Roar alone in the middle, do the stars
     show, does the 🦖 card pop in with the open padlock as a dance unlocked (and does nobody expect
-    a tap on it to do something), and does the green ✓ (the only button) bring the studio back with the dino as the dancer
-    and its 🦖 card on the shelf? Relaunch: is the dino still yours, and does the jungle's map show Rex's stars? Is a
+    a tap on it to do something), and does the green ✓ (the only button) bring the overworld back,
+    with the dino standing on Ice, and in the studio is the dino the dancer with its 🦖 card on the shelf? Relaunch: is the dino still yours, and does the jungle's map show Rex's stars? Is a
     rematch from the Dance-Off stone from memory ("Jetzt du!", no intro, Rex's cards only after a miss)? Close the app and
     open it again: does the first battle show the intro again? Before winning, is the dino in
     the picker grey and faint with Rex's face, and does a tap on it open the jungle's map?
@@ -478,16 +499,31 @@ The penguin (F15)
     penguin's face show on the 🐧 cards in the train, and does it sway in their place?
 
 The worlds (F21)
-45. The jungle's map (F21): does Rex's face (and the locked dino in the picker) open it, grey,
+45. The jungle's map (F21): does the jungle's island (and the locked dino in the picker) open it, grey,
     with the Copy stone pulsing and the others faint? Pass the Copy stop: do the leaves and hills
     wake with the bass at once, with no 5-6-7-8 and Rex standing by (not dancing), does the ✓ go back to the map, and does the stone show a
     tick and stars while the Groove stone pulses? Pass the Groove stop: do the volcano and the drums
     wake? Win the Dance-Off: does the whole jungle wake and the dino join? Is the map on the TV?
     With Reduce Motion, does nothing pulse?
-46. Ice (F21): with Rex beaten, is the stage's face the penguin in berry, and does it open Ice's
+46. Ice (F21): with Rex beaten, does Ice's island, with the penguin in berry, open Ice's
     map, grey with the northern lights dark? On the jungle's map, is Ice at the top right, faint
     and not tappable before Rex is beaten? Pass the Copy stop: do the mountains, sea and icebergs
     turn blue with the bass at once, with no 5-6-7-8 and the penguin standing by? Pass the Groove stop: do the northern lights come back and flare on
     the beat? Win: do the stars and snow come, does the glockenspiel play, does the penguin join?
     Is Ice in the picker's places once Rex is beaten, with the dancers clear against it? With
     Reduce Motion, does nothing move?
+
+The overworld (F23)
+47. Launch: after the splash, is the overworld there, in portrait and landscape on the smallest
+    iPhone, with the studio, the jungle, Ice and the fog along the dotted path, nothing cut off
+    and every island easy to tap? Does your dancer stand on the jungle, which breathes, while Ice
+    is grey and still and the fog faint with no face, and does a tap on either do nothing? Does
+    the studio's island open the studio, and its map button (bottom left of the stage) go home and
+    stop the music? Does the jungle's island open its map, and its X come back? Win the Dance-Off
+    against Rex: after the ✓, is the overworld back with Rex's stars on the jungle, does the path
+    grow to Ice, which wakes from grey, and does the dino stand on Ice? Does it grow only once (not
+    again after a rematch, nor after a relaunch)? Does the first battle still start on time after
+    a launch (the audio warms up on the overworld)? Does the TV show the overworld while the phone
+    does, and the studio once it opens? Does a locked dancer in the picker still open its map from
+    the studio? With Reduce Motion, does nothing breathe and is the path simply there? VoiceOver:
+    "Tanzstudio", "Rex' Dschungel, du bist hier", "Nebel", and "Karte" for the map button?

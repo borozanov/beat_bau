@@ -3,10 +3,16 @@ import XCTest
 /// UI smoke tests (R6 in docs/ROADMAP.md): build a routine by tapping cards (F8) → clear it and
 /// bring it back → play → Jetzt du! → choose a dancer → relaunch starts an empty train, keeps the dancer.
 /// The jungle (F18, F21): its map opens only the Copy stop; the Copy stop passed opens the Groove
-/// stop; the way on to Ice stays closed; with Rex beaten the stage opens Ice, and back in the jungle
-/// every step is open; the dino and the penguin locked until won, their maps opened from the
+/// stop; the way on to Ice stays closed; with Rex beaten Ice's island opens Ice, and back in the
+/// jungle every step is open; the dino and the penguin locked until won, their maps opened from the
 /// picker; a won dino picked and kept after a relaunch. The place (F22): the
-/// jungle picked in the dancer picker and kept after a relaunch.
+/// jungle picked in the dancer picker and kept after a relaunch. The overworld (F23): the first
+/// screen, the jungle open with the dancer on it and Ice closed, Ice open once Rex is beaten; the
+/// studio opens from its island and goes home again.
+///
+/// The app opens on the overworld. `launchApp` taps the studio's island, as a child does, so the
+/// studio's tests start in the studio; the maps' tests start on the overworld (`launchToOverworld`)
+/// and open a world from its island.
 ///
 /// Each test launches the app with an empty storage folder of its own (`-storageFolder`, see
 /// `StorageDirectory` in BeatBauCore), so tests never see each other's routines or the files of
@@ -15,10 +21,13 @@ import XCTest
 /// Playback is real: the audio clock is what moves the playhead, so these tests need the
 /// simulator's audio output.
 final class BeatBauUITests: XCTestCase {
-    /// How long the studio may take to be ready for taps after a launch, the splash included.
+    /// How long the first screen may take to be ready for taps after a launch, the splash included;
+    /// also how long a cover may take to open or close.
     private static let launchTimeout: TimeInterval = 15
     /// How long after pressing play (or opening Jetzt du!) playback may take to start.
     private static let startTimeout: TimeInterval = 5
+    /// How many slow drags may bring a dancer's card into view in the picker's row.
+    private static let rowDrags = 4
     /// A count-in (4 beats) and one pass of the 8-count at 90 BPM: 8 s on the audio clock.
     private static let routineDuration: TimeInterval = 8
     /// The audio clock reads up to one audio buffer (about 10 ms) ahead of what was rendered,
@@ -198,6 +207,74 @@ final class BeatBauUITests: XCTestCase {
         )
     }
 
+    // MARK: - The overworld (F23)
+
+    /// At the first launch the jungle is open and the dancer stands on it; Ice and the fog can't be
+    /// tapped yet.
+    @MainActor
+    func test_overworld_atLaunch_opensTheJungleAndKeepsIceClosed() {
+        // Arrange / Act
+        let app = launchToOverworld(storageFolder: newStorageFolder())
+
+        // Assert
+        let jungle = element("island-jungle", in: app)
+        XCTAssertTrue(jungle.isEnabled, "The jungle's island isn't open")
+        XCTAssertEqual(jungle.value as? String, "you are here")
+        XCTAssertFalse(element("island-ice", in: app).isEnabled, "Ice's island opened too early")
+        XCTAssertFalse(element("island-fog", in: app).isEnabled, "The fog can be tapped")
+    }
+
+    /// `-questSeed dino` counts Rex as beaten: the jungle shows its star, and Ice is open with the
+    /// dancer on it.
+    @MainActor
+    func test_overworld_afterRexWasBeaten_opensIce() {
+        // Arrange / Act
+        let app = launchToOverworld(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "dino"])
+
+        // Assert
+        let ice = element("island-ice", in: app)
+        XCTAssertTrue(ice.isEnabled, "Ice's island isn't open")
+        XCTAssertEqual(ice.value as? String, "you are here")
+        XCTAssertEqual(element("island-jungle", in: app).value as? String, "done, 1 star")
+    }
+
+    /// A world's map closes back onto the overworld (F23).
+    @MainActor
+    func test_worldMapClose_returnsToTheOverworld() {
+        // Arrange
+        let app = launchToOverworld(storageFolder: newStorageFolder())
+        openWorldMap(in: app)
+        let copy = element("step-copy", in: app)
+
+        // Act
+        element("worldMapClose", in: app).tap()
+
+        // Assert
+        XCTAssertTrue(
+            waitUntil(copy, matches: "exists == false", timeout: Self.launchTimeout),
+            "The map didn't close"
+        )
+        XCTAssertTrue(element("island-jungle", in: app).isHittable, "The overworld isn't back")
+    }
+
+    /// The stage's map button takes the child home: the studio closes and the overworld shows again.
+    @MainActor
+    func test_home_fromTheStudio_returnsToTheOverworld() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder())
+        let card = element("card-clap", in: app)
+
+        // Act
+        element("home", in: app).tap()
+
+        // Assert
+        XCTAssertTrue(
+            waitUntil(card, matches: "exists == false", timeout: Self.launchTimeout),
+            "The studio didn't close"
+        )
+        XCTAssertTrue(element("island-studio", in: app).isHittable, "The overworld isn't back")
+    }
+
     // MARK: - Relaunch
 
     @MainActor
@@ -213,7 +290,7 @@ final class BeatBauUITests: XCTestCase {
         // Act
         app.terminate()
         app.launch()
-        waitForStudio(app)
+        openStudio(app)
 
         // Assert
         XCTAssertEqual(
@@ -235,7 +312,7 @@ final class BeatBauUITests: XCTestCase {
         // Act
         app.terminate()
         app.launch()
-        waitForStudio(app)
+        openStudio(app)
 
         // Assert
         openDancerPicker(in: app)
@@ -247,7 +324,7 @@ final class BeatBauUITests: XCTestCase {
     @MainActor
     func test_worldMap_atTheStart_opensOnlyTheCopyStop() {
         // Arrange
-        let app = launchApp(storageFolder: newStorageFolder())
+        let app = launchToOverworld(storageFolder: newStorageFolder())
 
         // Act
         openWorldMap(in: app)
@@ -264,7 +341,7 @@ final class BeatBauUITests: XCTestCase {
     @MainActor
     func test_copyStop_whenPassed_opensTheGrooveStop() {
         // Arrange
-        let app = launchApp(storageFolder: newStorageFolder())
+        let app = launchToOverworld(storageFolder: newStorageFolder())
         openWorldMap(in: app)
         element("step-copy", in: app).tap()
         waitForChildsTurn(in: app)
@@ -300,7 +377,7 @@ final class BeatBauUITests: XCTestCase {
     @MainActor
     func test_battleClose_doubleTappedDuringTheIntro_staysInTheBattle() {
         // Arrange
-        let app = launchApp(storageFolder: newStorageFolder())
+        let app = launchToOverworld(storageFolder: newStorageFolder())
         openWorldMap(in: app)
         element("step-copy", in: app).tap()
         let close = element("battleClose", in: app)
@@ -329,7 +406,7 @@ final class BeatBauUITests: XCTestCase {
     @MainActor
     func test_worldMap_atTheStart_keepsTheWayToIceClosed() {
         // Arrange
-        let app = launchApp(storageFolder: newStorageFolder())
+        let app = launchToOverworld(storageFolder: newStorageFolder())
 
         // Act
         openWorldMap(in: app)
@@ -339,15 +416,15 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertTrue(nextWorld.exists && !nextWorld.isEnabled, "The way to Ice isn't there, or opened too early")
     }
 
-    /// `-questSeed dino` counts Rex as beaten: the stage's button now opens Ice, the next world,
-    /// asleep with only its Copy stop open (F21).
+    /// `-questSeed dino` counts Rex as beaten: Ice's island opens Ice, the next world, asleep with
+    /// only its Copy stop open (F21, F23).
     @MainActor
     func test_worldMap_afterRexWasBeaten_opensIce() {
         // Arrange
-        let app = launchApp(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "dino"])
+        let app = launchToOverworld(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "dino"])
 
         // Act
-        openWorldMap(in: app)
+        openWorldMap("island-ice", in: app)
 
         // Assert
         XCTAssertEqual(element("step-finale", in: app).label, "Dance-Off with the penguin")
@@ -359,8 +436,8 @@ final class BeatBauUITests: XCTestCase {
     @MainActor
     func test_previousWorld_fromIce_showsTheJungleWithEveryStepOpen() {
         // Arrange
-        let app = launchApp(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "dino"])
-        openWorldMap(in: app)
+        let app = launchToOverworld(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "dino"])
+        openWorldMap("island-ice", in: app)
 
         // Act
         element("previousWorld", in: app).tap()
@@ -398,7 +475,7 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertTrue(dino.waitForExistence(timeout: Self.launchTimeout), "The dancer picker didn't open")
 
         // Act
-        dino.tap()
+        tapDancer("avatar-dino", in: app)
 
         // Assert
         XCTAssertTrue(
@@ -421,7 +498,7 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertEqual(penguin.value as? String, "win it from the penguin")
 
         // Act
-        penguin.tap()
+        tapDancer("avatar-penguin", in: app)
 
         // Assert
         let finale = element("step-finale", in: app)
@@ -440,7 +517,7 @@ final class BeatBauUITests: XCTestCase {
         app.terminate()
         app.launchArguments = launchArguments(storageFolder: storageFolder)
         app.launch()
-        waitForStudio(app)
+        openStudio(app)
 
         // Assert
         XCTAssertEqual(element("dancer", in: app).value as? String, "Dino, Green")
@@ -460,12 +537,21 @@ final class BeatBauUITests: XCTestCase {
         "smoke-\(UUID().uuidString)"
     }
 
+    /// Launches the app and opens the studio from its island, as a child does.
     @MainActor
     private func launchApp(storageFolder: String, extraArguments: [String] = []) -> XCUIApplication {
+        let app = launchToOverworld(storageFolder: storageFolder, extraArguments: extraArguments)
+        openStudio(app)
+        return app
+    }
+
+    /// Launches the app and waits on the overworld, its first screen (F23).
+    @MainActor
+    private func launchToOverworld(storageFolder: String, extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = launchArguments(storageFolder: storageFolder) + extraArguments
         app.launch()
-        waitForStudio(app)
+        waitForOverworld(app)
         return app
     }
 
@@ -494,13 +580,25 @@ final class BeatBauUITests: XCTestCase {
         }
     }
 
-    /// Waits until a tray card can take a tap. The studio is built under the launch splash (F10),
-    /// so its cards exist a few seconds before the splash goes, and a tap made then is lost (I-023).
+    /// Waits until the studio's island can take a tap. The overworld is built under the launch
+    /// splash (F10), so its islands exist a few seconds before the splash goes, and a tap made then
+    /// is lost (I-023).
     @MainActor
-    private func waitForStudio(_ app: XCUIApplication) {
+    private func waitForOverworld(_ app: XCUIApplication) {
+        XCTAssertTrue(
+            waitUntil(element("island-studio", in: app), matches: "hittable == true", timeout: Self.launchTimeout),
+            "The overworld didn't appear"
+        )
+    }
+
+    /// Opens the studio from its island on the overworld and waits until a tray card can take a tap.
+    @MainActor
+    private func openStudio(_ app: XCUIApplication) {
+        waitForOverworld(app)
+        element("island-studio", in: app).tap()
         XCTAssertTrue(
             waitUntil(element("card-clap", in: app), matches: "hittable == true", timeout: Self.launchTimeout),
-            "The studio didn't appear"
+            "The studio didn't open"
         )
     }
 
@@ -519,19 +617,36 @@ final class BeatBauUITests: XCTestCase {
     @MainActor
     private func chooseDancer(_ avatar: String, color: String, in app: XCUIApplication) {
         openDancerPicker(in: app)
-        element(avatar, in: app).tap()
+        tapDancer(avatar, in: app)
         element(color, in: app).tap()
         closeDancerPicker(in: app)
     }
 
-    /// Opens the jungle's map from Rex's face on the stage and waits until its first stone shows.
+    /// Opens a world's map from its island on the overworld (the jungle's by default) and waits until
+    /// its first stone shows.
     @MainActor
-    private func openWorldMap(in app: XCUIApplication) {
-        element("worldMap", in: app).tap()
+    private func openWorldMap(_ island: String = "island-jungle", in app: XCUIApplication) {
+        element(island, in: app).tap()
         XCTAssertTrue(
             element("step-copy", in: app).waitForExistence(timeout: Self.launchTimeout),
             "The world's map didn't open"
         )
+    }
+
+    /// Taps a dancer's card in the picker. The row scrolls sideways; XCUITest's own scrolling drags
+    /// the half-height sheet up instead (since F23 the picker opens over the studio's cover), so its
+    /// tap misses. Like a finger, this drags the row along slowly until the card shows, then taps.
+    @MainActor
+    private func tapDancer(_ avatar: String, in app: XCUIApplication) {
+        let card = element(avatar, in: app)
+        for _ in 0..<Self.rowDrags where !card.isHittable {
+            let row = card.frame.midY
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            let start = origin.withOffset(CGVector(dx: app.frame.width * 0.8, dy: row))
+            let end = origin.withOffset(CGVector(dx: app.frame.width * 0.2, dy: row))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        card.tap()
     }
 
     /// Opens the dancer picker from the stage and waits until it shows.
