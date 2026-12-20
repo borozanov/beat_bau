@@ -16,6 +16,8 @@ struct BeatBauApp: App {
     private let makeBattle: @MainActor (WorldBattle) -> BattleStore?
     /// A world's map, reading the shared quest book (F21).
     private let makeWorldMap: @MainActor (WorldScript) -> WorldMapStore
+    /// A fresh visit each time a world's Show opens (F24).
+    private let makeShow: @MainActor (ShowVisit) -> ShowStore
 
     init() {
         let arguments = ProcessInfo.processInfo.arguments
@@ -76,6 +78,15 @@ struct BeatBauApp: App {
                 return nil
             }
         }
+        // The Show plays through the same audio engine, one performance at a time, and records its
+        // first dance in the same quest book.
+        makeShow = { visit in
+            ShowStore(
+                visit: visit,
+                player: PerformancePlayer(transport: transport, ticker: DisplayLinkTicker()),
+                questBook: questBook
+            )
+        }
     }
 
     var body: some Scene {
@@ -86,6 +97,7 @@ struct BeatBauApp: App {
                     dancerStore: dancerStore,
                     makeWorldMap: makeWorldMap,
                     makeBattle: makeBattle,
+                    makeShow: makeShow,
                     onTVAvailabilityChange: store.tvAvailabilityChanged
                 ) {
                     StudioView(
@@ -93,7 +105,8 @@ struct BeatBauApp: App {
                         dancerStore: dancerStore,
                         questBook: questBook,
                         makeWorldMap: makeWorldMap,
-                        makeBattle: makeBattle
+                        makeBattle: makeBattle,
+                        makeShow: makeShow
                     )
                 }
                 // The audio engine warms up under the splash, on the first screen, so the studio or

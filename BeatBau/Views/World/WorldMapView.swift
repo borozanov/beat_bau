@@ -19,9 +19,12 @@ struct WorldMapView: View {
     let dancerStore: DancerStore
     /// A fresh battle for a step; `nil` if it can't (logged by the composition root).
     let makeBattle: @MainActor (WorldBattle) -> BattleStore?
+    /// A fresh visit to the world's Show (F24).
+    let makeShow: @MainActor (ShowVisit) -> ShowStore
 
     @Environment(\.dismiss) private var dismiss
     @State private var battle: MapBattle?
+    @State private var show: MapShow?
     /// The battle that just closed, to know whether its champion was won.
     @State private var closedBattle: MapBattle?
 
@@ -65,6 +68,9 @@ struct WorldMapView: View {
             BattleView(store: session.store, dancerStore: dancerStore)
                 .tvStage(.battle) { TVBattleView(store: session.store, dancerStore: dancerStore) }
         }
+        .fullScreenCover(item: $show) { session in
+            ShowView(store: session.store, dancerStore: dancerStore)
+        }
     }
 
     private var closeButton: some View {
@@ -100,7 +106,7 @@ struct WorldMapView: View {
     @ViewBuilder
     private var showStone: some View {
         if let state = store.showState {
-            ShowStone(state: state) {}
+            ShowStone(state: state, action: openShow)
         }
     }
 
@@ -118,6 +124,12 @@ struct WorldMapView: View {
         let session = MapBattle(store: battleStore)
         closedBattle = session
         battle = session
+    }
+
+    /// Opens the world's Show over the map (F24); back on the map its stone has its tick.
+    private func openShow() {
+        guard let visit = store.showVisit() else { return }
+        show = MapShow(store: makeShow(visit))
     }
 
     /// After the finale's win the battle has made the champion's dancer the child's: back to where
@@ -142,6 +154,12 @@ struct MapSession: Identifiable {
 private struct MapBattle: Identifiable {
     let id = UUID()
     let store: BattleStore
+}
+
+/// A world's Show opened from the map (F24).
+private struct MapShow: Identifiable {
+    let id = UUID()
+    let store: ShowStore
 }
 
 /// The dotted way between the stones.

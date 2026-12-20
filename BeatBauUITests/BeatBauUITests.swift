@@ -8,7 +8,9 @@ import XCTest
 /// picker; a won dino picked and kept after a relaunch. The place (F22): the
 /// jungle picked in the dancer picker and kept after a relaunch. The overworld (F23): the first
 /// screen, the jungle open with the dancer on it and Ice closed, Ice open once Rex is beaten; the
-/// studio opens from its island and goes home again.
+/// studio opens from its island and goes home again. The Show (F24): the jungle's practice field
+/// open from the start beside the closed Groove stop; a dance danced there ticks its stone; its
+/// dancer picker leaves out the places.
 ///
 /// The app opens on the overworld. `launchApp` taps the studio's island, as a child does, so the
 /// studio's tests start in the studio; the maps' tests start on the overworld (`launchToOverworld`)
@@ -30,6 +32,9 @@ final class BeatBauUITests: XCTestCase {
     private static let rowDrags = 4
     /// A count-in (4 beats) and one pass of the 8-count at 90 BPM: 8 s on the audio clock.
     private static let routineDuration: TimeInterval = 8
+    /// The Show's first dance (F24): the routine, then the same 8-count again without a count-in
+    /// as the melody wakes (5.3 s), plus slack for a busy CI machine.
+    private static let showWakingTimeout: TimeInterval = routineDuration + 6 + 15
     /// The audio clock reads up to one audio buffer (about 10 ms) ahead of what was rendered,
     /// so a routine can end a little before `routineDuration` has passed.
     private static let audioClockLead: TimeInterval = 0.1
@@ -402,6 +407,83 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertTrue(close.exists, "The double tap closed the battle")
     }
 
+    // MARK: - The Show (F24)
+
+    /// The Show is a practice field beside the path: open from the start, while the Groove stop
+    /// and the finale wait for the Copy stop.
+    @MainActor
+    func test_worldMap_atTheStart_opensTheShowBesideTheClosedPath() {
+        // Arrange
+        let app = launchToOverworld(storageFolder: newStorageFolder())
+
+        // Act
+        openWorldMap(in: app)
+
+        // Assert
+        let show = element("step-show", in: app)
+        XCTAssertTrue(show.isEnabled, "The Show isn't open at the start")
+        XCTAssertEqual(show.value as? String, "", "The Show reads as done before any dance")
+        XCTAssertFalse(element("step-groove", in: app).isEnabled, "The Groove stop opened too early")
+    }
+
+    /// ▶ shows once a card is on the train; the first dance danced to its end (and the woken
+    /// melody's bar after it) ticks the Show's stone on the map.
+    @MainActor
+    func test_show_whenADanceIsDancedToItsEnd_ticksItsStone() {
+        // Arrange
+        let app = launchToOverworld(storageFolder: newStorageFolder())
+        openWorldMap(in: app)
+        openShow(in: app)
+        let play = element("showPlay", in: app)
+        XCTAssertFalse(play.isEnabled, "▶ showed on an empty train")
+        add("card-stomp", in: app)
+        add("card-jump", in: app)
+        // The jump is one long wagon over counts 3 and 4, named by its first count.
+        let wagons = ["slot-1", "slot-2", "slot-3"].map { element($0, in: app).value as? String ?? "" }
+        XCTAssertEqual(wagons, ["Stomp", "", "Jump"])
+
+        // Act
+        play.tap()
+        XCTAssertTrue(
+            waitUntil(play, matches: "label == %@", "Stop", timeout: Self.startTimeout),
+            "The dance didn't start"
+        )
+        XCTAssertTrue(
+            waitUntil(play, matches: "label == %@", "Dance your dance", timeout: Self.showWakingTimeout),
+            "The dance (and the melody's bar) never ended"
+        )
+        element("showClose", in: app).tap()
+
+        // Assert
+        let show = element("step-show", in: app)
+        XCTAssertTrue(
+            waitUntil(show, matches: "value == %@", "done", timeout: Self.launchTimeout),
+            "Back on the map, the Show's stone has no tick"
+        )
+        XCTAssertFalse(element("step-groove", in: app).isEnabled, "The Show opened a stop on the path")
+    }
+
+    /// Who dances in the Show is the child's dancer, picked there as in the studio; the world is
+    /// the place, so the picker shows no places.
+    @MainActor
+    func test_showDancerPicker_leavesOutThePlaces() {
+        // Arrange
+        let app = launchToOverworld(storageFolder: newStorageFolder())
+        openWorldMap(in: app)
+        openShow(in: app)
+
+        // Act
+        element("showDancer", in: app).tap()
+
+        // Assert
+        XCTAssertTrue(
+            element("dancerPickerClose", in: app).waitForExistence(timeout: Self.launchTimeout),
+            "The dancer picker didn't open"
+        )
+        XCTAssertTrue(element("color-ocean", in: app).exists, "The picker's colours are missing")
+        XCTAssertFalse(element("place-jungle", in: app).exists, "The Show's picker offers places")
+    }
+
     /// Ice is shown from the start, but the way on stays closed until Rex is beaten (F21).
     @MainActor
     func test_worldMap_atTheStart_keepsTheWayToIceClosed() {
@@ -630,6 +712,16 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertTrue(
             element("step-copy", in: app).waitForExistence(timeout: Self.launchTimeout),
             "The world's map didn't open"
+        )
+    }
+
+    /// Opens the world's Show from its stone on the map (F24) and waits until its tray takes taps.
+    @MainActor
+    private func openShow(in app: XCUIApplication) {
+        element("step-show", in: app).tap()
+        XCTAssertTrue(
+            waitUntil(element("card-stomp", in: app), matches: "hittable == true", timeout: Self.launchTimeout),
+            "The Show didn't open"
         )
     }
 

@@ -945,6 +945,40 @@
         }
       }
     },
+    "show.play": {
+      "comment": "VoiceOver label of the ▶ button in a world's Show: the child's dancer dances the cards on the train (F24).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deinen Tanz tanzen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance your dance"
+          }
+        }
+      }
+    },
+    "show.woke": {
+      "comment": "VoiceOver announcement in a world's Show when the first dance danced to its end wakes the world's melody (F24).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschafft! Die Melodie ist aufgewacht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done! The melody woke up"
+          }
+        }
+      }
+    },
     "slot.count %lld": {
       "localizations": {
         "de": {

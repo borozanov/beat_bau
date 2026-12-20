@@ -8,11 +8,14 @@ import WorldKit
 /// saves it, so the stage behind shows the result. Pictures only: the avatar, colour and place
 /// names are for VoiceOver. A dancer still to be won (F18)
 /// shows calmly, grey and faint, with its rival's face; a tap on it offers the battle, never a
-/// purchase.
+/// purchase. In a world's Show (F24) it picks who dances there: no places (the world is the
+/// place), and a dancer still to be won stays as it is.
 struct DancerPickerView: View {
     let dancerStore: DancerStore
     /// A tap on a dancer the child hasn't won yet.
     let onLockedAvatar: (AvatarID) -> Void
+    /// The row of places; a Show leaves it out.
+    var showsPlaces = true
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -55,7 +58,9 @@ struct DancerPickerView: View {
             .padding(.horizontal, Self.edgePadding)
             avatarRow
             colorRow
-            placeRow
+            if showsPlaces {
+                placeRow
+            }
             Spacer(minLength: 0)
         }
         .padding(.vertical, Self.edgePadding)

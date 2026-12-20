@@ -13,7 +13,6 @@ struct StageView: View {
     let onShowTVGuide: () -> Void
     let onHome: () -> Void
 
-    private static let dancerButtonSize: CGFloat = 72
     private static let homeButtonSize: CGFloat = 72
     private static let homeSymbolSize: CGFloat = 30
     private static let tvSymbolSize: CGFloat = 26
@@ -36,7 +35,9 @@ struct StageView: View {
             }
         }
         .animation(.spring(response: 0.2, dampingFraction: 0.7), value: store.playhead?.absoluteBeat)
-        .overlay(alignment: .topLeading) { dancerButton.padding(8) }
+        .overlay(alignment: .topLeading) {
+            DancerButton(dancerStore: dancerStore, action: onChooseDancer).padding(8)
+        }
         .overlay(alignment: .topTrailing) { nowYouButton.padding(8) }
         .overlay(alignment: .bottomTrailing) { tvButton.padding(8) }
         .overlay(alignment: .bottomLeading) { homeButton.padding(8) }
@@ -81,33 +82,6 @@ struct StageView: View {
         }
     }
 
-    /// The dancer's face; opens the dancer picker.
-    private var dancerButton: some View {
-        let dancer = dancerStore.dancer
-        return Button(action: onChooseDancer) {
-            AvatarPortrait(avatar: dancer.avatar, skin: dancer.skin)
-                .frame(width: Self.dancerButtonSize, height: Self.dancerButtonSize)
-                .background(Color.white.opacity(0.85))
-                .clipShape(Circle())
-                .overlay { Circle().strokeBorder(.white, lineWidth: 4) }
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("dancer.choose")
-        .accessibilityValue(dancerDescription)
-        .accessibilityIdentifier("dancer")
-    }
-
-    /// Who dances, in which colour, for VoiceOver: for example "Girl, Pink".
-    private var dancerDescription: String {
-        let dancer = dancerStore.dancer
-        let names = [
-            dancerStore.avatars.first { $0.id == dancer.avatar }?.label,
-            dancerStore.skins.first { $0.id == dancer.skin }?.label,
-        ]
-        return names.compactMap { name in name.map { String(localized: $0) } }.joined(separator: ", ")
-    }
-
     private var nowYouButton: some View {
         Button(action: onNowYou) {
             VStack(spacing: 0) {
@@ -123,5 +97,41 @@ struct StageView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("nowYou")
+    }
+}
+
+/// The dancer's face; opens the dancer picker. On the studio's stage, and on a world's Show (F24).
+struct DancerButton: View {
+    let dancerStore: DancerStore
+    let action: () -> Void
+    /// The UI tests' name for it.
+    var identifier = "dancer"
+
+    private static let size: CGFloat = 72
+
+    var body: some View {
+        let dancer = dancerStore.dancer
+        Button(action: action) {
+            AvatarPortrait(avatar: dancer.avatar, skin: dancer.skin)
+                .frame(width: Self.size, height: Self.size)
+                .background(Color.white.opacity(0.85))
+                .clipShape(Circle())
+                .overlay { Circle().strokeBorder(.white, lineWidth: 4) }
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("dancer.choose")
+        .accessibilityValue(description)
+        .accessibilityIdentifier(identifier)
+    }
+
+    /// Who dances, in which colour, for VoiceOver: for example "Girl, Pink".
+    private var description: String {
+        let dancer = dancerStore.dancer
+        let names = [
+            dancerStore.avatars.first { $0.id == dancer.avatar }?.label,
+            dancerStore.skins.first { $0.id == dancer.skin }?.label,
+        ]
+        return names.compactMap { name in name.map { String(localized: $0) } }.joined(separator: ", ")
     }
 }
