@@ -1,19 +1,13 @@
 import AvatarKit
 import WorldKit
 
-/// The battle in its world (F21): how awake the world is, its music, and what a win gives. A stop
-/// wakes one layer, heard and seen the moment it is passed; the finale wins the champion, its
-/// dancer and its own move, and wakes the whole world.
+/// The battle in its world (F21): its music, and what a win gives. The world is whole from the
+/// start (D20): its whole band plays at every stop and in the finale. A stop's win earns its stars
+/// and opens the next step; the finale's wins the champion, its dancer and its own move.
 extension BattleStore {
-    /// How awake the world is now: as it was when the battle opened, and after the win with what
-    /// the win woke.
-    public var layers: WorldLayers {
-        isVictory ? wonLayers : startLayers
-    }
-
-    /// The world's music as awake as it is now; every performance in the battle plays it.
+    /// The world's whole band; every performance in the battle plays it.
     var music: WorldMusic {
-        WorldMusic(world: battle.script.world, layers: layers)
+        WorldMusic(world: battle.script.world, layers: .all)
     }
 
     /// The finale's win: the champion's moment, when the child's dancer steps off and the champion
@@ -29,16 +23,9 @@ extension BattleStore {
         return battle.script.reward
     }
 
-    private var wonLayers: WorldLayers {
-        switch goal {
-        case .champion: .all
-        case let .stop(_, wakes): startLayers.union(wakes)
-        }
-    }
-
     /// Plays the win (I-037). After the finale the champion counts in and dances its own move: it
-    /// joins the crew. After a stop nothing counts in and nobody dances: the woken world plays one
-    /// bar at once, heard and seen, while the champion stays the host, so it never looks won.
+    /// joins the crew. After a stop nothing counts in and nobody dances: the world plays one bar at
+    /// once, while the champion stays the host, so it never looks won.
     func playVictory() {
         playRival(countsIn: isChampionsMoment && PerformancePlayer.countsIn)
     }
@@ -48,7 +35,7 @@ extension BattleStore {
         switch goal {
         case .champion:
             questBook.recordWin(battle.script.rival, stars: stars)
-        case let .stop(stop, _):
+        case let .stop(stop):
             questBook.recordStop(stop, in: battle.script.world, stars: stars)
         }
     }

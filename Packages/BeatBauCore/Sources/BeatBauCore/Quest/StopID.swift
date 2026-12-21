@@ -14,6 +14,9 @@ public struct StopID: RawRepresentable, Hashable, Sendable, Codable {
     public static let copy = StopID(rawValue: "copy")
     /// Drum along while the champion dances.
     public static let groove = StopID(rawValue: "groove")
+    /// The Show (F24): the world's practice field, beside its path. Recorded the first time a dance
+    /// there plays to its end.
+    public static let show = StopID(rawValue: "show")
 
     public init(from decoder: any Decoder) throws {
         rawValue = try decoder.singleValueContainer().decode(String.self)

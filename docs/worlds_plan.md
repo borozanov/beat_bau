@@ -1,6 +1,7 @@
 # BeatBau — Worlds: the Quest's map, its champions, backdrops and world sounds
 
-> Plan, 2026-12-16. **2026-12-19 (D17): an overworld of islands becomes the first screen, and every
+> Plan, 2026-12-16. **2026-12-20 (D20): a world is whole from the start, and nothing wakes (§2).**
+> **2026-12-19 (D17): an overworld of islands becomes the first screen, and every
 > world ends in the dance-off and has a Show level; Gate B is dropped (D18): §11.** **Status: designed; the owner's decisions in §1 were taken on 2026-12-16
 > (D16 in `docs/ROADMAP.md`). Phase 1 (F22) is built and merged (#54); phase 2 (F21) is built on `feature/f21_worlds`: the jungle as world 1 and Ice as world 2, their maps, their Copy and Groove stops and finales, the way from one world to the next; F15, the penguin, merged in #57. "Meet Rex" is part of the first stop's how-to-play intro, not a stop of its own, and Rex's face on the stage opens the map (the owner's go-ahead, 2026-12-18).** Both phases go ahead now, before Gate B, which
 > moves later (the owner's call, 2026-12-16): first WorldKit and places (F22), then the worlds
@@ -52,12 +53,17 @@ A world is one recipe, so each new one costs the same:
 | **World sound** | The world's beat: its own instruments and bass line, in layers | WorldKit |
 | **Script** | The world's stops and its finale, as data | BeatBauCore |
 
-**The world wakes up.** A world starts asleep: the backdrop grey and still, only the kick drum
-playing. Every stop the child passes brings back one layer, of the music and of the picture at
-once: the bass, then the drums, then the melody, then the sparkle. Progress is something the child
-hears and sees, and it is given for taking part: every stop can be passed, with hints and a
-shorter phrase if needed (F18's rules). Stars still count hints and retries, and **stars never
-open anything**: there is no "12 stars to continue".
+**A world is whole from the start (D20, 2026-12-20).** An open world shows its whole backdrop and
+plays its whole band at every stop, in its Show and in the finale. Progress is the path: each stop
+passed gets a tick and its stars and opens the next, and the finale wins the champion. It is given
+for taking part: every stop can be passed, with hints and a shorter phrase if needed (F18's
+rules). Stars still count hints and retries, and **stars never open anything**: there is no "12
+stars to continue". A world not open yet is grey and still on the maps, its calm lock (§1).
+
+> *Replaced by D20:* "The world wakes up." A world started asleep, the backdrop grey and still and
+> only the kick drum playing, and every stop passed brought back one layer of the music and the
+> picture (the bass, the drums, the melody, the sparkle). Built in F21; the owner found the jungle
+> empty at its Copy stop and on its practice field (F24), and decided on a whole world instead.
 
 **The champion** is the world's best dancer and its boss. It is met at the first stop, where it
 shows off its special move and what is wrong in its world. It hosts every stop and dances the
@@ -67,7 +73,7 @@ finale. Beaten, it joins the crew, as Rex does today.
 
 ## 3. A world, stop by stop
 
-| Stop | What the child does | Built from | Brings back |
+| Stop | What the child does | Built from | Brought back (until D20; since then nothing wakes) |
 |---|---|---|---|
 | **1. Meet** | The champion arrives, shows its move and what is wrong (pictures, and a spoken line once F19 brings sound) | The how-to-play intro (F18) | — |
 | **2. Copy** | Rebuilds the champion's short phrase on the answer train | Copy round (built) | The bass |
@@ -342,6 +348,17 @@ the scene cue, §8 the map's data flow, §9 the new fields, §10 the rules, §11
 > world's map from the studio; and the path grows after a new win once, remembered per launch only
 > (nothing new is saved). The pure rules are `Overworld` beside `WorldPath`; the TV picture is
 > `TVOverworldView`. Device check 47.
+>
+> **F24 built** on `feature/f24_show_level` (2026-12-20), changed by the owner before it was built:
+> the Show is **a practice field beside the path**, not a step on it, so the dance-off waits for
+> Copy and Groove only; it is open from the start in an open world; **the child's own dancer**
+> dances it (picked there; a dancer still to be won stays locked), not the champion; ▶ shows from the
+> first card; the first dance danced to its end ticks its stone (the stop `"show"` in
+> `quest.json`). And **D20**: a world is whole from the start, so the Show wakes nothing (it was
+> to wake the melody). Its tray holds the world's cards: the jungle's stomp, clap, jump and spin,
+> Ice's sway, clap, wave, shake and spin (never the champion's own move). The pure parts are
+> `WorldShow` and `WorldPath.showState`; the screen is `ShowView` over a `ShowStore`, sharing the
+> studio's train, tray and drag through `TrainBoard`; the TV picture is `TVShowView`. Device check 48.
 
 ### 11.1 Decisions
 
@@ -360,12 +377,12 @@ the scene cue, §8 the map's data flow, §9 the new fields, §10 the rules, §11
    studio (home), the jungle, Ice, then one foggy island. The child's dancer stands on the island
    of the world they're in now, which breathes like the map's next stone.
 2. **A tap on a world's island** opens that world's map (F21): its stones, the dance-off stone
-   with the champion's face, the world as awake as the child has made it. The close button goes
+   with the champion's face, the whole world (D20). The close button goes
    back to the overworld.
 3. **The first time a world opens,** its champion arrives: the intro at the start of the first
    level (decided 2026-12-18), showing its move and what is wrong in its world.
 4. **After the dance-off's win** and the ✓, back to the overworld, not the studio: the won dancer
-   is the child's (as today), the beaten world's island is awake, and the dotted path grows to
+   is the child's (as today), the beaten world's island shows its stars, and the dotted path grows to
    the next island, which wakes from grey and starts to breathe. With Reduce Motion it is simply
    there.
 5. **A tap on the studio island** opens the studio as it is today, with the crew in the picker
@@ -382,8 +399,8 @@ portrait and landscape on the smallest iPhone, Reduce Motion respected.
 | Level | What the child does | In the jungle and Ice |
 |---|---|---|
 | **Arrival** | The champion arrives and shows its move and what is wrong: the intro at the start of the first level | Built (F18, F21) |
-| **Musical challenges** | One to three per world, chosen to suit its music; each wakes a layer of the world | Copy (the bass) and Groove (the drums), built |
-| **Show** | The child builds an 8-count with the world's moves, and the champion dances it. Never judged: passed by dancing it. Wakes the melody | F24 |
+| **Musical challenges** | One to three per world, chosen to suit its music (since D20 they wake nothing: the world is whole from the start) | Copy and Groove, built |
+| **Show** | A practice field beside the path (the owner, 2026-12-20): the child builds an 8-count with the world's cards, and their own dancer dances it. Never judged: danced to its end, its stone gets a tick. Nothing waits for it, and since D20 it wakes nothing | F24, built |
 | **Dance-off** | The world's phrases mixed, with the full band; beaten, the champion joins the crew | Built |
 
 Candidate musical challenges for later worlds. Ideas, not decided; each gets an ID when a world
@@ -431,7 +448,10 @@ the overworld at launch, the jungle open and Ice not; with a quest seed, Ice ope
 | 4 | Back from a world's map, and the path growing after a dance-off | The store after a win; a UI test |
 | 5 | The TV picture, device checks, docs | — |
 
-**F24,** the Show level, on its own branch after F23.
+**F24,** the Show level, on `feature/f24_show_level` after F23, one commit per step: 1. the Show in
+the rules and its stone on the map; 2. `ShowStore`; 3. `TrainBoard`, the studio's train and tray
+for any store; 4. `ShowView`, opened from the map, with UI tests; 5. D20, a world whole from the
+start; 6. the TV picture, device check 48 and the docs.
 
 ### 11.6 Risks
 

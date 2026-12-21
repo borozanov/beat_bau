@@ -257,7 +257,7 @@ private struct BattleBoard: View {
             VictoryPanel(
                 stars: stars,
                 unlocked: store.unlockedMove,
-                label: store.isChampionsMoment ? labels.won : labels.woke,
+                label: store.isChampionsMoment ? labels.won : LocalizedStringResource("level.done"),
                 onFinish: onFinish
             )
         } else if store.battle.round.kind == .copy || store.battle.phase == .intro {

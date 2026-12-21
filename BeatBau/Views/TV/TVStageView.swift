@@ -72,23 +72,17 @@ struct TVDancerView: View {
 }
 
 /// The eight counts in a row, each with its card's picture; the count being danced is lit, as on
-/// the phone's train. A long card (F20) is one picture over its two counts, lit for both beats.
-struct TVCountStrip: View {
-    let store: StudioStore
-
-    private static let spacing: CGFloat = 16
-    private static let emojiFraction: CGFloat = 0.5
-    private static let litScale: CGFloat = 1.08
-    private static let litBorder: CGFloat = 6
-    private static let emptyBorder: CGFloat = 3
-    private static let emptyDash: [CGFloat] = [10, 8]
+/// the phone's train. A long card (F20) is one picture over its two counts, lit for both beats. The
+/// studio's train, and a world's Show's (F24).
+struct TVCountStrip<Board: TrainBoard>: View {
+    let store: Board
 
     var body: some View {
         GeometryReader { proxy in
-            Grid(horizontalSpacing: Self.spacing) {
+            Grid(horizontalSpacing: CountStripLook.spacing) {
                 GridRow {
                     ForEach(TrainLayout.wagons(for: store.routine)) { wagon in
-                        count(wagon, emojiSize: proxy.size.height * Self.emojiFraction)
+                        count(wagon, emojiSize: proxy.size.height * CountStripLook.emojiFraction)
                             .gridCellColumns(wagon.counts.count)
                     }
                 }
@@ -108,17 +102,27 @@ struct TVCountStrip: View {
                     .overlay {
                         shape.strokeBorder(
                             Theme.emptyWagonOutline,
-                            style: StrokeStyle(lineWidth: Self.emptyBorder, dash: Self.emptyDash)
+                            style: StrokeStyle(lineWidth: CountStripLook.emptyBorder, dash: CountStripLook.emptyDash)
                         )
                     }
             }
         }
         .overlay {
             shape
-                .strokeBorder(Theme.highlight, lineWidth: Self.litBorder)
+                .strokeBorder(Theme.highlight, lineWidth: CountStripLook.litBorder)
                 .opacity(isLit ? 1 : 0)
         }
-        .scaleEffect(isLit ? Self.litScale : 1)
+        .scaleEffect(isLit ? CountStripLook.litScale : 1)
         .animation(.spring(response: 0.18, dampingFraction: 0.6), value: isLit)
     }
+}
+
+/// The strip's constants, apart from its generic view (a generic type can't store them).
+private enum CountStripLook {
+    static let spacing: CGFloat = 16
+    static let emojiFraction: CGFloat = 0.5
+    static let litScale: CGFloat = 1.08
+    static let litBorder: CGFloat = 6
+    static let emptyBorder: CGFloat = 3
+    static let emptyDash: [CGFloat] = [10, 8]
 }

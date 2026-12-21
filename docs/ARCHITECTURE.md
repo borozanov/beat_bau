@@ -6,7 +6,13 @@
 > designed only far enough that today's code doesn't block them. Sections marked
 > **🟢 Current** describe the code as it is.
 >
-> Last updated: 2026-12-20 (F23: the overworld, the app's first screen: `Overworld`,
+> Last updated: 2026-12-20 (F24: the Show, a world's practice field beside its path: `WorldShow`,
+> `ShowVisit`, `StopID.show`, `ShowStore`, `ShowView`, `TVShowView`; the studio's train, tray,
+> card drag and TV strip work over any `TrainBoard`: §3.1, §8, §9, §10, §11, §12). Before that, the
+> same day (D20: a world is whole from the start: an open world plays its whole
+> band and shows its whole backdrop at every stop, nothing wakes; `WorldStop`, `BattleGoal`,
+> `WorldBattle` and `BattleStore` lose their layers, and `WorldPath.layers` only says how a world
+> looks on the maps: §3.1, §3.3, §8, §12). Before that, the same day (F23: the overworld, the app's first screen: `Overworld`,
 > `OverworldStore`, `OverworldView`, `TVOverworldView`; the stage's home button; the audio warm-up
 > and the TV's comings and goings on the overworld: §3.1, §7, §8, §10, §11, §12). Before that,
 > 2026-12-19 (D18: purchasing no longer waits for Gate B, §5). Before that, the same
@@ -126,10 +132,12 @@ earned ownership in §5, `quest.json` in §9.
 │              (one AudioTransport for the studio and every battle), the          │
 │              QuestBook and a factory for fresh BattleStores (F18)               │
 │              and the OverworldStore of the first screen (F23)                   │
+│              and a factory for fresh ShowStores (F24)                           │
 │ Views/       StudioView, StageView → AvatarView, DancerPickerView,              │
 │              BeatTrainView, WagonSlot, MoveTrayView, MoveCardView,              │
 │              ControlsBar, NowYouView, CardDrag (gesture), Theme                 │
-│ Views/World/ OverworldView, the first screen (F23); WorldMapView (F21)          │
+│ Views/World/ OverworldView, the first screen (F23); WorldMapView (F21);         │
+│              ShowView, a world's practice field (F24)                           │
 │ Views/Battle/ BattleView, BattleStageView, AnswerTrainView,                     │
 │              BattleTrayView, DrumPadView, VictoryPanel                          │
 │              (F18)                                                              │
@@ -138,6 +146,7 @@ earned ownership in §5, `quest.json` in §9.
 │              TVGuideView: how to start mirroring, in pictures                   │
 │              TVBattleView: the battle on the TV (F18)                           │
 │              TVWorldMapView, TVOverworldView: the maps on the TV (F21, F23)     │
+│              TVShowView: the Show on the TV (F24)                               │
 │ Audio/       AudioTransport (AVAudioEngine), DisplayLinkTicker (CADisplayLink), │
 │              AudioSessionEvent+Notification (reads iOS audio notifications)     │
 └───────────────┬────────────────────────────────────────────┬────────────────────┘
@@ -147,7 +156,8 @@ earned ownership in §5, `quest.json` in §9.
 │  Store/      StudioStore, DancerStore,       │   │  Vocabulary: MoveID,             │
 │              SplashStore, BattleStore (both  │   │   MoveCatalog, StageCue          │
 │              + what is danced now),          │   │  Rig, Motion, Performer          │
-│              WorldMapStore, OverworldStore   │   │  Appearance: skins, figures      │
+│              WorldMapStore, OverworldStore,  │   │  Appearance: skins, figures      │
+│              ShowStore (F24)                 │   │                                  │
 │  Models/     Routine, Placement (F20),       │   │  Avatars: Bau, boy, girl, dog,   │
 │              Choreography (playhead → cue)   │   │   cat, robot, dino, penguin,     │
 │              DancerSelection, QuestProgress  │   │   AvatarCatalog                  │
@@ -160,13 +170,13 @@ earned ownership in §5, `quest.json` in §9.
 │  Persistence/ codecs, repositories ◇,        │
 │              StorageBootstrap                │
 │  Studio/     CardDragState, TrayLayout,      │
-│              TrainLayout                     │
+│              TrainLayout, TrainBoard (F24)   │
 │  Quest/      Battle, RivalScript,            │
 │              PhraseLayout, AnswerTrain,      │
 │              CopyCheck,                      │
 │              GrooveJudge, Stars, BattleTray  │
 │              WorldScript, WorldPath (F21),   │
-│              Overworld (F23)                 │
+│              Overworld (F23), WorldShow (F24)│
 │  Ownership/  QuestBook, AvatarOwnership,     │
 │              OwnedAvatars, QuestSession      │
 └──────────────────────────────────────────────┘
@@ -207,24 +217,26 @@ draws its backdrop behind both dancers (also on the TV) and every performance in
 its music, fully awake. §3.3 has the rest.
 
 🟢 **The worlds' rules (F21; the jungle and Ice built).** In BeatBauCore: a world as data
-(`WorldScript`: its champion's `RivalScript` and its stops, each a `WorldStop` with one round and the
-layer it wakes, named by a `StopID`), the walk through the worlds (`WorldPath`, pure, read from
+(`WorldScript`: its champion's `RivalScript` and its stops, each a `WorldStop` with one round,
+named by a `StopID`), the walk through the worlds (`WorldPath`, pure, read from
 `QuestProgress`: the first world always open, the next when the previous champion is beaten; in a
-world the stops open in order and the finale after the last; a world wakes a layer per stop passed
-and all of it once its champion is beaten; every step stays open after that), and what a battle
-is for (`BattleGoal`: a stop, or the finale against the champion; `WorldBattle` carries the script,
-the goal and the world's layers as it opens). `BattleStore+World` plays a battle in its world as
-awake as it is, wakes the stop's layer (or everything, after the finale) at the win, heard and
-seen, and records the stop or the champion in the `QuestBook`; only the finale gives a dancer
-(`wonDancer`) and unlocks a move. `WorldMapStore` shows one world's path (each step's kind, state
-and whether it is next) and gives the battle for an open step. The jungle (`WorldScript.jungle`):
-a Copy stop (Rex's first phrase, wakes the bass) and a Groove stop (his drum round, wakes the
-drums), then Rex's own battle. A stop's win is the world waking, never the champion joining
-(I-037): the woken world plays one bar at once, with no count-in, while the champion stands by as
-the host (`playVictory`, `rivalCue`); only the finale counts in to the champion's own dance, its
-prize.
+world the stops open in order and the finale after the last; every step stays open once the
+champion is beaten), and what a battle is for (`BattleGoal`: a stop, or the finale against the
+champion; `WorldBattle` carries the script and the goal). **A world is whole from the start
+(D20, 2026-12-20):** an open world plays its whole band and shows its whole backdrop at every stop,
+in its Show and in the finale; nothing wakes. (F21 had a world start asleep, grey with only its
+kick drum, and each stop wake a layer; the owner found it empty.) `WorldPath.layers(of:progress:)`
+now only says how a world looks on the maps: whole once open, asleep (grey and still) before, its
+calm lock (D16). `BattleStore+World` plays a battle to its world's whole band and records the stop
+or the champion in the `QuestBook`; only the finale gives a dancer (`wonDancer`) and unlocks a
+move. `WorldMapStore` shows one world's path (each step's kind, state and whether it is next) and
+gives the battle for an open step. The jungle (`WorldScript.jungle`): a Copy stop (Rex's first
+phrase) and a Groove stop (his drum round), then Rex's own battle. A stop's win is never the
+champion joining (I-037): the world plays one bar at once, with no count-in, while the champion
+stands by as the host (`playVictory`, `rivalCue`); only the finale counts in to the champion's own
+dance, its prize.
 Ice (`WorldScript.ice`): the penguin's (`RivalScript.penguin`, in berry) Copy stop (4 counts shown
-twice, ending in a long wave; wakes the bass) and Groove stop (8 counts; wakes the drums), then
+twice, ending in a long wave) and Groove stop (8 counts), then
 its own battle, which ends in a 6-count Copy with a long shake and spin. `WorldPath.alpha` walks the
 jungle, then Ice. The path also says which world the child is in now (`currentWorld`: the first
 whose champion isn't beaten, or the last), the worlds before and after one, and which world a
@@ -235,8 +247,8 @@ locked dancer opens (`world(toWin:in:)`: its champion's once open, the world on 
 
 🟢 **The overworld (F23, D17).** `Overworld` (Quest/, pure, over a `WorldPath`) lays out the
 islands in path order (`Island`, named by an `IslandID`): the studio first and always open, each
-world open, beaten (with its dance-off's stars) or closed by the path's rules, as awake as its
-layers, then the fog, which never opens; the world the child is in now (`currentWorld`) carries the
+world open, beaten (with its dance-off's stars) or closed by the path's rules, whole once open and
+grey before (D20), then the fog, which never opens; the world the child is in now (`currentWorld`) carries the
 dancer. It says what a tap opens (`IslandDestination`: the studio, or an open world's map; nothing
 for a closed island or the fog) and which world a new champion's win opened (`arrival`, the world
 after the furthest champion beaten since a given set; none at launch, after a rematch or after the
@@ -244,6 +256,26 @@ last champion). `OverworldStore` reads the shared `QuestBook` and remembers, for
 the champions beaten when the overworld last showed (`show()`); until then the arrival is held back
 as it was (closed, the dancer on the world before, nothing to tap), so the path grows to it once,
 when the overworld shows again. Nothing new is saved.
+
+🟢 **The Show (F24, D17, D19).** Every world has a Show: its practice field, beside its path, not a
+step on it (the owner, 2026-12-20). `WorldShow` (Quest/) is a world's Show as data, the world's
+cards (core moves only, so every dancer dances them and the champion's own move stays the
+finale's prize; `WorldScript.validate` checks it), in `WorldScript.show`: the jungle's stomp,
+clap, jump and spin, Ice's sway, clap, wave, shake and spin. `WorldPath.showState` says where it
+stands (open from the start in an open world, passed once danced, closed in a closed world) and
+`showVisit` gives the `ShowVisit` to open; nothing on the path waits for it, so the finale opens
+after the stops alone. `ShowStore` (Store/, `@MainActor @Observable`) holds the Show's train, a
+`Routine` edited by the studio's rules but not saved (like a battle's answer), and plays it once
+after the count-in through its own `PerformancePlayer` on the one audio engine, to the world's
+whole band (D20). The child's own dancer dances it (the view hands over `DancerStore.dancer`; a
+dancer still to be won stays locked). Nothing is judged: ▶ shows from the first card, and the
+first dance played to its end records the stop `StopID.show` with the most stars in the
+`QuestBook` (`isDanced`, the stone's tick); an interruption or the X records nothing. Rejected:
+the Show as a third battle round (none of the battle's demo, guidance, hints, shorter phrase or
+wobble applies, and `BattleStore` would pass its size). **`TrainBoard`** (Studio/) is what the
+train, the tray, their drag and the TV's count strip need from a store (the routine, the playhead,
+the full-train taps, the card intents); `StudioStore` and `ShowStore` conform, and the lit counts
+and drop targets moved from the studio into its extension, so both screens light and drop alike.
 
 **Why the split (2026-12-07):** everything in BeatBauCore, AvatarKit and WorldKit builds and tests on a
 plain Mac with `swift test`, in about a second, with no iPhone simulator. Only code that needs
@@ -275,7 +307,8 @@ App target ──► BeatBauCore ──┬──► AvatarKit   how a dancer loo
 ```
 
 - **WorldKit** owns how a world looks and sounds: the world vocabulary (`WorldID`, a string
-  struct like `AvatarID`; `WorldCatalog`; `WorldLayers`, the parts of a world that wake up), the
+  struct like `AvatarID`; `WorldCatalog`; `WorldLayers`, the parts of a world's band and picture;
+  since D20 the quest plays them all, and only a world not open yet shows asleep), the
   backdrops (`BackdropView`, drawn in code like the dancers) and the world sounds (`WorldSound`,
   synthesized; `SoundSynth` moves in as the studio's sound). The app tells a backdrop what happens
   musically with a `SceneCue`, derived from the same playhead as `StageCue`: one clock. It knows
@@ -782,6 +815,11 @@ a lost output device: playback stops (see the table below).
 count-in and the drum's sparkle on every hit. The cards and the drum stay on the phone. It reads
 the same `BattleStore`, so the phone and the TV show the same beat.
 
+**The Show on the TV (F24).** A world's Show registers `.tvStage(.show)`, and its dancer picker
+`.tvStage(.dancerPicker)` with the same picture: `TVShowView` shows the child's dancer large in the
+world's backdrop (the phone's `ShowStage`, with a bigger count-in) and the eight counts underneath
+(`TVCountStrip`, over any `TrainBoard`), from the same `ShowStore` and playhead.
+
 The overworld's registration (F23) stays under every other screen (the studio, its picker and
 Jetzt du!, the maps and the battles), so its `onAvailabilityChange` hears the TV come and go on
 every screen and tells `StudioStore.tvAvailabilityChanged`; a screen registered while the TV is on
@@ -946,7 +984,7 @@ Battle (F18): BattleStore.start ─► PerformancePlayer: the intro (first battl
   composition root builds with an `OverworldStore` and gives the studio to open. A sea with the
   islands along a dotted path, up from the bottom in portrait and across in landscape
   (`OverworldMap`, shared with the TV): the studio a round window onto a little stage with a house
-  badge; each world a round window onto its backdrop as awake as it is (`BackdropView`, still),
+  badge; each world a round window onto its backdrop, whole once open (D20; `BackdropView`, still),
   with its champion's face and, once beaten, its stars (they left the stage); a closed world and the
   fog grey and faint, the fog with no face. The way to a closed island is faint. The child's dancer
   stands on the current world, which breathes (not with Reduce Motion). A tap asks the store for the
@@ -961,18 +999,29 @@ Battle (F18): BattleStore.start ─► PerformancePlayer: the intro (first battl
 - **The worlds' maps (F21).** A world's island on the overworld (F23), or a locked dancer in the
   picker (after the picker has closed; from the studio, which stops first), opens that world's
   map: `WorldMapView` shows over the overworld or the studio in a full-screen cover, with a
-  `WorldMapStore` from the composition root. The map draws the world's backdrop as awake as the
-  child has made it and its path of stones: passed ones with a tick and stars, the next one
+  `WorldMapStore` from the composition root. The map draws the world's whole backdrop (D20) and
+  its path of stones: passed ones with a tick and stars, the next one
   pulsing (not with Reduce Motion), later ones faint and not tappable, the finale with the
   champion's face. A tap opens that step's battle over the map; a stop's ✓ closes back onto the
   map, the finale's ✓ also closes the map, back onto the overworld, where the path grows to the next
   world (or the studio, for a map opened from the picker; the path grows when the child goes home). A round window at
-  the top right shows the next world as awake as it is, with an arrow; it is faint and not
+  the top right shows the next world (grey until open, whole after), with an arrow; it is faint and not
   tappable until this world's champion is beaten, then shows that world's map in place. One at the
   bottom left leads back to the world before. VoiceOver names each champion in its own words
   (`ChampionLabels`: German builds "Rex' Tanz" and "Tanz des Pinguins" differently, so every
   champion has its own strings). On a TV the map shows the world with its champion
   (`TVWorldMapView`).
+- **A world's Show (F24).** The map's bottom right holds the world's Show, off the dotted path: a
+  stone with the studio's little stage (`LittleStage`, shared with the overworld), open from the
+  start, with a tick and no stars once danced (VoiceOver "Übungsplatz: dein eigener Tanz",
+  value "geschafft"). A tap opens `ShowView` over the map with a fresh `ShowStore` from the
+  composition root (`makeShow`, threaded like `makeBattle` through the overworld and the studio):
+  the close button and the dancer's face on the stage (`DancerButton`, shared with the studio's
+  stage; it opens the dancer picker without its places row), ▶ under it once a card is on the
+  train (it stops a dance), then the studio's `BeatTrainView` and `MoveTrayView` over the
+  `ShowStore`, with the studio's card drag (`cardDragOverlays`, shared). The first dance done
+  sparkles over the stage and VoiceOver says "Geschafft!"; the X goes back to the map. The TV shows
+  `TVShowView` (`.tvStage(.show)`): the dancer big in the world's backdrop and the eight counts.
 - **The battle screen (F18).** A step on the map opens the battle: a fresh `BattleStore` from the
   composition root's factory, for a `WorldBattle`, shows in a full-screen cover. One `AudioTransport` serves the studio and every battle, one performance at a
   time. `BattleView` starts the rival on appear, stops on disappear and when the app leaves the
@@ -1001,7 +1050,9 @@ Everything lives in `Application Support/` on the device. Every write is atomic.
 |---|---|---|
 | `routine.json` | v2: `{ "schemaVersion": 2, "routine": { "placements", "slots", "repeatCount" } }`. `placements` (F20) is optional: each card's `move`, `start` and `length` (1 or 2). `slots` is still written, so a build from before F20 reads a long card as its move on both counts. Read: `placements` when valid and matching `slots`, otherwise every move in `slots` as a one-count card, so nothing is lost | `RoutineFileCodec` (also reads v1, which had `isMirrored`/`hasCountIn`, and v0, the unversioned PoC format) |
 | `dancer.json` | v1: `{ "schemaVersion": 1, "avatar": "bau", "skin": "ocean", "place": "jungle" }`; `place` (F22) is optional: missing means the studio, and a place this version doesn't know, or a world's place not open yet (F21), shows the studio until the next pick saves over it; the places are `"studio"`, `"jungle"` and `"ice"`; the avatars are `"bau"`, `"boy"`, `"girl"`, `"dog"`, `"cat"`, `"robot"`, `"dino"` and `"penguin"` (an older build dances an unknown one as Bau), the colours `"sunny"`, `"berry"`, `"ocean"`, `"leaf"`, `"grape"` and `"pebble"` (each added as a new value, no format change) | `DancerFileCodec` |
-| `quest.json` (F18) | v1: `{ "schemaVersion": 1, "beaten": { "dino": 3 }, "worlds": { "jungle": { "stops": { "copy": 3 } } } }`: each beaten rival (`RivalID`) with its best stars and, since F21, each stop passed on a world's path (`WorldID`, `StopID`) with its best stars. `worlds` is optional and written only once a stop is passed, so a file from before F21 reads as no stops passed and a build from before F21 ignores them. Rivals, worlds and stops this version doesn't know are kept and written back; stars are brought into 1–3. Saved the moment a win or a stop is recorded | `QuestFileCodec` |
+| `quest.json` (F18) | v1: `{ "schemaVersion": 1, "beaten": { "dino": 3 }, "worlds": { "jungle": { "stops": { "copy": 3 } } } }`: each beaten rival (`RivalID`) with its best stars and, since F21, each stop passed on a world's path (`WorldID`, `StopID`) with its best stars; since F24 also a
+world's Show, as the stop `"show"`, written the first time a dance there is danced to its end (with
+3 stars: nothing is judged), so no new version. `worlds` is optional and written only once a stop is passed, so a file from before F21 reads as no stops passed and a build from before F21 ignores them. Rivals, worlds and stops this version doesn't know are kept and written back; stars are brought into 1–3. Saved the moment a win or a stop is recorded | `QuestFileCodec` |
 
 The codecs are pure. They reject a file from a newer app version
 (`FileFormatError.newerVersion`) and a version no app version writes: missing where one is
@@ -1071,9 +1122,9 @@ is ignored, so it can't point outside `Application Support/`.
 | BeatBauCore (package) | AvatarKit, WorldKit, Foundation, Observation, CoreGraphics, os | the app target, SwiftUI views, AVFoundation, iOS-only APIs (it must build on macOS) |
 | … Models (Routine, DancerSelection, QuestProgress) | AvatarKit vocabulary (`MoveID`, `StageCue`, `AvatarID`, `SkinID`) and read-only `AvatarCatalog` lookups; WorldKit's IDs and `SceneCue` (`WorldID`, F22, F21) and read-only `WorldCatalog` lookups | Store |
 | … Timing | Foundation, WorldKit's `WorldMusic` (what a performance sounds like); `PerformancePlayer` also Observation and os | everything else |
-| … Quest (`Battle`, `RivalScript`, `PhraseLayout`, `AnswerTrain`, `CopyCheck`, `GrooveJudge`, `Stars`; F18; `WorldScript`, `WorldPath`, `StopID`, `BattleGoal`; F21; `Overworld`; F23) | Models (`Routine`, `QuestProgress`), `BeatClock`, AvatarKit vocabulary (`MoveID`, `AvatarID`) and read-only `MoveCatalog` lookups, WorldKit's IDs (`WorldID`, `WorldLayers`) | Store, Persistence, `PerformancePlayer`: the rules stay pure values; the battle's store plays them and reports what happened |
+| … Quest (`Battle`, `RivalScript`, `PhraseLayout`, `AnswerTrain`, `CopyCheck`, `GrooveJudge`, `Stars`; F18; `WorldScript`, `WorldPath`, `StopID`, `BattleGoal`; F21; `Overworld`; F23; `WorldShow`, `ShowVisit`; F24) | Models (`Routine`, `QuestProgress`), `BeatClock`, AvatarKit vocabulary (`MoveID`, `AvatarID`) and read-only `MoveCatalog` lookups, WorldKit's IDs (`WorldID`, `WorldLayers`) | Store, Persistence, `PerformancePlayer`: the rules stay pure values; the battle's store plays them and reports what happened |
 | … Persistence | Models, AvatarKit IDs | Store |
-| … Stores (`StudioStore`, `DancerStore`, `SplashStore`, `BattleStore`, `WorldMapStore`, `OverworldStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol; `BattleStore` also the Quest rules, `PerformancePlayer` and `QuestBook`; `WorldMapStore` and `OverworldStore` the Quest rules and `QuestBook` (F21, F23) | concrete audio/persistence types, each other |
+| … Stores (`StudioStore`, `DancerStore`, `SplashStore`, `BattleStore`, `WorldMapStore`, `OverworldStore`, `ShowStore`) | Models, Timing protocols, repository protocols, AvatarKit public API (no `AvatarView`), `AvatarOwnership` protocol; `BattleStore` also the Quest rules, `PerformancePlayer` and `QuestBook`; `WorldMapStore` and `OverworldStore` the Quest rules and `QuestBook` (F21, F23); `ShowStore` the Quest rules, `PerformancePlayer` and `QuestBook` (F24) | concrete audio/persistence types, each other |
 | … Ownership (`QuestBook`, `AvatarOwnership`, `OwnedAvatars`, `QuestSession`; F18; `PlaceAccess`, `OpenPlaces`; F21) | AvatarKit IDs, Models (`QuestProgress`), the `QuestProgressRepository` protocol, Quest's `RivalScript` (which rival gives which avatar) and `RivalID`, Observation, os; later StoreKit (purchase source only) | Store, Views, concrete persistence |
 | App: Audio | BeatBauCore protocols and rules, WorldKit's `WorldSound`, AVFoundation, QuartzCore | Store internals, Views |
 | App: Views | BeatBauCore public API, AvatarKit public API | concrete I/O types |
@@ -1083,12 +1134,12 @@ is ignored, so it can't point outside `Application Support/`.
 
 | Suite | Location | Runs | Covers |
 |---|---|---|---|
-| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with or without the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now, the world's music handed to the transport), the backdrop's `SceneCue` from the playhead (stopped, count-in, an off-beat; the studio's and the battle's), StudioStore (including clear all and its undo), DancerStore (switching avatar, colour and place, F22; a place kept when switching avatar) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), long cards (F20: placements snapped to a pair, replaced from the tray, swapped or refused when they don't fit, cleared whole; the saved `placements` with their fallback to `slots`; the cue's count in a long move; the lit pair and the next card after it; a flight onto both counts; the train's wagons and rows, `TrainLayout`, also over fewer counts; battles with long cards: a phrase laid on pairs (`PhraseLayout`), a misaligned long card and the intro's two one-count cards refused, a long card answered, a one-count card where it belongs hinted at its first count, a shorter phrase ending on a whole card, the joy as one long jump, the tray with long cards, Rex's row and the answer train's wagons, Rex's phrases), audio response and warm-up rules, the UI tests' storage folder, the battle's store (F18: the intro, then "Jetzt du!" and the first phrase, the cues for the rival and the child's dancer, the answer and ▶, a wrong answer's hint, the shorter phrase shown at once, the drum on and off the beat and a beat counted once, a reaction waited on the test clock and a cancelled wait, the X resting while "Jetzt du!" shows (after a skip, as the intro ends, at a rematch, a cut-short wait; I-028), a full win, the win saved once the moment the last round is passed and a failed save, interruptions during the rival's and the child's turns, a transport that won't start, the answer wagon lit while the rival shows the phrase), Quest progress and ownership (F18: the best stars never go down, `quest.json` v1 with unknown rivals kept and newer or invalid versions refused, `quest.json` at launch, a win saved once and still counted when saving fails, the starters and the dino after a win, every avatar within reach, `DancerStore` refusing a locked dancer and falling back to the starter at launch), the Quest rules (F18: the answer train, the Copy check, judging drum taps inside and outside the window, twice on a beat, in the count-in and with the touch's own delay, every battle transition with hints, the phrase two counts shorter after two misses and never under two, Groove retries, interruptions and the victory, the stars, the rival scripts and their checks, the rival's colour, the UI tests' quest seed only in a test's own folder, guided and from-memory battles: the intro once per launch (`QuestSession`; seen when it ends or is skipped, not when the battle closes during it), the intro's routines, cards and joy, skipping and replaying it, "Jetzt du!" after it and at a rematch's start (waited on the clock, then the phrase without a count-in), a Copy answer without a count-in and the drum's with one, the rival's cards in view or hidden until a miss, the replay after a miss and on request, the right cards ticked, the guided tray, the drum's demo and dots, the victory dance and the dance it unlocks (`unlockedMove`, none for a rival without a move of its own), the lost counts and cards of a shorter phrase shown during its count-in); the worlds (F21): `WorldScript`, `WorldPath` (worlds and stops in order, the current world and its neighbours, the world a locked dancer opens), `WorldMapStore` (walking on and back), `OpenPlaces` and places in `DancerStore`, the penguin's script; a stop's win playing the woken world at once without a count-in while the champion stands by, and the finale still counting in to the champion's own dance (I-037); the overworld (F23): `Overworld`'s islands in path order at first launch, after Rex and after every champion, the fog never open and the studio always, a world as awake as its stops, the dancer on the current world, what a tap opens (nothing for a closed world, the fog, a world the path lacks or one held back), the arrival after a new win (none at launch, after a rematch or after the last champion), and `OverworldStore` following the book, holding the arrival back until `show()` and growing the path to it only once |
+| **Unit: BeatBauCore** | `Packages/BeatBauCore/Tests/Unit` | `cd Packages/BeatBauCore && swift test` (Mac, no simulator, ~0.1 s) | Routine, BeatClock, PerformancePlayer (playing with or without the count-in, following the music, ending by itself or by an interruption and saying which, a stop that isn't an end, the frame heard now, the world's music handed to the transport), the backdrop's `SceneCue` from the playhead (stopped, count-in, an off-beat; the studio's and the battle's), StudioStore (including clear all and its undo), DancerStore (switching avatar, colour and place, F22; a place kept when switching avatar) and SplashStore (on a test clock) with test doubles, StageCue mapping, what is danced now (`StudioStore+NowDancing`: the lit count, the current and next card, the last beat, on the beat), whether a TV shows the app (`isTVConnected`: on, off, the latest report wins, playback untouched), DancerSelection, file codecs, storage planner, drag state, the tray's columns (`TrayLayout`), long cards (F20: placements snapped to a pair, replaced from the tray, swapped or refused when they don't fit, cleared whole; the saved `placements` with their fallback to `slots`; the cue's count in a long move; the lit pair and the next card after it; a flight onto both counts; the train's wagons and rows, `TrainLayout`, also over fewer counts; battles with long cards: a phrase laid on pairs (`PhraseLayout`), a misaligned long card and the intro's two one-count cards refused, a long card answered, a one-count card where it belongs hinted at its first count, a shorter phrase ending on a whole card, the joy as one long jump, the tray with long cards, Rex's row and the answer train's wagons, Rex's phrases), audio response and warm-up rules, the UI tests' storage folder, the battle's store (F18: the intro, then "Jetzt du!" and the first phrase, the cues for the rival and the child's dancer, the answer and ▶, a wrong answer's hint, the shorter phrase shown at once, the drum on and off the beat and a beat counted once, a reaction waited on the test clock and a cancelled wait, the X resting while "Jetzt du!" shows (after a skip, as the intro ends, at a rematch, a cut-short wait; I-028), a full win, the win saved once the moment the last round is passed and a failed save, interruptions during the rival's and the child's turns, a transport that won't start, the answer wagon lit while the rival shows the phrase), Quest progress and ownership (F18: the best stars never go down, `quest.json` v1 with unknown rivals kept and newer or invalid versions refused, `quest.json` at launch, a win saved once and still counted when saving fails, the starters and the dino after a win, every avatar within reach, `DancerStore` refusing a locked dancer and falling back to the starter at launch), the Quest rules (F18: the answer train, the Copy check, judging drum taps inside and outside the window, twice on a beat, in the count-in and with the touch's own delay, every battle transition with hints, the phrase two counts shorter after two misses and never under two, Groove retries, interruptions and the victory, the stars, the rival scripts and their checks, the rival's colour, the UI tests' quest seed only in a test's own folder, guided and from-memory battles: the intro once per launch (`QuestSession`; seen when it ends or is skipped, not when the battle closes during it), the intro's routines, cards and joy, skipping and replaying it, "Jetzt du!" after it and at a rematch's start (waited on the clock, then the phrase without a count-in), a Copy answer without a count-in and the drum's with one, the rival's cards in view or hidden until a miss, the replay after a miss and on request, the right cards ticked, the guided tray, the drum's demo and dots, the victory dance and the dance it unlocks (`unlockedMove`, none for a rival without a move of its own), the lost counts and cards of a shorter phrase shown during its count-in); the worlds (F21): `WorldScript`, `WorldPath` (worlds and stops in order, the current world and its neighbours, the world a locked dancer opens), `WorldMapStore` (walking on and back), `OpenPlaces` and places in `DancerStore`, the penguin's script; a stop's win playing the world's bar at once without a count-in while the champion stands by, and the finale still counting in to the champion's own dance (I-037); a world whole from the start (D20: every battle to the whole band, a stop waking nothing, the maps showing an open world whole and a closed one asleep); the overworld (F23): `Overworld`'s islands in path order at first launch, after Rex and after every champion, the fog never open and the studio always, an open world whole and a closed one grey, the dancer on the current world, what a tap opens (nothing for a closed world, the fog, a world the path lacks or one held back), the arrival after a new win (none at launch, after a rematch or after the last champion), and `OverworldStore` following the book, holding the arrival back until `show()` and growing the path to it only once; the Show (F24): every world's Show and its checks (no cards, a card twice, the champion's own or an unknown move), its state beside the path (open from the start, passed once danced, closed in a closed world, the path not waiting for it), its visit, `quest.json` with the stop `"show"`, and `ShowStore` (the world's cards on the tray, ▶ from the first card, one bar after the count-in to the whole band, the first dance done recorded once with three stars, nothing recorded on an interruption or a stop, the cards kept, the lit pair of a long card through `TrainBoard`, tapping, dropping and a full train) |
 | **Unit: AvatarKit** | `Packages/AvatarKit/Tests` | `cd Packages/AvatarKit && swift test` (Mac, no simulator) | Pose maths, mirroring, Performer cue→pose and fallback (the robot dance; mechanical moves snap and hold; stamps lift on the beat and land early in the off-beat; moves switch sides every beat), the calm limit within a beat and across a side switch, the stomp's foot height and both feet down by the end of its count, arms reaching forward and how a turn shows them, turning the short way, the robot dance turned to the side with its raised hand beside its face, the dino's roar (turned to the side, T-rex arms, a stride with both feet down by the end of its count, falling back to stomp), the penguin's waddle (F15: faces the viewer, straight flippers held down and out, the one on the lifted foot's side flicked out on the beat and both tucked the same off it (I-039), a lean and shift over the standing foot, a foot lifted clear but lower than a stomp's, both feet down and upright on the off-beat, calm into the mirrored next count, flowing, falling back to sway for every other dancer), the penguin's shape (I-038: a stiff flipper shorter than the arm, leaving a bent arm's elbow out and the same paddle however the arm bends, finite when the hand is at the shoulder; I-039: its direction along a straight arm and between the upper arm and the hand of a bent one, turning smoothly through the clap and never flipping between two frames from any keyframe into another; the shoulders inside the body; each leg's top inside the body in every pose that leans or lifts a knee, and the ankles below it) and its flippers' edge darker than its coat, legs that keep their depth, the dino's leg width as it turns and its edge colour darker than the dino in every colour (I-029), the clothes' edge (`Skin.shade`) darker than the clothes for the cat, the dog, the boy and the girl in every colour, also when the boy's second colour is his shorts (I-034), and round the penguin's scarf (F15), a long move keeping one side for both its counts and the next one taking the other side (F20), the long spin turning forward a quarter turn per keyframe and the long jump landing on both feet, the calm limit into a long move's second count, the robot, the dino and the penguin keeping the standard second counts (F20), catalog and avatar rules (each move's length, a special move as long as its fallback, picker order, every look different, shared colours, stable IDs, the owner's badge, the robot's, the dino's and the penguin's motion sets, the waddle's owner, fallback, length and tray), full-body and portrait framing (the dino's fins and bumps, the penguin's bobble and brim), labels from the package catalog (the penguin and the waddle in de and en) |
 | **Unit: WorldKit** | `Packages/WorldKit/Tests` | `cd Packages/WorldKit && swift test` (Mac, no simulator) | The studio's bar and count-in: length, full scale, the same samples every time, sound on every beat, and the same samples as before the move from BeatBauCore (F22); an unknown world sounding like the studio; `WorldID` as a plain string, unknown worlds kept; the catalog (the studio first, no world twice, unknown worlds), every world's name in de and en; the jungle's bar (length, full scale, the same every time, the pulse on every beat while asleep, each layer adding sound, unlike the studio's), the studio ignoring layers; the jungle's backdrop rules (each part waking with its own layer, the sky's awakeness, the leaves swaying side to side and holding through the off-beat, the volcano puffing on the beat, the flowers bobbing on the off-beat, the fireflies taking turns), colours mixed; every world's bar (F21, `WorldBarTests`, the jungle and Ice: length, full scale, the same every time, the pulse while asleep, each layer adding sound, unlike the studio's), Ice unlike the jungle, Ice after the jungle in the catalog, Ice's backdrop rules (each part waking with its own layer, the northern lights with the drums, the icebergs rising on the off-beat, the northern lights flaring on the beat, the stars twinkling in turn and holding through the off-beat, the snow drifting side to side) |
 | **Integration** | `BeatBauTests/Integration` (tag `integration`) | iPhone simulator, before a PR / in CI | JSON repositories and the storage bootstrap (migration, setting aside, restoring) on the real iOS file system, `quest.json` included (F18) |
 | **Platform** | `BeatBauTests/Platform` | iPhone simulator, with the integration tests | Reading AVAudioSession notifications (types that only exist on iOS) |
-| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards, the wave covers counts 1 and 2 in one wagon and comes off whole (F20) → clear all and bring the cards back → play (runs the whole routine on the audio clock, then stops) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer → the battle (F18): copy Rex's first phrase on the answer train and reach the drum (a UI test can't drum on the audio clock: Groove is unit-tested), a double tap on the X during the intro skips it and stays in the battle (I-028), the dino locked in the picker without a win and its battle opened from there, and with `-questSeed dino` the dino picked and kept after a relaunch without the seed; the worlds (F21): the jungle's map opening only the Copy stop, the Copy stop passed opening the Groove stop, the way to Ice closed at the start, with Rex beaten Ice's island opening Ice and the way back showing the jungle with every step open, the locked penguin opening the jungle before Rex is beaten; the jungle picked as the place and kept after a relaunch (F22); the overworld (F23): the jungle open with the dancer on it and Ice and the fog closed at launch, with `-questSeed dino` Ice open and the jungle's star, home from the studio. The studio's tests open it from its island (one shared helper, `launchApp`); the maps' tests start on the overworld and open a world from its island. Real audio; each test has its own storage folder (§9) and waits until the splash is gone (an island can be tapped) before it starts (I-023) |
+| **UI smoke** | `BeatBauUITests` (XCTest) | iPhone simulator: CI after every merge to `main`, on demand, and before release | tapping cards fills the counts in order, a full train keeps its cards, the wave covers counts 1 and 2 in one wagon and comes off whole (F20) → clear all and bring the cards back → play (runs the whole routine on the audio clock, then stops) → Jetzt du! (counts, offers play again, closes) → choose the dog in blue in the dancer picker → relaunch restores cards, repeat and dancer → the battle (F18): copy Rex's first phrase on the answer train and reach the drum (a UI test can't drum on the audio clock: Groove is unit-tested), a double tap on the X during the intro skips it and stays in the battle (I-028), the dino locked in the picker without a win and its battle opened from there, and with `-questSeed dino` the dino picked and kept after a relaunch without the seed; the worlds (F21): the jungle's map opening only the Copy stop, the Copy stop passed opening the Groove stop, the way to Ice closed at the start, with Rex beaten Ice's island opening Ice and the way back showing the jungle with every step open, the locked penguin opening the jungle before Rex is beaten; the jungle picked as the place and kept after a relaunch (F22); the overworld (F23): the jungle open with the dancer on it and Ice and the fog closed at launch, with `-questSeed dino` Ice open and the jungle's star, home from the studio; the Show (F24): open from the start beside the closed Groove stop, a dance danced there to its end ticking its stone without opening a stop, its dancer picker without places. The studio's tests open it from its island (one shared helper, `launchApp`); the maps' tests start on the overworld and open a world from its island. Real audio; each test has its own storage folder (§9) and waits until the splash is gone (an island can be tapped) before it starts (I-023) |
 | Device | `docs/device-check.md` | per release | sync, latency per output, drag feel, interruptions |
 | **CI** | `.github/workflows/ci.yml` | every pull request and push to `main` | Job `changes` (Linux): a pull request that changes only docs (Markdown files, `docs/`, `issues/`) skips the Mac job; pushes to `main` and runs on demand always run it. Job `mac`: **one** `xcode-27` machine (Xcode 27.2, iPhone 18 Pro / iOS 27.2) runs stages 1 to 3 as steps, in order. Stage 1: the CI scripts (`unittest`) and the three packages with `swift test`, no simulator. Stage 2: the app's tests on the simulator, **only after all unit steps passed**. Stage 3: the UI smoke tests on the same simulator, on pushes to `main` and on demand only, not on pull requests. Stages 2 and 3 share one simulator, booted once before stage 2 in a step of its own (`.github/scripts/find_simulator.py` finds it), with no parallel clones, and a failed run prints each failed test's message and timed steps in the log (`.github/scripts/print_test_failures.py`). `passed` (Linux): one check, **CI passed**, green when every job passed or was skipped on purpose; required on `main` (R10). `retry-no-mac.yml` (Linux, from `main` only): a job GitHub found no machine for is re-run once, on this repository's own branches, if no newer run of the branch exists. One run at a time per pull request and one on `main`: a new push to a pull request cancels its older run; on `main` a started run always finishes and only the newest waiting merge runs next |
 
@@ -1185,3 +1236,5 @@ the Xcode previews of `AvatarView.swift` (every avatar dancing, every portrait) 
 | 2026-12-19 | The penguin's flippers lean on the upper arm, and its waddle flicks a flipper out (I-039, the owner's look at I-038). Pointing from the shoulder at the hand, a flipper flipped round in one frame whenever the hand passed the shoulder, which the clap does by design (I-018), so a sway into a clap looked chopped. Now it points along the upper arm turned towards the hand, the upper arm counting one and a half times as much: it can't flip, and from any keyframe into another it turns at most about 32° between two frames at 60 frames a second (it flipped 180°). Chosen from two drawn strengths; rejected: the upper arm counting twice (calmer but stiffer). The waddle, more of a penguin dance (the owner's choice of three drawn proposals): on each step the flipper on the lifted foot's side flicks out, short of level; rejected: a two-footed hop to the side (closest to the jump card) and patting the belly (hardest to read at a glance). The move's ID, card and fallback stay | 🟢 Built (I-039) |
 | 2026-12-19 | The overworld (D17): the app opens on a map of islands, the studio (home), every world in order and one foggy island, instead of the studio. A new `OverworldStore` in BeatBauCore (the islands' states from the quest progress, the world the child is in; it reads `QuestBook` and knows no other store) and an overworld screen as the composition root's first screen; the studio and each world's map open from it, and the champion's face on the stage becomes a home button (`docs/worlds_plan.md` §11) | 🟢 Built (F23, 2026-12-20) |
 | 2026-12-20 | The overworld built (F23) as the app's root: the splash fades into it, and the studio and each world's map open from it as full-screen covers. Rejected: the overworld as a cover over today's studio (less rewiring, but the splash lives in the studio's container, so the cover would hide the splash and slide up after it, flashing the studio first). The audio warm-up and the TV registration that tells `StudioStore` when a TV comes and goes moved from the studio to the overworld, which stays under every other screen; the studio stops when the child goes home. The stage's champion face became the home button; the champions' stars moved to the islands (and stay on the map's stones). The path grows to the next island once after a new champion's win: `OverworldStore` remembers the champions beaten when the overworld last showed, for one launch only, so nothing new is saved and a relaunch shows the islands as they are. A locked dancer in the picker still opens its world's map from the studio | 🟢 Built |
+| 2026-12-20 | A world is whole from the start (D20, the owner, on seeing the jungle grey at its Copy stop and on its practice field): an open world plays its whole band and shows its whole backdrop at every stop, in its Show and in the finale; stops and the Show earn ticks and stars, and nothing wakes. It replaces F21's waking world (a world asleep, grey with only its kick drum, each stop waking a layer). The wake-up plumbing goes: `WorldStop.wakes`, `BattleGoal.stop`'s layer, `WorldBattle.layers`, `BattleStore`'s start and won layers; `WorldPath.layers(of:progress:)` stays only for how a world looks on the maps, whole once open and asleep (grey and still) before, its calm lock (D16). WorldKit keeps its layers, unchanged. A stop's win still plays one bar at once while the champion stands by (I-037); VoiceOver says "Geschafft!" instead of the world waking. Rejected: a living start with extras to win (colour, drums and bass from the start; the melody and sparkle still earned) | 🟢 Built (D20, on `feature/f24_show_level`) |
+| 2026-12-20 | The Show built (F24) as a level of its own beside a world's path, not a battle round: a pure `WorldShow` in the world's script, its state and visit from `WorldPath`, and a `ShowStore` with its own train and `PerformancePlayer`. The child's own dancer dances it, a dancer still to be won staying locked; it is never judged (▶ from the first card), the first dance done records the stop `"show"`, and the finale doesn't wait for it (the owner: "a separate step, like a practice field"). The studio's train, tray, drag and TV strip work over a `TrainBoard` protocol that `StudioStore` and `ShowStore` both conform to, so the lit counts and drop targets live once in its extension. Rejected: a third `BattleRound` kind (most of the battle's state machine wouldn't apply, and `BattleStore` would grow past its size), the champion dancing the child's dance (the owner chose the child's dancer), and the dance-off waiting for the Show (the first plan) | 🟢 Built (F24, on `feature/f24_show_level`) |

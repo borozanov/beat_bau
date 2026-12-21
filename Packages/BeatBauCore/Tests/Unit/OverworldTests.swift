@@ -80,15 +80,13 @@ struct OverworldTests {
         #expect(studio?.id == .studio && studio?.state == .open)
     }
 
-    @Test func test_islands_aWorld_isAsAwakeAsTheChildHasMadeIt() {
-        // Arrange
-        let progress = QuestProgress(stops: [.jungle: [.copy: 3]])
-
-        // Act
-        let jungle = Self.overworld.islands(in: progress)[1]
+    /// An open world's window is whole from the start (D20); one not open yet is grey (D16).
+    @Test func test_islands_atTheStart_showTheJungleWholeAndIceAsleep() {
+        // Arrange / Act
+        let islands = Self.overworld.islands(in: QuestProgress())
 
         // Assert
-        #expect(jungle.layers == .bass)
+        #expect(islands[1].layers == .all && islands[2].layers == .asleep)
     }
 
     @Test func test_islands_aPathWithoutWorlds_isTheStudioAndTheFog() {

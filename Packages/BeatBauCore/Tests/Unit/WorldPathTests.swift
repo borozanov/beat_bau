@@ -16,9 +16,14 @@ struct WorldPathTests {
         )
         return WorldScript(
             world: WorldID(rawValue: "cave"), champion: champion,
-            stops: [WorldStop(id: .copy, round: .copy([.clap, .stomp]), wakes: .bass)]
+            stops: [WorldStop(id: .copy, round: .copy([.clap, .stomp]))]
         )
     }()
+
+    /// The cave with a Show of its own, for the rule that a closed world's Show is closed too.
+    private static let caveWithShow = WorldScript(
+        world: cave.world, champion: cave.champion, stops: cave.stops, show: WorldShow(moves: [.clap, .stomp])
+    )
 
     private func state(_ step: WorldStep, _ progress: QuestProgress) -> StepState {
         Self.path.state(of: step, in: Self.jungle, progress: progress)
@@ -134,36 +139,112 @@ struct WorldPathTests {
         #expect(next == nil)
     }
 
-    // MARK: - Layers
+    // MARK: - Layers (D20: a world is whole from the start)
 
-    @Test func test_layers_atTheStart_areAsleep() {
+    @Test func test_layers_atTheStart_areWhole() {
         // Arrange / Act
         let layers = Self.path.layers(of: Self.jungle, progress: QuestProgress())
 
         // Assert
-        #expect(layers == .asleep)
+        #expect(layers == .all)
     }
 
-    @Test func test_layers_growWithEachStopPassed() {
+    /// Passing stops or dancing the Show wakes nothing: the world was whole already.
+    @Test func test_layers_afterTheStopsAndTheShow_stayWhole() {
         // Arrange
-        let progress = QuestProgress(stops: [.jungle: [.copy: 2, .groove: 1]])
-
-        // Act
-        let layers = Self.path.layers(of: Self.jungle, progress: progress)
-
-        // Assert
-        #expect(layers == [.bass, .drums])
-    }
-
-    @Test func test_layers_onceTheChampionIsBeaten_areAll() {
-        // Arrange
-        let progress = QuestProgress(beaten: [.dino: 1])
+        let progress = QuestProgress(stops: [.jungle: [.copy: 1, .show: 3]])
 
         // Act
         let layers = Self.path.layers(of: Self.jungle, progress: progress)
 
         // Assert
         #expect(layers == .all)
+    }
+
+    /// A world not open yet is grey and still: its calm lock (D16).
+    @Test func test_layers_ofAWorldNotOpenYet_areAsleep() throws {
+        // Arrange
+        let ice = try #require(Self.path.world(.ice))
+
+        // Act
+        let layers = Self.path.layers(of: ice, progress: QuestProgress())
+
+        // Assert
+        #expect(layers == .asleep)
+    }
+
+    // MARK: - The Show (F24)
+
+    @Test func test_showState_atTheStart_isOpen() {
+        // Arrange / Act
+        let state = Self.path.showState(in: Self.jungle, progress: QuestProgress())
+
+        // Assert
+        #expect(state == .open)
+    }
+
+    @Test func test_showState_onceDanced_isPassed() {
+        // Arrange
+        let progress = QuestProgress(stops: [.jungle: [.show: 3]])
+
+        // Act
+        let state = Self.path.showState(in: Self.jungle, progress: progress)
+
+        // Assert
+        #expect(state == .passed(stars: 3))
+    }
+
+    @Test func test_showState_inAClosedWorld_isClosed() {
+        // Arrange
+        let path = WorldPath(worlds: [Self.jungle, Self.caveWithShow])
+
+        // Act
+        let state = path.showState(in: Self.caveWithShow, progress: QuestProgress())
+
+        // Assert
+        #expect(state == .closed)
+    }
+
+    @Test func test_showState_aWorldWithoutAShow_isNil() {
+        // Arrange
+        let path = WorldPath(worlds: [Self.jungle, Self.cave])
+
+        // Act
+        let state = path.showState(in: Self.cave, progress: QuestProgress(beaten: [.dino: 1]))
+
+        // Assert
+        #expect(state == nil)
+    }
+
+    /// The Show stands beside the path: dancing it opens no stop, and the finale doesn't wait for it.
+    @Test func test_state_afterOnlyTheShow_keepsTheFirstStopNext() {
+        // Arrange
+        let progress = QuestProgress(stops: [.jungle: [.show: 3]])
+
+        // Act
+        let next = Self.path.nextStep(in: Self.jungle, progress: progress)
+
+        // Assert
+        #expect(next == .stop(.copy))
+    }
+
+    @Test func test_showVisit_atTheStart_opensTheWorldsShow() throws {
+        // Arrange / Act
+        let visit = try #require(Self.path.showVisit(in: Self.jungle, progress: QuestProgress()))
+
+        // Assert
+        #expect(visit == ShowVisit(world: .jungle, show: try #require(Self.jungle.show)))
+    }
+
+    @Test func test_showVisit_inAClosedWorld_isNil() {
+        // Arrange
+        let path = WorldPath(worlds: [Self.jungle, Self.caveWithShow])
+
+        // Act
+        let visit = path.showVisit(in: Self.caveWithShow, progress: QuestProgress())
+
+        // Assert
+        #expect(visit == nil)
     }
 
     // MARK: - Battles
@@ -176,7 +257,7 @@ struct WorldPathTests {
         #expect(battle == nil)
     }
 
-    @Test func test_battle_forAnOpenStop_opensInTheWorldAsAwakeAsItIs() throws {
+    @Test func test_battle_forAnOpenStop_opensThatStop() throws {
         // Arrange
         let progress = QuestProgress(stops: [.jungle: [.copy: 3]])
 
@@ -184,7 +265,7 @@ struct WorldPathTests {
         let battle = try #require(Self.path.battle(for: .stop(.groove), in: Self.jungle, progress: progress))
 
         // Assert
-        #expect(battle.layers == .bass && battle.goal == .stop(.groove, wakes: .drums))
+        #expect(battle.goal == .stop(.groove) && battle.script.world == .jungle)
     }
 
     @Test func test_battle_forAPassedStop_playsAgain() {

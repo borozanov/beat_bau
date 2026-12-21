@@ -19,6 +19,8 @@ struct OverworldView<Studio: View>: View {
     /// A fresh battle for a step on a world's path; `nil` if it can't (logged by the composition
     /// root).
     let makeBattle: @MainActor (WorldBattle) -> BattleStore?
+    /// A fresh visit to a world's Show (F24).
+    let makeShow: @MainActor (ShowVisit) -> ShowStore
     /// Hears a TV come and go (F9). The overworld's TV registration stays under every other
     /// screen, so it is the one that tells the studio's store.
     let onTVAvailabilityChange: @MainActor (Bool) -> Void
@@ -50,7 +52,7 @@ struct OverworldView<Studio: View>: View {
             studio()
         }
         .fullScreenCover(item: $worldMap, onDismiss: showPath) { session in
-            WorldMapView(store: session.store, dancerStore: dancerStore, makeBattle: makeBattle)
+            WorldMapView(store: session.store, dancerStore: dancerStore, makeBattle: makeBattle, makeShow: makeShow)
                 .tvStage(.worldMap) { TVWorldMapView(store: session.store) }
         }
     }
@@ -396,8 +398,9 @@ struct IslandFace: View {
     }
 }
 
-/// The studio's window: a little stage with red curtains and a wooden floor.
-private struct LittleStage: View {
+/// The studio's window: a little stage with red curtains and a wooden floor. Also the face of a
+/// world's Show on its map (F24): the practice field, where the child makes up a dance as at home.
+struct LittleStage: View {
     private static let curtain = Color(red: 0.85, green: 0.25, blue: 0.35)
     private static let floor = Color(red: 0.85, green: 0.62, blue: 0.38)
     private static let curtainShare: CGFloat = 0.24

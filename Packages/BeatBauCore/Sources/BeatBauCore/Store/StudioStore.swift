@@ -11,11 +11,12 @@ public enum DragOrigin: Equatable, Sendable {
 }
 
 /// The single source of truth for the studio: the routine being built and the playback state.
-/// Playback runs through a `PerformancePlayer` (shared code with the battle, F18).
+/// Playback runs through a `PerformancePlayer` (shared code with the battle, F18). Its train and
+/// tray are a `TrainBoard`, like a world's Show (F24).
 /// All collaborators are injected so the store can be tested without audio, disk or a display.
 @MainActor
 @Observable
-public final class StudioStore {
+public final class StudioStore: TrainBoard {
     public static let tempoBPM = PerformancePlayer.tempoBPM
     public static let beatDuration = PerformancePlayer.beatDuration
     /// Every performance starts with the 5-6-7-8 count-in, so the child can get ready.
@@ -110,18 +111,6 @@ public final class StudioStore {
     /// count does nothing.
     public func tapSlot(_ index: Int) {
         edit { try $0.clear(at: index) }
-    }
-
-    /// The counts the card on `count` covers: one, or both of a long card's pair (F20). `nil` for
-    /// an empty count.
-    public func cardCounts(covering count: Int) -> Range<Int>? {
-        routine.placement(covering: count)?.counts
-    }
-
-    /// The counts a dragged card would land on over `count`: a long card lifts its whole pair.
-    /// `nil` off the train.
-    public func dropTarget(for move: MoveID, hovering count: Int?) -> Range<Int>? {
-        count.flatMap { Routine.dropTarget(for: card(for: move).length, at: $0) }
     }
 
     /// Finishes a drag. Dropping a slot card outside the train removes it; dropping a tray card

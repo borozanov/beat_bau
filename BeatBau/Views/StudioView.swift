@@ -14,6 +14,8 @@ struct StudioView: View {
     /// Creates a fresh battle for a step on a world's path; `nil` if it can't (logged by the
     /// composition root).
     let makeBattle: @MainActor (WorldBattle) -> BattleStore?
+    /// Creates a fresh visit to a world's Show (F24).
+    let makeShow: @MainActor (ShowVisit) -> ShowStore
 
     @Environment(\.dismiss) private var dismiss
     @State private var dragState = CardDragState()
@@ -27,7 +29,6 @@ struct StudioView: View {
     private static let padding: CGFloat = 12
     private static let wideStageFraction = 0.4
     private static let singleRowMinimumWidth: CGFloat = 600
-    private static let floatingCardSize: CGFloat = 92
     private static let minimumStageHeight: CGFloat = 170
 
     var body: some View {
@@ -58,8 +59,7 @@ struct StudioView: View {
             .padding(Self.padding)
             .frame(width: proxy.size.width, height: proxy.size.height)
             .coordinateSpace(name: CardDragState.coordinateSpace)
-            .overlay(alignment: .topLeading) { floatingCard }
-            .overlay(alignment: .topLeading) { flyingCard }
+            .cardDragOverlays(dragState: dragState, card: store.card(for:))
         }
         .background(Theme.background.ignoresSafeArea())
         // The TV (F9) follows the screen on top: each one registers what the TV shows meanwhile.
@@ -75,7 +75,7 @@ struct StudioView: View {
                 .tvStage(.nowYou) { TVNowYouView(store: store, dancerStore: dancerStore) }
         }
         .fullScreenCover(item: $worldMap) { session in
-            WorldMapView(store: session.store, dancerStore: dancerStore, makeBattle: makeBattle)
+            WorldMapView(store: session.store, dancerStore: dancerStore, makeBattle: makeBattle, makeShow: makeShow)
                 .tvStage(.worldMap) { TVWorldMapView(store: session.store) }
         }
         .sheet(isPresented: $isDancerPickerPresented, onDismiss: openWorldChosenInPicker) {
@@ -133,70 +133,13 @@ struct StudioView: View {
     private func board(columns: Int) -> some View {
         VStack(spacing: Self.padding) {
             BeatTrainView(store: store, dancer: dancerStore.dancer, dragState: dragState, columns: columns)
-            MoveTrayView(store: store, dancer: dancerStore.dancer.avatar, dragState: dragState, columns: columns)
-        }
-    }
-
-    /// A tapped tray card on its way to the count it was added to.
-    @ViewBuilder
-    private var flyingCard: some View {
-        if let flight = dragState.flight {
-            FlyingCard(flight: flight, card: store.card(for: flight.move)) {
-                dragState.land(flight)
-            }
-            .id(flight.id)
-        }
-    }
-
-    /// The card under the finger while dragging.
-    @ViewBuilder
-    private var floatingCard: some View {
-        if let session = dragState.session {
-            MoveCardView(move: store.card(for: session.move), showsLabel: false, emojiSize: 44)
-                .frame(width: Self.floatingCardSize, height: Self.floatingCardSize)
-                .shadow(color: .black.opacity(0.25), radius: 10, y: 6)
-                .rotationEffect(.degrees(-4))
-                .position(session.location)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
-    }
-}
-
-/// Lifts off exactly over the tapped tray card and glides to exactly where its count shows
-/// the card, matching its size, then hands over to the card in the slot (I-021). The label
-/// fades as it goes, since cards ride in the train without one.
-private struct FlyingCard: View {
-    let flight: CardDragState.Flight
-    let card: MoveInfo
-    let onLand: () -> Void
-
-    @State private var hasLanded = false
-
-    /// Smooth, with no overshoot, so the landing matches the card in the slot without a pop.
-    private static let flightAnimation = Animation.smooth(duration: 0.24)
-    private static let shadowRadius: CGFloat = 6
-    private static let shadowDrop: CGFloat = 4
-
-    var body: some View {
-        let frame = hasLanded ? flight.destination : flight.start
-        MoveCardView(move: card, showsLabel: !hasLanded)
-            .frame(width: frame.width, height: frame.height)
-            .shadow(
-                color: hasLanded ? .clear : Theme.raisedCardShadow,
-                radius: Self.shadowRadius,
-                y: Self.shadowDrop
+            MoveTrayView(
+                store: store,
+                moves: store.trayMoves(for: dancerStore.dancer.avatar),
+                dragState: dragState,
+                columns: columns
             )
-            .position(x: frame.midX, y: frame.midY)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-            .onAppear {
-                withAnimation(Self.flightAnimation) {
-                    hasLanded = true
-                } completion: {
-                    onLand()
-                }
-            }
+        }
     }
 }
 
@@ -223,11 +166,17 @@ private struct FlyingCard: View {
             try? BattleStore(
                 script: worldBattle.script,
                 goal: worldBattle.goal,
-                layers: worldBattle.layers,
                 player: PerformancePlayer(transport: transport, ticker: DisplayLinkTicker()),
                 questBook: questBook,
                 session: questSession,
                 clock: ContinuousClock()
+            )
+        },
+        makeShow: { visit in
+            ShowStore(
+                visit: visit,
+                player: PerformancePlayer(transport: transport, ticker: DisplayLinkTicker()),
+                questBook: questBook
             )
         }
     )

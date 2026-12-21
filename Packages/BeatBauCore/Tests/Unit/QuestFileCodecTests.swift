@@ -140,6 +140,18 @@ struct QuestFileCodecTests {
         #expect(decoded == progress)
     }
 
+    /// The Show (F24) is saved as the stop `"show"`: a name, never to be renamed.
+    @Test func test_encode_whenTheShowWasDanced_writesItAsTheStopShow() throws {
+        // Arrange
+        let progress = QuestProgress(stops: [.jungle: [.show: 3]])
+
+        // Act
+        let data = try QuestFileCodec.encode(progress)
+
+        // Assert
+        #expect(String(decoding: data, as: UTF8.self) == #"{"beaten":{},"schemaVersion":1,"worlds":{"jungle":{"stops":{"show":3}}}}"#)
+    }
+
     @Test func test_decode_whenWorldAndStopAreUnknown_keepsThem() throws {
         // Arrange: from a newer app version.
         let json = #"{"schemaVersion":1,"beaten":{},"worlds":{"ice":{"stops":{"fixIt":2}}}}"#

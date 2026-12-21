@@ -12,7 +12,7 @@ struct VictoryPanel: View {
     let stars: Int
     /// The rival's own move, unlocked by the win; `nil` for a rival without one.
     let unlocked: MoveInfo?
-    /// What VoiceOver says of the win: who joins the crew, or, after a stop, which world wakes up.
+    /// What VoiceOver says of the win: who joins the crew, or, after a stop, that it is done.
     let label: LocalizedStringResource
     let onFinish: () -> Void
 

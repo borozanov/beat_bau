@@ -5,9 +5,9 @@ import SwiftUI
 /// The 8-count timeline, drawn as a train: each count is a wagon on a track that carries at most
 /// one move card. An empty wagon has a dashed outline, so it reads as "a card goes here"; the
 /// tray below looks like a shelf of raised cards instead (I-015). A long card (F20) is one wagon
-/// over its pair of counts (`TrainLayout`).
-struct BeatTrainView: View {
-    let store: StudioStore
+/// over its pair of counts (`TrainLayout`). The studio's train, and a world's Show's (F24).
+struct BeatTrainView<Board: TrainBoard>: View {
+    let store: Board
     /// Who dances: a special card of another avatar shows that avatar's badge.
     let dancer: DancerSelection
     let dragState: CardDragState
@@ -99,18 +99,21 @@ extension BeatTrainView {
     /// A card being dragged away shows faintly; a card still flying here is hidden until it lands.
     private func cardOpacity(at index: Int) -> Double {
         if dragState.isFlying(toSlot: index) { return 0 }
-        return dragState.isDragging(fromSlot: index) ? Self.draggedAwayOpacity : 1
+        return dragState.isDragging(fromSlot: index) ? TrainLook.draggedAwayOpacity : 1
     }
+}
 
-    private static let draggedAwayOpacity = 0.25
+/// The train's constants, apart from its generic view (a generic type can't store them).
+private enum TrainLook {
+    static let draggedAwayOpacity = 0.25
 }
 
 /// Only a filled slot can be dragged.
-private struct SlotDrag: ViewModifier {
+private struct SlotDrag<Board: TrainBoard>: ViewModifier {
     let move: MoveID?
     let index: Int
     let dragState: CardDragState
-    let store: StudioStore
+    let store: Board
 
     func body(content: Content) -> some View {
         if let move {

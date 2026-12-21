@@ -11,16 +11,20 @@ import WorldKit
 /// finale's win the map closes too, back onto the overworld, where the path grows to the next world
 /// (F23). A round window at the
 /// top right leads on to the next world, faint until this world's champion is beaten; one at the
-/// bottom left leads back to the world before.
+/// bottom left leads back to the world before. At the bottom right, off the path, the world's Show
+/// (F24): its practice field, open from the start, with a tick once a dance there was danced.
 /// With Reduce Motion nothing pulses; the ring still shows the next stone.
 struct WorldMapView: View {
     let store: WorldMapStore
     let dancerStore: DancerStore
     /// A fresh battle for a step; `nil` if it can't (logged by the composition root).
     let makeBattle: @MainActor (WorldBattle) -> BattleStore?
+    /// A fresh visit to the world's Show (F24).
+    let makeShow: @MainActor (ShowVisit) -> ShowStore
 
     @Environment(\.dismiss) private var dismiss
     @State private var battle: MapBattle?
+    @State private var show: MapShow?
     /// The battle that just closed, to know whether its champion was won.
     @State private var closedBattle: MapBattle?
 
@@ -29,7 +33,8 @@ struct WorldMapView: View {
     /// Where the stones sit, as shares of the map, in path order: a winding way up from the
     /// bottom left to the top right, clear of the close button.
     private static let portraitSpots: [CGPoint] = [CGPoint(x: 0.28, y: 0.78), CGPoint(x: 0.7, y: 0.55), CGPoint(x: 0.4, y: 0.3)]
-    private static let landscapeSpots: [CGPoint] = [CGPoint(x: 0.2, y: 0.7), CGPoint(x: 0.5, y: 0.42), CGPoint(x: 0.8, y: 0.62)]
+    /// The finale stays left of the Show's stone in the bottom right corner (F24).
+    private static let landscapeSpots: [CGPoint] = [CGPoint(x: 0.2, y: 0.7), CGPoint(x: 0.5, y: 0.42), CGPoint(x: 0.72, y: 0.5)]
 
     var body: some View {
         GeometryReader { proxy in
@@ -58,9 +63,14 @@ struct WorldMapView: View {
         .overlay(alignment: .topLeading) { closeButton.padding(Self.edge) }
         .overlay(alignment: .topTrailing) { nextWorldStone.padding(Self.edge) }
         .overlay(alignment: .bottomLeading) { previousWorldStone.padding(Self.edge) }
+        .overlay(alignment: .bottomTrailing) { showStone.padding(Self.edge) }
         .fullScreenCover(item: $battle, onDismiss: closeIfChampionWon) { session in
             BattleView(store: session.store, dancerStore: dancerStore)
                 .tvStage(.battle) { TVBattleView(store: session.store, dancerStore: dancerStore) }
+        }
+        .fullScreenCover(item: $show) { session in
+            ShowView(store: session.store, dancerStore: dancerStore)
+                .tvStage(.show) { TVShowView(store: session.store, dancerStore: dancerStore) }
         }
     }
 
@@ -93,6 +103,14 @@ struct WorldMapView: View {
         }
     }
 
+    /// The world's Show, beside the path (F24).
+    @ViewBuilder
+    private var showStone: some View {
+        if let state = store.showState {
+            ShowStone(state: state, action: openShow)
+        }
+    }
+
     @ViewBuilder
     private var previousWorldStone: some View {
         if let previous = store.previousWorld {
@@ -107,6 +125,12 @@ struct WorldMapView: View {
         let session = MapBattle(store: battleStore)
         closedBattle = session
         battle = session
+    }
+
+    /// Opens the world's Show over the map (F24); back on the map its stone has its tick.
+    private func openShow() {
+        guard let visit = store.showVisit() else { return }
+        show = MapShow(store: makeShow(visit))
     }
 
     /// After the finale's win the battle has made the champion's dancer the child's: back to where
@@ -131,6 +155,12 @@ struct MapSession: Identifiable {
 private struct MapBattle: Identifiable {
     let id = UUID()
     let store: BattleStore
+}
+
+/// A world's Show opened from the map (F24).
+private struct MapShow: Identifiable {
+    let id = UUID()
+    let store: ShowStore
 }
 
 /// The dotted way between the stones.
@@ -178,7 +208,6 @@ private struct StepStone: View {
     private static let finaleSize: CGFloat = 120
     private static let closedOpacity = 0.4
     private static let starSize: CGFloat = 16
-    private static let tickSize: CGFloat = 34
 
     var body: some View {
         let size = step.kind == .finale ? Self.finaleSize : Self.size
@@ -191,7 +220,7 @@ private struct StepStone: View {
                     .background(isClosed ? Theme.emptySlot : .white, in: Circle())
                     .clipShape(Circle())
                     .overlay { Circle().strokeBorder(ringColor, lineWidth: step.isNext ? 6 : 3) }
-                    .overlay(alignment: .topTrailing) { tick }
+                    .overlay(alignment: .topTrailing) { StoneTick(state: step.state) }
                     .scaleEffect(isPulsing ? 1.08 : 1)
                 if case let .passed(stars) = step.state {
                     StarsView(count: stars, size: Self.starSize)
@@ -234,19 +263,6 @@ private struct StepStone: View {
         }
     }
 
-    @ViewBuilder
-    private var tick: some View {
-        if case .passed = step.state {
-            Image(systemName: "checkmark")
-                .font(.system(size: Self.tickSize * 0.5, weight: .heavy))
-                .foregroundStyle(.white)
-                .frame(width: Self.tickSize, height: Self.tickSize)
-                .background(Theme.right, in: Circle())
-                .overlay { Circle().strokeBorder(.white, lineWidth: 2) }
-                .offset(x: 4, y: -4)
-        }
-    }
-
     private var ringColor: Color {
         step.isNext ? Theme.highlight : .white
     }
@@ -282,6 +298,62 @@ private struct StepStone: View {
         switch step.state {
         case let .passed(stars): Text("map.step.passed \(stars)")
         case .open: step.isNext ? Text("map.step.next") : Text(verbatim: "")
+        case .closed: Text("map.step.closed")
+        }
+    }
+}
+
+/// The green tick on a passed stone, at its top right.
+private struct StoneTick: View {
+    let state: StepState
+
+    private static let size: CGFloat = 34
+
+    var body: some View {
+        if case .passed = state {
+            Image(systemName: "checkmark")
+                .font(.system(size: Self.size * 0.5, weight: .heavy))
+                .foregroundStyle(.white)
+                .frame(width: Self.size, height: Self.size)
+                .background(Theme.right, in: Circle())
+                .overlay { Circle().strokeBorder(.white, lineWidth: 2) }
+                .offset(x: 4, y: -4)
+        }
+    }
+}
+
+/// The world's Show (F24): a stone off the path with the studio's little stage, where the child
+/// makes up a dance. Open from the start; a tick, and no stars, once a dance there was danced to its
+/// end. It never pulses: the path's next stone is where the quest goes on, and this one is free play.
+private struct ShowStone: View {
+    let state: StepState
+    let action: () -> Void
+
+    private static let size: CGFloat = 96
+    private static let closedOpacity = 0.4
+
+    var body: some View {
+        let isClosed = state == .closed
+        Button(action: action) {
+            LittleStage()
+                .opacity(isClosed ? Self.closedOpacity : 1)
+                .frame(width: Self.size, height: Self.size)
+                .background(isClosed ? Theme.emptySlot : .white)
+                .clipShape(Circle())
+                .overlay { Circle().strokeBorder(.white, lineWidth: 3) }
+                .overlay(alignment: .topTrailing) { StoneTick(state: state) }
+        }
+        .buttonStyle(StoneButtonStyle())
+        .disabled(isClosed)
+        .accessibilityLabel("map.show")
+        .accessibilityValue(value)
+        .accessibilityIdentifier("step-show")
+    }
+
+    private var value: Text {
+        switch state {
+        case .passed: Text("map.step.done")
+        case .open: Text(verbatim: "")
         case .closed: Text("map.step.closed")
         }
     }
