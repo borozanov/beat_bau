@@ -15,7 +15,7 @@ Everything runs on the device: no network, no accounts, no analytics, no third-p
 
 ## Run it
 
-Requirements: Xcode 27 (built and tested with 27.2). Deployment target is iOS 17.
+Requirements: Xcode 27 (built and tested with 27.2 on CI and 27.3 on the Mac). Deployment target is iOS 17.
 
 1. Open `BeatBau.xcodeproj`.
 2. Pick the `BeatBau` scheme and an iPhone simulator or device, then Run.
@@ -60,7 +60,8 @@ relaunch and find the dancer restored and the train empty; keep the jungle as th
 relaunch (F22); open the jungle's map from its island with only its Copy stop open, pass it and find Groove open,
 find the way to Ice closed until Rex is beaten and the jungle's steps open from Ice (F21); find
 Candy open once the penguin is beaten, and the locked gingerbread man opening it (F25); the same
-for Clouds, the gingerbread man and the unicorn (F16);
+for Clouds, the gingerbread man and the unicorn (F16); open a world's Show beside its closed stones,
+dance there to the end and find the tick on its stone, its dancer picker without places (F24);
 double-tap the X during Rex's intro and stay in the battle; find the dino locked and the locked
 dino or penguin opening the jungle's map, and keep a won dino after a relaunch (F18, F21); find
 the jungle open and Ice closed on the overworld, Ice open once Rex is beaten, and go home from the
@@ -106,7 +107,7 @@ so a burst of merges is tested at most twice and the last merge is always tested
 
 - **Start:** Bau hops above the app's name for about 3 seconds, then the overworld appears.
 - **The overworld (F23):** a sea with islands along a dotted path: the studio (a little stage with
-  a house on it), the jungle, Ice, Candy, and one foggy island beyond. Each world's island is a round
+  a house on it), the jungle, Ice, Candy, Clouds, and one foggy island beyond. Each world's island is a round
   window onto the world, whole and in colour once it is open (D20), with its champion's face; a beaten world
   shows its stars. Your dancer stands on the world you're in now, which gently breathes (not
   with Reduce Motion). A world not open yet is grey and still and can't be tapped (no padlock); the
@@ -248,23 +249,23 @@ Packages/
     Audio/         AudioSessionEvent + response rules, the audio warm-up
     Persistence/   file codecs, JSON repositories, StorageBootstrap (launch migration)
     Ownership/     QuestBook, AvatarOwnership, OwnedAvatars (which dancers the child owns, F18), OpenPlaces (the places open to the child, F21), QuestSession (the intro once per launch), QuestSeed (UI tests)
-    Store/         StudioStore, DancerStore, SplashStore, BattleStore, WorldMapStore, OverworldStore (@Observable, all collaborators injected)
-    Studio/        CardDragState
+    Store/         StudioStore, DancerStore, SplashStore, BattleStore, WorldMapStore, OverworldStore, ShowStore (@Observable, all collaborators injected)
+    Studio/        TrainBoard (the train and tray for the studio and a Show, F24), TrainLayout, TrayLayout, CardDragState
     Quest/         Battle, RivalScript, AnswerTrain, CopyCheck, GrooveJudge, Stars, BattleTray, PhraseLayout (the battle's pure rules, F18, F20);
-                   WorldScript, WorldPath, StopID (the worlds' rules, F21); Overworld (the islands, F23)
+                   WorldScript, WorldPath, StopID (the worlds' rules, F21), WorldShow (a world's Show, F24); Overworld (the islands, F23)
     Tests/Unit/    all unit tests (swift test, no simulator)
 BeatBau/                                                                  (iOS app target)
   Audio/         AudioTransport (AVAudioEngine), DisplayLinkTicker, reading audio notifications
   Views/         StudioView, StageView, DancerPickerView, BeatTrainView, WagonSlot, MoveTrayView,
-                 MoveCardView, ControlsBar, NowYouView, CardDrag (gesture), Theme
+                 MoveCardView, ControlsBar, NowYouView, SplashView, ChampionLabels, CardDrag (gesture), Theme
     Battle/      BattleView, BattleStageView, AnswerTrainView, DrumPadView, VictoryPanel (F18)
-    World/       OverworldView, the first screen (F23); WorldMapView, a world's map (F21)
-    TV/          TVStageView, TVNowYouView, TVBattleView, TVGuideView, TVWorldMapView, TVOverworldView (F9, F18, F21, F23)
+    World/       OverworldView, the first screen (F23); WorldMapView, a world's map (F21); ShowView, its practice field (F24)
+    TV/          TVStageView, TVNowYouView, TVBattleView, TVGuideView, TVWorldMapView, TVOverworldView, TVShowView (F9, F18, F21, F23, F24)
   BeatBauApp     composition root: the only place real audio/disk/display-link are created
 BeatBauTests/                                                             (iPhone simulator)
   Integration/   JSON repositories and launch migration on the real iOS file system
   Platform/      reading AVAudioSession notifications (iOS-only types)
-BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept); the place (F22); the maps and the battle (F18, F21); the overworld (F23)
+BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept); the place (F22); the maps and the battle (F18, F21); the overworld (F23); the Show (F24)
 Tools/
   BrandKit/      draws the app icon and the store graphics (Swift package for the Mac, not part of the app, R5)
 ```
@@ -372,7 +373,7 @@ every other dancer jumps instead.
   fresh audio engine.
 - **Spin** is a long card (F20): it turns one full circle over its two beats, a quarter turn at a
   time, always the same way.
-- **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot, the dino, the penguin, the gingerbread man); card pictures are emoji.
+- **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot, the dino, the penguin, the gingerbread man, the unicorn); card pictures are emoji.
 - **One look per child.** The boy and the girl each have one skin tone and hair colour for now
   (decision D8 in the plan).
 - **The TV (F9) only starts from Control Center.** Apps can't start Screen Mirroring (the iOS 27
@@ -398,7 +399,8 @@ every other dancer jumps instead.
 - **The Show's dance isn't kept (F24).** The practice field starts with an empty train each time
   it opens, like a battle's answer; only its tick is saved. The routine gallery (F4) is what will
   keep dances.
-- **Not verified on physical devices.** Everything below still needs a real device.
+- **Hardly verified on physical devices.** So far only checks 12, 16 and 24 are done, each on one
+  iPhone 17 Pro; the rest below still needs real devices.
 
 ## What to test on real devices (iPhone 12 Pro, 13, 17 Pro)
 
@@ -526,6 +528,10 @@ The battle (F18)
     starts by itself), the phone locked while your dancer dances (back to your turn, cards kept).
     With Reduce Motion on: no wobble, hop or sparkle burst, but the star over Rex shows when he is
     amazed (a wrong answer shows the orange card, nothing over Rex).
+
+Checks 36 to 42 (the long cards, F20, and the clothes' outlines, I-034) are only in
+[docs/device-check.md](docs/device-check.md).
+
 43. Places (F22): pick the jungle in the dancer picker. Does the jungle show behind the dancer,
     with the dancer standing on the grass, on every iPhone size and in landscape? Play: is it the
     jungle's beat (log drums, marimba, birds), and do the leaves, the volcano, the flowers and the
@@ -564,9 +570,9 @@ The worlds (F21)
 
 The overworld (F23)
 47. Launch: after the splash, is the overworld there, in portrait and landscape on the smallest
-    iPhone, with the studio, the jungle, Ice, Candy and the fog along the dotted path, nothing cut off
-    and every island easy to tap? Does your dancer stand on the jungle, which breathes, while Ice
-    and Candy are grey and still and the fog faint with no face, and does a tap on them do nothing? Does
+    iPhone, with the studio, the jungle, Ice, Candy, Clouds and the fog along the dotted path, nothing
+    cut off and every island easy to tap? Does your dancer stand on the jungle, which breathes, while Ice,
+    Candy and Clouds are grey and still and the fog faint with no face, and does a tap on them do nothing? Does
     the studio's island open the studio, and its map button (bottom left of the stage) go home and
     stop the music? Does the jungle's island open its map, and its X come back? Win the Dance-Off
     against Rex: after the ✓, is the overworld back with Rex's stars on the jungle, does the path
@@ -589,7 +595,7 @@ The Show (F24)
     dancer, with no places and the dino locked until Rex is won? Does the TV show the dancer and
     the eight counts? VoiceOver: "Übungsplatz: dein eigener Tanz", "Deinen Tanz tanzen"? With
     Reduce Motion, do the sparkles only fade?
-49. The gingerbread man (F25), last in the picker: does he read as a cookie on the stage and as
+49. The gingerbread man (F25), after the penguin in the picker: does he read as a cookie on the stage and as
     the small face in the picker, his crust, specks and icing clear and his bow tie and buttons in
     the chosen colour? Does his Cookie Hop tip him over one foot on the first beat and the other on
     the second, stiff, landing on the beat, and does it run smoothly on the oldest iPhone and on a
@@ -597,7 +603,7 @@ The Show (F24)
     penguin's eyes round (I-041)? Does VoiceOver say "Lebkuchenmann" and "Kekshopser"?
 
 Candy, the third world (F25)
-50. With the penguin beaten, does the path grow to Candy, and are all five islands easy to tap on
+50. With the penguin beaten, does the path grow to Candy, and are all six islands easy to tap on
     the smallest iPhone, in portrait and landscape? Does Candy's island, with the gingerbread man
     in a blue bow tie, open Candy's map, whole and in colour? On Ice's map, is Candy at the top
     right, grey, faint and not tappable before the penguin is beaten, and is Ice at the bottom left
