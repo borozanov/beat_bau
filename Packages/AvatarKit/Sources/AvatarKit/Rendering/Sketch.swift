@@ -52,9 +52,14 @@ enum Sketch {
         ellipse(at: center, radiusX: radius, radiusY: radius, color: color, in: context)
     }
 
+    /// SwiftUI draws a very small ellipse as a rectangle, however far the canvas is scaled up, so the
+    /// path is always a circle of radius 1 and the canvas is scaled down to its size (I-041).
     static func ellipse(at center: CGPoint, radiusX: Double, radiusY: Double, color: Color, in context: GraphicsContext) {
-        let rect = CGRect(x: center.x - radiusX, y: center.y - radiusY, width: radiusX * 2, height: radiusY * 2)
-        context.fill(Path(ellipseIn: rect), with: .color(color))
+        guard radiusX > 0, radiusY > 0 else { return }
+        var scaled = context
+        scaled.translateBy(x: center.x, y: center.y)
+        scaled.scaleBy(x: radiusX, y: radiusY)
+        scaled.fill(Path(ellipseIn: CGRect(x: -1, y: -1, width: 2, height: 2)), with: .color(color))
     }
 
     /// The point `fraction` of the way from `start` to `end`.
