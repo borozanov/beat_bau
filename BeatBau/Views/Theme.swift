@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Shared sizes and colours. Touch targets never go below `minTouch`.
+/// Shared sizes and colours. Touch targets never go below `minTouch`. `Tools/BrandKit` compiles this
+/// file too, for the icon's colours (R5), so it imports only SwiftUI.
 enum Theme {
     static let minTouch: CGFloat = 60
     static let maxCardHeight: CGFloat = 96

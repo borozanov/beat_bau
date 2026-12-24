@@ -40,6 +40,13 @@ cd Packages/AvatarKit && swift test
 cd Packages/WorldKit && swift test
 ```
 
+**The app icon and the store graphics** are drawn by a script from the app's own dancers and colours
+(R5). It puts the icon into the app and everything else into `build/brand/`:
+
+```bash
+cd Tools/BrandKit && swift run brandkit
+```
+
 **Integration and iOS-only tests** run on the iPhone simulator (real iOS file system, audio
 session notifications):
 
@@ -248,6 +255,8 @@ BeatBauTests/                                                             (iPhon
   Integration/   JSON repositories and launch migration on the real iOS file system
   Platform/      reading AVAudioSession notifications (iOS-only types)
 BeatBauUITests/  UI smoke tests (XCTest): build → play → Jetzt du! → relaunch (empty train, dancer kept); the place (F22); the maps and the battle (F18, F21); the overworld (F23)
+Tools/
+  BrandKit/      draws the app icon and the store graphics (Swift package for the Mac, not part of the app, R5)
 ```
 
 ### How sound and picture stay together
