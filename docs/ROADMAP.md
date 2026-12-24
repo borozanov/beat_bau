@@ -8,7 +8,9 @@
 > affects the architecture). Defects live in `issues/todo.md`, not here. Branch names come from
 > these IDs (see `CLAUDE.md` §4).
 >
-> Last updated: 2026-12-20 (F24 built on `feature/f24_show_level`: the Show, a world's practice
+> Last updated: 2026-12-24 (F25, Candy, built on `feature/f25_candy_world`: the gingerbread man and
+> his Cookie Hop, then his world, whose champion he is: §3, §3.4). Before that, the same day (D21: a
+> third world, Candy, joins the alpha before R8, amending D19; F25 added: §2, §3, §5, §6, §7). Before that, 2026-12-20 (F24 built on `feature/f24_show_level`: the Show, a world's practice
 > field beside its path, danced by the child's own dancer: §3). Before that, the same day (D20: a
 > world is whole from the start, its whole band and backdrop at
 > every stop, and nothing wakes: §3.4, §6). Before that, the same day (D19: the creative core first, so R8 waits for F24 the Show level and a
@@ -120,6 +122,7 @@ Gate B is dropped, so F1's more cards and F3 are the owner's call (`docs/worlds_
 **Changed by D19 (2026-12-20):** the creative core first: added F24 (the Show level) and a first set
 of F19 (sound effects) before R8, with F9's step 4 (the phone stays awake while a TV shows BeatBau).
 After them the alpha's scope is frozen: no new world, F1's more cards or F3 before R8.
+**Changed by D21 (2026-12-24):** added F25, Candy, the third world, before R8; otherwise the freeze stands.
 
 **Exit criteria.** The alpha is done when:
 1. The public TestFlight link is live (Beta App Review passed).
@@ -168,6 +171,7 @@ Sizes are relative: **S** small, **M** medium, **L** large.
 | F21 | **Worlds**: the Quest's map, worlds that open in order, stops that wake a world up (since D20, 2026-12-20, a world is whole from the start and nothing wakes), a finale against its champion, who is locked until beaten and then joins the crew (added 2026-12-16, D16) | L (4–6 weeks) | **built** on `feature/f21_worlds` (2026-12-19): the jungle is world 1 (the map from Rex's face or the locked dino, the Copy stop waking the bass, the Groove stop the drums, the finale against Rex waking everything; stops saved in `quest.json`); Ice is world 2 (its backdrop and sound in WorldKit, the penguin locked as its champion, its Copy stop waking the ice and its Groove stop the northern lights, its place in the studio once Rex is beaten); the stage's face is the champion of the world the child is in, and each map leads on to the next world and back; waits for device checks 45 and 46 | Phase 2. `WorldScript`, `WorldPath` (in order), `WorldMapStore` and the map screen; the map button replaces Rex's on the stage; stops 1–3 and the finale with layers; the jungle with Rex's battle as its finale; an optional `worlds` field in `quest.json`. A child who beat Rex has the jungle done. **In the alpha: the jungle and Ice** (Ice's backdrop, world sound and script; its champion is F15). Waits for F22; went ahead before Gate B (D16), which D18 dropped. R8 waits for it |
 | F23 | **The overworld**: the app opens on a map of islands: the studio (home), every world in order and one foggy island beyond; a world's island opens its map (added 2026-12-19, D17) | M (2–3 weeks) | **built**, merged in #65 (2026-12-20): the splash fades into the overworld (the studio, the jungle, Ice and the fog on a dotted path; each world a round window onto its backdrop with its champion's face and, once beaten, its stars; a closed world grey and still; the dancer on the current world, which breathes); the studio and each world's map open from it as covers; the stage's champion face is a home button; after a new champion's win the path grows to the next island once (remembered per launch, nothing saved); the audio warm-up and the TV's comings and goings moved to the overworld; the TV shows a still picture of it (`TVOverworldView`); a locked dancer still opens its map from the studio. Waits for device check 47 (`docs/device-check.md`, README) | Phase 2b. An `OverworldStore` in BeatBauCore and an overworld screen as the first screen; the studio becomes the home island, and the champion's face on the stage a home button; after a dance-off's win, back to the overworld, where the path grows to the next island. Steps: `docs/worlds_plan.md` §11.5. Before the public TestFlight: R8 waits for it |
 | F24 | **The Show level**: in every world the child builds an 8-count with the world's moves and the champion dances it, never judged (added 2026-12-19, D17) | M | **built** on `feature/f24_show_level` (2026-12-20), as a practice field beside the path (the owner): a stone off the dotted path on every world's map, open from the start; the studio's train and a tray of the world's cards (the jungle's stomp, clap, jump, spin; Ice's sway, clap, wave, shake, spin); the child's own dancer dances it (picked there, without places; a dancer still to be won stays locked), never the champion; ▶ from the first card; the first dance done ticks the stone (the stop `"show"` in `quest.json`), and the dance-off doesn't wait for it; with D20 the world is whole from the start, so it wakes nothing; the TV shows it (`TVShowView`). Waits for device check 48 (`docs/device-check.md`, README) | After F23, on its own branch. Wakes a world's melody; a `"show"` stop in `quest.json`. **R8 waits for it** (D19, 2026-12-20: the child making dances is the core, and Show brings it into every world) |
+| F25 | **Candy**, the third world: the gingerbread man, its champion, with a move of his own, and Candy's backdrop, sound and levels (added 2026-12-24, D21) | L | **built** on `feature/f25_candy_world` (2026-12-24): step 1, the gingerbread man and his Cookie Hop; step 2, his world: its backdrop and sound in WorldKit, he locked as its champion (in a blue bow tie), its Copy and Groove stops, its Show and its Dance-Off, its place in the studio once the penguin is beaten; waits for device checks 49 and 50 | The recipe of the jungle and Ice (`docs/worlds_plan.md` §2, §4). **The gingerbread man:** a baked biscuit cut with a cutter, with a toasted crust, spice and piped white icing, that stays (chosen by the owner from four drawn versions); the chosen colour is his bow tie and his buttons. **Cookie Hop** (🍪 "Kekshopser" / "Cookie Hop", `cookieHop`), a long card like the jump that stands in for it: stiff as a biscuit, arms straight out, legs straight and apart, the whole of him tips over one foot with a little hop, then over the other. Hopping from foot to foot with a lifted knee, as first planned, looked too much like the waddle and the stomp. His level arms are the shape §3.3 gave the Airplane, so that card needs a new shape or goes. **Candy (step 2):** Copy (4–6 counts), Groove (6 of 8 beats, so I-030's gentler drum matters more here), the Show and the dance-off; 90 BPM in G major pentatonic, a key of its own, bubbly pops carrying the tune over a bouncy bass and the crunch of a biscuit (a xylophone lead would sound too close to the jungle's marimba and Ice's glockenspiel); pink and mint candy hills under a mint sky, lollipops nodding on the beat, gumdrops hopping, sprinkles popping. Every round of his has a jump. No Fix-it: it needs new rules, so it stays a candidate with an ID of its own |
 | F19 | **Sound effects**: a pop when a card lands, a thump on each drum hit, Rex's roar, a boing on the wobble, a cheer on the win, a pick sound in the picker (added 2026-12-11, owner's OK) | S–M | **planned**; moved into the alpha by D19 (2026-12-20): R8 waits for a first set, the card's pop, the drum's thump, the wobble's boing and the win's cheer; the roar and the picker's sound may follow | Children who can't read yet need a sound after every action: it is half the feedback. A second `AVAudioPlayerNode` on the same engine behind an injected effect player; effects that land on a beat scheduled on the sample clock. The boing is playful, never an error sound: a wrong answer shows no sign (F18, I-028). Built before the device checks (M1), so they hear it |
 
 #### 3.1 F8 plan: tap to fill
@@ -240,9 +244,9 @@ pictures and labels.
    into the next count, which `Performer` dances mirrored (F1).
 3. **It looks unlike every other card on the beat**, so Copy rounds test memory, not guessing.
 4. **Children of 4–8 know it**, and the German name is short.
-5. **It works on all eight dancers.** The dino's body covers its upper legs; the girl and the cat
+5. **It works on every dancer.** The dino's body covers its upper legs; the girl and the cat
    wear dresses.
-6. **It doesn't take a future rival's move** (the penguin's waddle, the unicorn's gallop).
+6. **It doesn't take a future rival's move** (the penguin's waddle, the gingerbread man's Cookie Hop, the unicorn's gallop).
 7. **It's safe at home:** no high kicks.
 
 Today's 8 all stay at standing height, and none holds its arms out level. Those are the gaps. The
@@ -254,7 +258,7 @@ limit 120°):
 | ⭐ Hampelmann / Star jump | `starJump` | same | **Take** | An X: arms up and out, legs apart, a small hop; unlike jump's narrow "I" | 105° |
 | 🐢 or 🦆 Ducken / Get small | `duck` | same | **Take** | The only low move: knees out, hip down, hands on the head | 90° |
 | 💪 Muskeln / Strong | `strong` | same | **Take** | Upper arms level, forearms up: a shape no card has | 75° |
-| ✈️ Flugzeug / Airplane | `airplane` | one | **Take** | Arms straight and level, banking with a lean; sway's arms are up | 28° |
+| ✈️ Flugzeug / Airplane | `airplane` | one | **Needs a new shape** (2026-12-24, was Take) | Arms straight and level, banking with a lean; sway's arms are up. The gingerbread man's Cookie Hop (F25) took that shape | 28° |
 | 💃 Hüftschwung / Hip bump | `hipBump` | one | **Take** | Hands on the hips, hips out, upper body leaning the other way | 10° |
 | 👉 Zeigen / Disco point | `point` | one | **Take** | A straight arm thrusts up and out, the other hand on the hip; wave's arm is bent | 115° |
 | 🐦 or 🦋 Flattern / Flap | `flap` | same | Alternative | Arms out like wings, flapping; level arms like Flugzeug, so one of the two | 56° |
@@ -282,7 +286,7 @@ march (from the front it reads as a weaker stomp), "hands up" (jump without the 
    - Prove it on a device (check 7). If it fights, a short press picks a card up from the tray;
      tap-to-fill stays the main way.
 2. **AvatarKit.** Add the moves to `MoveID`, `MoveCatalog.standard`, the package's string catalog
-   (de and en) and `StandardMotion`. Every dancer shares `MotionSet.standard`, so all eight dance them.
+   (de and en) and `StandardMotion`. Every dancer shares `MotionSet.standard`, so all nine dance them.
    - `StandardMotionTests.coreMoves` comes from the catalog, so the calm tests cover every new move.
    - Pose tests for each move, and for each one-sided move, that the next count goes the other way.
 3. **BeatBauCore: `TrayLayout`.**
@@ -310,14 +314,14 @@ the world's boss), a backdrop and a world sound. A world starts asleep; each sto
 picture (**replaced by D20, 2026-12-20: a world is whole from the start, and nothing wakes**); the
 finale is the Dance-Off with the champion, who is locked until beaten and then joins
 the crew. Stars count hints and retries and never open anything. Worlds open in order: Jungle
-(Rex, F14, built), Ice (the penguin, F15), Candy (a gingerbread man, an ID when it is next),
+(Rex, F14, built), Ice (the penguin, F15, built), Candy (the gingerbread man, F25, built),
 Clouds (the unicorn, F16), then the Big Stage. Space waits for the robot decision, postponed
 (the robot stays a starter).
 
 In the alpha since 2026-12-16 (the owner's call): the public TestFlight (R8) waits for the first
 two worlds, the jungle (Rex) and Ice (the penguin, F15), so families play a path with a next world
-on it. (Gate B, moved later to be judged on that build, is dropped: D18.) Candy, Clouds and the Big Stage come after
-the alpha. Steps: `docs/worlds_plan.md` §7.
+on it. (Gate B, moved later to be judged on that build, is dropped: D18.) Candy (F25)
+joined the alpha on 2026-12-24 (D21); Clouds and the Big Stage come after it. Steps: `docs/worlds_plan.md` §7.
 
 **Since D17 (2026-12-19):** the app opens on an overworld of islands, the studio (home), every
 world in order and one foggy island beyond, and a world's island opens its map (F23). Every world
@@ -438,6 +442,7 @@ well. It may share F9's TV pictures.
 | D18 | Gate B (`docs/quest_plan.md` §3.9): the family test that was to decide what comes after the Quest slice | **Dropped** (the owner): it can't be run, so the rollout goes ahead without it. What waited for it (F1's more cards, F3, the worlds after the alpha, purchases) is now the owner's call. The documents that waited for Gate B say so, on `docs/d18_no_gate_b` | **Decided** 2026-12-19 | F1, F3 |
 | D19 | What the alpha holds before the public TestFlight, now that the worlds and the overworld are built, and in which order | **The creative core comes first** (the owner): children make their own dances, get creative, and dance along with their dancer or watch it dance; the worlds, the quest and the sounds serve that. So **R8 waits for F24** (the Show level: the child choreographs in every world), for **a first set of F19 sound effects**, moved into the alpha (the card's pop, the drum's thump, the wobble's boing, the win's cheer), and for **F9's step 4** (the phone stays awake while a TV shows BeatBau). Already in the alpha and unchanged: F2, I-030, I-032, M1, R1, R3, R4, R5, R7, R9. **Then the alpha's scope is frozen:** no new world, F1's more cards, F3 or purchases before R8. **Order:** the code, then the device checks, then the release items, then R8 with 5–10 families (§7). M4 is rescoped onto R8's observation sheet; F3 is reframed as tempos per world. Rejected: R8 with the overworld alone and the Show level after it (the owner: Show is needed for the core); a third world before R8. Still the owner's call: how long the code and the polish may take before R8, D4 for the alpha's icon (recommended: polished shapes, an artist decided after R8), who finds the families, and whether R8 tries a spoken prompt for the grown-ups (recommended: ask in the diary whether a grown-up danced, decide after R8) | **Decided** 2026-12-20 | F24, F19, F9, F2, F3, M1, M4, I-030, I-032, R5, R8 |
 | D20 | How a world sounds and looks when a child enters it, now that it has a Show beside its path (F24) | **Whole from the start** (the owner, 2026-12-20, on seeing the jungle grey and quiet at its Copy stop and on its practice field): an open world shows its whole backdrop and plays its whole band at every stop, in its Show and in the finale. Nothing wakes any more: the stops earn ticks and stars, the Show a tick, the finale the champion. A world not open yet stays grey and still on the maps, its calm lock (D16). Replaces F21's waking world (asleep with only its kick drum, a layer per stop). Rejected: a living start with extras to win (colour, drums and bass from the start; the melody from the Show and the sparkle from the finale). Built on the F24 branch | **Decided** 2026-12-20 | F21, F24 |
+| D21 | A third world before the public TestFlight, though D19 froze the alpha's scope | **Yes, Candy, now** (the owner, 2026-12-24): F25, the gingerbread man and his world. It amends D19's "no new world before R8" for this one world, so R8 waits for it too; the rest of the freeze stands (F1's more cards, F3, purchases). Candy keeps to Copy, Groove, the Show and the dance-off; Fix-it, which `docs/worlds_plan.md` had arrive here, stays a candidate for later. Clouds with the unicorn (F16) follows Candy; its gallop, one knee high, needs a look that isn't the stomp's. Weighed and not taken: the unicorn first | **Decided** 2026-12-24 | F25, F16, F1, R8 |
 
 ## 7. Order of work for the alpha
 
@@ -476,6 +481,8 @@ well. It may share F9's TV pictures.
    **then R8** with 5–10 families. Nothing else joins the alpha before R8: no new world (Candy and
    Clouds come after it), no more cards (F1), no tempos (F3), no purchases (D5). What the families
    show decides those.
+   **Changed 2026-12-24 (D21):** Candy (F25), the third world, is built first and joins the alpha;
+   the rest of the order and of the freeze stands.
 3. **After M1.1:** M1.2, M1.3 and M1.4.
 4. **Last:** R3 accessibility pass over the finished features, R7 in App Store Connect, then R8:
    upload, Beta App Review and the public link. That's the alpha.

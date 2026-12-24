@@ -30,7 +30,7 @@ Layered, with one composition root and a single `@Observable` store per screen.
 
 ```
 Packages/WorldKit/     how a world looks and sounds (D16, F22): world IDs and names, WorldMusic, the world sounds (WorldSound), SceneCue; no AvatarKit
-Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino, penguin (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
+Packages/AvatarKit/    the dancers Bau, boy, girl, dog, cat, robot, dino, penguin, gingerbread man (moves, rig, motion, skins, figures, AvatarView); app talks to it via StageCue
 Packages/BeatBauCore/  platform-neutral app logic, builds and tests on macOS
   Models/ Timing/ (BeatClock, PerformancePlayer) Audio/ (audio response and warm-up rules)
   Persistence/ Store/ Studio/ (TrainBoard: the train and tray for the studio and a Show, F24)
@@ -131,7 +131,7 @@ doesn't compile String Catalogs in `swift test`, so AvatarKit's label tests fail
 
 ## Roadmap (MVP → alpha → App Store)
 **The plan is `docs/ROADMAP.md`** (a kept document, renamed from `MVP_PLAN.md`): the stages, the
-alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D20. It holds
+alpha's scope and exit criteria, the work in order, what's later, and the decisions D1–D21. It holds
 every tracked ID (`F*`, `M*`, `R*`, `D*`). Update its status in the same pull request as the work.
 
 In short:
@@ -167,6 +167,9 @@ In short:
 - **D20 (2026-12-20), a world is whole from the start:** an open world plays its whole band and
   shows its whole backdrop at every stop, in its Show and in the finale; nothing wakes (replaces
   F21's waking world). A world not open yet stays grey on the maps.
+- **D21 (2026-12-24), Candy before R8:** the third world (F25, the gingerbread man, its champion,
+  and his Cookie Hop; Candy's backdrop, sound and levels) joins the alpha, amending D19's freeze for
+  this one world; built on `feature/f25_candy_world`, waits for device checks 49 and 50.
 - **Avatars with special moves (D12, decided):** F13 the robot's dance and the owner's badge
   (built, in the alpha); F14 dino and its roar (built; moved into the alpha by D13), F15 penguin and its waddle (built; in the alpha since
   D16, Ice's champion), F16 unicorn after the alpha, each with a move of its own.

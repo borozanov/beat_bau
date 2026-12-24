@@ -4,9 +4,9 @@
 
 A kids' dance studio where the child is the choreographer. Put picture cards on an
 8-count "beat train", watch the character dance them to music, then dance along in
-"Jetzt du!" mode. Or travel the worlds, the jungle and Ice: play their stops, make up dances on
-their practice fields, and win each champion, Rex the dino or the penguin, in a Dance-Off (F18,
-F21, F24). Goals and progress,
+"Jetzt du!" mode. Or travel the worlds, the jungle, Ice and Candy: play their stops, make up
+dances on their practice fields, and win each champion, Rex the dino, the penguin or the
+gingerbread man, in a Dance-Off (F18, F21, F24, F25). Goals and progress,
 but never a failure screen: BeatBau judges memory and keeping the beat, never the child's body
 or taste. German first, English second.
 Everything runs on the device: no network, no accounts, no analytics, no third-party code.
@@ -51,7 +51,8 @@ xcodebuild test -project BeatBau.xcodeproj -scheme BeatBau -destination 'platfor
 studio from its island, as a child does: build a routine, play it, Jetzt du!,
 relaunch and find the dancer restored and the train empty; keep the jungle as the place after a
 relaunch (F22); open the jungle's map from its island with only its Copy stop open, pass it and find Groove open,
-find the way to Ice closed until Rex is beaten and the jungle's steps open from Ice (F21);
+find the way to Ice closed until Rex is beaten and the jungle's steps open from Ice (F21); find
+Candy open once the penguin is beaten, and the locked gingerbread man opening it (F25);
 double-tap the X during Rex's intro and stay in the battle; find the dino locked and the locked
 dino or penguin opening the jungle's map, and keep a won dino after a relaunch (F18, F21); find
 the jungle open and Ice closed on the overworld, Ice open once Rex is beaten, and go home from the
@@ -97,7 +98,7 @@ so a burst of merges is tested at most twice and the last merge is always tested
 
 - **Start:** Bau hops above the app's name for about 3 seconds, then the overworld appears.
 - **The overworld (F23):** a sea with islands along a dotted path: the studio (a little stage with
-  a house on it), the jungle, Ice, and one foggy island beyond. Each world's island is a round
+  a house on it), the jungle, Ice, Candy, and one foggy island beyond. Each world's island is a round
   window onto the world, whole and in colour once it is open (D20), with its champion's face; a beaten world
   shows its stars. Your dancer stands on the world you're in now, which gently breathes (not
   with Reduce Motion). A world not open yet is grey and still and can't be tapped (no padlock); the
@@ -136,15 +137,15 @@ so a burst of merges is tested at most twice and the last merge is always tested
   arrow that brings them all back, until you change the routine again.
 - **Controls:** repeat (×1, ×2, ×4), play/stop and the bin. Every performance counts in (5-6-7-8).
 - **Dancer:** the round face at the top left of the stage opens the dancer picker: choose Bau,
-  the boy, the girl, the dog, the cat, the robot, the dino or the penguin, and yellow, pink, blue, green, purple or grey. Both rows
+  the boy, the girl, the dog, the cat, the robot, the dino, the penguin or the gingerbread man, and yellow, pink, blue, green, purple or grey. Both rows
   scroll sideways. A picked dancer hops and a picked colour pops (not with Reduce Motion). The
   colour stays when you switch dancer. The dino has to be won: it is locked until the child beats
   Rex, the dino, in a Dance-Off battle (F18). In the picker it shows grey and faint, with Rex's
   face; a tap on it opens the jungle's map. The penguin (F15) is won the same way, from the penguin
   itself in Ice, the second world (F21); before Ice is open, a tap on it opens the jungle, the way
-  there.
+  there. The gingerbread man (F25) is won from himself in Candy, the third world.
 - **Place (F22):** the dancer picker's third row is where the studio dances: the studio as it has
-  always looked, the jungle, or Ice once Rex is beaten (F21), each a small picture of its backdrop. The jungle puts leaves, a
+  always looked, the jungle, Ice once Rex is beaten (F21), or Candy once the penguin is (F25), each a small picture of its backdrop. The jungle puts leaves, a
   volcano, flowers and fireflies behind the dancer, and its own beat (log drums, marimba, birds)
   plays instead of the studio's. On the beat the leaves sway, the volcano puffs, the flowers bob and
   the fireflies take turns (still with Reduce Motion). A new place while a routine plays starts it
@@ -166,11 +167,19 @@ so a burst of merges is tested at most twice and the last merge is always tested
   dance (sway, clap and a long wave, shown twice), drum with the penguin, then beat the penguin in
   the Dance-Off, and the penguin and its 🐧 Waddle card are yours. Ice is slow, with long cards in
   every round.
+- **The gingerbread man's Candy (F25):** once the penguin is beaten, Candy's island opens, with the
+  gingerbread man in a blue bow tie, and opens Candy's map, the last world so far; Ice's map shows
+  Candy at the top right, and Candy's leads back to Ice at the bottom left. Pink and mint candy
+  hills under a mint sky, lollipops that nod on the beat, gumdrops that hop and sprinkles that pop,
+  to bubbly pops, a bouncy bass and the crunch of a biscuit. Copy his dance (clap, stomp and a long
+  jump, shown twice), drum with him (6 beats of 8 pass here, one more than before), then beat him in
+  the Dance-Off, and he and his 🍪 Cookie Hop card are yours.
 - **A world's Show, its practice field (F24):** on every world's map, a stone with a little stage
   sits at the bottom right, off the path, open from the start. It opens a practice field in the
   whole world: your own dancer on the stage (its face, top right, picks another dancer, without
   places; one still to be won stays locked), the train, and a shelf of the world's cards (the
-  jungle's stomp, clap, jump and spin; Ice's sway, clap, wave, shake and spin). Tap or drag cards
+  jungle's stomp, clap, jump and spin; Ice's sway, clap, wave, shake and spin; Candy's jump, clap,
+  stomp, spin and shake). Tap or drag cards
   onto the train as in the studio; ▶ shows with the first card and dances it once, after 5-6-7-8,
   to the world's band. Nothing is judged and nothing waits for it: the first dance done sparkles,
   and back on the map (the X) its stone has a tick. The dance isn't kept once you leave. The TV
@@ -215,7 +224,7 @@ The full, maintained description is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 ```
 Packages/
   AvatarKit/     the dancer: moves, rig, motion, skins, figures, AvatarView (Swift package)
-  WorldKit/      how a world looks and sounds: world IDs and names, the world sounds, the backdrops (the studio, the jungle, Ice), SceneCue (Swift package, F22, F21)
+  WorldKit/      how a world looks and sounds: world IDs and names, the world sounds, the backdrops (the studio, the jungle, Ice, Candy), SceneCue (Swift package, F22, F21, F25)
   BeatBauCore/   platform-neutral app logic, builds and tests on macOS    (Swift package)
     Models/        Routine, DancerSelection, Choreography (playhead → StageCue), QuestProgress
     Timing/        BeatClock, PlayheadPosition, PerformancePlayer, Transport + FrameTicker protocols
@@ -267,16 +276,18 @@ off-beat pose. The pose is the view's animatable data, so one SwiftUI spring per
 interpolates every joint. The lower foot is always placed on the ground, which makes
 crouches, stomps and jumps look right without extra data.
 
-There are eight dancers: Bau (the starter), a boy, a girl, a dog, a cat, a robot, a dino and a
-penguin; all but the dino and the penguin are everyone's. Each of those two is won in its world's
-Dance-Off: the dino in the jungle (F18), the penguin in Ice (F21). They share one
+There are nine dancers: Bau (the starter), a boy, a girl, a dog, a cat, a robot, a dino, a
+penguin and a gingerbread man; all but the last three are everyone's. Each of those is won in its
+world's Dance-Off: the dino in the jungle (F18), the penguin in Ice (F21), the gingerbread man in
+Candy (F25). They share one
 skeleton and one set of moves; each has its own figure (Bau's round body; the children's hair and
 clothes; the dog and the cat, standing up to dance, with ears, muzzle and tail; the robot's metal head
 with a screen face and an antenna; the dino's snout, fins, chubby body and long tail; the penguin's
-bowling-pin body, stiff flippers, beak, short orange legs and feet, bobble hat and scarf), and the skin's
+bowling-pin body, stiff flippers, beak, short orange legs and feet, bobble hat and scarf; the
+gingerbread man's biscuit and icing), and the skin's
 colours paint it. The children's skin and hair, the dog's and the cat's fur, the robot's metal, the
 dino's belly and the penguin itself stay the same in every colour: the penguin's colours are its
-hat and scarf.
+hat and scarf, the gingerbread man's his bow tie and buttons.
 
 One-sided moves switch sides every count (F1): stomp, wave, sway, shake, step-touch, the robot
 dance, the roar and the waddle are danced as made on counts 1, 3, 5, 7 and mirrored on 2, 4, 6, 8, so two stomps in a row
@@ -288,7 +299,9 @@ belongs to one dancer, and every other dancer dances a core move instead (shake)
 card in the train shows its owner's face while someone else dances. The dino's roar (F14) is the
 second: every other dancer stomps instead. The penguin's waddle (F15) is the third: it rocks from
 foot to foot, one foot each card, flicking out the flipper on the lifted foot's side as if balancing,
-and every other dancer sways instead.
+and every other dancer sways instead. The gingerbread man's Cookie Hop (F25) is the fourth, a long
+card: stiff as a biscuit, arms straight out, he tips over one foot with a little hop, then over the
+other, and every other dancer jumps instead.
 
 ## Assumptions and decisions
 
@@ -337,7 +350,7 @@ and every other dancer sways instead.
   fresh audio engine.
 - **Spin** is a long card (F20): it turns one full circle over its two beats, a quarter turn at a
   time, always the same way.
-- **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot, the dino, the penguin); card pictures are emoji.
+- **Character art** is drawn from simple shapes (Bau, the boy, the girl, the dog, the cat, the robot, the dino, the penguin, the gingerbread man); card pictures are emoji.
 - **One look per child.** The boy and the girl each have one skin tone and hair colour for now
   (decision D8 in the plan).
 - **The TV (F9) only starts from Control Center.** Apps can't start Screen Mirroring (the iOS 27
@@ -529,9 +542,9 @@ The worlds (F21)
 
 The overworld (F23)
 47. Launch: after the splash, is the overworld there, in portrait and landscape on the smallest
-    iPhone, with the studio, the jungle, Ice and the fog along the dotted path, nothing cut off
+    iPhone, with the studio, the jungle, Ice, Candy and the fog along the dotted path, nothing cut off
     and every island easy to tap? Does your dancer stand on the jungle, which breathes, while Ice
-    is grey and still and the fog faint with no face, and does a tap on either do nothing? Does
+    and Candy are grey and still and the fog faint with no face, and does a tap on them do nothing? Does
     the studio's island open the studio, and its map button (bottom left of the stage) go home and
     stop the music? Does the jungle's island open its map, and its X come back? Win the Dance-Off
     against Rex: after the ✓, is the overworld back with Rex's stars on the jungle, does the path
@@ -554,3 +567,23 @@ The Show (F24)
     dancer, with no places and the dino locked until Rex is won? Does the TV show the dancer and
     the eight counts? VoiceOver: "Übungsplatz: dein eigener Tanz", "Deinen Tanz tanzen"? With
     Reduce Motion, do the sparkles only fade?
+49. The gingerbread man (F25), last in the picker: does he read as a cookie on the stage and as
+    the small face in the picker, his crust, specks and icing clear and his bow tie and buttons in
+    the chosen colour? Does his Cookie Hop tip him over one foot on the first beat and the other on
+    the second, stiff, landing on the beat, and does it run smoothly on the oldest iPhone and on a
+    TV? Do the other dancers jump on that card? Are the highlights in his, the dino's and the
+    penguin's eyes round (I-041)? Does VoiceOver say "Lebkuchenmann" and "Kekshopser"?
+
+Candy, the third world (F25)
+50. With the penguin beaten, does the path grow to Candy, and are all five islands easy to tap on
+    the smallest iPhone, in portrait and landscape? Does Candy's island, with the gingerbread man
+    in a blue bow tie, open Candy's map, whole and in colour? On Ice's map, is Candy at the top
+    right, grey, faint and not tappable before the penguin is beaten, and is Ice at the bottom left
+    of Candy's? Is the white path easy to see on every map, also where it crosses Candy's cream
+    stripes? While the music plays, do the lollipops nod on the beat, the gumdrops hop and the
+    sprinkles pop? From the phone's own speaker, do the pops, the bass and the crunch all come
+    through, as loud as the jungle and Ice? Is the drum fair with 6 beats of 8? Win: does he dance
+    his Cookie Hop alone and join, with the 🍪 card on the studio's shelf? Is Candy in the picker's
+    places once the penguin is beaten, every dancer clear against it, and smooth on the oldest
+    iPhone with the TV on? VoiceOver: "Zuckerland des Lebkuchenmanns", "Tanz des Lebkuchenmanns"?
+    With Reduce Motion, does every world stand still while it plays (I-042)?

@@ -1,6 +1,7 @@
 # BeatBau — Worlds: the Quest's map, its champions, backdrops and world sounds
 
-> Plan, 2026-12-16. **2026-12-20 (D20): a world is whole from the start, and nothing wakes (§2).**
+> Plan, 2026-12-16. **2026-12-24 (D21): Candy, the third world, is built (F25), before the public
+> TestFlight: first the gingerbread man, then his world.** **2026-12-20 (D20): a world is whole from the start, and nothing wakes (§2).**
 > **2026-12-19 (D17): an overworld of islands becomes the first screen, and every
 > world ends in the dance-off and has a Show level; Gate B is dropped (D18): §11.** **Status: designed; the owner's decisions in §1 were taken on 2026-12-16
 > (D16 in `docs/ROADMAP.md`). Phase 1 (F22) is built and merged (#54); phase 2 (F21) is built on `feature/f21_worlds`: the jungle as world 1 and Ice as world 2, their maps, their Copy and Groove stops and finales, the way from one world to the next; F15, the penguin, merged in #57. "Meet Rex" is part of the first stop's how-to-play intro, not a stop of its own, and Rex's face on the stage opens the map (the owner's go-ahead, 2026-12-18).** Both phases go ahead now, before Gate B, which
@@ -20,7 +21,7 @@
 | **Phase 1: WorldKit and places.** A new package next to AvatarKit for how a world looks and sounds; the studio can dance in a place (a backdrop and its world sound); the jungle is the first place | F22 | M (2–3 weeks) | **Now** |
 | **Phase 2: worlds.** The map, worlds that open in order, stops that wake a world up, Rex's battle as the jungle's finale, progress kept in `quest.json`; then Ice, the second world, with the penguin built in parallel | F21, F15 | L (6–8 weeks, the penguin alongside) | After phase 1, **before Gate B**; the public TestFlight waits for it (§1) |
 | **Phase 2b: the overworld and the Show level.** The app opens on a map of islands; every world gets a Show level (D17, §11) | F23, F24 | M each (2–3 weeks) | After phase 2, **before the public TestFlight** (R8 waits for both: F23 by D17, F24 by D19) |
-| **Phase 3: more worlds and stops.** Candy (gingerbread man), Clouds (unicorn, F16), one at a time; Fix-it and Show stops | F16, new IDs | about 2–3 weeks per world | After the alpha |
+| **Phase 3: more worlds and stops.** Candy (gingerbread man, F25: **built** 2026-12-24, moved into the alpha by D21), Clouds (unicorn, F16), one at a time; Fix-it stops | F25, F16, new IDs | about 2–3 weeks per world | After the alpha, but for Candy |
 | **Phase 4: the Big Stage,** and Space once the robot is decided | new IDs | M | Last |
 
 Five worlds take about 4–5 months, as `docs/pivot_strategy.md` estimated for Quest v1.
@@ -100,7 +101,7 @@ finale. Beaten, it joins the crew, as Rex does today.
 |---|---|---|---|---|---|---|
 | 1 | 🌴 Dschungel / Jungle | Rex the dino → 🦖 Roar (stomp) | **built** (F14) | The jungle drums fell asleep | Leaves sway, the volcano puffs, fireflies | Log drums, toms, a shaker, a marimba bass |
 | 2 | ❄️ Eiswelt / Ice | The penguin → 🐧 Waddle (sway) | **built** (F15; Ice in F21) | The northern lights went dark | The aurora pulses, snowflakes | Glockenspiel, crisp hi-hats, a soft kick |
-| 3 | 🍭 Zuckerland / Candy | The gingerbread man → 🍪 Cookie Hop (jump), proposed: stiff as a biscuit, arms out, hopping from foot to foot | new, an ID when it is next | The candy machine is stuck | Sprinkles pop, lollipops bob | Xylophone, bubbly pops, a bouncy bass |
+| 3 | 🍭 Zuckerland / Candy | The gingerbread man → 🍪 Cookie Hop (jump): stiff as a biscuit, arms straight out, tipping over one straight leg, then the other, with a little hop (since 2026-12-24; hopping from foot to foot looked too much like the waddle and the stomp) | **built** (F25, D21) | The candy machine is stuck | Lollipops nod, gumdrops hop, sprinkles pop | Bubbly pops with the tune, a bouncy bass, the crunch of a biscuit, a fizz (no xylophone lead: too close to the marimba and the glockenspiel) |
 | 4 | 🌈 Wolkenland / Clouds | The unicorn → 🦄 Gallop (jump) | F16, planned | The rainbow lost its colours: each stop brings one back | The colours return | Harp, bells, an airy pad |
 | — | 🚀 Weltraum / Space | The robot → 🤖 Robot (shake)? | built (F12, F13), a starter today | The rocket needs dance power | Stars twinkle, the floor lights up each count | A square-wave bass, bleeps, laser zaps |
 | ★ | 🎤 Große Bühne / Big Stage | No new champion: the whole crew dances behind the child | — | — | Everything | A mix of every world |
@@ -121,7 +122,7 @@ finale. Beaten, it joins the crew, as Rex does today.
 |---|---|---|---|
 | 1 Jungle | 2–4 counts | 5 of 8 beats | Rex's script as it is today is the finale |
 | 2 Ice | 4–6 counts | 5 of 8 | Long cards (F20) feature: the penguin's world is slow, good for little siblings |
-| 3 Candy | 4–6 counts | 6 of 8 | Fix-it arrives here |
+| 3 Candy | 4–6 counts | 6 of 8 | No Fix-it (D21): it stays a candidate (§11.3) |
 | 4 Clouds | 6–8 counts | 6 of 8 | |
 | ★ Big Stage | 8 counts, mixed | 6 of 8 | |
 
@@ -291,8 +292,8 @@ penguin (F15), is built in parallel on its own branch, `feature/f15_penguin` (Av
 the dino, F14, was built beside F18), and is merged first.
 
 **Phase 3, after the alpha:** one world at a time, each a figure, a move, a backdrop, a sound and
-a script: Candy (the gingerbread man, a new ID), Clouds (F16). Fix-it and Show stops, each with an
-ID of its own.
+a script: Candy (the gingerbread man, F25, built into the alpha after all: D21), Clouds (F16).
+Fix-it stops, with an ID of their own (the Show came with F24).
 
 **Phase 4:** the Big Stage; Space once the robot is decided.
 
