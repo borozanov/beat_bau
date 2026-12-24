@@ -17,6 +17,8 @@ public struct WorldID: RawRepresentable, Hashable, Sendable, Codable {
     public static let jungle = WorldID(rawValue: "jungle")
     /// Ice, the second world: the penguin's (F21).
     public static let ice = WorldID(rawValue: "ice")
+    /// Candy, the third world: the gingerbread man's (F25).
+    public static let candy = WorldID(rawValue: "candy")
 
     public init(from decoder: any Decoder) throws {
         rawValue = try decoder.singleValueContainer().decode(String.self)

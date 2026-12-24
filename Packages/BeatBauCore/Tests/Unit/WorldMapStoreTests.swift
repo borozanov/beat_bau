@@ -215,15 +215,27 @@ struct WorldMapStoreTests {
         #expect(store.world == .ice && store.layers == .all && store.steps.map(\.isNext) == [true, false, false])
     }
 
-    @Test func test_goToNextWorld_inIce_staysInIce() {
+    @Test func test_goToNextWorld_fromIceOnceThePenguinIsBeaten_showsCandyWhole() {
         // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 3, .penguin: 2])
         let store = WorldMapStore(world: .ice, book: QuestBook(repository: repository))
 
         // Act
         store.goToNextWorld()
 
         // Assert
-        #expect(store.world == .ice && store.nextWorld == nil)
+        #expect(store.world == .candy && store.layers == .all)
+    }
+
+    @Test func test_goToNextWorld_inTheLastWorld_staysThere() {
+        // Arrange
+        let store = WorldMapStore(world: .candy, book: QuestBook(repository: repository))
+
+        // Act
+        store.goToNextWorld()
+
+        // Assert
+        #expect(store.world == .candy && store.nextWorld == nil)
     }
 
     @Test func test_goToPreviousWorld_fromIce_showsTheJungle() {
@@ -254,6 +266,14 @@ struct WorldMapStoreTests {
 
         // Act / Assert
         #expect(store.championAvatar == .penguin && store.championSkin == .berry)
+    }
+
+    @Test func test_champion_inCandy_isTheGingerbreadManInBlue() {
+        // Arrange
+        let store = WorldMapStore(world: .candy, book: QuestBook(repository: repository))
+
+        // Act / Assert
+        #expect(store.championAvatar == .gingerbread && store.championSkin == .ocean)
     }
 
     @Test func test_champion_isRexInGreen() {

@@ -13,7 +13,7 @@ struct OverworldStoreTests {
         return (OverworldStore(book: book), book)
     }
 
-    @Test func test_islands_atFirstLaunch_areTheStudioTheJungleOpenIceClosedAndTheFog() {
+    @Test func test_islands_atFirstLaunch_areTheStudioTheJungleOpenTheOtherWorldsClosedAndTheFog() {
         // Arrange
         let (store, _) = makeStore()
 
@@ -21,7 +21,9 @@ struct OverworldStoreTests {
         let islands = store.islands.map { [$0.id: $0.state] }
 
         // Assert
-        #expect(islands == [[.studio: .open], [.world(.jungle): .open], [.world(.ice): .closed], [.fog: .closed]])
+        #expect(islands == [
+            [.studio: .open], [.world(.jungle): .open], [.world(.ice): .closed], [.world(.candy): .closed], [.fog: .closed],
+        ])
     }
 
     @Test func test_islands_whenTheBookRecordsRexsDefeat_followAtOnce() {
@@ -32,7 +34,7 @@ struct OverworldStoreTests {
         book.recordWin(.dino, stars: 3)
 
         // Assert
-        #expect(store.islands.map(\.state) == [.open, .beaten(stars: 3), .open, .closed])
+        #expect(store.islands.map(\.state) == [.open, .beaten(stars: 3), .open, .closed, .closed])
     }
 
     @Test func test_currentWorld_atFirstLaunch_isTheJungle() {
@@ -115,7 +117,7 @@ struct OverworldStoreTests {
         book.recordWin(.dino, stars: 2)
 
         // Assert
-        #expect(store.islands.map(\.state) == [.open, .beaten(stars: 2), .closed, .closed])
+        #expect(store.islands.map(\.state) == [.open, .beaten(stars: 2), .closed, .closed, .closed])
     }
 
     @Test func test_currentWorld_afterANewWin_staysTheJungleUntilTheOverworldShows() {

@@ -284,7 +284,7 @@ struct WorldPathTests {
         let champions = Self.path.champions
 
         // Assert
-        #expect(champions == [.dino, .penguin])
+        #expect(champions == [.dino, .penguin, .gingerbread])
     }
 
     // MARK: - Ice, the second world
@@ -302,13 +302,29 @@ struct WorldPathTests {
         #expect(!before && after)
     }
 
+    // MARK: - Candy, the third world
+
+    @Test func test_isOpen_candy_opensOnceThePenguinIsBeaten() {
+        // Arrange
+        let atIcesFinale = QuestProgress(beaten: [.dino: 3], stops: [.ice: [.copy: 3, .groove: 3]])
+        let penguinBeaten = QuestProgress(beaten: [.dino: 3, .penguin: 1])
+
+        // Act
+        let before = Self.path.isOpen(.candy, in: atIcesFinale)
+        let after = Self.path.isOpen(.candy, in: penguinBeaten)
+
+        // Assert
+        #expect(!before && after)
+    }
+
     // MARK: - Walking between worlds
 
     private static let currentWorlds: [(QuestProgress, WorldID)] = [
         (QuestProgress(), .jungle),
         (QuestProgress(stops: [.jungle: [.copy: 3, .groove: 3]]), .jungle),
         (QuestProgress(beaten: [.dino: 2]), .ice),
-        (QuestProgress(beaten: [.dino: 2, .penguin: 1]), .ice),
+        (QuestProgress(beaten: [.dino: 2, .penguin: 1]), .candy),
+        (QuestProgress(beaten: [.dino: 2, .penguin: 1, .gingerbread: 3]), .candy),
     ]
 
     /// The child is in the first world whose champion is still to beat, and stays in the last.
@@ -332,22 +348,26 @@ struct WorldPathTests {
         #expect(world == nil)
     }
 
-    @Test func test_worldAfter_jungle_isIceAndIceHasNone() {
-        // Arrange / Act
-        let afterJungle = Self.path.world(after: .jungle)
-        let afterIce = Self.path.world(after: .ice)
+    @Test func test_worldAfter_eachWorld_isTheNextAndTheLastHasNone() {
+        // Arrange
+        let worlds: [WorldID] = [.jungle, .ice, .candy]
+
+        // Act
+        let after = worlds.map { Self.path.world(after: $0)?.world }
 
         // Assert
-        #expect(afterJungle == .ice && afterIce == nil)
+        #expect(after == [.ice, .candy, nil])
     }
 
-    @Test func test_worldBefore_ice_isTheJungleAndTheJungleHasNone() {
-        // Arrange / Act
-        let beforeIce = Self.path.world(before: .ice)
-        let beforeJungle = Self.path.world(before: .jungle)
+    @Test func test_worldBefore_eachWorld_isTheOneBeforeAndTheFirstHasNone() {
+        // Arrange
+        let worlds: [WorldID] = [.jungle, .ice, .candy]
+
+        // Act
+        let before = worlds.map { Self.path.world(before: $0)?.world }
 
         // Assert
-        #expect(beforeIce == .jungle && beforeJungle == nil)
+        #expect(before == [nil, .jungle, .ice])
     }
 
     @Test func test_worldAfter_aWorldThePathLacks_isNil() {
@@ -362,6 +382,9 @@ struct WorldPathTests {
         (.dino, QuestProgress(), .jungle),
         (.penguin, QuestProgress(), .jungle),
         (.penguin, QuestProgress(beaten: [.dino: 3]), .ice),
+        (.gingerbread, QuestProgress(), .jungle),
+        (.gingerbread, QuestProgress(beaten: [.dino: 3]), .ice),
+        (.gingerbread, QuestProgress(beaten: [.dino: 3, .penguin: 2]), .candy),
     ]
 
     /// A locked dancer opens its champion's world once it is open, and the way there before.

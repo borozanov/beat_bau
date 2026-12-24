@@ -90,6 +90,30 @@ struct Voices: Sendable {
         }
     }
 
+    /// A bubble popping: a round tone that springs up into its note from well below it, and is gone
+    /// again at once. A higher `fading` makes it shorter.
+    func pop(frequency: Double, fading decay: Double = 14, duration: Double = 0.32) -> [Float] {
+        let attack = 0.003
+        var phase = 0.0
+        return voice(duration: duration) { time in
+            phase += 2 * .pi * frequency * (1 - 0.45 * exp(-time * 70)) / sampleRate
+            return sin(phase) * min(time / attack, 1) * exp(-time * decay)
+        }
+    }
+
+    /// A bite into a biscuit: a few quick grains of noise, each softer than the one before.
+    func crunch() -> [Float] {
+        let grainLength = 0.022
+        var noise = NoiseSource()
+        var previous = 0.0
+        return voice(duration: 0.14) { time in
+            let sample = noise.next()
+            defer { previous = sample }
+            let grain = time.truncatingRemainder(dividingBy: grainLength)
+            return (sample - previous) * 0.5 * exp(-grain * 160) * exp(-time * 22)
+        }
+    }
+
     /// A bird's chirp: a whistle gliding from `low` to `high`, with a little trill.
     func chirp(from low: Double, to high: Double, duration: Double = 0.14) -> [Float] {
         var phase = 0.0

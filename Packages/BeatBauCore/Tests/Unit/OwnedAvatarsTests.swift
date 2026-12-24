@@ -58,6 +58,30 @@ struct OwnedAvatarsTests {
         #expect(ownership.owns(.penguin))
     }
 
+    /// The gingerbread man is Candy's champion (F25), locked until beaten like the others.
+    @Test func test_owns_whenGingerbreadManIsNotBeaten_isFalse() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 3, .penguin: 3])
+        let (ownership, _) = makeOwnership()
+
+        // Act
+        let owns = ownership.owns(.gingerbread)
+
+        // Assert
+        #expect(!owns)
+    }
+
+    @Test func test_owns_whenGingerbreadManIsBeatenNow_isTrue() {
+        // Arrange
+        let (ownership, book) = makeOwnership()
+
+        // Act
+        book.recordWin(.gingerbread, stars: 1)
+
+        // Assert
+        #expect(ownership.owns(.gingerbread))
+    }
+
     @Test func test_owns_whenDinoWasBeatenBefore_isTrue() {
         // Arrange
         repository.stored = QuestProgress(beaten: [.dino: 1])

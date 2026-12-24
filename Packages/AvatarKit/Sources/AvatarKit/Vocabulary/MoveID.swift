@@ -44,4 +44,6 @@ extension MoveID {
     public static let roar = MoveID(rawValue: "roar")
     /// The penguin's own move: flippers stiff at its sides, rocking from foot to foot.
     public static let waddle = MoveID(rawValue: "waddle")
+    /// The gingerbread man's own move: stiff as a biscuit, tipping over one foot, then the other.
+    public static let cookieHop = MoveID(rawValue: "cookieHop")
 }

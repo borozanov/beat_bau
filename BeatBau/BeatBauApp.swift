@@ -42,11 +42,12 @@ struct BeatBauApp: App {
             ticker: DisplayLinkTicker()
         ))
         // One quest book for the whole app: the battle records wins in it (F18), and the dancer
-        // picker's ownership and places read it, so the dino unlocks and Ice opens the moment Rex
-        // is beaten (F21).
+        // picker's ownership and places read it, so a champion unlocks and the next world opens the
+        // moment it is beaten (F21).
         let questBook = QuestBook(repository: JSONQuestProgressRepository(fileURL: questURL))
-        // UI tests can't win Groove: `-questSeed dino` counts Rex as beaten, in a test's own folder only.
-        if let rival = QuestSeed.rival(in: arguments) {
+        // UI tests can't win Groove: `-questSeed penguin` counts Rex and the penguin as beaten, in a
+        // test's own folder only.
+        for rival in QuestSeed.rivals(in: arguments) {
             questBook.recordWin(rival, stars: Stars.fewest)
         }
         _questBook = State(initialValue: questBook)

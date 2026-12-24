@@ -23,6 +23,9 @@ enum Figure: Hashable, Sendable {
     /// The penguin (F15). It stays black and white; the skin's colours are its knitted bobble hat
     /// and scarf (main) and the hat's brim, the bobble and the scarf's stripes (second).
     case penguin(PenguinLook)
+    /// The gingerbread man (F25). The biscuit and its icing stay; the skin's colours are his bow tie
+    /// and buttons (main) and the bow's knot (second).
+    case gingerbread(GingerbreadLook)
 }
 
 /// What makes one child figure: hair and clothes, plus the colours a skin doesn't change.
@@ -87,6 +90,26 @@ struct PenguinLook: Hashable, Sendable {
     /// The beak and the webbed feet.
     let beak: Color
     /// The rosy cheeks either side of the beak.
+    let cheeks: Color
+}
+
+/// What makes the gingerbread man: the colours a skin doesn't change. His bow tie and buttons are
+/// the skin's colours.
+struct GingerbreadLook: Hashable, Sendable {
+    /// The golden middle of him.
+    let biscuit: Color
+    /// The rings between the edge and the middle, from the outside in: toasted, and lighter with
+    /// every ring.
+    let crust: [Color]
+    /// The thin dark edge round him, which also shows an arm where it crosses the body.
+    let edge: Color
+    /// The dark specks on the biscuit.
+    let spice: Color
+    /// The light specks on the biscuit.
+    let crumb: Color
+    /// The wavy lines at his wrists and ankles and across his forehead, and his smile.
+    let icing: Color
+    /// The rosy cheeks either side of his smile.
     let cheeks: Color
 }
 

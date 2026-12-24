@@ -30,13 +30,6 @@ struct JungleSound: Sendable {
         static let g5 = 783.99
     }
 
-    /// A note at a place in the bar: a count, and whether it falls on the off-beat.
-    private struct Hit {
-        let count: Int
-        let isOffBeat: Bool
-        let frequency: Double
-    }
-
     /// One bass note per count.
     private static let bassLine = [Note.c3, Note.c3, Note.g2, Note.a2, Note.c3, Note.c3, Note.d3, Note.g2]
     /// The marimba tune over one bar.
@@ -84,35 +77,13 @@ struct JungleSound: Sendable {
             }
         }
         if layers.contains(.drums) {
-            add(Self.drums, to: &mix, framesPerBeat: framesPerBeat, counts: counts, gain: Gain.tom, voice: voices.tom)
+            mix.add(Self.drums, framesPerBeat: framesPerBeat, counts: counts, gain: Gain.tom, voice: voices.tom)
         }
         if layers.contains(.melody) {
-            add(Self.tune, to: &mix, framesPerBeat: framesPerBeat, counts: counts, gain: Gain.melody) {
+            mix.add(Self.tune, framesPerBeat: framesPerBeat, counts: counts, gain: Gain.melody) {
                 voices.pluck(frequency: $0)
             }
         }
         return mix.softClipped()
     }
-
-    /// Adds a pattern of notes to the bar, once per bar of eight counts.
-    private func add(
-        _ hits: [Hit],
-        to mix: inout Mix,
-        framesPerBeat: Int,
-        counts: Int,
-        gain: Float,
-        voice: (Double) -> [Float]
-    ) {
-        for barStart in stride(from: 0, to: counts, by: Bar.counts) {
-            for hit in hits where barStart + hit.count < counts {
-                let offset = (barStart + hit.count) * framesPerBeat + (hit.isOffBeat ? framesPerBeat / 2 : 0)
-                mix.add(voice(hit.frequency), at: offset, gain: gain)
-            }
-        }
-    }
-}
-
-/// A bar has eight counts, as the beat train does.
-private enum Bar {
-    static let counts = 8
 }

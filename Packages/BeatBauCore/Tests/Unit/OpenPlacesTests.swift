@@ -48,6 +48,30 @@ struct OpenPlacesTests {
         #expect(places.isOpen(.ice))
     }
 
+    @Test func test_isOpen_candyBeforeThePenguinIsBeaten_isFalse() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 3])
+        let (places, _) = makePlaces()
+
+        // Act
+        let isOpen = places.isOpen(.candy)
+
+        // Assert
+        #expect(!isOpen)
+    }
+
+    @Test func test_isOpen_candyWhenTheBookRecordsThePenguinsDefeat_followsAtOnce() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 3])
+        let (places, book) = makePlaces()
+
+        // Act
+        book.recordWin(.penguin, stars: 1)
+
+        // Assert
+        #expect(places.isOpen(.candy))
+    }
+
     @Test func test_isOpen_aPlaceThisVersionDoesNotKnow_isFalse() {
         // Arrange
         let (places, _) = makePlaces()

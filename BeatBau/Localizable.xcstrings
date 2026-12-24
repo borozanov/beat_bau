@@ -412,6 +412,159 @@
         }
       }
     },
+    "champion.gingerbread.copy": {
+      "comment": "VoiceOver label of the map's stone for the Copy stop in the gingerbread man's world: rebuild his dance (F25).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Tanz des Lebkuchenmanns nachbauen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the gingerbread man's dance"
+          }
+        }
+      }
+    },
+    "champion.gingerbread.dance": {
+      "comment": "VoiceOver label of the row of the gingerbread man's cards in a battle (F25).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanz des Lebkuchenmanns"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The gingerbread man's dance"
+          }
+        }
+      }
+    },
+    "champion.gingerbread.finale": {
+      "comment": "VoiceOver label of the map's stone for the finale: the Dance-Off against the gingerbread man (F25).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance-Off mit dem Lebkuchenmann"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance-Off with the gingerbread man"
+          }
+        }
+      }
+    },
+    "champion.gingerbread.groove": {
+      "comment": "VoiceOver label of the map's stone for the Groove stop in the gingerbread man's world: drum along on the beat (F25).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem Lebkuchenmann trommeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drum with the gingerbread man"
+          }
+        }
+      }
+    },
+    "champion.gingerbread.name": {
+      "comment": "VoiceOver label of the gingerbread man on the battle stage (F25).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lebkuchenmann"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gingerbread man"
+          }
+        }
+      }
+    },
+    "champion.gingerbread.watch": {
+      "comment": "VoiceOver label of the button that shows the gingerbread man's phrase, first or again (F25).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dem Lebkuchenmann noch mal zuschauen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch the gingerbread man again"
+          }
+        }
+      }
+    },
+    "champion.gingerbread.winFrom": {
+      "comment": "VoiceOver value of a dancer still to be won in the picker: whom to beat for it (F25).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gegen den Lebkuchenmann gewinnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "win it from the gingerbread man"
+          }
+        }
+      }
+    },
+    "champion.gingerbread.won": {
+      "comment": "VoiceOver label of the panel after the gingerbread man is beaten and joins the child's crew (F25).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewonnen! Der Lebkuchenmann tanzt jetzt mit dir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You won! The gingerbread man joins your crew"
+          }
+        }
+      }
+    },
+    "champion.gingerbread.world": {
+      "comment": "VoiceOver label of the way to the gingerbread man's world: its island on the overworld (F23), a stone on another world's map (F25).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuckerland des Lebkuchenmanns"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The gingerbread man's candy world"
+          }
+        }
+      }
+    },
     "champion.penguin.copy": {
       "comment": "VoiceOver label of the map's stone for the Copy stop in the penguin's world: rebuild its dance (F21).",
       "localizations": {

@@ -4,13 +4,11 @@ import SwiftUI
 /// the northern lights high up, stars, and snow in the air. Asleep it is grey and still, and the
 /// northern lights are dark; each layer of the music brings back one part (`IceScene`), and while
 /// the music plays the parts move on the beat. The dancer stands in the middle, on the ice, so the
-/// middle stays clear and light. With Reduce Motion nothing moves; the colours still show how
-/// awake the world is.
+/// middle stays clear and light. With Reduce Motion nothing moves (`BackdropView` keeps the cue
+/// still); the colours still show how awake the world is.
 struct IceBackdrop: View {
     let layers: WorldLayers
     let cue: SceneCue
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Where the ice the dancer stands on begins, as a share of the height.
     private static let groundLine = 0.8
@@ -172,7 +170,7 @@ struct IceBackdrop: View {
 
     /// Each change of the cue moves the parts over half a beat, the time until the next change.
     private var motion: Animation? {
-        guard !reduceMotion, case let .beat(beat) = cue else { return nil }
+        guard case let .beat(beat) = cue else { return nil }
         return .easeInOut(duration: beat.beatDuration.seconds / 2)
     }
 }

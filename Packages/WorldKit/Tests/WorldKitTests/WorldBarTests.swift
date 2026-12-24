@@ -2,7 +2,7 @@ import Testing
 import WorldKit
 
 /// The rules every world's bar keeps (D16, F21, F22), through `WorldSound` as the transport asks
-/// for it: the jungle's and the ice world's.
+/// for it: the jungle's, the ice world's and Candy's.
 struct WorldBarTests {
     private static let sampleRate = 44_100.0
     /// 90 BPM, the studio's tempo (D11).
@@ -10,7 +10,7 @@ struct WorldBarTests {
     private static let counts = 8
     private static let layers: [WorldLayers] = [.bass, .drums, .melody, .sparkle]
     /// Every world with a sound of its own.
-    private static let worlds: [WorldID] = [.jungle, .ice]
+    private static let worlds: [WorldID] = [.jungle, .ice, .candy]
 
     private func bar(_ world: WorldID, _ layers: WorldLayers) -> [Float] {
         WorldSound.bar(
@@ -109,6 +109,18 @@ struct WorldBarTests {
 
         // Assert
         #expect(ice != jungle)
+    }
+
+    @Test(arguments: [WorldID.studio, .jungle, .ice], [WorldLayers.asleep, .all])
+    func test_bar_candy_soundsDifferentFromEveryOtherWorld(other: WorldID, layers: WorldLayers) {
+        // Arrange
+        let otherBar = bar(other, layers)
+
+        // Act
+        let candy = bar(.candy, layers)
+
+        // Assert
+        #expect(candy != otherBar)
     }
 
     @Test func test_bar_studio_ignoresLayers() {

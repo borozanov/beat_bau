@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "world.candy": {
+      "comment": "VoiceOver name of Candy, the third world (the gingerbread man's), and of its place in the studio.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuckerland"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Candy world"
+          }
+        }
+      }
+    },
     "world.ice": {
       "comment": "VoiceOver name of the ice world, the second world (the penguin's), and of its place in the studio.",
       "localizations": {

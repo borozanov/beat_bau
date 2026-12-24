@@ -225,6 +225,92 @@ struct RivalScriptTests {
         #expect(moves == [.waddle])
     }
 
+    // MARK: - The gingerbread man (F25)
+
+    @Test func test_gingerbread_whenValidated_passes() throws {
+        // Act / Assert
+        try RivalScript.gingerbread.validate()
+    }
+
+    @Test func test_gingerbread_whenWon_givesTheGingerbreadManInCandy() {
+        // Arrange / Act
+        let script = RivalScript.gingerbread
+
+        // Assert
+        #expect(script.avatar == .gingerbread && script.reward == .gingerbread && script.world == .candy)
+    }
+
+    /// The blue bow tie stands out against the biscuit and the pink hills; he must have that colour.
+    @Test func test_gingerbread_whenBattling_wearsAColourHeHas() throws {
+        // Arrange
+        let skins = try #require(AvatarCatalog.info(for: .gingerbread)).skins.map(\.id)
+
+        // Act
+        let skin = RivalScript.gingerbread.wornSkin
+
+        // Assert
+        #expect(skin == .ocean && skins.contains(skin))
+    }
+
+    @Test func test_gingerbread_rounds_areCopyFourGrooveEightCopySix() {
+        // Arrange (docs/worlds_plan.md §4: Candy's phrases are 4–6 counts, Groove passes with 6 of 8)
+        let expected: [BattleRound.Kind] = [.copy, .groove(passHits: 6), .copy]
+
+        // Act
+        let rounds = RivalScript.gingerbread.rounds
+
+        // Assert
+        let counts = rounds.map { PhraseLayout.countTotal(of: PhraseLayout.placements(of: $0.phrase, catalog: .standard)) }
+        #expect(rounds.map(\.kind) == expected && counts == [4, 8, 6])
+    }
+
+    /// He is the one who hops: every round has a jump, the core move his Cookie Hop stands in for.
+    @Test func test_gingerbread_everyRound_hasAJump() {
+        // Arrange
+        let rounds = RivalScript.gingerbread.rounds
+
+        // Act
+        let withAJump = rounds.filter { $0.phrase.contains(.jump) }
+
+        // Assert
+        #expect(withAJump.count == rounds.count)
+    }
+
+    /// The intro shows the first two cards of the first round, so they are two different moves.
+    @Test func test_gingerbread_firstPhrase_opensWithTwoDifferentMoves() {
+        // Arrange
+        let phrase = RivalScript.gingerbread.rounds[0].phrase
+
+        // Act
+        let opening = Set(phrase.prefix(2))
+
+        // Assert
+        #expect(opening.count == 2)
+    }
+
+    @Test func test_gingerbread_rounds_useCoreMovesOnly() {
+        // Arrange
+        let moves = RivalScript.gingerbread.rounds.flatMap(\.phrase)
+
+        // Act
+        let specials = moves.filter { MoveCatalog.standard.info($0)?.isCore != true }
+
+        // Assert
+        #expect(specials.isEmpty)
+    }
+
+    /// The Cookie Hop is a long card, so four of them fill the bar.
+    @Test func test_gingerbread_victoryDance_isTheCookieHopOverTheWholeBar() {
+        // Arrange
+        let dance = RivalScript.gingerbread.victoryDance
+
+        // Act
+        let counts = PhraseLayout.countTotal(of: PhraseLayout.placements(of: dance, catalog: .standard))
+
+        // Assert
+        #expect(Set(dance) == [.cookieHop] && counts == Routine.slotCount)
+    }
+
     // MARK: - Validation
 
     @Test func test_validate_whenNoRounds_throws() {

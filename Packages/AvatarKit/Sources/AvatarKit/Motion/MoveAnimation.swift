@@ -59,8 +59,15 @@ struct MotionSet: Sendable {
     }
 
     /// This set plus an avatar's own moves, keeping every second count: the robot's dance, the
-    /// dino's roar. A move already in the set keeps its animation.
-    func adding(_ own: [MoveID: MoveAnimation]) -> MotionSet {
-        MotionSet(animations: animations.merging(own) { existing, _ in existing }, secondCounts: secondCounts)
+    /// dino's roar. A long move whose second count differs from its first brings that too
+    /// (`ownSecondCounts`, the Cookie Hop). A move already in the set keeps its animations.
+    func adding(
+        _ own: [MoveID: MoveAnimation],
+        secondCounts ownSecondCounts: [MoveID: MoveAnimation] = [:]
+    ) -> MotionSet {
+        MotionSet(
+            animations: animations.merging(own) { existing, _ in existing },
+            secondCounts: secondCounts.merging(ownSecondCounts) { existing, _ in existing }
+        )
     }
 }

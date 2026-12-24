@@ -161,6 +161,58 @@ struct MoveCatalogTests {
         #expect(waddle.length == .one)
     }
 
+    // MARK: - The Cookie Hop, the gingerbread man's own move (F25)
+
+    @Test func test_info_whenCookieHop_belongsToGingerbreadManWithJumpAsFallback() throws {
+        // Arrange / Act
+        let info = try #require(MoveCatalog.standard.info(.cookieHop))
+
+        // Assert
+        #expect(info.owner == AvatarID.gingerbread && info.fallback == MoveID.jump)
+    }
+
+    @Test func test_trayMoves_whenGingerbreadManDances_addsCookieHopAfterCoreMoves() {
+        // Arrange
+        let coreMoves = MoveCatalog.standard.moves.filter(\.isCore).map(\.id)
+
+        // Act
+        let tray = MoveCatalog.standard.trayMoves(for: .gingerbread)
+
+        // Assert
+        #expect(tray.map(\.id) == coreMoves + [.cookieHop])
+    }
+
+    @Test(arguments: [AvatarID.bau, .robot, .penguin])
+    func test_trayMoves_whenAnotherAvatarDances_leavesCookieHopOut(avatar: AvatarID) {
+        // Arrange / Act
+        let tray = MoveCatalog.standard.trayMoves(for: avatar)
+
+        // Assert
+        #expect(!tray.map(\.id).contains(.cookieHop))
+    }
+
+    @Test(arguments: [("de", "Kekshopser"), ("en", "Cookie Hop")])
+    func test_label_whenCookieHop_resolvesFromPackageCatalog(language: String, expected: String) throws {
+        // Arrange
+        var label = try #require(MoveCatalog.standard.info(.cookieHop)).label
+        label.locale = Locale(identifier: language)
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text == expected)
+    }
+
+    /// Two counts, like the jump every other dancer dances in its place (F20).
+    @Test func test_length_whenCookieHop_isTwoCountsLikeItsFallback() throws {
+        // Arrange / Act
+        let cookieHop = try #require(MoveCatalog.standard.info(.cookieHop))
+
+        // Assert
+        #expect(cookieHop.length == .two)
+    }
+
     @Test func test_trayMoves_whenOtherAvatarDances_leavesRobotDanceOut() {
         // Arrange / Act
         let tray = MoveCatalog.standard.trayMoves(for: .cat)
@@ -253,9 +305,9 @@ struct MoveCatalogTests {
 
     // MARK: - Length (F20)
 
-    /// The long moves (F20): the jump, the spin, the wave, the shake, and the robot dance, which
-    /// stands in with the shake.
-    private static let longMoves: [MoveID] = [.jump, .spin, .wave, .shake, .robotDance]
+    /// The long moves (F20): the jump, the spin, the wave, the shake, and the special moves they
+    /// stand in for: the robot dance (the shake) and the Cookie Hop (the jump, F25).
+    private static let longMoves: [MoveID] = [.jump, .spin, .wave, .shake, .robotDance, .cookieHop]
 
     @Test(arguments: longMoves)
     func test_length_whenLongMove_isTwoCounts(id: MoveID) throws {
@@ -429,5 +481,16 @@ struct MoveIDTests {
 
         // Assert
         #expect(json == "\"waddle\"")
+    }
+
+    @Test func test_encode_whenCookieHop_writesStableString() throws {
+        // Arrange
+        let id = MoveID.cookieHop
+
+        // Act
+        let json = String(decoding: try JSONEncoder().encode(id), as: UTF8.self)
+
+        // Assert
+        #expect(json == "\"cookieHop\"")
     }
 }

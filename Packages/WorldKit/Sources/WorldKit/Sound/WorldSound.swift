@@ -10,6 +10,8 @@ public enum WorldSound {
             JungleSound(sampleRate: sampleRate).bar(framesPerBeat: framesPerBeat, counts: counts, layers: music.layers)
         case .ice:
             IceSound(sampleRate: sampleRate).bar(framesPerBeat: framesPerBeat, counts: counts, layers: music.layers)
+        case .candy:
+            CandySound(sampleRate: sampleRate).bar(framesPerBeat: framesPerBeat, counts: counts, layers: music.layers)
         default:
             // The studio is always fully awake: it is the toy, never a world to wake up.
             SoundSynth(sampleRate: sampleRate).bar(framesPerBeat: framesPerBeat, counts: counts)
