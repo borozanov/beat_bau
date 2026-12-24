@@ -48,6 +48,7 @@ BeatBauTests/          iPhone simulator only
   Integration/         JSON repositories + launch migration on the real iOS file system
   Platform/            iOS-only API tests (AVAudioSession notifications)
 BeatBauUITests/        UI smoke tests (XCTest) on the simulator, own storage folder per test
+Tools/BrandKit/        a Mac tool, never part of the app: draws the app icon and the store graphics (R5)
 ```
 
 ## Iron rules
@@ -81,6 +82,10 @@ app folder inside it).
 cd Packages/BeatBauCore && swift test
 cd Packages/AvatarKit && swift test
 cd Packages/WorldKit && swift test
+
+# Redraw the app icon (into the app) and the store graphics (into build/brand, not in git), and test the tool (not in CI)
+cd Tools/BrandKit && swift run brandkit
+cd Tools/BrandKit && swift test
 
 # Build the app
 xcodebuild build -project BeatBau.xcodeproj -scheme BeatBau -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
