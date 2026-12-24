@@ -100,7 +100,7 @@ struct WorldScriptTests {
         let battle = try #require(jungle.battle(for: .stop(.copy)))
 
         // Assert
-        #expect(battle.script.rounds == [RivalScript.dino.rounds[0]] && battle.script.avatar == .dino)
+        #expect(battle.script.rounds == [jungle.stops[0].round] && battle.script.avatar == .dino)
     }
 
     @Test func test_battleForAStop_isForThatStopInTheWorld() throws {
@@ -134,6 +134,34 @@ struct WorldScriptTests {
 
         // Assert
         #expect(battle == WorldBattle(script: .dino, goal: .champion))
+    }
+
+    /// The path is a plain 1-2-3 (I-045): the finale is one new round, so it never looks as if the
+    /// quest started over.
+    @Test(arguments: WorldPath.alpha.worlds)
+    func test_battleForTheFinale_inEveryWorld_isOneRoundNoStopHad(world: WorldScript) throws {
+        // Arrange
+        let danced = world.stops.map(\.round.phrase)
+
+        // Act
+        let battle = try #require(world.battle(for: .finale))
+
+        // Assert
+        #expect(battle.script.rounds.count == 1 && battle.script.rounds.allSatisfy { !danced.contains($0.phrase) })
+    }
+
+    /// The first battle of a launch shows the intro, and after a relaunch that can be the finale: its
+    /// first two cards go on the train there, so they are two different moves.
+    @Test(arguments: WorldPath.alpha.worlds)
+    func test_battleForTheFinale_inEveryWorld_opensWithTwoDifferentMoves(world: WorldScript) throws {
+        // Arrange
+        let battle = try #require(world.battle(for: .finale))
+
+        // Act
+        let opening = try Battle(script: battle.script).introMoves
+
+        // Assert
+        #expect(Set(opening).count == 2)
     }
 
     @Test func test_battleForAStop_thatTheWorldLacks_isNil() {
@@ -173,7 +201,8 @@ struct WorldScriptTests {
 
     @Test func test_clouds_show_offersTheMovesOfTheUnicornsPhrases() throws {
         // Arrange
-        let danced = Set(RivalScript.unicorn.rounds.flatMap(\.phrase))
+        let clouds = WorldScript.clouds
+        let danced = Set((clouds.stops.map(\.round) + clouds.champion.rounds).flatMap(\.phrase))
 
         // Act
         let show = try #require(WorldScript.clouds.show)
@@ -230,6 +259,19 @@ struct WorldScriptTests {
 
         // Act / Assert
         #expect(throws: WorldScriptError.stopTwice(.copy)) { try world.validate() }
+    }
+
+    /// A finale that repeats a stop looks like a reset (I-045), however often the phrase is shown.
+    @Test func test_validate_aFinaleWithAStopsPhrase_throws() {
+        // Arrange
+        let champion = RivalScript(
+            rival: .dino, avatar: .dino, reward: .dino, victoryDance: [.roar],
+            rounds: [.copy([.clap, .stomp]), .copy([.stomp, .clap], timesShown: 2)], world: .jungle
+        )
+        let world = WorldScript(world: .jungle, champion: champion, stops: [Self.stop])
+
+        // Act / Assert
+        #expect(throws: WorldScriptError.finaleRepeatsStop(.copy)) { try world.validate() }
     }
 
     @Test func test_validate_aChampionFromAnotherWorld_throws() {

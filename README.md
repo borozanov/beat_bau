@@ -165,7 +165,8 @@ so a burst of merges is tested at most twice and the last merge is always tested
 - **Rex's jungle (F21):** the jungle's island on the overworld (F23), or the locked dino in the
   dancer picker, opens the jungle's map. The jungle is whole from the start (D20): its leaves,
   volcano, flowers and fireflies, and its whole band, at every stone. A path of three stones: copy
-  Rex's dance, drum with Rex, and the Dance-Off with Rex himself. The
+  Rex's dance, drum with Rex, and the Dance-Off with Rex himself, one new dance to copy (I-045). Each
+  stone is one round, saved the moment it is passed, so it is still there after the app is closed. The
   next stone gently pulses; later ones are faint until the one before is done. A stone passed
   plays one bar of the jungle at once, with no 5-6-7-8, while Rex just stands by: he isn't won
   until the Dance-Off (I-037). A ✓ goes back to the map, where the stone has a tick and its stars
@@ -208,15 +209,15 @@ so a burst of merges is tested at most twice and the last merge is always tested
   cards go on the train, your dancer copies them, and both jump for joy (the X skips it, ? shows
   it again). Then "Jetzt du!" fills the stage, and Rex starts at once, with no 5-6-7-8. While
   "Jetzt du!" shows, the X is dimmed, so a quick second tap doesn't close the battle (I-028).
-  Round 1 and 3 are Copy: Rex dances a phrase, and in the first battle his cards stay
+  The first stone and the Dance-Off are Copy: Rex dances a phrase, and in the first battle his cards stay
   in view on his own row. Put the cards on your train (tap a card, tap a wagon to take it off),
   then ▶ (it shows once every wagon has a card): your dancer dances it at once and each right
   card gets a ✓. Right, and Rex is amazed; not yet, and he wobbles, the first wrong card glows orange and
   Rex dances it again; after two misses he makes the phrase shorter: the last wagons and his last
   cards puff away in sparkles and a magic wand twinkles over him. 👁 shows Rex again at once,
-  without the count-in, at any time. Round 2 is Groove: Rex shows it with a finger tapping the drum on every beat; then press
+  without the count-in, at any time. The second stone is Groove: Rex shows it with a finger tapping the drum on every beat; then press
   ▶, get ready with the 5-6-7-8, and tap the big drum on every beat while your dancer dances; a hit sparkles and fills a dot,
-  5 beats of 8 pass. Win, and your dancer steps off: Rex, the hero now, dances his Roar alone,
+  5 beats of 8 pass. Win the Dance-Off, and your dancer steps off: Rex, the hero now, dances his Roar alone,
   1–3 stars show, the 🦖 Roar card pops in with an open padlock and sparkles (a new dance,
   unlocked; it is shown, not tapped), and a big green ✓ finishes the battle: the dino is now yours,
   the map closes onto the overworld, where the path grows to Ice and the dino stands on it, and in
@@ -509,7 +510,7 @@ The battle (F18)
     wrong answer (nothing that looks like a button)?
     Miss twice: do the last wagons and Rex's last cards puff away and a wand twinkle over Rex
     while he counts in, so the shorter phrase is clearly on purpose? Fix it: is Rex amazed, and
-    does the next round start by itself?
+    is the stone won by itself?
 32. Groove with the speaker, wired headphones and AirPods: does the demo (a finger tapping, the
     dots filling) explain the drum? Tap the drum on every beat. Does each
     tap on the beat sparkle, and does a steady child pass (5 of 8)? Tap a little early and a
@@ -517,7 +518,7 @@ The battle (F18)
     `GrooveJudge.window` and `GrooveJudge.tapLatency`.
 33. Groove with the sound on a TV (Screen Mirroring on): is the drum still fair? Does the TV show
     Rex and your dancer big, the round dots, and the sparkle on each hit?
-34. Win: does your dancer step off and Rex dance his Roar alone in the middle, do the stars
+34. Win: is the Dance-Off one new dance to copy, never the two stones before it again (I-045)? Does your dancer step off and Rex dance his Roar alone in the middle, do the stars
     show, does the 🦖 card pop in with the open padlock as a dance unlocked (and does nobody expect
     a tap on it to do something), and does the green ✓ (the only button) bring the overworld back,
     with the dino standing on Ice, and in the studio is the dino the dancer with its 🦖 card on the shelf? Relaunch: is the dino still yours, and does the jungle's map show Rex's stars? Is a

@@ -14,6 +14,11 @@ struct RivalScriptTests {
         RivalScript(rival: .dino, avatar: .dino, reward: .dino, victoryDance: victoryDance, rounds: rounds)
     }
 
+    /// Every round a child dances with a world's champion, stone by stone: its stops, then the finale.
+    private static func rounds(in world: WorldScript) -> [BattleRound] {
+        world.stops.map(\.round) + world.champion.rounds
+    }
+
     // MARK: - Where the battle takes place (F22)
 
     @Test func test_dino_battlesInTheJungle() {
@@ -101,7 +106,7 @@ struct RivalScriptTests {
         let expected: [BattleRound.Kind] = [.copy, .groove(passHits: 5), .copy]
 
         // Act
-        let rounds = RivalScript.dino.rounds
+        let rounds = Self.rounds(in: .jungle)
 
         // Assert
         let counts = rounds.map { PhraseLayout.countTotal(of: PhraseLayout.placements(of: $0.phrase, catalog: .standard)) }
@@ -109,15 +114,16 @@ struct RivalScriptTests {
     }
 
     @Test func test_dino_phrases_holdJumpAndSpinAsLongCards() {
-        // Arrange: jump and spin are long (F20); fewer cards in round 3 (owner, 2026-12-15).
+        // Arrange: jump and spin are long (F20); fewer cards in the finale (owner, 2026-12-15), which
+        // opens with two short ones for the intro (I-045).
         let expected: [[MoveID]] = [
             [.stomp, .clap, .stomp, .clap],
             [.stomp, .clap, .stomp, .clap, .jump, .spin],
-            [.jump, .stomp, .clap, .spin],
+            [.clap, .stomp, .jump, .spin],
         ]
 
         // Act
-        let phrases = RivalScript.dino.rounds.map(\.phrase)
+        let phrases = Self.rounds(in: .jungle).map(\.phrase)
 
         // Assert
         #expect(phrases == expected)
@@ -125,7 +131,7 @@ struct RivalScriptTests {
 
     @Test func test_dino_rounds_useCoreMovesOnly() {
         // Arrange: every dancer's tray has the core moves, so any child can answer.
-        let moves = RivalScript.dino.rounds.flatMap(\.phrase)
+        let moves = Self.rounds(in: .jungle).flatMap(\.phrase)
 
         // Act
         let specials = moves.filter { MoveCatalog.standard.info($0)?.isCore != true }
@@ -144,7 +150,7 @@ struct RivalScriptTests {
 
     @Test func test_dino_firstPhrase_isShownTwice() {
         // Arrange: a 4-count phrase twice fills the bar, so nobody stands still.
-        let round = RivalScript.dino.rounds[0]
+        let round = Self.rounds(in: .jungle)[0]
 
         // Act
         let shown = round.phrase.count * round.timesShown
@@ -185,7 +191,7 @@ struct RivalScriptTests {
         let expected: [BattleRound.Kind] = [.copy, .groove(passHits: 5), .copy]
 
         // Act
-        let rounds = RivalScript.penguin.rounds
+        let rounds = Self.rounds(in: .ice)
 
         // Assert
         let counts = rounds.map { PhraseLayout.countTotal(of: PhraseLayout.placements(of: $0.phrase, catalog: .standard)) }
@@ -195,7 +201,7 @@ struct RivalScriptTests {
     /// Ice is slow: every round has a long card (F20).
     @Test func test_penguin_everyRound_hasALongCard() {
         // Arrange
-        let rounds = RivalScript.penguin.rounds
+        let rounds = Self.rounds(in: .ice)
 
         // Act
         let withLongCards = rounds.filter { round in
@@ -208,7 +214,7 @@ struct RivalScriptTests {
 
     @Test func test_penguin_rounds_useCoreMovesOnly() {
         // Arrange
-        let moves = RivalScript.penguin.rounds.flatMap(\.phrase)
+        let moves = Self.rounds(in: .ice).flatMap(\.phrase)
 
         // Act
         let specials = moves.filter { MoveCatalog.standard.info($0)?.isCore != true }
@@ -257,7 +263,7 @@ struct RivalScriptTests {
         let expected: [BattleRound.Kind] = [.copy, .groove(passHits: 6), .copy]
 
         // Act
-        let rounds = RivalScript.gingerbread.rounds
+        let rounds = Self.rounds(in: .candy)
 
         // Assert
         let counts = rounds.map { PhraseLayout.countTotal(of: PhraseLayout.placements(of: $0.phrase, catalog: .standard)) }
@@ -267,7 +273,7 @@ struct RivalScriptTests {
     /// He is the one who hops: every round has a jump, the core move his Cookie Hop stands in for.
     @Test func test_gingerbread_everyRound_hasAJump() {
         // Arrange
-        let rounds = RivalScript.gingerbread.rounds
+        let rounds = Self.rounds(in: .candy)
 
         // Act
         let withAJump = rounds.filter { $0.phrase.contains(.jump) }
@@ -279,7 +285,7 @@ struct RivalScriptTests {
     /// The intro shows the first two cards of the first round, so they are two different moves.
     @Test func test_gingerbread_firstPhrase_opensWithTwoDifferentMoves() {
         // Arrange
-        let phrase = RivalScript.gingerbread.rounds[0].phrase
+        let phrase = Self.rounds(in: .candy)[0].phrase
 
         // Act
         let opening = Set(phrase.prefix(2))
@@ -290,7 +296,7 @@ struct RivalScriptTests {
 
     @Test func test_gingerbread_rounds_useCoreMovesOnly() {
         // Arrange
-        let moves = RivalScript.gingerbread.rounds.flatMap(\.phrase)
+        let moves = Self.rounds(in: .candy).flatMap(\.phrase)
 
         // Act
         let specials = moves.filter { MoveCatalog.standard.info($0)?.isCore != true }
@@ -344,7 +350,7 @@ struct RivalScriptTests {
         let expected: [BattleRound.Kind] = [.copy, .groove(passHits: 5), .copy]
 
         // Act
-        let rounds = RivalScript.unicorn.rounds
+        let rounds = Self.rounds(in: .clouds)
 
         // Assert
         let counts = rounds.map { PhraseLayout.countTotal(of: PhraseLayout.placements(of: $0.phrase, catalog: .standard)) }
@@ -355,7 +361,7 @@ struct RivalScriptTests {
     /// opened with, once its first long card is over.
     @Test func test_unicorn_everyRound_comesBackToItsFirstTwoMoves() {
         // Arrange
-        let phrases = RivalScript.unicorn.rounds.map(\.phrase)
+        let phrases = Self.rounds(in: .clouds).map(\.phrase)
 
         // Act
         let withRefrain = phrases.filter { Array($0.dropFirst(3).prefix(2)) == Array($0.prefix(2)) }
@@ -367,7 +373,7 @@ struct RivalScriptTests {
     /// The intro shows the first two cards of the first round, so they are two different moves.
     @Test func test_unicorn_firstPhrase_opensWithTwoDifferentMoves() {
         // Arrange
-        let phrase = RivalScript.unicorn.rounds[0].phrase
+        let phrase = Self.rounds(in: .clouds)[0].phrase
 
         // Act
         let opening = Set(phrase.prefix(2))
@@ -378,7 +384,7 @@ struct RivalScriptTests {
 
     @Test func test_unicorn_rounds_useCoreMovesOnly() {
         // Arrange
-        let moves = RivalScript.unicorn.rounds.flatMap(\.phrase)
+        let moves = Self.rounds(in: .clouds).flatMap(\.phrase)
 
         // Act
         let specials = moves.filter { MoveCatalog.standard.info($0)?.isCore != true }

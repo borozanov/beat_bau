@@ -1,8 +1,10 @@
 import Foundation
 import Testing
+import WorldKit
 @testable import BeatBauCore
 
 /// Real quest progress repository against a real, throwaway directory (F18).
+@MainActor
 @Suite(.tags(.integration))
 struct JSONQuestProgressRepositoryTests {
     private let directory: URL
@@ -44,6 +46,23 @@ struct JSONQuestProgressRepositoryTests {
 
         // Assert
         #expect(loaded == progress)
+    }
+
+    /// Each stone passed is on the disk the moment it is passed (I-045): a new launch reads it from
+    /// the file and goes on at the next stone, long before the champion is beaten.
+    @Test func test_worldMap_afterARelaunchWithBothStopsPassed_goesOnAtTheFinale() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        let firstLaunch = QuestBook(repository: repository)
+        firstLaunch.recordStop(.copy, in: .jungle, stars: 3)
+        firstLaunch.recordStop(.groove, in: .jungle, stars: 2)
+
+        // Act
+        let relaunched = QuestBook(repository: JSONQuestProgressRepository(fileURL: repository.fileURL))
+
+        // Assert
+        let steps = WorldMapStore(world: .jungle, book: relaunched).steps
+        #expect(steps.map(\.state) == [.passed(stars: 3), .passed(stars: 2), .open])
     }
 
     @Test func test_load_whenFileIsDamaged_keepsOriginalBytesAside() throws {

@@ -129,6 +129,9 @@ without being prompted.
 
 ## 3. Vertical slice (F18)
 
+> **Since F21 and I-045 (2026-12-24)** the three rounds below are the three stones on the jungle's
+> map, one round each: Copy, Groove, then the Dance-Off, which is round 3 alone and wins Rex.
+
 ### 3.1 What a child sees
 
 1. A new round button with Rex's face (and a trophy) appears on the studio stage, bottom left
@@ -151,7 +154,7 @@ without being prompted.
    beat and eight dots fill: that is the idea. Then ▶, the 5-6-7-8 to get ready, and the child's
    dancer performs it while the child taps the big drum on every beat. A sparkle and a filled dot on every hit; nothing on a miss.
    Enough hits pass.
-5. **Round 3, Copy (6 counts):** the final: jump · stomp clap · spin, four cards on six counts
+5. **Round 3, Copy (6 counts):** the final: clap stomp · jump · spin, four cards on six counts
    (the jump and the spin are long, F20; fewer cards to remember, owner's choice 2026-12-15).
 6. **Victory:** the child's dancer steps off and Rex, the hero now, dances his Roar alone: he
    joins the crew, the dino is in the dancer picker and the Roar card in the tray when the child
@@ -226,7 +229,7 @@ alongside. Building the dino first and the rest after it would take 5–6 weeks.
 | Intro | — | The first two moves of round 1, copied, then a jump for joy (first battle only) | — |
 | 1 | Copy | 4 counts, e.g. stomp · clap · stomp · clap, shown twice | The answer equals the phrase |
 | 2 | Groove | 8 counts of Rex's moves, e.g. stomp · clap · stomp · clap · jump · spin (jump and spin long, F20); the child's dancer performs them | Taps on at least 5 of 8 beats |
-| 3 | Copy | 6 counts, e.g. jump · stomp · clap · spin (four cards, jump and spin long, F20) | The answer equals the phrase |
+| 3 | Copy | 6 counts, e.g. clap · stomp · jump · spin (four cards, jump and spin long, F20) | The answer equals the phrase |
 
 The Groove window starts at **±180 ms** (at 90 BPM one beat is about 667 ms) and is a named
 constant, tuned on the devices. Rex's Roar is his **victory dance**, 8 counts, never a phrase.
