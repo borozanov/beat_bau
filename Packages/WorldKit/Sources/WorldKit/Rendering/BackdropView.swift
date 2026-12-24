@@ -31,6 +31,8 @@ public struct BackdropView: View {
             JungleBackdrop(layers: layers, cue: cue)
         case .ice:
             IceBackdrop(layers: layers, cue: cue)
+        case .candy:
+            CandyBackdrop(layers: layers, cue: cue)
         default:
             // The studio is always fully awake: it is the toy, never a world to wake up.
             StudioBackdrop()
@@ -70,5 +72,20 @@ public struct BackdropView: View {
 
 #Preview("Ice, bass and drums") {
     BackdropView(world: .ice, layers: [.bass, .drums], cue: .still)
+        .frame(width: 390, height: 300)
+}
+
+#Preview("Candy, awake") {
+    BackdropView(world: .candy, cue: .still)
+        .frame(width: 390, height: 300)
+}
+
+#Preview("Candy, asleep") {
+    BackdropView(world: .candy, layers: .asleep, cue: .still)
+        .frame(width: 390, height: 300)
+}
+
+#Preview("Candy, bass and drums") {
+    BackdropView(world: .candy, layers: [.bass, .drums], cue: .still)
         .frame(width: 390, height: 300)
 }

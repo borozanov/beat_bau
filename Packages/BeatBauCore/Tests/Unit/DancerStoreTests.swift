@@ -241,7 +241,7 @@ struct DancerStoreTests {
         let places = store.places.map(\.id)
 
         // Assert
-        #expect(places == [.studio, .jungle, .ice])
+        #expect(places == [.studio, .jungle, .ice, .candy])
     }
 
     /// A world the child hasn't reached isn't a place yet (F21).

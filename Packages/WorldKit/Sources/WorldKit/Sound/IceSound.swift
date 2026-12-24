@@ -34,13 +34,6 @@ struct IceSound: Sendable {
         static let d7 = 2_349.32
     }
 
-    /// A note at a place in the bar: a count, and whether it falls on the off-beat.
-    private struct Hit {
-        let count: Int
-        let isOffBeat: Bool
-        let frequency: Double
-    }
-
     /// One bass note per count.
     private static let bassLine = [Note.d3, Note.d3, Note.a2, Note.b2, Note.d3, Note.d3, Note.e3, Note.a2]
     /// The glockenspiel's tune over one bar: slow, with room between the notes to ring.
@@ -81,12 +74,12 @@ struct IceSound: Sendable {
             }
         }
         if layers.contains(.melody) {
-            add(Self.tune, to: &mix, framesPerBeat: framesPerBeat, counts: counts, gain: Gain.bell) {
+            mix.add(Self.tune, framesPerBeat: framesPerBeat, counts: counts, gain: Gain.bell) {
                 voices.bell(frequency: $0)
             }
         }
         if layers.contains(.sparkle) {
-            add(Self.chimes, to: &mix, framesPerBeat: framesPerBeat, counts: counts, gain: Gain.chime) {
+            mix.add(Self.chimes, framesPerBeat: framesPerBeat, counts: counts, gain: Gain.chime) {
                 voices.bell(frequency: $0, ringing: 6, duration: 0.5)
             }
         }
@@ -102,26 +95,4 @@ struct IceSound: Sendable {
             return tone * min(time / attack, 1) * exp(-time * 4)
         }
     }
-
-    /// Adds a pattern of notes to the bar, once per bar of eight counts.
-    private func add(
-        _ hits: [Hit],
-        to mix: inout Mix,
-        framesPerBeat: Int,
-        counts: Int,
-        gain: Float,
-        voice: (Double) -> [Float]
-    ) {
-        for barStart in stride(from: 0, to: counts, by: Bar.counts) {
-            for hit in hits where barStart + hit.count < counts {
-                let offset = (barStart + hit.count) * framesPerBeat + (hit.isOffBeat ? framesPerBeat / 2 : 0)
-                mix.add(voice(hit.frequency), at: offset, gain: gain)
-            }
-        }
-    }
-}
-
-/// A bar has eight counts, as the beat train does.
-private enum Bar {
-    static let counts = 8
 }
