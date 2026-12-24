@@ -184,4 +184,17 @@ extension WorldScript {
         ],
         show: WorldShow(moves: [.sway, .clap, .wave, .shake, .spin])
     )
+
+    /// Candy (F25), the third world: the gingerbread man is its champion. Its stops are the first
+    /// two rounds of his battle, one at a time: Copy, then Groove, then the finale. Its Show (F24)
+    /// starts with the jump, since he is the one who hops.
+    public static let candy = WorldScript(
+        world: .candy,
+        champion: .gingerbread,
+        stops: [
+            WorldStop(id: .copy, round: RivalScript.gingerbread.rounds[0]),
+            WorldStop(id: .groove, round: RivalScript.gingerbread.rounds[1]),
+        ],
+        show: WorldShow(moves: [.jump, .clap, .stomp, .spin, .shake])
+    )
 }

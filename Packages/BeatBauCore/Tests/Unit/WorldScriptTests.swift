@@ -41,6 +41,27 @@ struct WorldScriptTests {
         #expect(stops.map(\.id) == [.copy, .groove])
     }
 
+    @Test func test_candy_isValid() throws {
+        // Act / Assert
+        try WorldScript.candy.validate()
+    }
+
+    @Test func test_candy_isTheGingerbreadMansWorld() {
+        // Arrange / Act
+        let candy = WorldScript.candy
+
+        // Assert
+        #expect(candy.world == .candy && candy.champion == .gingerbread)
+    }
+
+    @Test func test_candy_stops_areCopyThenGroove() {
+        // Arrange / Act
+        let stops = WorldScript.candy.stops
+
+        // Assert
+        #expect(stops.map(\.id) == [.copy, .groove])
+    }
+
     /// The Show (F24) stands beside the path: the finale doesn't wait for it.
     @Test func test_steps_jungle_areCopyThenGrooveThenTheFinale() {
         // Arrange / Act
@@ -118,6 +139,15 @@ struct WorldScriptTests {
 
         // Assert
         #expect(show.moves == [.sway, .clap, .wave, .shake, .spin])
+    }
+
+    /// The gingerbread man hops, so the jump comes first.
+    @Test func test_candy_show_startsWithTheJump() throws {
+        // Arrange / Act
+        let show = try #require(WorldScript.candy.show)
+
+        // Assert
+        #expect(show.moves == [.jump, .clap, .stomp, .spin, .shake])
     }
 
     @Test func test_validate_aShowWithoutMoves_throws() {

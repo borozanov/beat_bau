@@ -1,9 +1,9 @@
 import BeatBauCore
 import Foundation
 
-/// The VoiceOver words that name a world's champion (F21): Rex the dino, or the penguin. German
-/// builds each one's possessive in its own way ("Rex' Tanz", "Tanz des Pinguins"), so every
-/// champion has strings of its own instead of one string with the name put in.
+/// The VoiceOver words that name a world's champion (F21): Rex the dino, the penguin or the
+/// gingerbread man (F25). German builds each one's possessive in its own way ("Rex' Tanz", "Tanz des
+/// Pinguins"), so every champion has strings of its own instead of one string with the name put in.
 struct ChampionLabels {
     /// The champion itself, on the battle stage.
     let name: LocalizedStringResource
@@ -35,6 +35,16 @@ struct ChampionLabels {
             groove = LocalizedStringResource("champion.penguin.groove")
             finale = LocalizedStringResource("champion.penguin.finale")
             winFrom = LocalizedStringResource("champion.penguin.winFrom")
+        case .gingerbread:
+            name = LocalizedStringResource("champion.gingerbread.name")
+            dance = LocalizedStringResource("champion.gingerbread.dance")
+            watch = LocalizedStringResource("champion.gingerbread.watch")
+            won = LocalizedStringResource("champion.gingerbread.won")
+            world = LocalizedStringResource("champion.gingerbread.world")
+            copy = LocalizedStringResource("champion.gingerbread.copy")
+            groove = LocalizedStringResource("champion.gingerbread.groove")
+            finale = LocalizedStringResource("champion.gingerbread.finale")
+            winFrom = LocalizedStringResource("champion.gingerbread.winFrom")
         default:
             // Rex, the first champion.
             name = LocalizedStringResource("champion.dino.name")

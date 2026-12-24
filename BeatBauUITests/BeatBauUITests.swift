@@ -10,7 +10,8 @@ import XCTest
 /// screen, the jungle open with the dancer on it and Ice closed, Ice open once Rex is beaten; the
 /// studio opens from its island and goes home again. The Show (F24): the jungle's practice field
 /// open from the start beside the closed Groove stop; a dance danced there ticks its stone; its
-/// dancer picker leaves out the places.
+/// dancer picker leaves out the places. Candy (F25): its island opens Candy once the penguin is
+/// beaten; the gingerbread man locked until won, his map opened from the picker.
 ///
 /// The app opens on the overworld. `launchApp` taps the studio's island, as a child does, so the
 /// studio's tests start in the studio; the maps' tests start on the overworld (`launchToOverworld`)
@@ -510,6 +511,22 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertFalse(element("step-groove", in: app).isEnabled, "Ice's Groove stop opened too early")
     }
 
+    /// `-questSeed penguin` counts Rex and the penguin as beaten: Candy's island opens Candy, the
+    /// last world, with only its Copy stop open and no world after it (F25).
+    @MainActor
+    func test_worldMap_afterThePenguinWasBeaten_opensCandy() {
+        // Arrange
+        let app = launchToOverworld(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "penguin"])
+
+        // Act
+        openWorldMap("island-candy", in: app)
+
+        // Assert
+        XCTAssertEqual(element("step-finale", in: app).label, "Dance-Off with the gingerbread man")
+        XCTAssertFalse(element("step-groove", in: app).isEnabled, "Candy's Groove stop opened too early")
+        XCTAssertFalse(element("nextWorld", in: app).exists, "There is a world after Candy")
+    }
+
     /// Back from Ice in the jungle, with Rex beaten: every stop stays open to play again, and the
     /// finale shows its stars.
     @MainActor
@@ -583,6 +600,26 @@ final class BeatBauUITests: XCTestCase {
         let finale = element("step-finale", in: app)
         XCTAssertTrue(finale.waitForExistence(timeout: Self.launchTimeout), "No map opened")
         XCTAssertEqual(finale.label, "Dance-Off with Rex")
+    }
+
+    /// The gingerbread man is Candy's champion (F25): locked though Rex and the penguin are beaten,
+    /// and his card opens Candy, where he can be won.
+    @MainActor
+    func test_lockedGingerbreadMan_whenCandyIsOpen_opensCandysMap() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "penguin"])
+        element("dancer", in: app).tap()
+        let gingerbreadMan = element("avatar-gingerbread", in: app)
+        XCTAssertTrue(gingerbreadMan.waitForExistence(timeout: Self.launchTimeout), "The dancer picker didn't open")
+        XCTAssertEqual(gingerbreadMan.value as? String, "win it from the gingerbread man")
+
+        // Act
+        tapDancer("avatar-gingerbread", in: app)
+
+        // Assert
+        let finale = element("step-finale", in: app)
+        XCTAssertTrue(finale.waitForExistence(timeout: Self.launchTimeout), "No map opened")
+        XCTAssertEqual(finale.label, "Dance-Off with the gingerbread man")
     }
 
     @MainActor

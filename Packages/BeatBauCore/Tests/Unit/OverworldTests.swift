@@ -8,7 +8,8 @@ struct OverworldTests {
     private static let overworld = Overworld.alpha
     private static let firstLaunch = QuestProgress()
     private static let afterRex = QuestProgress(beaten: [.dino: 2])
-    private static let afterEveryChampion = QuestProgress(beaten: [.dino: 2, .penguin: 3])
+    private static let afterThePenguin = QuestProgress(beaten: [.dino: 2, .penguin: 3])
+    private static let afterEveryChampion = QuestProgress(beaten: [.dino: 2, .penguin: 3, .gingerbread: 1])
 
     private func states(_ progress: QuestProgress) -> [IslandState] {
         Self.overworld.islands(in: progress).map(\.state)
@@ -25,7 +26,7 @@ struct OverworldTests {
         let ids = Self.overworld.islands(in: Self.firstLaunch).map(\.id)
 
         // Assert
-        #expect(ids == [.studio, .world(.jungle), .world(.ice), .fog])
+        #expect(ids == [.studio, .world(.jungle), .world(.ice), .world(.candy), .fog])
     }
 
     @Test func test_islands_atFirstLaunch_openTheJungleOnly() {
@@ -33,7 +34,7 @@ struct OverworldTests {
         let states = states(Self.firstLaunch)
 
         // Assert
-        #expect(states == [.open, .open, .closed, .closed])
+        #expect(states == [.open, .open, .closed, .closed, .closed])
     }
 
     @Test func test_islands_afterRex_beatTheJungleWithItsStarsAndOpenIce() {
@@ -41,7 +42,15 @@ struct OverworldTests {
         let states = states(Self.afterRex)
 
         // Assert
-        #expect(states == [.open, .beaten(stars: 2), .open, .closed])
+        #expect(states == [.open, .beaten(stars: 2), .open, .closed, .closed])
+    }
+
+    @Test func test_islands_afterThePenguin_openCandy() {
+        // Arrange / Act
+        let states = states(Self.afterThePenguin)
+
+        // Assert
+        #expect(states == [.open, .beaten(stars: 2), .beaten(stars: 3), .open, .closed])
     }
 
     @Test func test_islands_afterEveryChampion_beatEveryWorld() {
@@ -49,7 +58,7 @@ struct OverworldTests {
         let states = states(Self.afterEveryChampion)
 
         // Assert
-        #expect(states == [.open, .beaten(stars: 2), .beaten(stars: 3), .closed])
+        #expect(states == [.open, .beaten(stars: 2), .beaten(stars: 3), .beaten(stars: 1), .closed])
     }
 
     /// The penguin counted as beaten while Ice is still closed (only a seeded or broken file could
@@ -123,7 +132,7 @@ struct OverworldTests {
         let current = current(Self.afterEveryChampion)
 
         // Assert
-        #expect(current == [.world(.ice)])
+        #expect(current == [.world(.candy)])
     }
 
     // MARK: - What a tap opens
@@ -202,6 +211,14 @@ struct OverworldTests {
         #expect(arrival == .ice)
     }
 
+    @Test func test_arrival_afterThePenguinsFirstWin_isCandy() {
+        // Arrange / Act
+        let arrival = Self.overworld.arrival(since: [.dino], in: Self.afterThePenguin)
+
+        // Assert
+        #expect(arrival == .candy)
+    }
+
     @Test func test_arrival_afterARematch_isNothing() {
         // Arrange / Act
         let arrival = Self.overworld.arrival(since: [.dino], in: QuestProgress(beaten: [.dino: 3]))
@@ -213,7 +230,7 @@ struct OverworldTests {
     /// The fog never opens, so beating the last world's champion grows no path.
     @Test func test_arrival_afterTheLastChampion_isNothing() {
         // Arrange / Act
-        let arrival = Self.overworld.arrival(since: [.dino], in: Self.afterEveryChampion)
+        let arrival = Self.overworld.arrival(since: [.dino, .penguin], in: Self.afterEveryChampion)
 
         // Assert
         #expect(arrival == nil)
@@ -235,7 +252,7 @@ struct OverworldTests {
         let states = Self.overworld.islands(in: Self.afterRex, holdingBack: .ice).map(\.state)
 
         // Assert
-        #expect(states == [.open, .beaten(stars: 2), .closed, .closed])
+        #expect(states == [.open, .beaten(stars: 2), .closed, .closed, .closed])
     }
 
     @Test func test_islands_holdingBackIce_keepTheDancerOnTheJungle() {

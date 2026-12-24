@@ -174,4 +174,24 @@ extension RivalScript {
         skin: .berry,
         world: .ice
     )
+
+    /// The gingerbread man (F25), Candy's champion: the third rival, in a blue bow tie, which
+    /// stands out against the biscuit and the pink hills. Win, and he dances his Cookie Hop and
+    /// joins the crew: he and its card are the child's. He is the one who hops, so every round has
+    /// a jump: Copy 4 counts (shown twice), Groove 8 counts, that phrase twice over with a new
+    /// ending, a little harder than before (6 beats hit pass), Copy 6 counts; core moves only.
+    public static let gingerbread = RivalScript(
+        rival: .gingerbread,
+        avatar: .gingerbread,
+        reward: .gingerbread,
+        // A long card (F20): four fill the bar.
+        victoryDance: Array(repeating: .cookieHop, count: Routine.slotCount / MoveLength.two.counts),
+        rounds: [
+            .copy([.clap, .stomp, .jump], timesShown: 2),
+            .groove([.clap, .stomp, .jump, .clap, .stomp, .spin], passHits: 6),
+            .copy([.jump, .sway, .clap, .shake]),
+        ],
+        skin: .ocean,
+        world: .candy
+    )
 }

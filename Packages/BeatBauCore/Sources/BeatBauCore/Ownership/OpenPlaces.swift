@@ -9,8 +9,8 @@ public protocol PlaceAccess: AnyObject {
 }
 
 /// The places open to the child: the studio always, and each world's place once the world is open
-/// on the path (`docs/worlds_plan.md` §5): the jungle from the start, Ice once Rex is beaten. Reads
-/// the shared `QuestBook`, so a win opens the next world's place at once.
+/// on the path (`docs/worlds_plan.md` §5): the jungle from the start, Ice once Rex is beaten, Candy
+/// once the penguin is. Reads the shared `QuestBook`, so a win opens the next world's place at once.
 @MainActor
 public final class OpenPlaces: PlaceAccess {
     private let book: QuestBook

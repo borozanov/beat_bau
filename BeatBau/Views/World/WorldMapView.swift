@@ -30,6 +30,8 @@ struct WorldMapView: View {
 
     private static let closeSize: CGFloat = 60
     private static let edge: CGFloat = 16
+    private static let pathShade = 0.45
+    private static let pathShadeRadius: CGFloat = 2
     /// Where the stones sit, as shares of the map, in path order: a winding way up from the
     /// bottom left to the top right, clear of the close button.
     private static let portraitSpots: [CGPoint] = [CGPoint(x: 0.28, y: 0.78), CGPoint(x: 0.7, y: 0.55), CGPoint(x: 0.4, y: 0.3)]
@@ -43,6 +45,8 @@ struct WorldMapView: View {
             ZStack {
                 PathLine(points: points)
                     .stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 10, lineCap: .round, dash: [2, 22]))
+                    // The white dots show on a pale ground too, like Candy's cream stripes (F25).
+                    .shadow(color: Theme.ink.opacity(Self.pathShade), radius: Self.pathShadeRadius)
                 ForEach(Array(store.steps.enumerated()), id: \.element.id) { index, step in
                     StepStone(
                         step: step,
