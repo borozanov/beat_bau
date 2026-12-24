@@ -5,8 +5,8 @@ import Testing
 /// The darker shade a skin gives the thin edge round clothes (I-034).
 struct SkinShadeTests {
     /// Every dancer whose clothes get the edge: the penguin's is round its scarf (F15), the
-    /// gingerbread man's round his bow tie and buttons (F25).
-    private static let clothedDancers: [AvatarDefinition] = [.cat, .dog, .boy, .girl, .penguin, .gingerbread]
+    /// gingerbread man's round his bow tie and buttons (F25), the unicorn's round its star and hooves (F16).
+    private static let clothedDancers: [AvatarDefinition] = [.cat, .dog, .boy, .girl, .penguin, .gingerbread, .unicorn]
 
     private static var clothedSkins: [(AvatarID, SkinID)] {
         clothedDancers.flatMap { dancer in dancer.skins.map { (dancer.id, $0.id) } }

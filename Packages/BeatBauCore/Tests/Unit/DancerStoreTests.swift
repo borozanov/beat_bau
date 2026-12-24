@@ -77,7 +77,7 @@ struct DancerStoreTests {
         let avatars = store.avatars
 
         // Assert
-        #expect(avatars.map(\.id) == [.bau, .boy, .girl, .dog, .cat, .robot, .dino, .penguin, .gingerbread])
+        #expect(avatars.map(\.id) == [.bau, .boy, .girl, .dog, .cat, .robot, .dino, .penguin, .gingerbread, .unicorn])
     }
 
     @Test func test_selection_whenOtherAvatarHasCurrentColour_keepsColour() {
@@ -120,7 +120,7 @@ struct DancerStoreTests {
         let store = makeStore()
 
         // Act
-        store.setAvatar(AvatarID(rawValue: "unicorn"))
+        store.setAvatar(AvatarID(rawValue: "notAnAvatar"))
 
         // Assert
         #expect(repository.saved.isEmpty)
@@ -241,7 +241,7 @@ struct DancerStoreTests {
         let places = store.places.map(\.id)
 
         // Assert
-        #expect(places == [.studio, .jungle, .ice, .candy])
+        #expect(places == [.studio, .jungle, .ice, .candy, .clouds])
     }
 
     /// A world the child hasn't reached isn't a place yet (F21).

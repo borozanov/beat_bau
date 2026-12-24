@@ -194,4 +194,25 @@ extension RivalScript {
         skin: .ocean,
         world: .candy
     )
+
+    /// The unicorn (F16), Clouds' champion: the fourth rival, with a pink star and pink hooves, which
+    /// stand out against the blue sky and the pale clouds. Win, and it gallops and joins the crew: it
+    /// and its Gallop card are the child's. Its phrases are the longest so far, but each comes back to
+    /// the two moves it opened with, like a refrain, so there is less to remember than it seems: Copy
+    /// 6 counts, Groove 8 counts, that phrase with a new ending (5 beats hit pass: the drum has no
+    /// help for a child who misses, I-030), Copy 8 counts; core moves only.
+    public static let unicorn = RivalScript(
+        rival: .unicorn,
+        avatar: .unicorn,
+        reward: .unicorn,
+        // A long card (F20): four fill the bar.
+        victoryDance: Array(repeating: .gallop, count: Routine.slotCount / MoveLength.two.counts),
+        rounds: [
+            .copy([.stomp, .clap, .spin, .stomp, .clap]),
+            .groove([.stomp, .clap, .spin, .stomp, .clap, .jump], passHits: 5),
+            .copy([.sway, .clap, .jump, .sway, .clap, .spin]),
+        ],
+        skin: .berry,
+        world: .clouds
+    )
 }

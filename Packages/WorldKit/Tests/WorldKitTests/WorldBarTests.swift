@@ -2,7 +2,7 @@ import Testing
 import WorldKit
 
 /// The rules every world's bar keeps (D16, F21, F22), through `WorldSound` as the transport asks
-/// for it: the jungle's, the ice world's and Candy's.
+/// for it: the jungle's, the ice world's, Candy's and Clouds'.
 struct WorldBarTests {
     private static let sampleRate = 44_100.0
     /// 90 BPM, the studio's tempo (D11).
@@ -10,7 +10,7 @@ struct WorldBarTests {
     private static let counts = 8
     private static let layers: [WorldLayers] = [.bass, .drums, .melody, .sparkle]
     /// Every world with a sound of its own.
-    private static let worlds: [WorldID] = [.jungle, .ice, .candy]
+    private static let worlds: [WorldID] = [.jungle, .ice, .candy, .clouds]
 
     private func bar(_ world: WorldID, _ layers: WorldLayers) -> [Float] {
         WorldSound.bar(
@@ -121,6 +121,32 @@ struct WorldBarTests {
 
         // Assert
         #expect(candy != otherBar)
+    }
+
+    @Test(arguments: [WorldID.studio, .jungle, .ice, .candy], [WorldLayers.asleep, .all])
+    func test_bar_clouds_soundsDifferentFromEveryOtherWorld(other: WorldID, layers: WorldLayers) {
+        // Arrange
+        let otherBar = bar(other, layers)
+
+        // Act
+        let clouds = bar(.clouds, layers)
+
+        // Assert
+        #expect(clouds != otherBar)
+    }
+
+    /// The bar is played back to back: a string still ringing at its end would click as it is cut off.
+    @Test(arguments: worlds)
+    func test_bar_worldAwake_hasAlmostFadedAtItsEnd(world: WorldID) {
+        // Arrange
+        let quietLevel: Float = 0.04
+        let lastMoment = 220
+
+        // Act
+        let bar = bar(world, .all)
+
+        // Assert
+        #expect(bar.suffix(lastMoment).allSatisfy { abs($0) < quietLevel })
     }
 
     @Test func test_bar_studio_ignoresLayers() {

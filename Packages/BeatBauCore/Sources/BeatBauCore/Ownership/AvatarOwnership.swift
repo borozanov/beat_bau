@@ -13,9 +13,9 @@ public protocol AvatarOwnership: AnyObject {
 /// `QuestBook`, so a win shows the moment it is recorded. Purchases, the third source, come later.
 @MainActor
 public final class OwnedAvatars: AvatarOwnership {
-    /// Every child's avatars from the first launch. The dino, the penguin and the gingerbread man
-    /// are not among them: they are the champions of the jungle, Ice and Candy, locked until
-    /// beaten (D16).
+    /// Every child's avatars from the first launch. The dino, the penguin, the gingerbread man and
+    /// the unicorn are not among them: they are the champions of the jungle, Ice, Candy and Clouds,
+    /// locked until beaten (D16).
     nonisolated public static let starters: Set<AvatarID> = [.bau, .boy, .girl, .dog, .cat, .robot]
     /// The rivals a child can beat, each giving its `reward` avatar: the worlds' champions (F21).
     nonisolated public static let rivals: [RivalScript] = WorldPath.alpha.champions

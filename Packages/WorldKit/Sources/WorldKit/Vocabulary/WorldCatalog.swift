@@ -20,6 +20,7 @@ public enum WorldCatalog {
         WorldInfo(id: .jungle, label: localized("world.jungle")),
         WorldInfo(id: .ice, label: localized("world.ice")),
         WorldInfo(id: .candy, label: localized("world.candy")),
+        WorldInfo(id: .clouds, label: localized("world.clouds")),
     ]
 
     /// The world with this ID, or `nil` for one this version doesn't know.

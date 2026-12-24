@@ -197,4 +197,17 @@ extension WorldScript {
         ],
         show: WorldShow(moves: [.jump, .clap, .stomp, .spin, .shake])
     )
+
+    /// Clouds (F16), the fourth world: the unicorn is its champion. Its stops are the first two
+    /// rounds of the unicorn's battle, one at a time: Copy, then Groove, then the finale. Its Show
+    /// (F24) offers the moves of the unicorn's phrases.
+    public static let clouds = WorldScript(
+        world: .clouds,
+        champion: .unicorn,
+        stops: [
+            WorldStop(id: .copy, round: RivalScript.unicorn.rounds[0]),
+            WorldStop(id: .groove, round: RivalScript.unicorn.rounds[1]),
+        ],
+        show: WorldShow(moves: [.stomp, .clap, .spin, .sway, .jump])
+    )
 }

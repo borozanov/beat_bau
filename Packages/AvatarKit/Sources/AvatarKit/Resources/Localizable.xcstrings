@@ -145,6 +145,22 @@
         }
       }
     },
+    "avatar.unicorn": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einhorn"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unicorn"
+          }
+        }
+      }
+    },
     "move.clap": {
       "localizations": {
         "de": {
@@ -173,6 +189,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cookie Hop"
+          }
+        }
+      }
+    },
+    "move.gallop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galopp"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gallop"
           }
         }
       }

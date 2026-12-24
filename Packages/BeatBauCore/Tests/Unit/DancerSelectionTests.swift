@@ -28,7 +28,7 @@ struct DancerSelectionTests {
 
     @Test func test_resolved_whenAvatarIsUnknown_returnsStarter() {
         // Arrange
-        let dancer = DancerSelection(avatar: AvatarID(rawValue: "unicorn"), skin: .ocean)
+        let dancer = DancerSelection(avatar: AvatarID(rawValue: "notAnAvatar"), skin: .ocean)
 
         // Act
         let resolved = dancer.resolved()

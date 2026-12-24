@@ -718,6 +718,159 @@
         }
       }
     },
+    "champion.unicorn.copy": {
+      "comment": "VoiceOver label of the map's stone for the Copy stop in the unicorn's world: rebuild its dance (F16).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Tanz des Einhorns nachbauen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the unicorn's dance"
+          }
+        }
+      }
+    },
+    "champion.unicorn.dance": {
+      "comment": "VoiceOver label of the row of the unicorn's cards in a battle (F16).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanz des Einhorns"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The unicorn's dance"
+          }
+        }
+      }
+    },
+    "champion.unicorn.finale": {
+      "comment": "VoiceOver label of the map's stone for the finale: the Dance-Off against the unicorn (F16).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance-Off mit dem Einhorn"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance-Off with the unicorn"
+          }
+        }
+      }
+    },
+    "champion.unicorn.groove": {
+      "comment": "VoiceOver label of the map's stone for the Groove stop in the unicorn's world: drum along on the beat (F16).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem Einhorn trommeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drum with the unicorn"
+          }
+        }
+      }
+    },
+    "champion.unicorn.name": {
+      "comment": "VoiceOver label of the unicorn on the battle stage (F16).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einhorn"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unicorn"
+          }
+        }
+      }
+    },
+    "champion.unicorn.watch": {
+      "comment": "VoiceOver label of the button that shows the unicorn's phrase, first or again (F16).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dem Einhorn noch mal zuschauen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch the unicorn again"
+          }
+        }
+      }
+    },
+    "champion.unicorn.winFrom": {
+      "comment": "VoiceOver value of a dancer still to be won in the picker: whom to beat for it (F16).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gegen das Einhorn gewinnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "win it from the unicorn"
+          }
+        }
+      }
+    },
+    "champion.unicorn.won": {
+      "comment": "VoiceOver label of the panel after the unicorn is beaten and joins the child's crew (F16).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewonnen! Das Einhorn tanzt jetzt mit dir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You won! The unicorn joins your crew"
+          }
+        }
+      }
+    },
+    "champion.unicorn.world": {
+      "comment": "VoiceOver label of the way to the unicorn's world: its island on the overworld (F23), a stone on another world's map (F16).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wolkenland des Einhorns"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The unicorn's cloud world"
+          }
+        }
+      }
+    },
     "control.clearAll": {
       "localizations": {
         "de": {

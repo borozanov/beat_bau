@@ -18,6 +18,23 @@
         }
       }
     },
+    "world.clouds": {
+      "comment": "VoiceOver name of Clouds, the fourth world (the unicorn's), and of its place in the studio.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wolkenland"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud world"
+          }
+        }
+      }
+    },
     "world.ice": {
       "comment": "VoiceOver name of the ice world, the second world (the penguin's), and of its place in the studio.",
       "localizations": {

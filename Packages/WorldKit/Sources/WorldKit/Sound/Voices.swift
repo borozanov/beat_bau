@@ -114,6 +114,33 @@ struct Voices: Sendable {
         }
     }
 
+    /// A plucked harp string: soft fingers, a warm tone whose high overtones die away first, and a
+    /// long ring. A lower `fading` makes it ring longer.
+    func harp(frequency: Double, fading decay: Double = 4.2, duration: Double = 0.9) -> [Float] {
+        let attack = 0.004
+        let release = 0.05
+        return voice(duration: duration) { time in
+            let angle = 2 * .pi * frequency * time
+            let fade = exp(-time * decay)
+            // Each overtone fades by one `fade` more than the one below it.
+            let overtones = 0.5 * sin(2 * angle) + fade * (0.28 * sin(3 * angle) + fade * 0.14 * sin(4 * angle))
+            // The string is let go before the voice ends, so it never stops with a click.
+            return fade * (sin(angle) + fade * overtones) * min(time / attack, 1) * min((duration - time) / release, 1)
+        }
+    }
+
+    /// A soft swish of air, like a hand through a cloud: noise that swells and fades.
+    func swish() -> [Float] {
+        let duration = 0.22
+        var noise = NoiseSource()
+        var lowPassed = 0.0
+        return voice(duration: duration) { time in
+            lowPassed += 0.35 * (noise.next() - lowPassed)
+            let swell = min(time / 0.025, 1) * exp(-time * 16)
+            return lowPassed * swell * min((duration - time) / 0.03, 1)
+        }
+    }
+
     /// A bird's chirp: a whistle gliding from `low` to `high`, with a little trill.
     func chirp(from low: Double, to high: Double, duration: Double = 0.14) -> [Float] {
         var phase = 0.0

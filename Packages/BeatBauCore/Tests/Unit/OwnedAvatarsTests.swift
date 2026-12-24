@@ -82,6 +82,30 @@ struct OwnedAvatarsTests {
         #expect(ownership.owns(.gingerbread))
     }
 
+    /// The unicorn is Clouds' champion (F16), locked until beaten like the others.
+    @Test func test_owns_whenUnicornIsNotBeaten_isFalse() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 3, .penguin: 3, .gingerbread: 3])
+        let (ownership, _) = makeOwnership()
+
+        // Act
+        let owns = ownership.owns(.unicorn)
+
+        // Assert
+        #expect(!owns)
+    }
+
+    @Test func test_owns_whenUnicornIsBeatenNow_isTrue() {
+        // Arrange
+        let (ownership, book) = makeOwnership()
+
+        // Act
+        book.recordWin(.unicorn, stars: 1)
+
+        // Assert
+        #expect(ownership.owns(.unicorn))
+    }
+
     @Test func test_owns_whenDinoWasBeatenBefore_isTrue() {
         // Arrange
         repository.stored = QuestProgress(beaten: [.dino: 1])

@@ -26,6 +26,18 @@ enum Figure: Hashable, Sendable {
     /// The gingerbread man (F25). The biscuit and its icing stay; the skin's colours are his bow tie
     /// and buttons (main) and the bow's knot (second).
     case gingerbread(GingerbreadLook)
+    /// The unicorn (F16). Its white coat, golden horn and rainbow mane and tail stay; the skin's
+    /// colours are the star round its neck and its hooves (main) and their edges (its shade).
+    case unicorn(UnicornLook)
+
+    /// How far above the head's centre the figure reaches, where that is more than a portrait has
+    /// room for: only the unicorn's horn (`FigureLayout.portrait`). 0 for everyone else.
+    var portraitReach: Double {
+        if case .unicorn = self {
+            return UnicornDrawing.hornReach
+        }
+        return 0
+    }
 }
 
 /// What makes one child figure: hair and clothes, plus the colours a skin doesn't change.
@@ -111,6 +123,27 @@ struct GingerbreadLook: Hashable, Sendable {
     let icing: Color
     /// The rosy cheeks either side of his smile.
     let cheeks: Color
+}
+
+/// What makes the unicorn: the colours a skin doesn't change. Its star and hooves are the skin's colours.
+struct UnicornLook: Hashable, Sendable {
+    /// The head, the body, the arms and the legs.
+    let coat: Color
+    /// The thin edge round the coat, so it shows on a light background and where an arm crosses the body.
+    let outline: Color
+    let belly: Color
+    let muzzle: Color
+    let nostrils: Color
+    let innerEar: Color
+    /// The rosy cheeks either side of the muzzle.
+    let cheeks: Color
+    let horn: Color
+    /// The lines winding up the horn, and its edge.
+    let hornGroove: Color
+    /// The stripes of the mane and the tail, from the inside out.
+    let rainbow: [Color]
+    /// The thin edge round the mane and the tail.
+    let hairOutline: Color
 }
 
 /// What makes the robot: its metal and its screen face, which a skin doesn't change.

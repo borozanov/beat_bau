@@ -29,8 +29,8 @@ public struct WorldPath: Equatable, Sendable {
         self.worlds = worlds
     }
 
-    /// The worlds of the alpha: the jungle, Ice (D16), then Candy (D21).
-    public static let alpha = WorldPath(worlds: [.jungle, .ice, .candy])
+    /// The worlds of the alpha: the jungle, Ice (D16), Candy (D21), then Clouds (D23).
+    public static let alpha = WorldPath(worlds: [.jungle, .ice, .candy, .clouds])
 
     /// Every world's champion, in path order.
     public var champions: [RivalScript] {

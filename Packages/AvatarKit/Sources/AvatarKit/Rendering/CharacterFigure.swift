@@ -15,8 +15,16 @@ struct CharacterFigure: View, Animatable {
 
     var body: some View {
         let renderer = FigureRenderer(pose: pose, figure: figure, skin: skin, framing: framing)
-        Canvas { context, size in
-            renderer.draw(in: &context, size: size)
+        // A canvas cuts off what is drawn outside it, so it is bigger than the space the dancer gets:
+        // ears, antennas and horns reach above that space in a jump, hands beside it in a sway (I-043).
+        GeometryReader { proxy in
+            let bleed = framing == .fullBody ? FigureLayout.bleed(in: proxy.size) : 0
+            Canvas { context, _ in
+                context.translateBy(x: bleed, y: bleed)
+                renderer.draw(in: &context, size: proxy.size)
+            }
+            .frame(width: proxy.size.width + 2 * bleed, height: proxy.size.height + bleed)
+            .offset(x: -bleed, y: -bleed)
         }
         .accessibilityHidden(true)
     }
@@ -36,7 +44,7 @@ private struct FigureRenderer: Sendable {
 
     func draw(in context: inout GraphicsContext, size: CGSize) {
         let skeleton = HumanoidSkeleton(pose: pose)
-        let layout = FigureLayout.layout(framing, in: size, head: skeleton.head)
+        let layout = FigureLayout.layout(framing, in: size, head: skeleton.head, reach: figure.portraitReach)
 
         context.translateBy(x: layout.origin.x + pose.sway * layout.unit, y: layout.origin.y)
         context.scaleBy(x: layout.unit, y: layout.unit)
@@ -85,6 +93,9 @@ private struct FigureRenderer: Sendable {
                 .draw(in: context, turn: turn)
         case let .gingerbread(look):
             GingerbreadDrawing(skeleton: turned, tilt: pose.tilt, look: look, skin: skin)
+                .draw(in: context, turn: turn)
+        case let .unicorn(look):
+            UnicornDrawing(skeleton: turned, tilt: pose.tilt, look: look, skin: skin)
                 .draw(in: context, turn: turn)
         }
     }

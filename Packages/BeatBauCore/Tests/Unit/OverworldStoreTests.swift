@@ -22,7 +22,8 @@ struct OverworldStoreTests {
 
         // Assert
         #expect(islands == [
-            [.studio: .open], [.world(.jungle): .open], [.world(.ice): .closed], [.world(.candy): .closed], [.fog: .closed],
+            [.studio: .open], [.world(.jungle): .open], [.world(.ice): .closed], [.world(.candy): .closed],
+            [.world(.clouds): .closed], [.fog: .closed],
         ])
     }
 
@@ -34,7 +35,7 @@ struct OverworldStoreTests {
         book.recordWin(.dino, stars: 3)
 
         // Assert
-        #expect(store.islands.map(\.state) == [.open, .beaten(stars: 3), .open, .closed, .closed])
+        #expect(store.islands.map(\.state) == [.open, .beaten(stars: 3), .open, .closed, .closed, .closed])
     }
 
     @Test func test_currentWorld_atFirstLaunch_isTheJungle() {
@@ -117,7 +118,7 @@ struct OverworldStoreTests {
         book.recordWin(.dino, stars: 2)
 
         // Assert
-        #expect(store.islands.map(\.state) == [.open, .beaten(stars: 2), .closed, .closed, .closed])
+        #expect(store.islands.map(\.state) == [.open, .beaten(stars: 2), .closed, .closed, .closed, .closed])
     }
 
     @Test func test_currentWorld_afterANewWin_staysTheJungleUntilTheOverworldShows() {

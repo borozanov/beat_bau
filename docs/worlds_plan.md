@@ -1,6 +1,7 @@
 # BeatBau — Worlds: the Quest's map, its champions, backdrops and world sounds
 
-> Plan, 2026-12-16. **2026-12-24 (D21): Candy, the third world, is built (F25), before the public
+> Plan, 2026-12-16. **2026-12-24 (D23): Clouds, the fourth world, is built (F16), also before the
+> public TestFlight, with the unicorn.** **2026-12-24 (D21): Candy, the third world, is built (F25), before the public
 > TestFlight: first the gingerbread man, then his world.** **2026-12-20 (D20): a world is whole from the start, and nothing wakes (§2).**
 > **2026-12-19 (D17): an overworld of islands becomes the first screen, and every
 > world ends in the dance-off and has a Show level; Gate B is dropped (D18): §11.** **Status: designed; the owner's decisions in §1 were taken on 2026-12-16
@@ -21,7 +22,7 @@
 | **Phase 1: WorldKit and places.** A new package next to AvatarKit for how a world looks and sounds; the studio can dance in a place (a backdrop and its world sound); the jungle is the first place | F22 | M (2–3 weeks) | **Now** |
 | **Phase 2: worlds.** The map, worlds that open in order, stops that wake a world up, Rex's battle as the jungle's finale, progress kept in `quest.json`; then Ice, the second world, with the penguin built in parallel | F21, F15 | L (6–8 weeks, the penguin alongside) | After phase 1, **before Gate B**; the public TestFlight waits for it (§1) |
 | **Phase 2b: the overworld and the Show level.** The app opens on a map of islands; every world gets a Show level (D17, §11) | F23, F24 | M each (2–3 weeks) | After phase 2, **before the public TestFlight** (R8 waits for both: F23 by D17, F24 by D19) |
-| **Phase 3: more worlds and stops.** Candy (gingerbread man, F25: **built** 2026-12-24, moved into the alpha by D21), Clouds (unicorn, F16), one at a time; Fix-it stops | F25, F16, new IDs | about 2–3 weeks per world | After the alpha, but for Candy |
+| **Phase 3: more worlds and stops.** Candy (gingerbread man, F25: **built** 2026-12-24, moved into the alpha by D21), Clouds (unicorn, F16: **built** 2026-12-24, moved into the alpha by D23), one at a time; Fix-it stops | F25, F16, new IDs | about 2–3 weeks per world | After the alpha, but for Candy and Clouds |
 | **Phase 4: the Big Stage,** and Space once the robot is decided | new IDs | M | Last |
 
 Five worlds take about 4–5 months, as `docs/pivot_strategy.md` estimated for Quest v1.
@@ -102,7 +103,7 @@ finale. Beaten, it joins the crew, as Rex does today.
 | 1 | 🌴 Dschungel / Jungle | Rex the dino → 🦖 Roar (stomp) | **built** (F14) | The jungle drums fell asleep | Leaves sway, the volcano puffs, fireflies | Log drums, toms, a shaker, a marimba bass |
 | 2 | ❄️ Eiswelt / Ice | The penguin → 🐧 Waddle (sway) | **built** (F15; Ice in F21) | The northern lights went dark | The aurora pulses, snowflakes | Glockenspiel, crisp hi-hats, a soft kick |
 | 3 | 🍭 Zuckerland / Candy | The gingerbread man → 🍪 Cookie Hop (jump): stiff as a biscuit, arms straight out, tipping over one straight leg, then the other, with a little hop (since 2026-12-24; hopping from foot to foot looked too much like the waddle and the stomp) | **built** (F25, D21) | The candy machine is stuck | Lollipops nod, gumdrops hop, sprinkles pop | Bubbly pops with the tune, a bouncy bass, the crunch of a biscuit, a fizz (no xylophone lead: too close to the marimba and the glockenspiel) |
-| 4 | 🌈 Wolkenland / Clouds | The unicorn → 🦄 Gallop (jump) | F16, planned | The rainbow lost its colours: each stop brings one back | The colours return | Harp, bells, an airy pad |
+| 4 | 🌈 Wolkenland / Clouds | The unicorn → 🦄 Gallop (jump): a pony prancing, a skip with one knee high and both front hooves hanging, then the other knee | **built** (F16, D23) | The rainbow lost its colours | One colour of the rainbow lights up on each beat, the sun turns, the raindrops glint, the clouds sink a little | Harp, falling bells, an airy pad, a soft swish of air |
 | — | 🚀 Weltraum / Space | The robot → 🤖 Robot (shake)? | built (F12, F13), a starter today | The rocket needs dance power | Stars twinkle, the floor lights up each count | A square-wave bass, bleeps, laser zaps |
 | ★ | 🎤 Große Bühne / Big Stage | No new champion: the whole crew dances behind the child | — | — | Everything | A mix of every world |
 
@@ -123,7 +124,7 @@ finale. Beaten, it joins the crew, as Rex does today.
 | 1 Jungle | 2–4 counts | 5 of 8 beats | Rex's script as it is today is the finale |
 | 2 Ice | 4–6 counts | 5 of 8 | Long cards (F20) feature: the penguin's world is slow, good for little siblings |
 | 3 Candy | 4–6 counts | 6 of 8 | No Fix-it (D21): it stays a candidate (§11.3) |
-| 4 Clouds | 6–8 counts | 6 of 8 | |
+| 4 Clouds | 6–8 counts | 5 of 8 | 5, not the 6 first planned (D23): the longest phrases so far, and no help on the drum yet for a child who misses (I-030). Every phrase comes back to its first two moves |
 | ★ Big Stage | 8 counts, mixed | 6 of 8 | |
 
 ---
@@ -292,7 +293,7 @@ penguin (F15), is built in parallel on its own branch, `feature/f15_penguin` (Av
 the dino, F14, was built beside F18), and is merged first.
 
 **Phase 3, after the alpha:** one world at a time, each a figure, a move, a backdrop, a sound and
-a script: Candy (the gingerbread man, F25, built into the alpha after all: D21), Clouds (F16).
+a script: Candy (the gingerbread man, F25, built into the alpha after all: D21), Clouds (the unicorn, F16, too: D23).
 Fix-it stops, with an ID of their own (the Show came with F24).
 
 **Phase 4:** the Big Stage; Space once the robot is decided.
@@ -303,7 +304,7 @@ Fix-it stops, with an ID of their own (the Show came with F24).
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | The worlds after the alpha: Candy, Clouds, the Big Stage | One at a time when the owner decides (Gate B, which was to come first, is dropped: D18), in the order families ask for (D12), Space when the robot is decided |
+| 1 | The worlds after the alpha: the Big Stage, Space (Candy and Clouds are in it: D21, D23) | One at a time when the owner decides (Gate B, which was to come first, is dropped: D18), in the order families ask for (D12), Space when the robot is decided |
 | 2 | The robot: Space's champion (locked) or a starter? | Decide before Space is next; until then it stays a starter |
 | 3 | The package's name | WorldKit, beside AvatarKit (not "MusicKit" or "SoundKit", which sound like Apple's frameworks) |
 | 4 | The Big Stage's prize | Bau learns a move of his own: the starter everyone has gets the last reward |
