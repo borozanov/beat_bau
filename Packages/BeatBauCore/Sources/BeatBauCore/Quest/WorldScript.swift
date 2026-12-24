@@ -71,6 +71,9 @@ public enum WorldScriptError: Error, Equatable {
     case stopTwice(StopID)
     /// The champion battles in another world than this one.
     case championElsewhere
+    /// The finale has a phrase the child already danced at this stop, so it would look as if the
+    /// quest started over (I-045).
+    case finaleRepeatsStop(StopID)
     /// The Show has no cards to dance.
     case showWithoutMoves
     /// A card is twice on the Show's tray.
@@ -80,8 +83,9 @@ public enum WorldScriptError: Error, Equatable {
 }
 
 /// A world as data (D16, F21, `docs/worlds_plan.md` §3): its champion, who is its boss, and the
-/// stops on its path, in order. A stop is one round with the champion, ending as a layer of the
-/// world comes back; the finale is the champion's own battle. Beside the path, its Show (F24).
+/// stops on its path, in order. A stop is one round with the champion; the finale is the champion's
+/// own battle, with a round no stop had, so the path is a plain 1-2-3 that never seems to start over
+/// (I-045). Beside the path, its Show (F24).
 public struct WorldScript: Equatable, Sendable {
     public let world: WorldID
     public let champion: RivalScript
@@ -131,6 +135,10 @@ public struct WorldScript: Equatable, Sendable {
         }
         guard champion.world == world else { throw WorldScriptError.championElsewhere }
         try champion.validate(catalog: catalog)
+        let finalePhrases = champion.rounds.map(\.phrase)
+        if let repeated = stops.first(where: { finalePhrases.contains($0.round.phrase) }) {
+            throw WorldScriptError.finaleRepeatsStop(repeated.id)
+        }
         if let show {
             try Self.validate(show, catalog: catalog)
         }
@@ -159,54 +167,55 @@ public struct WorldScript: Equatable, Sendable {
 }
 
 extension WorldScript {
-    /// The jungle (F21), the first world: Rex the dino is its champion. Its stops are the first two
-    /// rounds of his battle, one at a time: Copy, then Groove, then the finale. Its Show (F24)
-    /// offers the moves of Rex's phrases.
+    /// The jungle (F21), the first world: Rex the dino is its champion. Copy 4 counts (shown twice),
+    /// then Groove 8 counts (5 beats hit pass), then the finale. Its Show (F24) offers the moves of
+    /// Rex's phrases.
     public static let jungle = WorldScript(
         world: .jungle,
         champion: .dino,
         stops: [
-            WorldStop(id: .copy, round: RivalScript.dino.rounds[0]),
-            WorldStop(id: .groove, round: RivalScript.dino.rounds[1]),
+            WorldStop(id: .copy, round: .copy([.stomp, .clap, .stomp, .clap], timesShown: 2)),
+            WorldStop(id: .groove, round: .groove([.stomp, .clap, .stomp, .clap, .jump, .spin], passHits: 5)),
         ],
         show: WorldShow(moves: [.stomp, .clap, .jump, .spin])
     )
 
-    /// Ice (F21), the second world: the penguin is its champion. Its stops are the first two rounds
-    /// of the penguin's battle, one at a time: Copy, then Groove, then the finale. Its Show (F24)
-    /// leans on the long cards, as Ice does.
+    /// Ice (F21), the second world: the penguin is its champion. Copy 4 counts (shown twice) ending in
+    /// a long wave, then Groove 8 counts (5 beats hit pass), then the finale. Its Show (F24) leans on
+    /// the long cards, as Ice does.
     public static let ice = WorldScript(
         world: .ice,
         champion: .penguin,
         stops: [
-            WorldStop(id: .copy, round: RivalScript.penguin.rounds[0]),
-            WorldStop(id: .groove, round: RivalScript.penguin.rounds[1]),
+            WorldStop(id: .copy, round: .copy([.sway, .clap, .wave], timesShown: 2)),
+            WorldStop(id: .groove, round: .groove([.sway, .clap, .wave, .spin, .jump], passHits: 5)),
         ],
         show: WorldShow(moves: [.sway, .clap, .wave, .shake, .spin])
     )
 
-    /// Candy (F25), the third world: the gingerbread man is its champion. Its stops are the first
-    /// two rounds of his battle, one at a time: Copy, then Groove, then the finale. Its Show (F24)
-    /// starts with the jump, since he is the one who hops.
+    /// Candy (F25), the third world: the gingerbread man is its champion. Copy 4 counts (shown twice),
+    /// then Groove 8 counts, that phrase twice over with a new ending, a little harder than before (6
+    /// beats hit pass), then the finale. Its Show (F24) starts with the jump, since he is the one who
+    /// hops.
     public static let candy = WorldScript(
         world: .candy,
         champion: .gingerbread,
         stops: [
-            WorldStop(id: .copy, round: RivalScript.gingerbread.rounds[0]),
-            WorldStop(id: .groove, round: RivalScript.gingerbread.rounds[1]),
+            WorldStop(id: .copy, round: .copy([.clap, .stomp, .jump], timesShown: 2)),
+            WorldStop(id: .groove, round: .groove([.clap, .stomp, .jump, .clap, .stomp, .spin], passHits: 6)),
         ],
         show: WorldShow(moves: [.jump, .clap, .stomp, .spin, .shake])
     )
 
-    /// Clouds (F16), the fourth world: the unicorn is its champion. Its stops are the first two
-    /// rounds of the unicorn's battle, one at a time: Copy, then Groove, then the finale. Its Show
-    /// (F24) offers the moves of the unicorn's phrases.
+    /// Clouds (F16), the fourth world: the unicorn is its champion. Copy 6 counts, then Groove 8
+    /// counts, that phrase with a new ending (5 beats hit pass: the drum has no help for a child who
+    /// misses, I-030), then the finale. Its Show (F24) offers the moves of the unicorn's phrases.
     public static let clouds = WorldScript(
         world: .clouds,
         champion: .unicorn,
         stops: [
-            WorldStop(id: .copy, round: RivalScript.unicorn.rounds[0]),
-            WorldStop(id: .groove, round: RivalScript.unicorn.rounds[1]),
+            WorldStop(id: .copy, round: .copy([.stomp, .clap, .spin, .stomp, .clap])),
+            WorldStop(id: .groove, round: .groove([.stomp, .clap, .spin, .stomp, .clap, .jump], passHits: 5)),
         ],
         show: WorldShow(moves: [.stomp, .clap, .spin, .sway, .jump])
     )

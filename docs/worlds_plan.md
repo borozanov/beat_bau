@@ -81,7 +81,7 @@ finale. Beaten, it joins the crew, as Rex does today.
 | **2. Copy** | Rebuilds the champion's short phrase on the answer train | Copy round (built) | The bass |
 | **3. Groove** | Taps the drum on the beat; every hit lights something in the backdrop | Groove round (built) | The drums |
 | **4. Fix-it or Show** | Fix-it: the champion's dance "broke", find the wrong card. Show: build an 8-count with the world's moves, and the champion dances the child's dance; never judged | `CopyCheck` (a diff), the studio | The melody |
-| **5. Finale** | The Dance-Off: the world's phrases mixed together, with the full band; beaten, the champion joins the crew | The battle (built) | Everything: the world is awake |
+| **5. Finale** | The Dance-Off: one new phrase to copy, never one a stop had (I-045), with the full band; beaten, the champion joins the crew | The battle (built) | Everything: the world is awake |
 
 - Phase 2 builds stops 1–3 and the finale; stop 4 comes in phase 3 (§7).
 - **Since D17 (2026-12-19):** every world ends in the dance-off and has a Show level; its other
@@ -121,7 +121,7 @@ finale. Beaten, it joins the crew, as Rex does today.
 
 | World | Copy phrases | Groove passes with | Notes |
 |---|---|---|---|
-| 1 Jungle | 2–4 counts | 5 of 8 beats | Rex's script as it is today is the finale |
+| 1 Jungle | 2–4 counts | 5 of 8 beats | The finale is one Copy round, as in every world (I-045) |
 | 2 Ice | 4–6 counts | 5 of 8 | Long cards (F20) feature: the penguin's world is slow, good for little siblings |
 | 3 Candy | 4–6 counts | 6 of 8 | No Fix-it (D21): it stays a candidate (§11.3) |
 | 4 Clouds | 6–8 counts | 5 of 8 | 5, not the 6 first planned (D23): the longest phrases so far, and no help on the drum yet for a child who misses (I-030). Every phrase comes back to its first two moves |
@@ -217,7 +217,7 @@ public enum WorldSound {
 | `RivalScript.dino`, `OwnedAvatars.rivals` | Built from the worlds: each world's champion is its rival. Rex keeps `RivalID` `"dino"` (a saved ID, never renamed) |
 | BeatBauCore `Quest/` | New, pure: `WorldScript` (the world, its stops, its champion), `StopID`, `WorldPath` (world *n* opens when world *n−1*'s champion is beaten; the first is always open), the layers a world has from its stops passed |
 | New `WorldMapStore` | The map's store: which worlds are open, which stops are passed, the stars; opens a stop or a finale. It reads `QuestBook`; it knows no other store |
-| `BattleStore` | Plays a stop (one round) or a finale (all rounds); records a passed stop or a beaten champion through `QuestBook` |
+| `BattleStore` | Plays a stop or a finale (one round each since I-045); records a passed stop or a beaten champion through `QuestBook` |
 | `DancerStore` (or a small store of its own) | The studio's place, saved with the dancer |
 | `StageView` | Rex's round button becomes the map button; the studio, battle and TV stages draw a `BackdropView` behind the dancers |
 | Xcode project, CI | A local package reference to `Packages/WorldKit`; a "Unit tests (WorldKit)" step in `.github/workflows/ci.yml` |

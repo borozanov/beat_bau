@@ -57,7 +57,8 @@ public enum RivalScriptError: Error, Equatable {
 }
 
 /// A rival's battle, as data: who it is, what the child wins, and its rounds (docs/quest_plan.md
-/// §3.4). The numbers are tuned after the paper test (M4), in data only.
+/// §3.4). A champion's is its world's finale: one round that none of the world's stops had (I-045,
+/// `WorldScript`). The numbers are tuned after play-tests, in data only.
 public struct RivalScript: Equatable, Sendable {
     public let rival: RivalID
     /// The dancer the rival dances as.
@@ -138,19 +139,14 @@ public struct RivalScript: Equatable, Sendable {
 
 extension RivalScript {
     /// Rex, the dino (F14): the first rival, in green, in his jungle (F22). Win, and he roars and joins the crew: the
-    /// dino and its Roar card are the child's. Copy 4 counts (shown twice), Groove 8 counts (5
-    /// beats hit pass), Copy 6 counts; core moves only. Jump and spin are long cards (F20), so
-    /// round 3 is four cards on six counts (owner, 2026-12-15).
+    /// dino and its Roar card are the child's. His finale is Copy 6 counts; core moves only. Jump and
+    /// spin are long cards (F20), so it is four cards on six counts (owner, 2026-12-15).
     public static let dino = RivalScript(
         rival: .dino,
         avatar: .dino,
         reward: .dino,
         victoryDance: Array(repeating: .roar, count: Routine.slotCount),
-        rounds: [
-            .copy([.stomp, .clap, .stomp, .clap], timesShown: 2),
-            .groove([.stomp, .clap, .stomp, .clap, .jump, .spin], passHits: 5),
-            .copy([.jump, .stomp, .clap, .spin]),
-        ],
+        rounds: [.copy([.clap, .stomp, .jump, .spin])],
         skin: .leaf,
         world: .jungle
     )
@@ -158,60 +154,45 @@ extension RivalScript {
     /// The penguin (F15), Ice's champion (F21): the second rival, in a berry-coloured hat and
     /// scarf, which stand out against the ice. Win, and it waddles and joins the crew: the penguin
     /// and its Waddle card are the child's. Ice is slow, for little siblings too, so its phrases
-    /// lean on long cards (F20, `docs/worlds_plan.md` §4): Copy 4 counts (shown twice) ending in a
-    /// long wave, Groove 8 counts (5 beats hit pass), Copy 6 counts with a long shake and spin;
-    /// core moves only.
+    /// lean on long cards (F20, `docs/worlds_plan.md` §4): the finale is Copy 6 counts with a long
+    /// shake and spin; core moves only.
     public static let penguin = RivalScript(
         rival: .penguin,
         avatar: .penguin,
         reward: .penguin,
         victoryDance: Array(repeating: .waddle, count: Routine.slotCount),
-        rounds: [
-            .copy([.sway, .clap, .wave], timesShown: 2),
-            .groove([.sway, .clap, .wave, .spin, .jump], passHits: 5),
-            .copy([.clap, .stomp, .shake, .spin]),
-        ],
+        rounds: [.copy([.clap, .stomp, .shake, .spin])],
         skin: .berry,
         world: .ice
     )
 
     /// The gingerbread man (F25), Candy's champion: the third rival, in a blue bow tie, which
     /// stands out against the biscuit and the pink hills. Win, and he dances his Cookie Hop and
-    /// joins the crew: he and its card are the child's. He is the one who hops, so every round has
-    /// a jump: Copy 4 counts (shown twice), Groove 8 counts, that phrase twice over with a new
-    /// ending, a little harder than before (6 beats hit pass), Copy 6 counts; core moves only.
+    /// joins the crew: he and its card are the child's. He is the one who hops, so every round in
+    /// Candy has a jump: his finale is Copy 6 counts; core moves only.
     public static let gingerbread = RivalScript(
         rival: .gingerbread,
         avatar: .gingerbread,
         reward: .gingerbread,
         // A long card (F20): four fill the bar.
         victoryDance: Array(repeating: .cookieHop, count: Routine.slotCount / MoveLength.two.counts),
-        rounds: [
-            .copy([.clap, .stomp, .jump], timesShown: 2),
-            .groove([.clap, .stomp, .jump, .clap, .stomp, .spin], passHits: 6),
-            .copy([.jump, .sway, .clap, .shake]),
-        ],
+        rounds: [.copy([.sway, .clap, .jump, .shake])],
         skin: .ocean,
         world: .candy
     )
 
     /// The unicorn (F16), Clouds' champion: the fourth rival, with a pink star and pink hooves, which
     /// stand out against the blue sky and the pale clouds. Win, and it gallops and joins the crew: it
-    /// and its Gallop card are the child's. Its phrases are the longest so far, but each comes back to
-    /// the two moves it opened with, like a refrain, so there is less to remember than it seems: Copy
-    /// 6 counts, Groove 8 counts, that phrase with a new ending (5 beats hit pass: the drum has no
-    /// help for a child who misses, I-030), Copy 8 counts; core moves only.
+    /// and its Gallop card are the child's. Clouds' phrases are the longest so far, but each comes back
+    /// to the two moves it opened with, like a refrain, so there is less to remember than it seems: the
+    /// finale is Copy 8 counts; core moves only.
     public static let unicorn = RivalScript(
         rival: .unicorn,
         avatar: .unicorn,
         reward: .unicorn,
         // A long card (F20): four fill the bar.
         victoryDance: Array(repeating: .gallop, count: Routine.slotCount / MoveLength.two.counts),
-        rounds: [
-            .copy([.stomp, .clap, .spin, .stomp, .clap]),
-            .groove([.stomp, .clap, .spin, .stomp, .clap, .jump], passHits: 5),
-            .copy([.sway, .clap, .jump, .sway, .clap, .spin]),
-        ],
+        rounds: [.copy([.sway, .clap, .jump, .sway, .clap, .spin])],
         skin: .berry,
         world: .clouds
     )

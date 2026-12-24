@@ -47,7 +47,7 @@ final class BeatBauUITests: XCTestCase {
     private static let nextRoundTimeout: TimeInterval = routineDuration + 2 + 20
     /// "Jetzt du!" after the intro (2 s), plus slack.
     private static let nowYouTimeout: TimeInterval = 2 + 10
-    /// Rex's first phrase (`RivalScript.dino`, round 1): the moves, and their cards' English labels.
+    /// Rex's first phrase (the Copy stop of `WorldScript.jungle`): the moves, and their cards' English labels.
     private static let rexFirstPhrase = ["stomp", "clap", "stomp", "clap"]
     private static let rexFirstPhraseLabels = ["Stomp", "Clap", "Stomp", "Clap"]
 
@@ -347,18 +347,7 @@ final class BeatBauUITests: XCTestCase {
         // Arrange
         let app = launchToOverworld(storageFolder: newStorageFolder())
         openWorldMap(in: app)
-        element("step-copy", in: app).tap()
-        waitForChildsTurn(in: app)
-        for move in Self.rexFirstPhrase {
-            element("battleCard-\(move)", in: app).tap()
-        }
-        XCTAssertEqual(answerValues(count: Self.rexFirstPhrase.count, in: app), Self.rexFirstPhraseLabels)
-        element("battlePlay", in: app).tap()
-        let finish = element("finishBattle", in: app)
-        XCTAssertTrue(
-            finish.waitForExistence(timeout: Self.nextRoundTimeout),
-            "The stop wasn't passed: the copied phrase didn't win it"
-        )
+        let finish = winCopyStop(in: app)
         XCTAssertEqual(
             element("victory", in: app).label, "Done!",
             "A passed stop read as if Rex were won (I-037)"
@@ -374,6 +363,26 @@ final class BeatBauUITests: XCTestCase {
             "Back on the map, the Groove stop didn't open"
         )
         XCTAssertEqual(element("step-copy", in: app).value as? String, "done, 3 stars")
+    }
+
+    /// A stone passed is kept for good (I-045): the app is closed the moment the stop is won, without
+    /// its ✓, and the next launch still has the tick, the stars and the Groove stop open.
+    @MainActor
+    func test_relaunch_afterTheCopyStopWasPassed_keepsItAndTheNextStop() {
+        // Arrange
+        let app = launchToOverworld(storageFolder: newStorageFolder())
+        openWorldMap(in: app)
+        winCopyStop(in: app)
+
+        // Act
+        app.terminate()
+        app.launch()
+        waitForOverworld(app)
+        openWorldMap(in: app)
+
+        // Assert
+        XCTAssertEqual(element("step-copy", in: app).value as? String, "done, 3 stars")
+        XCTAssertTrue(element("step-groove", in: app).isEnabled, "The Groove stop closed again")
     }
 
     /// A quick double tap on the X during the intro skips it and stays in the battle: the X rests
@@ -724,6 +733,26 @@ final class BeatBauUITests: XCTestCase {
             waitUntil(element("battleCard-stomp", in: app), matches: "enabled == true", timeout: Self.battleTurnTimeout),
             "The child's turn never came"
         )
+    }
+
+    /// From the jungle's map: plays its Copy stop and copies Rex's phrase right, up to the win's ✓,
+    /// which it returns.
+    @MainActor
+    @discardableResult
+    private func winCopyStop(in app: XCUIApplication) -> XCUIElement {
+        element("step-copy", in: app).tap()
+        waitForChildsTurn(in: app)
+        for move in Self.rexFirstPhrase {
+            element("battleCard-\(move)", in: app).tap()
+        }
+        XCTAssertEqual(answerValues(count: Self.rexFirstPhrase.count, in: app), Self.rexFirstPhraseLabels)
+        element("battlePlay", in: app).tap()
+        let finish = element("finishBattle", in: app)
+        XCTAssertTrue(
+            finish.waitForExistence(timeout: Self.nextRoundTimeout),
+            "The stop wasn't passed: the copied phrase didn't win it"
+        )
+        return finish
     }
 
     /// Each answer wagon's accessibility value: the move's label, or "" for an empty wagon.

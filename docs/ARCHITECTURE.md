@@ -265,20 +265,23 @@ now only says how a world looks on the maps: whole once open, asleep (grey and s
 calm lock (D16). `BattleStore+World` plays a battle to its world's whole band and records the stop
 or the champion in the `QuestBook`; only the finale gives a dancer (`wonDancer`) and unlocks a
 move. `WorldMapStore` shows one world's path (each step's kind, state and whether it is next) and
-gives the battle for an open step. The jungle (`WorldScript.jungle`): a Copy stop (Rex's first
-phrase) and a Groove stop (his drum round), then Rex's own battle. A stop's win is never the
+gives the battle for an open step. **The path is a plain 1-2-3 (I-045):** every step is one round,
+saved the moment it is passed, and the finale's is one no stop had (`WorldScript.validate` refuses a
+repeated phrase, `finaleRepeatsStop`); until then the finale replayed both stops first, and the
+quest looked reset. The jungle (`WorldScript.jungle`): a Copy stop (4 counts shown twice) and a
+Groove stop (8 counts), then Rex's own battle, a 6-count Copy. A stop's win is never the
 champion joining (I-037): the world plays one bar at once, with no count-in, while the champion
 stands by as the host (`playVictory`, `rivalCue`); only the finale counts in to the champion's own
 dance, its prize.
 Ice (`WorldScript.ice`): the penguin's (`RivalScript.penguin`, in berry) Copy stop (4 counts shown
 twice, ending in a long wave) and Groove stop (8 counts), then
-its own battle, which ends in a 6-count Copy with a long shake and spin.
+its own battle, a 6-count Copy with a long shake and spin.
 Candy (`WorldScript.candy`, F25): the gingerbread man's (`RivalScript.gingerbread`, in blue) Copy
 stop (4 counts shown twice, ending in a long jump) and Groove stop (8 counts; 6 beats pass it, one
-more than before), then his own battle, which ends in a 6-count Copy with a long jump and shake.
+more than before), then his own battle, a 6-count Copy with a long jump and shake.
 He is the one who hops, so each of his rounds has a jump.
 Clouds (`WorldScript.clouds`, F16): the unicorn's (`RivalScript.unicorn`, in berry) Copy stop (6
-counts) and Groove stop (8 counts; 5 beats pass it), then its own battle, which ends in an 8-count
+counts) and Groove stop (8 counts; 5 beats pass it), then its own battle, an 8-count
 Copy. Its phrases are the longest, so each comes back to its first two moves, like a refrain. Its row of
 cards sets a phrase over 6 counts closer together, so every picture still fits (`RivalCardsView`).
 `WorldPath.alpha` walks the jungle, Ice, Candy, then Clouds. The path also says which world the child is in now (`currentWorld`: the first
@@ -1211,8 +1214,11 @@ when going back to an older build.
 
 **After launch.** The repositories apply the same rule: a file that can't be read when a store
 loads it is set aside first (`UnreadableFileKept` is thrown, the store logs it and starts fresh),
-so a later autosave never overwrites it. The only remaining risk is the rename itself failing
-(an I/O error), which is logged.
+so a later autosave never overwrites it. That covers contents a store can't use. When the file
+itself can't be read (an I/O error, or the rename failing), it is logged, and `QuestBook` writes
+nothing until it has read the file (I-046): it tries again when the app becomes active and before each
+save (`restoreIfNeeded`), then makes the wins from in between again on top of the saved ones.
+`dancer.json` has no such retry: the next pick saves over it, and only a choice is lost.
 
 **UI tests keep their own files.** Launched with `-storageFolder <name>`, the app keeps its
 files in `Application Support/UITests/<name>/` instead (`StorageDirectory`, chosen once in the

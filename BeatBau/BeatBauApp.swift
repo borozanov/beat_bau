@@ -119,6 +119,10 @@ struct BeatBauApp: App {
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
                 store.stop()
+            } else if questBook.restoreIfNeeded() {
+                // The saved wins couldn't be read at launch and are back (I-046). They aren't new,
+                // so the overworld shows them as they are, without its path growing.
+                overworld.show()
             }
         }
     }
