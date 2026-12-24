@@ -154,6 +154,11 @@ extension MoveCatalog {
             .waddle, "🐧", localized("move.waddle"), Color(red: 0.80, green: 0.91, blue: 1.00),
             owner: .penguin, fallback: .sway
         ),
+        // Two counts, like its stand-in, the jump: a hop over one foot, then over the other (F25).
+        special(
+            .cookieHop, "🍪", localized("move.cookieHop"), Color(red: 0.93, green: 0.77, blue: 0.58),
+            owner: .gingerbread, fallback: .jump, length: .two
+        ),
     ])
 
     private static func core(

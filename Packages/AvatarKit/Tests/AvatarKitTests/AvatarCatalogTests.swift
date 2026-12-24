@@ -77,7 +77,7 @@ struct AvatarCatalogTests {
         let avatars = AvatarCatalog.all.map(\.id)
 
         // Assert
-        #expect(avatars == [.bau, .boy, .girl, .dog, .cat, .robot, .dino, .penguin])
+        #expect(avatars == [.bau, .boy, .girl, .dog, .cat, .robot, .dino, .penguin, .gingerbread])
     }
 
     /// The avatars differ in more than colour: each one has a look of its own.
@@ -142,6 +142,19 @@ struct AvatarCatalogTests {
         #expect(text == expected)
     }
 
+    @Test(arguments: [("de", "Lebkuchenmann"), ("en", "Gingerbread man")])
+    func test_label_whenGingerbreadMan_resolvesAvatarNameFromPackageCatalog(language: String, expected: String) throws {
+        // Arrange
+        var label = try #require(AvatarCatalog.info(for: .gingerbread)).label
+        label.locale = Locale(identifier: language)
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text == expected)
+    }
+
     @Test func test_definition_whenAvatarIsUnknown_returnsNil() {
         // Arrange / Act
         let definition = AvatarCatalog.definition(for: AvatarID(rawValue: "unicorn"))
@@ -161,7 +174,7 @@ struct SkinTests {
     }
 
     /// So a child who switches dancer keeps the colour they chose.
-    @Test(arguments: [AvatarID.boy, .girl, .dog, .cat, .robot, .dino, .penguin])
+    @Test(arguments: [AvatarID.boy, .girl, .dog, .cat, .robot, .dino, .penguin, .gingerbread])
     func test_info_whenNotStarter_offersStarterColoursInPickerOrder(avatar: AvatarID) throws {
         // Arrange
         let starterColours = try #require(AvatarCatalog.info(for: .bau)).skins.map(\.id)

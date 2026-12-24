@@ -81,6 +81,22 @@
         }
       }
     },
+    "avatar.gingerbread": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lebkuchenmann"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gingerbread man"
+          }
+        }
+      }
+    },
     "avatar.girl": {
       "localizations": {
         "de": {
@@ -141,6 +157,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clap"
+          }
+        }
+      }
+    },
+    "move.cookieHop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kekshopser"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cookie Hop"
           }
         }
       }
