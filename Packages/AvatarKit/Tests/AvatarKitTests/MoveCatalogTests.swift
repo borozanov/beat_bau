@@ -213,6 +213,58 @@ struct MoveCatalogTests {
         #expect(cookieHop.length == .two)
     }
 
+    // MARK: - The gallop, the unicorn's own move (F16)
+
+    @Test func test_info_whenGallop_belongsToUnicornWithJumpAsFallback() throws {
+        // Arrange / Act
+        let info = try #require(MoveCatalog.standard.info(.gallop))
+
+        // Assert
+        #expect(info.owner == AvatarID.unicorn && info.fallback == MoveID.jump)
+    }
+
+    @Test func test_trayMoves_whenUnicornDances_addsGallopAfterCoreMoves() {
+        // Arrange
+        let coreMoves = MoveCatalog.standard.moves.filter(\.isCore).map(\.id)
+
+        // Act
+        let tray = MoveCatalog.standard.trayMoves(for: .unicorn)
+
+        // Assert
+        #expect(tray.map(\.id) == coreMoves + [.gallop])
+    }
+
+    @Test(arguments: [AvatarID.bau, .dino, .gingerbread])
+    func test_trayMoves_whenAnotherAvatarDances_leavesGallopOut(avatar: AvatarID) {
+        // Arrange / Act
+        let tray = MoveCatalog.standard.trayMoves(for: avatar)
+
+        // Assert
+        #expect(!tray.map(\.id).contains(.gallop))
+    }
+
+    @Test(arguments: [("de", "Galopp"), ("en", "Gallop")])
+    func test_label_whenGallop_resolvesFromPackageCatalog(language: String, expected: String) throws {
+        // Arrange
+        var label = try #require(MoveCatalog.standard.info(.gallop)).label
+        label.locale = Locale(identifier: language)
+
+        // Act
+        let text = String(localized: label)
+
+        // Assert
+        #expect(text == expected)
+    }
+
+    /// Two counts, like the jump every other dancer dances in its place (F20).
+    @Test func test_length_whenGallop_isTwoCountsLikeItsFallback() throws {
+        // Arrange / Act
+        let gallop = try #require(MoveCatalog.standard.info(.gallop))
+
+        // Assert
+        #expect(gallop.length == .two)
+    }
+
     @Test func test_trayMoves_whenOtherAvatarDances_leavesRobotDanceOut() {
         // Arrange / Act
         let tray = MoveCatalog.standard.trayMoves(for: .cat)
@@ -306,8 +358,8 @@ struct MoveCatalogTests {
     // MARK: - Length (F20)
 
     /// The long moves (F20): the jump, the spin, the wave, the shake, and the special moves they
-    /// stand in for: the robot dance (the shake) and the Cookie Hop (the jump, F25).
-    private static let longMoves: [MoveID] = [.jump, .spin, .wave, .shake, .robotDance, .cookieHop]
+    /// stand in for: the robot dance (the shake), the Cookie Hop and the gallop (the jump, F25 and F16).
+    private static let longMoves: [MoveID] = [.jump, .spin, .wave, .shake, .robotDance, .cookieHop, .gallop]
 
     @Test(arguments: longMoves)
     func test_length_whenLongMove_isTwoCounts(id: MoveID) throws {
@@ -492,5 +544,16 @@ struct MoveIDTests {
 
         // Assert
         #expect(json == "\"cookieHop\"")
+    }
+
+    @Test func test_encode_whenGallop_writesStableString() throws {
+        // Arrange
+        let id = MoveID.gallop
+
+        // Act
+        let json = String(decoding: try JSONEncoder().encode(id), as: UTF8.self)
+
+        // Assert
+        #expect(json == "\"gallop\"")
     }
 }

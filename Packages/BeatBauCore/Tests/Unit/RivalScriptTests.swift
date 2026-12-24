@@ -311,6 +311,94 @@ struct RivalScriptTests {
         #expect(Set(dance) == [.cookieHop] && counts == Routine.slotCount)
     }
 
+    // MARK: - The unicorn (F16)
+
+    @Test func test_unicorn_whenValidated_passes() throws {
+        // Act / Assert
+        try RivalScript.unicorn.validate()
+    }
+
+    @Test func test_unicorn_whenWon_givesTheUnicornInClouds() {
+        // Arrange / Act
+        let script = RivalScript.unicorn
+
+        // Assert
+        #expect(script.avatar == .unicorn && script.reward == .unicorn && script.world == .clouds)
+    }
+
+    /// The pink star and hooves stand out against the blue sky and the pale clouds; it must have
+    /// that colour.
+    @Test func test_unicorn_whenBattling_wearsAColourItHas() throws {
+        // Arrange
+        let skins = try #require(AvatarCatalog.info(for: .unicorn)).skins.map(\.id)
+
+        // Act
+        let skin = RivalScript.unicorn.wornSkin
+
+        // Assert
+        #expect(skin == .berry && skins.contains(skin))
+    }
+
+    @Test func test_unicorn_rounds_areCopySixGrooveEightCopyEight() {
+        // Arrange (docs/worlds_plan.md §4: Clouds' phrases are 6–8 counts, Groove passes with 5 of 8)
+        let expected: [BattleRound.Kind] = [.copy, .groove(passHits: 5), .copy]
+
+        // Act
+        let rounds = RivalScript.unicorn.rounds
+
+        // Assert
+        let counts = rounds.map { PhraseLayout.countTotal(of: PhraseLayout.placements(of: $0.phrase, catalog: .standard)) }
+        #expect(rounds.map(\.kind) == expected && counts == [6, 8, 8])
+    }
+
+    /// The longest phrases so far are easier to remember: each comes back to the two moves it
+    /// opened with, once its first long card is over.
+    @Test func test_unicorn_everyRound_comesBackToItsFirstTwoMoves() {
+        // Arrange
+        let phrases = RivalScript.unicorn.rounds.map(\.phrase)
+
+        // Act
+        let withRefrain = phrases.filter { Array($0.dropFirst(3).prefix(2)) == Array($0.prefix(2)) }
+
+        // Assert
+        #expect(withRefrain.count == phrases.count)
+    }
+
+    /// The intro shows the first two cards of the first round, so they are two different moves.
+    @Test func test_unicorn_firstPhrase_opensWithTwoDifferentMoves() {
+        // Arrange
+        let phrase = RivalScript.unicorn.rounds[0].phrase
+
+        // Act
+        let opening = Set(phrase.prefix(2))
+
+        // Assert
+        #expect(opening.count == 2)
+    }
+
+    @Test func test_unicorn_rounds_useCoreMovesOnly() {
+        // Arrange
+        let moves = RivalScript.unicorn.rounds.flatMap(\.phrase)
+
+        // Act
+        let specials = moves.filter { MoveCatalog.standard.info($0)?.isCore != true }
+
+        // Assert
+        #expect(specials.isEmpty)
+    }
+
+    /// The Gallop is a long card, so four of them fill the bar.
+    @Test func test_unicorn_victoryDance_isTheGallopOverTheWholeBar() {
+        // Arrange
+        let dance = RivalScript.unicorn.victoryDance
+
+        // Act
+        let counts = PhraseLayout.countTotal(of: PhraseLayout.placements(of: dance, catalog: .standard))
+
+        // Assert
+        #expect(Set(dance) == [.gallop] && counts == Routine.slotCount)
+    }
+
     // MARK: - Validation
 
     @Test func test_validate_whenNoRounds_throws() {

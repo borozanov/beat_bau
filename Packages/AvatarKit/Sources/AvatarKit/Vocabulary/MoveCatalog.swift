@@ -159,6 +159,11 @@ extension MoveCatalog {
             .cookieHop, "🍪", localized("move.cookieHop"), Color(red: 0.93, green: 0.77, blue: 0.58),
             owner: .gingerbread, fallback: .jump, length: .two
         ),
+        // Two counts, like its stand-in, the jump: a skip with one knee high, then with the other (F16).
+        special(
+            .gallop, "🦄", localized("move.gallop"), Color(red: 0.90, green: 0.82, blue: 1.00),
+            owner: .unicorn, fallback: .jump, length: .two
+        ),
     ])
 
     private static func core(

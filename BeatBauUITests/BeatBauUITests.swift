@@ -11,7 +11,8 @@ import XCTest
 /// studio opens from its island and goes home again. The Show (F24): the jungle's practice field
 /// open from the start beside the closed Groove stop; a dance danced there ticks its stone; its
 /// dancer picker leaves out the places. Candy (F25): its island opens Candy once the penguin is
-/// beaten; the gingerbread man locked until won, his map opened from the picker.
+/// beaten; the gingerbread man locked until won, his map opened from the picker. Clouds (F16): the
+/// same for its island, once the gingerbread man is beaten, and for the unicorn.
 ///
 /// The app opens on the overworld. `launchApp` taps the studio's island, as a child does, so the
 /// studio's tests start in the studio; the maps' tests start on the overworld (`launchToOverworld`)
@@ -511,8 +512,8 @@ final class BeatBauUITests: XCTestCase {
         XCTAssertFalse(element("step-groove", in: app).isEnabled, "Ice's Groove stop opened too early")
     }
 
-    /// `-questSeed penguin` counts Rex and the penguin as beaten: Candy's island opens Candy, the
-    /// last world, with only its Copy stop open and no world after it (F25).
+    /// `-questSeed penguin` counts Rex and the penguin as beaten: Candy's island opens Candy, with
+    /// only its Copy stop open and the way to Clouds closed (F25).
     @MainActor
     func test_worldMap_afterThePenguinWasBeaten_opensCandy() {
         // Arrange
@@ -524,7 +525,24 @@ final class BeatBauUITests: XCTestCase {
         // Assert
         XCTAssertEqual(element("step-finale", in: app).label, "Dance-Off with the gingerbread man")
         XCTAssertFalse(element("step-groove", in: app).isEnabled, "Candy's Groove stop opened too early")
-        XCTAssertFalse(element("nextWorld", in: app).exists, "There is a world after Candy")
+        let nextWorld = element("nextWorld", in: app)
+        XCTAssertTrue(nextWorld.exists && !nextWorld.isEnabled, "The way to Clouds isn't there, or opened too early")
+    }
+
+    /// `-questSeed gingerbread` counts the first three champions as beaten: Clouds' island opens
+    /// Clouds, the last world, with only its Copy stop open and no world after it (F16).
+    @MainActor
+    func test_worldMap_afterTheGingerbreadManWasBeaten_opensClouds() {
+        // Arrange
+        let app = launchToOverworld(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "gingerbread"])
+
+        // Act
+        openWorldMap("island-clouds", in: app)
+
+        // Assert
+        XCTAssertEqual(element("step-finale", in: app).label, "Dance-Off with the unicorn")
+        XCTAssertFalse(element("step-groove", in: app).isEnabled, "Clouds' Groove stop opened too early")
+        XCTAssertFalse(element("nextWorld", in: app).exists, "There is a world after Clouds")
     }
 
     /// Back from Ice in the jungle, with Rex beaten: every stop stays open to play again, and the
@@ -620,6 +638,26 @@ final class BeatBauUITests: XCTestCase {
         let finale = element("step-finale", in: app)
         XCTAssertTrue(finale.waitForExistence(timeout: Self.launchTimeout), "No map opened")
         XCTAssertEqual(finale.label, "Dance-Off with the gingerbread man")
+    }
+
+    /// The unicorn is Clouds' champion (F16): locked though every other champion is beaten, and its
+    /// card opens Clouds, where it can be won.
+    @MainActor
+    func test_lockedUnicorn_whenCloudsIsOpen_opensCloudsMap() {
+        // Arrange
+        let app = launchApp(storageFolder: newStorageFolder(), extraArguments: ["-questSeed", "gingerbread"])
+        element("dancer", in: app).tap()
+        let unicorn = element("avatar-unicorn", in: app)
+        XCTAssertTrue(unicorn.waitForExistence(timeout: Self.launchTimeout), "The dancer picker didn't open")
+        XCTAssertEqual(unicorn.value as? String, "win it from the unicorn")
+
+        // Act
+        tapDancer("avatar-unicorn", in: app)
+
+        // Assert
+        let finale = element("step-finale", in: app)
+        XCTAssertTrue(finale.waitForExistence(timeout: Self.launchTimeout), "No map opened")
+        XCTAssertEqual(finale.label, "Dance-Off with the unicorn")
     }
 
     @MainActor

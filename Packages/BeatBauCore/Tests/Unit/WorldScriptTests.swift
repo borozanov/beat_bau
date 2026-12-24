@@ -62,6 +62,27 @@ struct WorldScriptTests {
         #expect(stops.map(\.id) == [.copy, .groove])
     }
 
+    @Test func test_clouds_isValid() throws {
+        // Act / Assert
+        try WorldScript.clouds.validate()
+    }
+
+    @Test func test_clouds_isTheUnicornsWorld() {
+        // Arrange / Act
+        let clouds = WorldScript.clouds
+
+        // Assert
+        #expect(clouds.world == .clouds && clouds.champion == .unicorn)
+    }
+
+    @Test func test_clouds_stops_areCopyThenGroove() {
+        // Arrange / Act
+        let stops = WorldScript.clouds.stops
+
+        // Assert
+        #expect(stops.map(\.id) == [.copy, .groove])
+    }
+
     /// The Show (F24) stands beside the path: the finale doesn't wait for it.
     @Test func test_steps_jungle_areCopyThenGrooveThenTheFinale() {
         // Arrange / Act
@@ -148,6 +169,17 @@ struct WorldScriptTests {
 
         // Assert
         #expect(show.moves == [.jump, .clap, .stomp, .spin, .shake])
+    }
+
+    @Test func test_clouds_show_offersTheMovesOfTheUnicornsPhrases() throws {
+        // Arrange
+        let danced = Set(RivalScript.unicorn.rounds.flatMap(\.phrase))
+
+        // Act
+        let show = try #require(WorldScript.clouds.show)
+
+        // Assert
+        #expect(Set(show.moves) == danced)
     }
 
     @Test func test_validate_aShowWithoutMoves_throws() {

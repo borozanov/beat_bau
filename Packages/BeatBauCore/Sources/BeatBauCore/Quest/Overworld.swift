@@ -78,7 +78,7 @@ public struct Overworld: Equatable, Sendable {
         self.path = path
     }
 
-    /// The overworld of the alpha: the studio, the jungle, Ice, Candy, then the fog.
+    /// The overworld of the alpha: the studio, the jungle, Ice, Candy, Clouds, then the fog.
     public static let alpha = Overworld(path: .alpha)
 
     /// Every island in path order. `arrival`, a world the path is still to grow to, is held back:

@@ -6,6 +6,8 @@ struct FigureLayoutTests {
     private static let tolerance = 1e-9
     private static let neutralHead = HumanoidSkeleton(pose: .neutral).head
     private static let portraitSize = CGSize(width: 72, height: 72)
+    /// The widest rim round a face, as a share of the face: 3 pt on the 34 pt one in the picker.
+    private static let widestRim = 3.0 / 34
 
     // MARK: - Full body
 
@@ -150,5 +152,91 @@ struct FigureLayoutTests {
 
         // Assert
         #expect(discEdge.x < Self.portraitSize.width)
+    }
+
+    /// The unicorn's horn, the highest point of any head, stays whole: a round face has a rim drawn
+    /// over its edge, which would cover the tip of a horn that only just fits the frame.
+    @Test func test_portrait_whenHeadHasAHorn_keepsItsTipClearOfTheRim() {
+        // Arrange
+        let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead, reach: UnicornDrawing.hornReach)
+
+        // Act
+        let hornTip = layout.place(CGPoint(x: Self.neutralHead.x, y: Self.neutralHead.y - UnicornDrawing.hornReach))
+
+        // Assert
+        #expect(hornTip.y > Self.widestRim * Self.portraitSize.height)
+    }
+
+    /// Making room for the horn must not cost the face: the chin stays clear of the rim too.
+    @Test func test_portrait_whenHeadHasAHorn_keepsItsChinClearOfTheRim() {
+        // Arrange
+        let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead, reach: UnicornDrawing.hornReach)
+
+        // Act
+        let chin = layout.place(CGPoint(x: Self.neutralHead.x, y: Self.neutralHead.y + HumanoidSkeleton.Proportion.headRadius))
+
+        // Assert
+        #expect(chin.y < (1 - Self.widestRim) * Self.portraitSize.height)
+    }
+
+    /// Only a head too high for the frame moves down: everyone else's portrait stays as it is.
+    @Test func test_portrait_whenHeadFitsTheFrame_staysWhereItIs() {
+        // Arrange
+        let usual = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead)
+
+        // Act
+        let layout = FigureLayout.portrait(in: Self.portraitSize, head: Self.neutralHead, reach: HumanoidSkeleton.Proportion.headRadius)
+
+        // Assert
+        #expect(layout == usual)
+    }
+
+    // MARK: - The canvas's extra room (I-043)
+
+    /// The horn's tip, the highest point of any dancer, at the top of the highest hop of any move.
+    @Test func test_bleed_whenUnicornJumps_keepsTheHornInside() {
+        // Arrange
+        let highestHead = Self.allKeyframes.map { -HumanoidSkeleton(pose: $0).head.y }.max() ?? .infinity
+
+        // Act
+        let hornTip = highestHead + UnicornDrawing.hornReach
+
+        // Assert
+        #expect(hornTip <= HumanoidSkeleton.Proportion.totalHeight + FigureLayout.bleed)
+    }
+
+    /// The widest any dancer reaches: the hand in a sway, with the biggest hand on it.
+    @Test func test_bleed_whenDancerSways_keepsTheHandInside() {
+        // Arrange
+        let widestHand = Self.allKeyframes.map { pose in
+            let skeleton = HumanoidSkeleton(pose: pose)
+            return max(abs(skeleton.leftArm.tip.x + pose.sway), abs(skeleton.rightArm.tip.x + pose.sway))
+        }.max() ?? .infinity
+
+        // Act
+        let edge = widestHand + GingerbreadDrawing.handHalfWidth
+
+        // Assert
+        #expect(edge <= FigureLayout.figureWidth / 2 + FigureLayout.bleed)
+    }
+
+    @Test func test_bleed_whenSpaceIsTwiceAsBig_isTwiceAsBig() {
+        // Arrange
+        let small = FigureLayout.bleed(in: CGSize(width: 100, height: 100))
+
+        // Act
+        let big = FigureLayout.bleed(in: CGSize(width: 200, height: 200))
+
+        // Assert
+        #expect(abs(big - 2 * small) < Self.tolerance)
+    }
+
+    /// Every keyframe of every dancer, on both sides.
+    private static var allKeyframes: [Pose] {
+        AvatarCatalog.definitions.flatMap { dancer in
+            (Array(dancer.motion.animations.values) + Array(dancer.motion.secondCounts.values)).flatMap { move in
+                [move.offBeat, move.onBeat, move.offBeat.mirrored(), move.onBeat.mirrored()]
+            }
+        }
     }
 }

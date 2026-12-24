@@ -114,6 +114,19 @@ struct RivalCardsView: View {
     private static let faceSize: CGFloat = 48
     private static let litScale: CGFloat = 1.1
     private static let litBorder: CGFloat = 4
+    private static let emojiSize = Theme.emojiSize * 0.8
+    /// A picture shrinks rather than being cut off on a narrow card.
+    private static let smallestEmoji: CGFloat = 0.5
+    /// Phrases up to this long fit an iPhone with the usual space between the cards.
+    private static let roomyCounts = 6
+    private static let tightSpacing: CGFloat = 4
+
+    /// A long phrase (Clouds has 8 counts) sets its cards closer together, so they stay wide enough
+    /// for their pictures. Lost cards count until they are gone, so the row doesn't jump.
+    private var cardSpacing: CGFloat {
+        let counts = (cards + droppedCards).reduce(0) { $0 + $1.length.counts }
+        return counts > Self.roomyCounts ? Self.tightSpacing : Theme.spacing
+    }
 
     var body: some View {
         HStack(spacing: Theme.spacing) {
@@ -121,11 +134,11 @@ struct RivalCardsView: View {
                 .frame(width: Self.faceSize, height: Self.faceSize)
                 .background(.white)
                 .clipShape(Circle())
-            Grid(horizontalSpacing: Theme.spacing) {
+            Grid(horizontalSpacing: cardSpacing) {
                 GridRow {
                     ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
                         let isLit = litCard == index
-                        MoveCardView(move: card, showsLabel: false, emojiSize: Theme.emojiSize * 0.8)
+                        MoveCardView(move: card, showsLabel: false, emojiSize: Self.emojiSize)
                             .overlay {
                                 RoundedRectangle(cornerRadius: Theme.cardCorner, style: .continuous)
                                     .strokeBorder(Theme.highlight, lineWidth: Self.litBorder)
@@ -136,12 +149,14 @@ struct RivalCardsView: View {
                             .gridCellColumns(card.length.counts)
                     }
                     ForEach(Array(droppedCards.enumerated()), id: \.offset) { _, card in
-                        MoveCardView(move: card, showsLabel: false, emojiSize: Theme.emojiSize * 0.8)
+                        MoveCardView(move: card, showsLabel: false, emojiSize: Self.emojiSize)
                             .modifier(PuffAway(reduceMotion: reduceMotion))
                             .gridCellColumns(card.length.counts)
                     }
                 }
             }
+            .lineLimit(1)
+            .minimumScaleFactor(Self.smallestEmoji)
         }
         .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: droppedCards.count)
         .frame(height: Self.height)
