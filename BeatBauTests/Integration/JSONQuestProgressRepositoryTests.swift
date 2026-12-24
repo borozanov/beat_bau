@@ -65,6 +65,25 @@ struct JSONQuestProgressRepositoryTests {
         #expect(steps.map(\.state) == [.passed(stars: 3), .passed(stars: 2), .open])
     }
 
+    /// The real loss of I-046: a good file that can't be read for a moment at launch. The next win used
+    /// to write over it.
+    @Test func test_recordStop_afterTheFileCouldNotBeReadAtLaunch_keepsTheEarlierWins() throws {
+        // Arrange
+        defer { try? cleanUp() }
+        try repository.save(QuestProgress(beaten: [.dino: 3]))
+        let path = repository.fileURL.path
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: path)
+        let book = QuestBook(repository: repository)
+        try #require(!book.hasBeaten(.dino), "The file could be read, so this proves nothing")
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: path)
+
+        // Act
+        book.recordStop(.copy, in: .ice, stars: 2)
+
+        // Assert
+        #expect(try repository.load() == QuestProgress(beaten: [.dino: 3], stops: [.ice: [.copy: 2]]))
+    }
+
     @Test func test_load_whenFileIsDamaged_keepsOriginalBytesAside() throws {
         // Arrange
         defer { try? cleanUp() }

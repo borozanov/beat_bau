@@ -172,6 +172,24 @@ struct OverworldStoreTests {
         #expect(store.arrival == nil)
     }
 
+    /// Wins that couldn't be read at launch come back after the overworld first showed (I-046). They
+    /// aren't new, so once it shows again no world is held back.
+    @Test func test_arrival_afterEarlierWinsCameBackAndTheOverworldShowed_isNothing() {
+        // Arrange
+        repository.stored = QuestProgress(beaten: [.dino: 3])
+        repository.loadError = StubError()
+        let (store, book) = makeStore()
+        store.show()
+        repository.loadError = nil
+        book.restoreIfNeeded()
+
+        // Act
+        store.show()
+
+        // Assert
+        #expect(store.arrival == nil && store.currentWorld == .ice)
+    }
+
     @Test func test_arrival_afterARematch_isNothing() {
         // Arrange
         repository.stored = QuestProgress(beaten: [.dino: 1])

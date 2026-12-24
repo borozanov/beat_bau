@@ -1214,8 +1214,11 @@ when going back to an older build.
 
 **After launch.** The repositories apply the same rule: a file that can't be read when a store
 loads it is set aside first (`UnreadableFileKept` is thrown, the store logs it and starts fresh),
-so a later autosave never overwrites it. The only remaining risk is the rename itself failing
-(an I/O error), which is logged.
+so a later autosave never overwrites it. That covers contents a store can't use. When the file
+itself can't be read (an I/O error, or the rename failing), it is logged, and `QuestBook` writes
+nothing until it has read the file (I-046): it tries again when the app becomes active and before each
+save (`restoreIfNeeded`), then makes the wins from in between again on top of the saved ones.
+`dancer.json` has no such retry: the next pick saves over it, and only a choice is lost.
 
 **UI tests keep their own files.** Launched with `-storageFolder <name>`, the app keeps its
 files in `Application Support/UITests/<name>/` instead (`StorageDirectory`, chosen once in the
