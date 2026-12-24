@@ -2,12 +2,15 @@ import SwiftUI
 
 /// The scenery behind the dancers: a world's backdrop, drawn in code like the dancers (D16). It
 /// follows the music only through `cue`, which the app derives from the audio playhead, so the
-/// backdrop and the dancer keep one clock. `layers` says how awake the world is. Decoration only:
-/// VoiceOver skips it. A world this version doesn't know shows the studio.
+/// backdrop and the dancer keep one clock. `layers` says how awake the world is. With Reduce Motion
+/// it stands still; its colours still show the world. Decoration only: VoiceOver skips it. A world
+/// this version doesn't know shows the studio.
 public struct BackdropView: View {
     private let world: WorldID
     private let layers: WorldLayers
     private let cue: SceneCue
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(world: WorldID, layers: WorldLayers = .all, cue: SceneCue) {
         self.world = world
@@ -22,6 +25,7 @@ public struct BackdropView: View {
 
     @ViewBuilder
     private var scenery: some View {
+        let cue = cue.calmed(byReduceMotion: reduceMotion)
         switch world {
         case .jungle:
             JungleBackdrop(layers: layers, cue: cue)

@@ -4,12 +4,11 @@ import SwiftUI
 /// flowers on the ground and fireflies in the air. Asleep it is grey and still; each layer of the
 /// music brings back one part (`JungleScene`), and while the music plays the parts move on the
 /// beat. The dancer stands in the middle, on the grass, so the middle stays clear.
-/// With Reduce Motion nothing moves; the colours still show how awake the jungle is.
+/// With Reduce Motion nothing moves (`BackdropView` keeps the cue still); the colours still show how
+/// awake the jungle is.
 struct JungleBackdrop: View {
     let layers: WorldLayers
     let cue: SceneCue
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Where the grass begins, as a share of the height; the dancer's feet are below it.
     private static let groundLine = 0.8
@@ -168,7 +167,7 @@ struct JungleBackdrop: View {
 
     /// Each change of the cue moves the parts over half a beat, the time until the next change.
     private var motion: Animation? {
-        guard !reduceMotion, case let .beat(beat) = cue else { return nil }
+        guard case let .beat(beat) = cue else { return nil }
         return .easeInOut(duration: beat.beatDuration.seconds / 2)
     }
 }

@@ -6,6 +6,11 @@ public enum SceneCue: Equatable, Sendable {
     case still
     /// One half of a beat: the count-in or the routine.
     case beat(SceneBeat)
+
+    /// The cue a backdrop follows: with Reduce Motion it stands still, whatever plays (I-042).
+    func calmed(byReduceMotion reduceMotion: Bool) -> SceneCue {
+        reduceMotion ? .still : self
+    }
 }
 
 /// One half of a beat, as a backdrop needs it.
